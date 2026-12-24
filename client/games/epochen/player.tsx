@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { useCss, screenRouter } from '/js/common/ui.js';
 import { screen, useGameEvent, type ScreenProps } from '/js/ui/screen.js';
 import { Emoji, Face, PlayerIntro, TimerBar } from '/js/ui/components.js';
@@ -6,6 +6,8 @@ import { useKeys } from '/js/ui/keys.js';
 import { isPc } from '/js/common/device.js';
 import { usePageLayout } from '/js/ui/layout.js';
 import { usePadSession } from '/js/ui/pad.js';
+import { barStyle, serverClock, useTimeLeft } from '/js/ui/time.js';
+import { computed } from '@preact/signals';
 import {
   AGES,
   LAST_AGE,
@@ -21,7 +23,7 @@ import {
 } from '/shared/games/epochen.js';
 import { Art, Dock, RoleDock } from './dock.js';
 import { turretPix, unitPix } from './sprites.js';
-import { ROLE_ICON } from './host.js';
+import { ROLE_ICON } from './roles.js';
 import type { PlayerApi } from '/js/common/api.js';
 
 type Api = PlayerApi<EpochenTypes>;
@@ -120,22 +122,27 @@ function RoleIntro({ d, api }: { d: V<'roles'>; api: Api }) {
   );
 }
 
-/** re-renders every `ms` (the cooldown bars) */
-function useNow(api: Api, ms = 100) {
-  const [now, setNow] = useState(() => api.serverNow());
-  useEffect(() => {
-    const id = setInterval(() => setNow(api.serverNow()), ms);
-    return () => clearInterval(id);
-  }, []);
-  return now;
+/** The bar until the next stack: it moves on its own, the pad around it isn't rendered again. */
+export function Refill({ at, ms }: { at: number; ms: number }) {
+  const style = useMemo(
+    () => computed(() => barStyle(1 - (at - serverClock.value) / ms)),
+    [at, ms],
+  );
+  return (
+    <div class="ep-refill">
+      <div style={style} />
+    </div>
+  );
 }
+
+/** Whole seconds until `at` (0: it is over): renders the component again when they change. */
+const useSeconds = (at: number) => useTimeLeft(at).seconds.value;
 
 function Play({ data: x, api }: Props<'play'>) {
   const { t, vibrate } = api;
   const root = useRef<HTMLDivElement>(null);
   const [pc] = useState(isPc);
   usePadSession(root, { desk: 'dock', landscape: false });
-  const now = useNow(api);
   const me: Me = x.me;
   const [toast, setToast] = useState<string | null>(null);
   const toastTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
@@ -159,12 +166,11 @@ function Play({ data: x, api }: Props<'play'>) {
     vibrate?.(15);
   };
 
-  const refill = Math.max(0, Math.min(1, 1 - (me.refillAt - now) / me.refillMs));
-  const specialLeft = me.specialAt - now;
-  const specialReady = specialLeft <= 0 && me.gold >= me.specialPrice;
+  const specialWait = useSeconds(me.specialAt);
+  const specialReady = specialWait <= 0 && me.gold >= me.specialPrice;
   const vote = me.vote;
   const voting = !!vote && !(me.id in vote.votes);
-  const askWait = me.askAgainAt - now;
+  const askWait = useSeconds(me.askAgainAt);
   const over = x.winner !== null;
 
   // the keys of a PC, in the order of the command bar: each does what its button does
@@ -203,7 +209,7 @@ function Play({ data: x, api }: Props<'play'>) {
 
   const overlays = (
     <>
-      {voting && <VotePanel vote={vote!} age={me.age} now={now} pc={pc} api={api} send={send} />}
+      {voting && <VotePanel vote={vote!} age={me.age} pc={pc} api={api} send={send} />}
       {toast && <div class="ep-toast">{toast}</div>}
     </>
   );
@@ -213,8 +219,7 @@ function Play({ data: x, api }: Props<'play'>) {
         <Dock
           me={me}
           color={x.color}
-          refill={refill}
-          specialLeft={specialLeft}
+          specialWait={specialWait}
           specialReady={specialReady}
           askWait={askWait}
           act={(i) => keys[i]()}
@@ -244,9 +249,7 @@ function Play({ data: x, api }: Props<'play'>) {
         {Array.from({ length: me.maxStacks }, (_, i) => (
           <span class={i < me.stacks ? 'ep-stack on' : 'ep-stack'} />
         ))}
-        <div class="ep-refill">
-          <div style={{ width: `${refill * 100}%` }} />
-        </div>
+        <Refill at={me.refillAt} ms={me.refillMs} />
       </div>
       <div class="ep-troops">
         {(['melee', 'ranged'] as const).map((kind, i) => (
@@ -269,7 +272,7 @@ function Play({ data: x, api }: Props<'play'>) {
           {unit(2)}
           <span class="ep-card-name">{t(`epochen.unit.${age}.special`)}</span>
           <span class="ep-cost">
-            {specialLeft > 0 ? `${Math.ceil(specialLeft / 1000)} s` : price(me.specialPrice)}
+            {specialWait > 0 ? `${specialWait} s` : price(me.specialPrice)}
           </span>
         </button>
       </div>
@@ -318,7 +321,7 @@ function Play({ data: x, api }: Props<'play'>) {
       {me.age < LAST_AGE && (
         <>
           <div class="ep-bar gold">
-            <div style={{ width: `${Math.min(100, (me.teamGold / me.ageUpPrice) * 100)}%` }} />
+            <div style={barStyle(me.teamGold / me.ageUpPrice)} />
             <span>{t('epochen.player.teamGold', { n: me.teamGold, p: me.ageUpPrice })}</span>
           </div>
           <button
@@ -329,7 +332,7 @@ function Play({ data: x, api }: Props<'play'>) {
             <span>⏫ {t(`epochen.age.${AGES[me.age + 1]}`)}</span>
             <span class="ep-cost">
               {askWait > 0
-                ? t('epochen.player.ageupWait', { s: Math.ceil(askWait / 1000) })
+                ? t('epochen.player.ageupWait', { s: askWait })
                 : t('epochen.player.ageupAsk')}
             </span>
           </button>
@@ -352,19 +355,18 @@ function Play({ data: x, api }: Props<'play'>) {
 function VotePanel({
   vote,
   age,
-  now,
   pc,
   api,
   send,
 }: {
   vote: Vote;
   age: number;
-  now: number;
   pc: boolean;
   api: Api;
   send: (m: EpochenMsg) => void;
 }) {
   const { t } = api;
+  const wait = useSeconds(vote.endsAt);
   return (
     <div class="ep-vote">
       <div class="ep-vote-title">
@@ -373,7 +375,7 @@ function VotePanel({
           age: t(`epochen.age.${AGES[Math.min(LAST_AGE, age + 1)]}`),
         })}
       </div>
-      <div class="ep-vote-time">{Math.max(0, Math.ceil((vote.endsAt - now) / 1000))} s</div>
+      <div class="ep-vote-time">{wait} s</div>
       <div class="ep-row">
         <button class="ep-btn yes" onClick={() => send({ a: 'vote', yes: true })}>
           👍 {t('epochen.player.yes')}

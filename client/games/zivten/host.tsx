@@ -23,8 +23,9 @@ import {
 } from '/shared/games/zivten.js';
 import type { HostApi } from '/js/common/api.js';
 import { fmtClock } from '/shared/clock.js';
-import { T, THEME, drawWalls, paintMap } from './map.js';
+import { T, THEME, drawWall, paintMap, wallAt } from './map.js';
 import { drawNpc } from './npcs.js';
+import { Patches } from './patches.js';
 
 type Api = HostApi<ZivtenTypes>;
 type View = ZivtenHostView;
@@ -92,8 +93,7 @@ function Roles({ data: d, api }: Props<'roles'>) {
 function Play({ data: d, api }: Props<'play'>) {
   const { t, audio } = api;
   const box = useRef<HTMLDivElement>(null);
-  const walls = useRef(d.walls);
-  walls.current = d.walls;
+  const map = useRef<{ plain: HTMLCanvasElement; shown: HTMLCanvasElement } | null>(null);
   const [cam, setCam] = useState<[number, number][]>([]);
   const [oma, setOma] = useState<{ n: number; r: Rumour } | null>(null);
   useOnce(() => {
@@ -101,32 +101,55 @@ function Play({ data: d, api }: Props<'play'>) {
     audio.setIntensity(0.25);
   });
   useLayoutEffect(() => {
-    const c = paintMap(null);
-    // on top: the graffiti and the people of the quarter (never the players)
-    const live = document.createElement('canvas');
+    const plain = paintMap(null);
+    const shown = document.createElement('canvas');
+    shown.width = plain.width;
+    shown.height = plain.height;
+    map.current = { plain, shown };
+    // on top: the people of the quarter (never the players), each a small canvas, so that the
+    // browser has little to put together again when they move
+    const live = document.createElement('div');
     live.className = 'zv-live';
-    live.width = W * T;
-    live.height = H * T;
-    const g = live.getContext('2d')!;
-    const px = (v: number) => v * T;
+    const people = new Patches(live);
     const paint = () => {
-      g.clearRect(0, 0, live.width, live.height);
-      drawWalls(g, walls.current, 1, px, px);
       const now = api.serverNow();
-      for (const id of NPC_IDS) {
+      NPC_IDS.forEach((id, z) => {
         const p = npcAt(id, now);
-        drawNpc(g, id, px(p.x), px(p.y), 1, p, now);
-      }
+        people.put(id, {
+          x: p.x * T,
+          y: p.y * T,
+          z,
+          box: [14, 20, 14, 9],
+          key: p.moving ? null : String(p.left),
+          paint: (g) => drawNpc(g, id, 0, 0, 1, p, now),
+        });
+      });
+      people.end();
     };
-    paint();
+    box.current!.prepend(shown, live);
+    const size = new ResizeObserver(() => {
+      people.scale = plain.width / (live.clientWidth || 1);
+      paint();
+    });
+    size.observe(live);
     const loop = setInterval(paint, 80);
-    box.current!.prepend(c, live);
     return () => {
       clearInterval(loop);
-      c.remove();
+      size.disconnect();
+      shown.remove();
       live.remove();
     };
   }, []);
+  // the map itself: dimmed for the names on it, more so in a blackout, and the graffiti
+  const dark = d.sab?.k === 'dark';
+  useLayoutEffect(() => {
+    const { plain, shown } = map.current!;
+    const g = shown.getContext('2d')!;
+    g.drawImage(plain, 0, 0);
+    g.fillStyle = `rgba(0,0,0,${dark ? 0.75 : 0.25})`;
+    g.fillRect(0, 0, shown.width, shown.height);
+    d.walls.forEach((w, i) => w && drawWall(g, w, 1, wallAt(i).x * T, wallAt(i).y * T));
+  }, [dark, String(d.walls)]);
   useGameEvent<ZivtenHostEvent>((e) => {
     if (e.e === 'cam') setCam(e.p);
     else if (e.e === 'oma') {

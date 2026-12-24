@@ -188,6 +188,15 @@ function Cards({
   );
 }
 
+/** Do two ticks look the same on the cards: standing or not, health, weapon? */
+const sameCards = (a: PlayerRow[], b: PlayerRow[]) =>
+  a.length === b.length &&
+  a.every((r, i) => {
+    const s = b[i];
+    const stands = P_ALIVE | P_DOWN;
+    return (r[3] & stands) === (s[3] & stands) && r[4] === s[4] && r[5] === s[5] && r[6] === s[6];
+  });
+
 function BossBar({ api, boss }: { api: Api; boss: Signal<number | null> }) {
   return (
     <div class={boss.value == null ? 'hd-boss hidden' : 'hd-boss'}>
@@ -296,7 +305,7 @@ function Play({ data: x, api }: Props<'play'>) {
   // the cards and the boss bar follow the ticks
   const rows = useSignal<PlayerRow[] | null>(null);
   const boss = useSignal<number | null>(null);
-  const cardsAt = useRef(0);
+  const cardsAt = useRef(-CARDS_MS);
 
   const [labels, setLabels] = useState<Label[]>([]);
   const labelN = useRef(0);
@@ -333,7 +342,8 @@ function Play({ data: x, api }: Props<'play'>) {
         const now = performance.now();
         if (now - cardsAt.current >= CARDS_MS) {
           cardsAt.current = now;
-          rows.value = e.p;
+          // (their places change all the time, but the cards don't show those)
+          if (!rows.value || !sameCards(rows.value, e.p)) rows.value = e.p;
         }
         const b = e.z.find((z) => ZOMBIES[z[3]] === 'boss');
         boss.value = b ? b[5] : null;

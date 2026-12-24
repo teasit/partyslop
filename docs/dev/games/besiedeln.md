@@ -5,13 +5,13 @@ Game id `besiedeln` · [Player docs](../../games/besiedeln.md) · general module
 
 ## Files
 
-| File                                                                            |                                                                                          |
-| ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| [`shared/games/besiedeln.ts`](../../../shared/games/besiedeln.ts)               | rules data (costs, pieces, decks), boards and their graph, the contract                  |
-| [`server/games/besiedeln/engine.ts`](../../../server/games/besiedeln/engine.ts) | `Engine`: the complete rules, turn by turn; strategy helpers for bots and timeouts       |
-| [`server/games/besiedeln/index.ts`](../../../server/games/besiedeln/index.ts)   | `Besiedeln`: clocks, offline players, views, log, achievements, moderator moments        |
-| [`server/games/besiedeln/bot.ts`](../../../server/games/besiedeln/bot.ts)       | the bot: plays from the phone view like a player                                         |
-| [`client/games/besiedeln/`](../../../client/games/besiedeln/)                   | `island.ts` (the pixel-art canvas), `board.tsx` (shared parts), `host.tsx`, `player.tsx` |
+| File                                                                            |                                                                                                                |
+| ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| [`shared/games/besiedeln.ts`](../../../shared/games/besiedeln.ts)               | rules data (costs, pieces, decks), boards and their graph, the contract                                        |
+| [`server/games/besiedeln/engine.ts`](../../../server/games/besiedeln/engine.ts) | `Engine`: the complete rules, turn by turn; strategy helpers for bots and timeouts                             |
+| [`server/games/besiedeln/index.ts`](../../../server/games/besiedeln/index.ts)   | `Besiedeln`: clocks, offline players, views, log, achievements, moderator moments                              |
+| [`server/games/besiedeln/bot.ts`](../../../server/games/besiedeln/bot.ts)       | the bot: plays from the phone view like a player                                                               |
+| [`client/games/besiedeln/`](../../../client/games/besiedeln/)                   | `island.ts` (the pixel-art canvas; `pix.ts`: its pixels), `board.tsx` (shared parts), `host.tsx`, `player.tsx` |
 
 ## Boards
 
@@ -108,11 +108,20 @@ The phone has select-then-confirm taps on the island (a ghost piece shows on the
 edge or tile; tapping it again builds), zoom (pinch, wheel, buttons) and `api.attention` for its
 turn and discards.
 
-`island.ts` draws every frame into an off-screen canvas and copies the finished frame to the
-visible one in one go; all its canvases are CPU canvases (`ctx2d`: `willReadFrequently`). On a
-Pixel 7 (Chrome) the GPU canvas showed half-drawn frames – only the ground, or some of the pieces –
-flickering every frame. The sea is written with `putImageData` only when it moves (12 fps), into
-its own layer.
+`island.ts` puts the picture together in memory and hands it to the canvas in one piece
+(`putImageData`), 30 times a second (`TICK_FPS`; sooner when the table or the targets change). The
+sprites, plates and icons are `Pix` (`pix.ts`: one 32-bit number per pixel, with `rect`, `draw` and
+an `alpha` like a canvas's): copying a few hundred tiny sprites is a matter of memory writes, as
+calls of a 2D canvas it was most of the frame. Rules for changes:
+
+- **What never changes is painted once:** the land, piers, signs and most of the sea lie in `ground`,
+  the roads are a list of pixels (`drawRoads`, only when one is built).
+- **The sea** moves 12 times a second (`WATER_FPS`), and only the pixels that can change are looked
+  at (`prepareWater`: surf, swell crests, far dashes; Mars: haze, twinkling stars).
+- **Movement goes by time, not by frames:** what drips steadily (rain, smoke) goes by `STREAM_FPS`.
+- Scrolled off the screen nothing is drawn.
+- The canvas is a CPU canvas (`willReadFrequently`) and never holds a half-drawn picture: on a Pixel
+  7 (Chrome) a GPU canvas flickered.
 
 ## The kraken
 

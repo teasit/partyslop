@@ -56,16 +56,17 @@ function bay(
   seed: number,
 ): BayInfo {
   const lane = w / who.crew.length;
-  const air: PieceRow[] = who.crew
-    .slice(0, o.air)
-    .map((pid, i) => [
-      pid,
-      seed * 10 + i,
-      [4, 7, 5, 9][(i + seed) % 4],
-      i % 2,
-      Math.floor(lane * i + 1),
-      [4, 1, 6, 2][i % 4],
-    ]);
+  const air: PieceRow[] = who.crew.slice(0, o.air).map((pid, i) => [
+    pid,
+    seed * 10 + i,
+    [4, 7, 5, 9][(i + seed) % 4],
+    i % 2,
+    Math.floor(lane * i + 1),
+    [4, 1, 6, 2][i % 4],
+    // it hangs still for the picture
+    0,
+    Infinity,
+  ]);
   return {
     ...who,
     state: {
@@ -139,15 +140,23 @@ function coop(ctx: PreviewCtx): PlayView {
   return play(ctx, w, 0, [b], 'together');
 }
 
-/** Two rows of the first bay roll into the plane. */
-function rollOff(d: PlayView): KofferEvent[] {
+/** Two crews, and the first one has two full rows at the bottom … */
+function full(ctx: PreviewCtx): PlayView {
+  const d = teams(ctx);
   const s = d.bays[0].state;
   const cells = [0, 1].map((r) =>
     Array.from({ length: d.w }, (_, x) => 32 * (1 + (((x >> 1) + r * 3) % 10)) + (x % 2 ? 8 : 2)),
   );
+  s.grid = [...s.grid.slice(2 * d.w), ...cells.flat()];
+  return d;
+}
+
+/** … that roll into the plane. */
+function rollOff(d: PlayView): KofferEvent[] {
+  const { crew, state } = d.bays[0];
   return [
-    { e: 'load', bay: 0, pid: d.bays[0].crew[0], rows: [ROWS - 2, ROWS - 1], cells },
-    { e: 'tick', bays: d.bays.map((b, i) => (i ? b.state : { ...s, loaded: s.loaded + 2 })) },
+    { e: 'load', bay: 0, pid: crew[0], rows: [ROWS - 2, ROWS - 1] },
+    { e: 'tick', bays: [{ bay: 0, loaded: state.loaded + 2 }] },
   ];
 }
 
@@ -220,8 +229,8 @@ export const fixtures: Fixtures<KofferTypes> = {
     title: 'Two rows roll into the plane',
     players: 4,
     min: 2,
-    view: teams,
-    events: (ctx) => rollOff(teams(ctx)),
+    view: full,
+    events: (ctx) => rollOff(full(ctx)),
   },
   alone: { title: 'Everybody for themselves', players: 4, view: alone },
   coop: { title: 'All on one plane', players: 4, view: coop },

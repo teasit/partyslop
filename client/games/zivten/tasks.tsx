@@ -21,11 +21,11 @@ const pick = <T,>(a: readonly T[]): T => a[rand(a.length)];
 const mix = <T,>(list: readonly T[]) => shuffled(list, Math.random);
 const range = (n: number) => Array.from({ length: n }, (_, i) => i);
 
-/** `step(dt)` on every animation frame while the mini game is open. */
+/** `step(dt)` on every animation frame while the mini game is open – it moves elements by itself. */
 function useFrames(step: (dt: number) => void) {
   const latest = useRef(step);
   latest.current = step;
-  useEffect(() => {
+  useLayoutEffect(() => {
     let raf = 0,
       last = performance.now();
     const f = (now: number) => {
@@ -115,23 +115,33 @@ function HoldButton({
 
 function Weigh({ api, win }: MiniProps) {
   const [goal] = useState(() => 35 + rand(30));
-  const [g, setG] = useState(0);
+  const g = useRef(0);
+  const heap = useRef<HTMLDivElement>(null);
+  const digits = useRef<HTMLDivElement>(null);
   const held = useRef(false);
   const { oops, say } = useOops(api);
-  useFrames((dt) => held.current && setG((v) => Math.min(99, v + dt * (10 + v * 0.35))));
+  const pour = (to: number) => {
+    // (a last frame may come after the window was closed)
+    if (!heap.current || !digits.current) return;
+    g.current = Math.min(99, to);
+    heap.current.style.transform = `scale(${0.1 + g.current / 70})`;
+    digits.current.textContent = `${g.current.toFixed(1)} g`;
+  };
+  useLayoutEffect(() => pour(0), []);
+  useFrames((dt) => held.current && pour(g.current + dt * (10 + g.current * 0.35)));
   const check = () => {
-    if (Math.abs(g - goal) <= 2) win();
-    else if (g > goal) {
+    if (Math.abs(g.current - goal) <= 2) win();
+    else if (g.current > goal) {
       say(api.t('zivten.game.weigh.over'));
-      setG(0);
+      pour(0);
     }
   };
   return (
     <>
       <Do>{api.t('zivten.game.weigh.do', { n: goal })}</Do>
       <div class="zv-scale">
-        <div class="zv-heap" style={{ transform: `scale(${0.1 + g / 70})` }} />
-        <div class="zv-digits">{g.toFixed(1)} g</div>
+        <div class="zv-heap" ref={heap} />
+        <div class="zv-digits" ref={digits} />
       </div>
       <HoldButton held={held} onUp={check}>
         {api.t('zivten.game.weigh.pour')}
@@ -637,7 +647,7 @@ function Deal({ api, win }: MiniProps) {
   const pos = () => 50 - 50 * Math.cos(t.current * (2 + n * 0.5));
   useFrames((dt) => {
     t.current += dt;
-    if (needle.current) needle.current.style.left = `${pos()}%`;
+    if (needle.current) needle.current.style.transform = `translateX(${pos()}%)`;
   });
   const hit = () => {
     const p = pos();
@@ -653,7 +663,9 @@ function Deal({ api, win }: MiniProps) {
       <Do>{api.t('zivten.game.deal.do', { n })}</Do>
       <div class="zv-bar">
         <div class="zv-zone" style={{ left: `${zone}%` }} />
-        <div class="zv-needle" ref={needle} />
+        <div class="zv-way" ref={needle}>
+          <div class="zv-needle" />
+        </div>
       </div>
       <Tap cls="go" on={hit}>
         {api.t('zivten.game.deal.hit')}
@@ -670,7 +682,7 @@ function Hold({ api, win }: MiniProps) {
   useFrames((dt) => {
     if (v.current >= 1) return;
     v.current = Math.max(0, v.current + (held.current ? dt / 2.5 : -dt));
-    if (fill.current) fill.current.style.width = `${Math.min(1, v.current) * 100}%`;
+    if (fill.current) fill.current.style.transform = `scaleX(${Math.min(1, v.current)})`;
     if (v.current >= 1) win();
   });
   return (

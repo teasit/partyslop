@@ -4,6 +4,8 @@
   --str-word: 56px;
   /* the word is as big as fits: --str-word, less for a long one (--n letters) */
   container-type: inline-size;
+  /* … for browsers before Chromium 105 (TVs of 2023), which don't know cqw: from the page */
+  --str-w: 80vw;
   flex: 1;
   min-height: 0;
   display: flex;
@@ -28,10 +30,15 @@
   line-height: 1;
   white-space: nowrap;
 }
+@supports (width: 1cqw) {
+  .str-word {
+    --str-w: 88cqw;
+  }
+}
 /* an outline all around: yellow on white, blue on black – always readable */
 .str-word {
   --o: 0.07em;
-  font-size: min(var(--str-word), 88cqw / var(--n));
+  font-size: min(var(--str-word), var(--str-w) / var(--n));
   text-shadow:
     var(--o) 0 var(--str-line),
     calc(var(--o) * -1) 0 var(--str-line),
@@ -291,6 +298,7 @@
   font-size: 1.5rem;
 }
 .str-tv .str-sign {
+  --str-w: 69vw;
   --str-word: min(13vw, 24vh);
   margin: 0 8vw;
 }
@@ -376,6 +384,7 @@
   font-size: 1.4rem;
 }
 .str-tv .str-sign.small {
+  --str-w: 29vw;
   --str-word: min(5vw, 9vh);
   flex: none;
   width: 34vw;

@@ -125,13 +125,41 @@
   overflow: hidden;
   background: #000;
 }
-.tk-canvas {
+/* the battlefield: a stack of layers (Battlefield, scene.ts), TV and phone */
+.tk-field {
   position: absolute;
   inset: 0;
+  overflow: hidden;
+}
+.tk-field > div,
+.tk-dots,
+.tk-field canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
   width: 100%;
   height: 100%;
+  will-change: transform;
+}
+.tk-field canvas {
   image-rendering: pixelated;
   image-rendering: crisp-edges;
+}
+/* bubbles and smoke, one field pixel each */
+.tk-dots i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--dot-w);
+  height: var(--dot-h);
+  transform-origin: 0 0;
+  will-change: transform, opacity;
+}
+/* a flash over everything */
+.tk-field > .tk-white {
+  background: #fff4e0;
+  pointer-events: none;
+  will-change: auto;
 }
 .tk-labels,
 .tk-names {
@@ -548,12 +576,11 @@
   box-shadow: 0 0 0 2px var(--panel3);
   background: #000;
 }
-.tk-map {
-  display: block;
+.tk-field.tk-map {
+  position: relative;
+  inset: auto;
   width: 100%;
   aspect-ratio: 16 / 9;
-  image-rendering: pixelated;
-  image-rendering: crisp-edges;
 }
 /* over the map: whose shot it is, "watch the TV", destroyed … */
 .tk-status {

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { useCss, screenRouter } from '/js/common/ui.js';
 import { serverNow } from '/js/common/ws.js';
 import { mic, type MicFrame } from '/js/common/mic.js';
@@ -82,7 +82,8 @@ function Faces({ api, d, size }: { api: Api; d: { singers: { pid: string }[] }; 
 function MicCheck({ api }: { api: Api }) {
   const note = useRef<HTMLDivElement>(null);
   const level = useRef<HTMLDivElement>(null);
-  useEffect(
+  // (a layout effect: a plain effect's cleanup runs after the next frame, when the refs are gone)
+  useLayoutEffect(
     () =>
       mic.listen((f) => {
         level.current!.style.width = `${Math.min(100, f.rms * 600)}%`;
@@ -236,18 +237,17 @@ function Singing({ d: me, api }: { d: Extract<V<'sing'>, { role: 'singer' }>; ap
         lanes: [0],
         colors: [PART_COLORS[me.part] || PART_COLORS[0]],
         tol: TOL[me.difficulty],
-        past: 1200,
         ahead: 3000,
-        cls: 'kp-canvas',
       }),
   );
   const lyrics = useWidget(() => new Lyrics(me.lines, 'kl.kp-lyrics'));
-  const stage = useMount<HTMLDivElement>(highway.canvas);
+  const stage = useMount<HTMLDivElement>(highway.el);
   const box = useMount<HTMLDivElement>(lyrics.el, true);
   const hint = useRef<HTMLDivElement>(null);
   const [score, setScore] = useState<number | null>(null);
   const [pop, setPop] = useState<{ n: number; text: string; rating: LineRating } | null>(null);
-  useEffect(() => {
+  // a layout effect: its cleanup runs while the screen still stands (see MicCheck)
+  useLayoutEffect(() => {
     const release = wakeLock();
     const trail: Trail = { part: 0, color: '#ffffff', frames: [] };
     const notes: KNote[] = me.lines.flatMap((l) => l.n);
@@ -271,6 +271,7 @@ function Singing({ d: me, api }: { d: Extract<V<'sing'>, { role: 'singer' }>; ap
       queue = [];
     }, SEND_MS);
     let raf = 0;
+    let shown = '';
     const loop = () => {
       const now = songMs(serverNow());
       highway.render(now, [trail]);
@@ -281,18 +282,23 @@ function Singing({ d: me, api }: { d: Extract<V<'sing'>, { role: 'singer' }>; ap
       );
       const f = trail.frames;
       const last = f.length ? f[f.length - 1] / 10 : 0;
-      const h = hint.current!;
+      let text = '';
+      let cls = '';
       if (n && last && now - f[f.length - 2] < 300) {
         const folded = foldToOctave(last, n.p);
         const dist = pitchDistance(last, n.p);
-        h.textContent =
+        text =
           dist <= TOL[me.difficulty]
             ? '✔'
             : folded < n.p
               ? `▲ ${t('karaoke.player.higher')}`
               : `▼ ${t('karaoke.player.lower')}`;
-        h.className = `kp-hint ${dist <= TOL[me.difficulty] ? 'ok' : 'off'}`;
-      } else h.textContent = '';
+        cls = dist <= TOL[me.difficulty] ? 'ok' : 'off';
+      }
+      if (text !== shown) {
+        hint.current!.textContent = shown = text;
+        hint.current!.className = `kp-hint ${cls}`;
+      }
       raf = requestAnimationFrame(loop);
     };
     loop();

@@ -301,9 +301,27 @@ function Play({ data: x, api }: Props<'play'>) {
   const volleyFn = useRef(onVolley);
   volleyFn.current = onVolley;
 
-  // the battlefield (canvas) and the names that follow the tanks
+  // the battlefield (canvas) and the names that follow the tanks (written only when they move)
   const [first] = useState(x);
   const nameEls = useRef(new Map<string, HTMLElement>()).current;
+  const nameAt = useRef(new Map<string, string>()).current;
+  const moveNames = (f: Battlefield) => {
+    for (const s of f.tanks) {
+      const { pid } = s.look;
+      const el = nameEls.get(pid);
+      if (!el) continue;
+      // under the tracks (on a planet: on the tank's own "down")
+      const [ux, uy] = rotUp(s.rot);
+      const [rx, ry] = f.rel(s.dx - ux * 4, s.dy - uy * 4);
+      const at = `${rx} ${ry} ${s.alive} ${f.active === pid}`;
+      if (nameAt.get(pid) === at) continue;
+      nameAt.set(pid, at);
+      el.style.left = `${rx * 100}%`;
+      el.style.top = `${ry * 100}%`;
+      el.classList.toggle('dead', !s.alive);
+      el.classList.toggle('active', f.active === pid);
+    }
+  };
   useLayoutEffect(() => {
     const looks: Look[] = first.tanks.map((tk) => {
       const p = api.player(tk.pid);
@@ -323,30 +341,12 @@ function Play({ data: x, api }: Props<'play'>) {
       events: {
         onVolley: (e, late) => volleyFn.current(e, late),
         onLaunch: () => audio.fx('cannon'),
+        onFrame: () => moveNames(f),
       },
     });
-    stage.current!.prepend(f.canvas);
+    stage.current!.prepend(f.el);
     field.current = f;
-    let raf = 0;
-    const moveNames = () => {
-      for (const s of f.tanks) {
-        const el = nameEls.get(s.look.pid);
-        if (!el) continue;
-        // under the tracks (on a planet: on the tank's own "down")
-        const [ux, uy] = rotUp(s.rot);
-        const [rx, ry] = f.rel(s.dx - ux * 4, s.dy - uy * 4);
-        el.style.left = `${rx * 100}%`;
-        el.style.top = `${ry * 100}%`;
-        el.classList.toggle('dead', !s.alive);
-        el.classList.toggle('active', f.active === s.look.pid);
-      }
-      raf = requestAnimationFrame(moveNames);
-    };
-    moveNames();
-    return () => {
-      cancelAnimationFrame(raf);
-      f.destroy();
-    };
+    return () => f.destroy();
   }, []);
 
   const teamOf = (pid: string): TeamInfo | undefined =>
@@ -378,8 +378,8 @@ function Play({ data: x, api }: Props<'play'>) {
 
   useGameEvent<TanksHostEvent>((e) => {
     if (e.e === 'aim') {
-      field.current?.aim(e.t);
-      redraw();
+      // (the roster shows who is ready, not where they are)
+      if (field.current?.aim(e.t)) redraw();
     } else if (e.e === 'ready') {
       audio.click();
       const s = tankAt(e.pid);

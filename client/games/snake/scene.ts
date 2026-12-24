@@ -1,6 +1,6 @@
 /**
- * The arena of Schlangengrube (plain Canvas 2D): the whole pit on the TV, or – with `follow` – the
- * part around one snake on a phone (/js/ui/phoneview.js). The TV gets every tick (20 per second):
+ * The arena of Schlangengrube (PixiJS): the whole pit on the TV, or – with `follow` – the part
+ * around one snake on a phone (/js/ui/phoneview.js). The TV gets every tick (20 per second):
  * the heads of all snakes, where their sticks point, and the food that came and went. The bodies
  * are the paths the heads took – the TV keeps them itself and swaps in the server's copy with every
  * full tick. Heads are drawn where they are NOW: every tick is moved on by its age with the rule
@@ -8,13 +8,16 @@
  * picture that is true, not by one from 100 ms ago.
  * The pit is round or a rectangle; with an open edge (wrap) a path jumps to the other side – a
  * segment longer than JUMP is never drawn.
+ *
+ * Made for a slow device: the floor is painted once and lies under the see-through stage (on a
+ * phone, where it moves, it is a picture on the stage); pellets, snakes and sparks are shapes the graphics card works out
+ * (./shapes.ts); the names and faces are pictures on one texture.
  */
+import { Container, Sprite, Texture } from '/vendor/pixi.mjs';
 import {
   lengthOf,
   moveHead,
   pelletRadius,
-  segLen,
-  JUMP,
   widthOf,
   F_ALIVE,
   F_BOOST,
@@ -30,14 +33,21 @@ import {
 import { Predictor } from '/js/common/predict.js';
 import { HeadEmotes } from '/js/common/head-emotes.js';
 import { FollowCam } from '/js/common/follow-cam.js';
+import { Atlas } from '/js/common/atlas.js';
+import { Stage2D } from '/js/common/stage2d.js';
+import { faceFor, loadImg } from '/js/common/pixel.js';
 import type { BaseApi } from '/js/common/api.js';
+import { trace, Line, Trail } from './path.js';
+import { lens, setPit, Pellets, Shapes } from './shapes.js';
 
 export interface Look {
   pid: string;
   name: string;
   color: string;
-  /** the face (pixel.ts faceEl) – it may still be loading */
+  /** the face (pixel.ts faceEl) … */
   face: HTMLCanvasElement;
+  /** … which has the selfie from here on */
+  loaded: Promise<unknown>;
 }
 
 /** How the snake of `pid` looks. */
@@ -48,17 +58,18 @@ export function lookOf(api: Pick<BaseApi, 'player' | 'faceEl'>, pid: string): Lo
     name: p.name,
     color: p.color || '#3ee0d0',
     face: api.faceEl(p, 22, '', 'idle', { react: false }),
+    loaded: loadImg(faceFor(p)),
   };
 }
-
-/** How many particles a crashed snake bursts into. */
-export const sparks = (mass: number) => Math.min(90, 20 + mass / 4);
 
 interface Body {
   look: Look;
   cur: SnakeRow | null;
-  /** the path of the head as the ticks told it: [x, y, …], newest first (world units) */
-  trail: number[];
+  /** the way the head took */
+  trail: Trail;
+  /** the name and the face next to the head: the picture and its sprite */
+  label: HTMLCanvasElement;
+  sprite: Sprite;
   /** just above the head when it was last drawn (world units) */
   seen?: [number, number];
 }
@@ -81,6 +92,19 @@ const CAM_EASE = 30;
 /** … and a head further away than this has jumped: no camera flight across the pit */
 const CAM_SNAP = 150;
 
+/** a snake's name and face (pixels of the page) */
+const FACE = 22;
+const NAME_FONT = 'VT323';
+const NAME_SIZE = 18;
+/** room around the name for its dark edge */
+const NAME_PAD = 3;
+
+const DARK = '#140c1c';
+const LIGHT = '#f4f0ff';
+
+/** the longest side of the floor's texture: every graphics card has that much */
+const FLOOR_MAX = 4096;
+
 /** Where the world is on a canvas: (0, 0) at cx/cy, `scale` canvas pixels per world unit. */
 interface Frame {
   scale: number;
@@ -100,20 +124,19 @@ interface Particle {
   size: number;
 }
 
-/** a colour a bit darker / lighter */
-function shade(hex: string, k: number): string {
-  const n = parseInt((hex || '#ffffff').replace('#', '').slice(0, 6), 16) || 0xffffff;
-  const f = (v: number) =>
-    Math.max(0, Math.min(255, Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k)));
-  const r = f(n >> 16),
-    g = f((n >> 8) & 255),
-    b = f(n & 255);
-  return `rgb(${r},${g},${b})`;
+/** canvas pixels per pixel of the page */
+const dprNow = () => Math.min(2, window.devicePixelRatio || 1);
+
+/** The size of a stage that fills `box`. */
+function sizeOf(box: HTMLElement): { width: number; height: number } {
+  const { width, height } = box.getBoundingClientRect();
+  return { width: Math.max(1, Math.round(width)), height: Math.max(1, Math.round(height)) };
 }
 
-export class SnakeStage {
-  canvas: HTMLCanvasElement;
-  g: CanvasRenderingContext2D;
+export class SnakeStage extends Stage2D {
+  parent: HTMLElement;
+  /** the size of the picture (pixels of the page) */
+  size: { width: number; height: number };
   /** the floor and the wall, and where the world is on it */
   bg: (Frame & { canvas: HTMLCanvasElement }) | null = null;
   /** the snake in the middle of the picture (null: the whole pit) */
@@ -121,20 +144,32 @@ export class SnakeStage {
   cam = new FollowCam({ ease: CAM_EASE, snap: CAM_SNAP });
   arena: Arena;
   bodies: Body[] = [];
+  /** who is in the pit, the longest first: a big snake doesn't hide the little ones */
+  alive: Body[] = [];
   food = new Map<number, FoodRow>();
+  foodChanged = true;
   particles: Particle[] = [];
   /** emotes over the heads */
   emotes = new HeadEmotes();
-  raf = 0;
+  /** how high they are (0…1 of the picture) */
+  emoteH = new WeakMap<HTMLElement, number>();
   /** the heads, moved on to now */
   heads: Predictor<Moving>;
-  destroyed = false;
-  /** world → canvas pixels */
+  /** world → pixels of the page */
   scale = 1;
   cx = 0;
   cy = 0;
-  dpr = 1;
   ro: ResizeObserver;
+  lens = lens();
+  pellets = new Pellets(this.lens);
+  shapes = new Shapes(this.lens);
+  line = new Line();
+  /** the floor where it moves (`follow`) */
+  floor = new Sprite();
+  floorTex: Texture | null = null;
+  labels = new Container();
+  atlas: Atlas | null = null;
+  labelsChanged = true;
 
   constructor(
     parent: HTMLElement,
@@ -144,6 +179,12 @@ export class SnakeStage {
     serverNow: () => number,
     follow: string | null = null,
   ) {
+    const size = sizeOf(parent);
+    const resolution = dprNow();
+    // (black: a see-through pixel of any other colour would brighten the page under it)
+    super(parent, { ...size, cls: 'sg-canvas', transparent: true, background: 0, resolution });
+    this.parent = parent;
+    this.size = size;
     this.arena = arena;
     this.follow = follow;
     this.heads = new Predictor<Moving>(serverNow, {
@@ -151,57 +192,130 @@ export class SnakeStage {
       pos: (h) => [h.x, h.y],
       snap: SNAP,
     });
-    this.canvas = document.createElement('canvas');
-    this.canvas.className = 'sg-canvas';
-    parent.append(this.canvas);
-    this.g = this.canvas.getContext('2d')!;
     for (const l of looks) this.addSnake(l);
     for (const f of food) this.food.set(f[0], f);
-    this.ro = new ResizeObserver(() => this.resize());
+    this.fit();
+    this.ro = new ResizeObserver(() => this.fit());
     this.ro.observe(parent);
-    this.resize();
-    const frame = () => {
-      if (this.destroyed) return;
-      this.draw();
-      this.raf = requestAnimationFrame(frame);
-    };
-    this.raf = requestAnimationFrame(frame);
+    // the names are painted once: again when their letters are there
+    void document.fonts.load(`${NAME_SIZE}px ${NAME_FONT}`).then(() => {
+      for (const b of this.bodies) this.paintLabel(b);
+    });
+  }
+
+  start() {
+    this.floor.visible = !!this.follow;
+    this.app.stage.addChild(this.floor, this.pellets.mesh, this.shapes.mesh, this.labels);
   }
 
   addSnake(look: Look) {
     if (this.bodies.some((b) => b.look.pid === look.pid)) return;
-    this.bodies.push({ look, cur: null, trail: [] });
+    const b: Body = {
+      look,
+      cur: null,
+      trail: new Trail(),
+      label: document.createElement('canvas'),
+      sprite: new Sprite({ visible: false }),
+    };
+    this.bodies.push(b);
+    this.labels.addChild(b.sprite);
+    this.paintLabel(b);
+    void look.loaded.then(() => this.paintLabel(b));
   }
 
-  resize() {
-    const box = this.canvas.parentElement!.getBoundingClientRect();
-    this.dpr = Math.min(2, window.devicePixelRatio || 1);
-    const w = Math.max(1, Math.round(box.width * this.dpr));
-    const h = Math.max(1, Math.round(box.height * this.dpr));
-    this.canvas.width = w;
-    this.canvas.height = h;
+  /** The face and the name of a snake: painted once, not in every frame. */
+  paintLabel({ look, label }: Body) {
+    if (this.destroyed) return;
+    const g = label.getContext('2d')!;
+    const k = dprNow();
+    const font = `${Math.round(NAME_SIZE * k)}px "${NAME_FONT}", monospace`;
+    const x = (FACE + NAME_PAD) * k,
+      y = (NAME_PAD + FACE / 2) * k;
+    g.font = font;
+    label.width = Math.ceil(x + g.measureText(look.name).width + NAME_PAD * k);
+    label.height = Math.ceil((FACE + NAME_PAD * 2) * k);
+    g.imageSmoothingEnabled = false;
+    if (look.face.width) g.drawImage(look.face, 0, NAME_PAD * k, FACE * k, FACE * k);
+    g.font = font;
+    g.textBaseline = 'middle';
+    g.lineWidth = 4 * k;
+    g.strokeStyle = DARK;
+    g.strokeText(look.name, x, y);
+    g.fillStyle = LIGHT;
+    g.fillText(look.name, x, y);
+    this.labelsChanged = true;
+  }
+
+  /** The labels on one texture, after one was painted. */
+  sendLabels() {
+    if (!this.labelsChanged) return;
+    this.labelsChanged = false;
+    const old = this.atlas;
+    this.atlas = new Atlas(this.bodies.map((b) => b.label));
+    const k = dprNow();
+    for (const b of this.bodies) {
+      b.sprite.texture = this.atlas.of(b.label);
+      b.sprite.scale.set(1 / k);
+    }
+    old?.destroy();
+  }
+
+  /** The stage fills its box. */
+  fit() {
+    const { width: w, height: h } = sizeOf(this.parent);
+    const same = w === this.size.width && h === this.size.height;
+    if (this.bg && same) return;
+    this.size = { width: w, height: h };
+    this.resize(w, h);
     this.cx = w / 2;
     this.cy = h / 2;
+    const dpr = dprNow();
     if (!this.follow) {
       this.scale = Math.min(w / (this.arena.w * 2 + 24), h / (this.arena.h * 2 + 24));
-      this.bg = this.paintBackground(w, h, this);
+      const at = { scale: this.scale * dpr, cx: this.cx * dpr, cy: this.cy * dpr, dpr };
+      this.layFloor(this.paintBackground(Math.round(w * dpr), Math.round(h * dpr), at));
       return;
     }
     this.scale = h / VIEW_H;
     // the whole pit is painted in CSS pixels: sharp enough for the floor, small enough for a phone
-    const scale = this.scale / this.dpr;
-    const bw = Math.ceil((this.arena.w * 2 + 60) * scale),
-      bh = Math.ceil((this.arena.h * 2 + 60) * scale);
-    if (this.bg?.scale !== scale)
-      this.bg = this.paintBackground(bw, bh, { scale, cx: bw / 2, cy: bh / 2, dpr: 1 });
+    const [pw, ph] = [this.arena.w + 30, this.arena.h + 30];
+    const scale = Math.min(this.scale, (FLOOR_MAX - 2) / (2 * Math.max(pw, ph)));
+    if (this.bg?.scale === scale) return;
+    // (even sizes: the middle is a whole pixel)
+    const [cx, cy] = [Math.ceil(pw * scale), Math.ceil(ph * scale)];
+    this.layFloor(this.paintBackground(cx * 2, cy * 2, { scale, cx, cy, dpr: 1 }));
+  }
+
+  /**
+   * The painted floor. On the TV it stands still: a canvas under the stage, the browser keeps it and
+   * nobody draws it again. On a phone it moves with every frame: a picture on the stage.
+   */
+  layFloor(bg: Frame & { canvas: HTMLCanvasElement }) {
+    this.bg?.canvas.remove();
+    this.bg = bg;
+    if (!this.follow) {
+      bg.canvas.className = 'sg-floor';
+      this.parent.prepend(bg.canvas);
+      return;
+    }
+    const old = this.floorTex;
+    this.floor.texture = this.floorTex = Texture.from(bg.canvas, true);
+    this.floorTex.source.scaleMode = 'linear';
+    old?.destroy(true);
   }
 
   /** Following: the snake's head goes to the middle; crashed, the picture stays where it was. */
   moveCam(dt: number) {
     if (!this.follow) return;
     const [x, y] = this.cam.update(dt, this.headOf(this.follow)) ?? [0, 0];
-    this.cx = Math.round(this.canvas.width / 2 - x * this.scale);
-    this.cy = Math.round(this.canvas.height / 2 - y * this.scale);
+    // whole canvas pixels: the floor stays sharp
+    const k = this.app.renderer.resolution;
+    this.cx = Math.round((this.size.width / 2 - x * this.scale) * k) / k;
+    this.cy = Math.round((this.size.height / 2 - y * this.scale) * k) / k;
+    const { scale, cx, cy } = this.bg!;
+    const up = this.scale / scale;
+    this.floor.scale.set(up);
+    this.floor.position.set(this.cx - cx * up, this.cy - cy * up);
   }
 
   /** The floor of the pit (a hex pattern) and the wall, painted once per size. */
@@ -223,12 +337,15 @@ export class SnakeStage {
     // hexagons
     const s = 26 * scale;
     const hw = s * Math.sqrt(3);
+    const W = this.arena.w * scale + s,
+      H = this.arena.h * scale + s;
     g.strokeStyle = 'rgba(201,191,232,0.07)';
     g.lineWidth = Math.max(1, 1.5 * scale);
     for (let row = -Math.ceil(R / (s * 1.5)) - 1; row <= Math.ceil(R / (s * 1.5)) + 1; row++) {
       for (let col = -Math.ceil(R / hw) - 1; col <= Math.ceil(R / hw) + 1; col++) {
         const x = cx + col * hw + (row % 2 ? hw / 2 : 0);
         const y = cy + row * s * 1.5;
+        if (Math.abs(x - cx) > W || Math.abs(y - cy) > H) continue;
         g.beginPath();
         for (let k = 0; k < 6; k++) {
           const a = Math.PI / 6 + (k * Math.PI) / 3;
@@ -255,7 +372,7 @@ export class SnakeStage {
   }
 
   /** The edge of the pit as the current path, `pad` canvas pixels further out. */
-  outline(g: CanvasRenderingContext2D, pad: number, { scale: S, cx, cy }: Frame = this) {
+  outline(g: CanvasRenderingContext2D, pad: number, { scale: S, cx, cy }: Frame) {
     g.beginPath();
     if (this.arena.shape === 'round') g.arc(cx, cy, this.arena.w * S + pad, 0, Math.PI * 2);
     else {
@@ -265,16 +382,16 @@ export class SnakeStage {
     }
   }
 
-  /** world → canvas */
+  /** world → pixels of the page */
   px(x: number): number {
     return this.cx + x * this.scale;
   }
   py(y: number): number {
     return this.cy + y * this.scale;
   }
-  /** world → 0…1 of the canvas box (labels in the DOM) */
+  /** world → 0…1 of the picture (the emotes in the DOM) */
   rel(x: number, y: number): [number, number] {
-    return [this.px(x) / this.canvas.width, this.py(y) / this.canvas.height];
+    return [this.px(x) / this.size.width, this.py(y) / this.size.height];
   }
 
   // ------------------------------------------------------------------ ticks
@@ -297,28 +414,14 @@ export class SnakeStage {
       for (const id of t.fr) this.food.delete(id);
       for (const f of t.fa) this.food.set(f[0], f);
     }
+    if (t.full || t.fr.length || t.fa.length) this.foodChanged = true;
     t.p.forEach((row, i) => {
       const b = this.bodies[i];
       if (!b) return;
       const alive = (row[4] & F_ALIVE) !== 0;
-      const was = b.cur ? (b.cur[4] & F_ALIVE) !== 0 : false;
       const x = row[0] / 10,
         y = row[1] / 10;
-      const fresh = alive && (!was || !b.trail.length);
-      if (!alive) {
-        b.trail = [];
-      } else if (fresh) {
-        // (re)spawned: a short straight body behind the head, as on the server
-        const a = row[2] / 100;
-        b.trail = [];
-        for (let d = 0; d <= lengthOf(row[3]); d += 8)
-          b.trail.push(x - Math.cos(a) * d, y - Math.sin(a) * d);
-      } else {
-        b.trail.unshift(x, y);
-      }
-      const full = t.full?.bodies[i];
-      if (alive && full && full.length >= 4) b.trail = full.slice();
-      if (alive) cut(b.trail, lengthOf(row[3]) + 30);
+      const fresh = b.trail.tick(row, t.full?.bodies[i]);
       b.cur = row;
       this.heads.set(
         i,
@@ -335,11 +438,17 @@ export class SnakeStage {
         { jump: fresh || !alive },
       );
     });
+    this.alive = this.bodies
+      .filter((b) => b.cur && b.cur[4] & F_ALIVE && b.trail.p.length >= 2)
+      .sort((p, q) => q.cur![3] - p.cur![3]);
+    for (const b of this.bodies) b.sprite.visible = this.alive.includes(b);
   }
 
-  /** a burst of particles where a snake died, in its colour */
-  burst(x: number, y: number, color: string, n = 40) {
-    for (let k = 0; k < n; k++) {
+  /** A crash: a snake of this mass bursts into particles of its colour. */
+  burst(x: number, y: number, color: string, mass: number) {
+    const n = Math.min(90, 20 + mass / 4);
+    // (a slow device: half of them)
+    for (let k = this.quality.lean ? n / 2 : 0; k < n; k++) {
       const a = Math.random() * Math.PI * 2;
       const v = 40 + Math.random() * 160;
       const life = 0.5 + Math.random() * 0.7;
@@ -378,214 +487,122 @@ export class SnakeStage {
 
   // ------------------------------------------------------------------ drawing
 
-  last = performance.now();
-
-  draw() {
-    const now = performance.now();
-    const dt = Math.min(0.1, (now - this.last) / 1000);
-    this.last = now;
-    const g = this.g;
-    g.setTransform(1, 0, 0, 1, 0, 0);
-    g.clearRect(0, 0, this.canvas.width, this.canvas.height);
+  frame(dt: number) {
+    dt = Math.min(0.1, dt);
     this.moveCam(dt);
+    const t = performance.now() / 1000;
     const S = this.scale;
-    if (this.bg) {
-      const { canvas: c, scale, cx, cy } = this.bg;
-      const k = S / scale;
-      g.imageSmoothingEnabled = true;
-      g.drawImage(c, this.cx - cx * k, this.cy - cy * k, c.width * k, c.height * k);
-    }
-    const t = now / 1000;
-
-    // food: a soft glow and a bright core, gently pulsing
-    for (const f of this.food.values()) {
-      const color =
-        f[4] >= FOOD_SNAKE0
-          ? this.bodies[f[4] - FOOD_SNAKE0]?.look.color || '#f4f0ff'
-          : FOOD_COLORS[f[4]] || '#f4f0ff';
-      const r = pelletRadius(f[3]) * S * (1 + 0.15 * Math.sin(t * 3 + f[0]));
-      const x = this.px(f[1]),
-        y = this.py(f[2]);
-      const out = r * 2.2;
-      if (x < -out || y < -out || x > this.canvas.width + out || y > this.canvas.height + out)
-        continue;
-      g.globalAlpha = 0.25;
-      g.fillStyle = color;
-      g.beginPath();
-      g.arc(x, y, out, 0, Math.PI * 2);
-      g.fill();
-      g.globalAlpha = 1;
-      g.beginPath();
-      g.arc(x, y, r, 0, Math.PI * 2);
-      g.fill();
-    }
-
+    const px = S * this.app.renderer.resolution;
+    const u = this.lens.uniforms;
+    u.uPx = px;
+    // (3 a second; the graphics card doesn't like big angles)
+    u.uPulse = (t * 3) % (Math.PI * 2);
     // nothing leaves the pit (a snake's last tick at the wall)
-    g.save();
-    this.outline(g, 2 * this.dpr);
-    g.clip();
-    // smaller snakes on top: a big one doesn't hide the little ones
-    const alive = this.bodies
-      .filter((b) => b.cur && b.cur[4] & F_ALIVE && b.trail.length >= 2)
-      .sort((p, q) => q.cur![3] - p.cur![3]);
-    for (const b of alive) this.drawSnake(b, t);
-    g.restore();
-
-    // particles
-    for (const p of this.particles) {
-      p.life -= dt;
-      p.x += p.vx * dt;
-      p.y += p.vy * dt;
-      p.vx *= 0.94;
-      p.vy *= 0.94;
-      g.globalAlpha = Math.max(0, p.life / p.max);
-      g.fillStyle = p.color;
-      const s = p.size * S;
-      g.fillRect(this.px(p.x) - s / 2, this.py(p.y) - s / 2, s, s);
+    setPit(this.lens, this.arena, 2 / S);
+    for (const { mesh } of [this.pellets, this.shapes]) {
+      mesh.position.set(this.cx, this.cy);
+      mesh.scale.set(S);
     }
-    g.globalAlpha = 1;
-    this.particles = this.particles.filter((p) => p.life > 0);
+
+    if (this.foodChanged) this.sendFood();
+    this.shapes.begin(px);
+    for (const b of this.alive) this.drawSnake(b, t);
+    this.drawParticles(dt);
+    this.shapes.end();
+    this.sendLabels();
 
     this.emotes.update((pid, el) => {
       const [x, y] = this.emoteAt(pid);
       // (at the top edge: kept inside the picture)
-      return [x * 100, Math.max(y, el.offsetHeight / (el.parentElement?.clientHeight || 1)) * 100];
+      let h = this.emoteH.get(el);
+      if (h === undefined) this.emoteH.set(el, (h = el.offsetHeight / this.size.height));
+      return [x * 100, Math.max(y, h) * 100];
     });
   }
 
+  /** The food: a soft glow and a bright core, gently pulsing. */
+  sendFood() {
+    this.foodChanged = false;
+    this.pellets.begin();
+    for (const f of this.food.values()) {
+      const c = f[4];
+      const color = c >= FOOD_SNAKE0 ? this.bodies[c - FOOD_SNAKE0]?.look.color : FOOD_COLORS[c];
+      this.pellets.add(f[1], f[2], pelletRadius(f[3]), f[0] % (Math.PI * 2), color || LIGHT);
+    }
+    this.pellets.end();
+  }
+
+  drawParticles(dt: number) {
+    let left = 0;
+    for (const p of this.particles) {
+      p.life -= dt;
+      if (p.life <= 0) continue;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vx *= 0.94;
+      p.vy *= 0.94;
+      this.shapes.square(p.x, p.y, p.size, p.color, p.life / p.max);
+      this.particles[left++] = p;
+    }
+    this.particles.length = left;
+  }
+
   drawSnake(b: Body, t: number) {
-    const g = this.g;
-    const S = this.scale;
+    const { shapes, line } = this;
     const c = b.cur!;
     const mass = c[3];
-    const w = widthOf(mass) * S;
+    const w = widthOf(mass);
     const head = this.heads.get(this.bodies.indexOf(b));
     if (!head) return;
-    const hx = head.x,
-      hy = head.y;
-    b.seen = [hx, hy - widthOf(mass)];
-    // the path: the head as it is now, then the way the ticks told
-    const path = [hx, hy, ...b.trail];
-    cut(path, lengthOf(mass));
-    const safe = (c[4] & F_SAFE) !== 0;
-    if (safe && Math.floor(t * 8) % 2) g.globalAlpha = 0.45;
-    const trace = () => {
-      g.beginPath();
-      g.moveTo(this.px(path[0]), this.py(path[1]));
-      for (let i = 2; i < path.length; i += 2) {
-        const x = this.px(path[i]),
-          y = this.py(path[i + 1]);
-        if (segLen(path[i] - path[i - 2], path[i + 1] - path[i - 1])) g.lineTo(x, y);
-        else g.moveTo(x, y);
-      }
-    };
-    g.lineCap = 'round';
-    g.lineJoin = 'round';
-    const color = b.look.color || '#3ee0d0';
-    if (c[4] & F_BOOST) {
-      trace();
-      g.strokeStyle = color;
-      const ga = g.globalAlpha;
-      g.globalAlpha = ga * (0.3 + 0.15 * Math.sin(t * 20));
-      g.lineWidth = w * 2;
-      g.stroke();
-      g.globalAlpha = ga;
-    }
-    trace();
-    g.strokeStyle = '#140c1c';
-    g.lineWidth = w + 4 * this.dpr;
-    g.stroke();
-    g.strokeStyle = shade(color, -0.25);
-    g.lineWidth = w;
-    g.stroke();
-    // the pattern: light bands along the body, every one body width
-    g.fillStyle = shade(color, 0.05);
-    const step = Math.max(4, w * 0.9);
-    let acc = 0;
-    for (let i = 2; i < path.length; i += 2) {
-      const x0 = this.px(path[i - 2]),
-        y0 = this.py(path[i - 1]);
-      const x1 = this.px(path[i]),
-        y1 = this.py(path[i + 1]);
-      const seg = segLen(path[i] - path[i - 2], path[i + 1] - path[i - 1])
-        ? Math.hypot(x1 - x0, y1 - y0)
-        : 0;
-      if (!seg) continue;
-      while (acc <= seg) {
-        const k = seg ? acc / seg : 0;
-        g.beginPath();
-        g.arc(x0 + (x1 - x0) * k, y0 + (y1 - y0) * k, w * 0.36, 0, Math.PI * 2);
-        g.fill();
-        acc += step;
-      }
-      acc -= seg;
-    }
+    const { x, y } = head;
+    if (b.seen) [b.seen[0], b.seen[1]] = [x, y - w];
+    else b.seen = [x, y - w];
+    // the face and the name next to the head
+    const at = w * this.scale * 0.7;
+    b.sprite.position.set(this.px(x) + at + 4, this.py(y) - at - FACE - NAME_PAD);
+    trace(line, x, y, b.trail.p, lengthOf(mass), w / 2);
+    if (!this.inView(line, w)) return;
+    const alpha = c[4] & F_SAFE && Math.floor(t * 8) % 2 ? 0.45 : 1;
+    const { color } = b.look;
+    // the dark edge is two pixels wide at any size
+    const edge = 2 / this.scale;
+    if (c[4] & F_BOOST) shapes.line(line, w, color, alpha * (0.3 + 0.15 * Math.sin(t * 20)));
+    shapes.line(line, w / 2 + edge, DARK, alpha);
+    shapes.line(line, w / 2, color, alpha, true);
     // the head: a bit wider, two eyes looking where it goes
-    const ang = head.s.angle;
-    const x = this.px(hx),
-      y = this.py(hy);
-    g.fillStyle = '#140c1c';
-    g.beginPath();
-    g.arc(x, y, w * 0.62 + 2 * this.dpr, 0, Math.PI * 2);
-    g.fill();
-    g.fillStyle = color;
-    g.beginPath();
-    g.arc(x, y, w * 0.62, 0, Math.PI * 2);
-    g.fill();
-    const ex = Math.cos(ang),
-      ey = Math.sin(ang);
-    for (const side of [-1, 1]) {
+    shapes.disc(x, y, w * 0.62 + edge, DARK, alpha);
+    shapes.disc(x, y, w * 0.62, color, alpha);
+    const ex = Math.cos(head.s.angle),
+      ey = Math.sin(head.s.angle);
+    for (let side = -1; side <= 1; side += 2) {
       const sx = x + ex * w * 0.18 - ey * w * 0.3 * side;
       const sy = y + ey * w * 0.18 + ex * w * 0.3 * side;
-      g.fillStyle = '#f4f0ff';
-      g.beginPath();
-      g.arc(sx, sy, w * 0.22, 0, Math.PI * 2);
-      g.fill();
-      g.fillStyle = '#140c1c';
-      g.beginPath();
-      g.arc(sx + ex * w * 0.09, sy + ey * w * 0.09, w * 0.11, 0, Math.PI * 2);
-      g.fill();
+      shapes.disc(sx, sy, w * 0.22, LIGHT, alpha);
+      shapes.disc(sx + ex * w * 0.09, sy + ey * w * 0.09, w * 0.11, DARK, alpha);
     }
-    g.globalAlpha = 1;
-    // the face and the name next to the head
-    const fs = Math.round(22 * this.dpr);
-    const lx = x + w * 0.7 + 4 * this.dpr,
-      ly = y - w * 0.7 - fs;
-    if (b.look.face.width) {
-      g.imageSmoothingEnabled = false;
-      g.drawImage(b.look.face, lx, ly, fs, fs);
-    }
-    g.font = `${Math.round(18 * this.dpr)}px "VT323", monospace`;
-    g.textBaseline = 'middle';
-    g.lineWidth = 4 * this.dpr;
-    g.strokeStyle = '#140c1c';
-    g.strokeText(b.look.name, lx + fs + 3 * this.dpr, ly + fs / 2);
-    g.fillStyle = '#f4f0ff';
-    g.fillText(b.look.name, lx + fs + 3 * this.dpr, ly + fs / 2);
   }
 
-  destroy() {
-    this.destroyed = true;
-    cancelAnimationFrame(this.raf);
+  /** Is a part of the body (with `pad` around it) in the picture? On a phone most are not. */
+  inView(l: Line, pad: number): boolean {
+    return (
+      this.px(l.x1 + pad) > 0 &&
+      this.px(l.x0 - pad) < this.size.width &&
+      this.py(l.y1 + pad) > 0 &&
+      this.py(l.y0 - pad) < this.size.height
+    );
+  }
+
+  override destroy() {
+    if (this.destroyed) return;
+    super.destroy();
     this.ro.disconnect();
     this.emotes.clear();
-  }
-}
-
-/** Cuts the path [x, y, …] to `len` (world units). */
-function cut(pts: number[], len: number) {
-  let acc = 0;
-  for (let i = 2; i < pts.length; i += 2) {
-    const dx = pts[i] - pts[i - 2],
-      dy = pts[i + 1] - pts[i - 1];
-    const seg = segLen(dx, dy);
-    if (acc + seg >= len) {
-      const k = seg > 0 ? (len - acc) / seg : 0;
-      pts[i] = pts[i - 2] + dx * k;
-      pts[i + 1] = pts[i - 1] + dy * k;
-      pts.length = i + 2;
-      return;
-    }
-    acc += seg;
+    this.bg?.canvas.remove();
+    void this.ready.then(() => {
+      this.atlas?.destroy();
+      this.floorTex?.destroy(true);
+      this.pellets.destroy();
+      this.shapes.destroy();
+    });
   }
 }

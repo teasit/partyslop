@@ -75,6 +75,26 @@ const ART = {
 };
 export type ArtName = keyof typeof ART;
 
+/**
+ * The pictures as one path per ink: 24 hills with a rect per pixel were 1,700 elements. A pixel
+ * reaches a little (0.02) over its edge, so no seams show – not into a neighbour of another ink.
+ */
+const PATHS = Object.fromEntries(
+  Object.entries(ART).map(([name, rows]) => {
+    const d: Record<string, string> = {};
+    const reach = (ink: string, next = '.') => (next === '.' || next === ink ? 1.02 : 1);
+    rows.forEach((row, y) =>
+      [...row].forEach((ink, x) => {
+        if (ink === '.') return;
+        const w = reach(ink, row[x + 1]);
+        const hh = reach(ink, rows[y + 1]?.[x]);
+        d[ink] = `${d[ink] ?? ''}M${x} ${y}h${w}v${hh}h-${w}z`;
+      }),
+    );
+    return [name, Object.entries(d)];
+  }),
+) as Record<ArtName, [ink: string, d: string][]>;
+
 export function Art({ name, cls = '' }: { name: ArtName; cls?: string }) {
   const rows = ART[name];
   return (
@@ -84,20 +104,9 @@ export function Art({ name, cls = '' }: { name: ArtName; cls?: string }) {
       shape-rendering="crispEdges"
       aria-hidden="true"
     >
-      {rows.flatMap((row, y) =>
-        [...row].map((c, x) =>
-          c === '.' ? null : (
-            <rect
-              key={`${x},${y}`}
-              x={x}
-              y={y}
-              width="1.02"
-              height="1.02"
-              style={{ fill: INK[c] }}
-            />
-          ),
-        ),
-      )}
+      {PATHS[name].map(([ink, d]) => (
+        <path key={ink} d={d} style={{ fill: INK[ink] }} />
+      ))}
     </svg>
   );
 }

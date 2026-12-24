@@ -1,28 +1,46 @@
 /** What TV, PC and phone share: a bay with its canvas, who loads it, how full the plane is. */
-import { useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { useGameEvent } from '/js/ui/screen.js';
 import { Dom, Emoji, Face } from '/js/ui/components.js';
 import type { BaseApi } from '/js/common/api.js';
-import type { BayInfo, BayResult, BayState, KofferEvent, Play } from '/shared/games/koffer.js';
+import type {
+  BayInfo,
+  BayInfoState,
+  BayResult,
+  BayTick,
+  KofferEvent,
+  Play,
+} from '/shared/games/koffer.js';
 import { pieceArt } from './luggage.js';
 import { BayStage, HEIGHT, stageWidth, type Side } from './stage.js';
 
-type Api = Pick<BaseApi, 'player' | 'faceEl' | 't'>;
+type Api = Pick<BaseApi, 'player' | 'faceEl' | 't' | 'serverNow'>;
 
-/** The bays as the ticks tell them – without what only the canvas needs, so it renders seldom. */
-export function useBays(d: Play): BayState[] {
-  const [bays, setBays] = useState<BayState[]>(() => d.bays.map((b) => b.state));
-  const seen = useRef('');
-  const take = (list: BayState[]) => {
-    const sig = JSON.stringify(list.map((b) => ({ ...b, grid: 0, air: 0 })));
-    if (sig === seen.current) return;
-    seen.current = sig;
-    setBays(list);
-  };
-  useLayoutEffect(() => take(d.bays.map((b) => b.state)), [d]);
-  useGameEvent<KofferEvent>((e) => e.e === 'tick' && take(e.bays));
+/**
+ * How the bays are doing, kept up to date by the ticks. The luggage is the canvas's business
+ * (`BayCanvas`): a pushed piece renders nothing here.
+ */
+export function useBays(d: Play): BayInfoState[] {
+  const [bays, setBays] = useState<BayInfoState[]>(() => d.bays.map((b) => b.state));
+  useLayoutEffect(() => setBays(d.bays.map((b) => b.state)), [d]);
+  useGameEvent<KofferEvent>((e) => {
+    if (e.e !== 'tick') return;
+    const news = e.bays.filter((b) => Object.keys(b).some((k) => k !== 'bay' && k !== 'air'));
+    if (news.length)
+      setBays((old) =>
+        old.map((b, i) =>
+          merge(
+            b,
+            news.find((n) => n.bay === i),
+          ),
+        ),
+      );
+  });
   return bays;
 }
+
+const merge = (b: BayInfoState, news?: BayTick): BayInfoState =>
+  news ? { ...b, ...news, next: { ...b.next, ...news.next } } : b;
 
 /** The canvas of bay `i`. */
 export function BayCanvas({
@@ -59,9 +77,16 @@ export function BayCanvas({
   // the whole view again: after a reconnect
   useLayoutEffect(() => stage.current!.set(d.bays[i].state), [d]);
   useGameEvent<KofferEvent>((e) => {
-    if (e.e === 'tick') stage.current?.set(e.bays[i]);
-    else if (e.e === 'load' && e.bay === i) stage.current?.load(e);
-    else if (e.e === 'takeoff' && e.bay === i) stage.current?.takeoff();
+    const s = stage.current;
+    if (!s) return;
+    if (e.e === 'tick') {
+      const news = e.bays.find((b) => b.bay === i);
+      if (news) s.tick(news);
+    } else if (!('bay' in e) || e.bay !== i) return;
+    else if (e.e === 'rest') s.rest(e);
+    else if (e.e === 'load') s.load(e.rows);
+    else if (e.e === 'takeoff') s.takeoff();
+    else s.close();
   });
   return (
     <div
@@ -74,8 +99,7 @@ export function BayCanvas({
 
 /** A piece of luggage as a picture; `cell`: its size (px per cell). */
 export function Luggage({ kind, cell }: { kind: number; cell: number }) {
-  const [art, setArt] = useState(() => pieceArt(kind));
-  useLayoutEffect(() => setArt(pieceArt(kind)), [kind]);
+  const art = useMemo(() => pieceArt(kind), [kind]);
   art.style.width = `${(art.width / 16) * cell}px`;
   return <Dom node={art} />;
 }
@@ -106,7 +130,7 @@ export function BayHead({
 }: {
   api: Api;
   b: BayInfo;
-  s: BayState;
+  s: BayInfoState;
   goal: number;
   me?: string;
 }) {
@@ -134,9 +158,18 @@ export function BayHead({
   );
 }
 
-/** All bays side by side – the TV, and a PC that plays (`me`: its own bay stands out). */
-export function Bays({ d, api, me }: { d: Play; api: Api; me?: string }) {
-  const bays = useBays(d);
+/** All bays (`bays`: useBays) side by side – the TV, and a PC that plays (`me`: its own bay stands out). */
+export function Bays({
+  d,
+  bays,
+  api,
+  me,
+}: {
+  d: Play;
+  bays: BayInfoState[];
+  api: Api;
+  me?: string;
+}) {
   const n = d.bays.length;
   const side: Side = n === 1 ? 'plane' : n === 2 ? 'tail' : 'hatch';
   return (

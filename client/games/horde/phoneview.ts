@@ -21,7 +21,7 @@ const HUD = 52;
 const DOCK_H = 132;
 const DOCK_W = 0.3;
 
-/** The canvas: ROWS tiles high at zoom 1, as wide as the box (CSS scales it to the box). */
+/** The stage: ROWS tiles high at zoom 1, as wide as the box (CSS scales it to the box). */
 function sizeFor(box: HTMLElement): [number, number] {
   const h = ROWS * T * SCALE;
   const aspect = box.clientHeight ? box.clientWidth / box.clientHeight : 16 / 9;
@@ -44,10 +44,10 @@ export class PhoneStage extends HordeStage {
   private fit(box: HTMLElement) {
     this.ready.then(() => {
       const [w, h] = sizeFor(box);
-      if (this.destroyed || (w === this.viewW && h === this.viewH)) return;
+      if (this.destroyed) return;
       this.viewW = w;
       this.viewH = h;
-      this.app.renderer.resize(w, h);
+      this.resize(w, h);
     });
   }
 
@@ -59,8 +59,8 @@ export class PhoneStage extends HordeStage {
     if (mid) [this.cam.x, this.cam.y] = mid;
   }
 
-  override frame(dt: number) {
-    super.frame(dt);
+  override frame(dt: number): void | boolean {
+    if (super.frame(dt) === false) return false;
     this.point();
   }
 

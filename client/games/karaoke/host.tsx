@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import { useCss, screenRouter } from '/js/common/ui.js';
 import { screen, useGameEvent, useOnce, type ScreenProps, useMusic } from '/js/ui/screen.js';
@@ -189,22 +189,27 @@ function Sing({ data: d, api, shared }: Props<'sing'>) {
   const [scores, setScores] = useState<Record<string, number>>({});
   const [pops, setPops] = useState<Record<string, Pop>>({});
   const [blocked, setBlocked] = useState<(() => void) | null>(null);
-  const stage = useMount<HTMLDivElement>(highway.canvas);
+  const stage = useMount<HTMLDivElement>(highway.el);
   const lyricsBox = useRef<HTMLDivElement>(null);
   const count = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     lyricsBox.current!.append(...lyrics.map((l) => l.el));
   }, []);
-  useEffect(() => {
+  // a layout effect: its cleanup runs while the screen still stands – the one of a plain effect only
+  // after the next frame, when the refs are gone and the loop would draw once more
+  useLayoutEffect(() => {
     backing.onBlocked = (retry) => setBlocked(() => retry);
     backing.start(d.startAt);
     let raf = 0;
+    const first = d.parts.flat()[0]?.t ?? d.song.from;
+    const singing = [...trails.values()];
+    let shown = '';
     const loop = () => {
       const now = backing.now(d.startAt);
-      const first = d.parts.flat()[0]?.t ?? d.song.from;
       const left = Math.ceil((first - now) / 1000);
-      count.current!.textContent = left > 0 && left <= 3 ? String(left) : '';
-      highway.render(now, [...trails.values()]);
+      const text = left > 0 && left <= 3 ? String(left) : '';
+      if (text !== shown) count.current!.textContent = shown = text;
+      highway.render(now, singing);
       for (const l of lyrics) l.render(now);
       raf = requestAnimationFrame(loop);
     };

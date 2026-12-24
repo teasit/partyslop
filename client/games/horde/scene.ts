@@ -9,16 +9,23 @@
  * behind a wall is hidden by it.
  *
  * Sizes: one world unit is one logical avatar pixel (the players' own avatars are drawn 1:1 at zoom
- * 1), a tile is T = 32 of them, and the stage draws 2 screen pixels per unit at zoom 1. The TV gets
- * every tick (30 a second); players, zombies and bullets are drawn one tick behind, interpolated.
+ * 1), a tile is T = 32 of them, and the canvas has 2 pixels per unit at zoom 1 (1 on a device that is
+ * too slow for that, see Stage2D). The TV gets every tick (30 a second); players, zombies and bullets
+ * are drawn one tick behind, interpolated.
+ *
+ * What a frame costs is written down in docs/dev/games/hordenalarm.md: one picture for the floor, one
+ * atlas for everything small, `Quads` instead of a `Graphics` for what is painted anew every time.
  *
  * The guns are loud on purpose: glowing tracers with a fading trail, muzzle flashes, recoil, shell
  * casings bouncing on the floor, sparks where a bullet ends, a smoking grenade and a shock wave.
  */
 import { Container, Graphics, Rectangle, Sprite, Texture } from '/vendor/pixi.mjs';
+import { avatarTexture } from '/js/common/avatar-texture.js';
 import { HeadEmotes } from '/js/common/head-emotes.js';
+import { Atlas } from '/js/common/atlas.js';
 import { Stage2D } from '/js/common/stage2d.js';
 import type { BaseApi } from '/js/common/api.js';
+import { Picture } from '/js/common/picture.js';
 import { AvatarSprite } from '/js/common/pixel.js';
 import { viewFor } from '/shared/avatar/rig.js';
 import type { View } from '/shared/items.js';
@@ -54,8 +61,11 @@ import {
   type WeaponId,
   type ZombieKind,
 } from '/shared/games/horde.js';
+import { Quads, shapeCanvases, shapesOf } from './quads.js';
 import {
+  canvasOf,
   crateCanvas,
+  CRATE_UP,
   floorCanvas,
   gateCanvas,
   gunCanvas,
@@ -70,11 +80,13 @@ import {
   ZLOOK,
 } from './sprites.js';
 
-/** screen pixels per world unit at zoom 1 */
-export const SCALE = 2;
-/** the canvas on the TV (16:9) */
-export const VIEW_W = 1792;
-export const VIEW_H = 1008;
+/** stage pixels per world unit at zoom 1 … */
+export const SCALE = 1;
+/** … and canvas pixels per stage pixel (a slow device: 1) */
+const FINE = 2;
+/** the stage on the TV (16:9) */
+export const VIEW_W = 896;
+export const VIEW_H = 504;
 /** room the camera keeps around the players (world units) */
 const MARGIN_X = 6 * T;
 const MARGIN_Y = 4 * T;
@@ -97,12 +109,10 @@ export function lookOf(api: Pick<BaseApi, 'player'>, pid: string): Look {
 
 export interface Hero {
   look: Look;
-  tex: Texture;
   /** the view shown (kept near borders so the sprite doesn't flicker) */
   view: { view: View; mirror: boolean };
   sprite: Sprite;
   gun: Sprite;
-  guns: Map<WeaponId, Texture>;
   prev: [number, number];
   cur: [number, number];
   aim: number;
@@ -201,6 +211,13 @@ export interface ArenaDef {
   looks: Look[];
 }
 
+/** Throws out of a list what is over (`stays` false) – in place, there is no new list per frame. */
+function keep<X>(list: X[], stays: (x: X) => boolean) {
+  let n = 0;
+  for (const x of list) if (stays(x)) list[n++] = x;
+  list.length = n;
+}
+
 const inArena = (h: Hero) => h.cur[0] > -5;
 
 export class HordeStage extends Stage2D {
@@ -208,14 +225,23 @@ export class HordeStage extends Stage2D {
   h: number;
   tiles: Uint8Array;
   map: MapId;
-  world = new Container();
+  /** the camera moves it as a whole: what stands still in it is not worked out again */
+  world = new Container({ isRenderGroup: true });
   floorL = new Container();
-  decals = new Graphics();
-  shadows = new Graphics();
+  /** splats, painted anew only when one comes or fades */
+  decals!: Quads;
+  shadows!: Quads;
   objL = new Container();
-  fx = new Graphics();
-  glow = new Graphics();
+  fx!: Quads;
+  glow!: Quads;
+  bars!: Quads;
+  /** what is rarely there and no simple shape: on the floor, glowing, over the heads */
+  marks = new Graphics();
+  waves = new Graphics();
   ui = new Graphics();
+  /** the small pictures: figures, guns, blocks, shapes */
+  atlas: Atlas | null = null;
+  guns = new Map<WeaponId, Texture>();
   gateSprites: Sprite[] = [];
   gateTex: Texture[] = [];
   heroes: Hero[] = [];
@@ -226,6 +252,8 @@ export class HordeStage extends Stage2D {
   pickTex = new Map<PickupKind, Texture>();
   particles: Particle[] = [];
   decalList: Decal[] = [];
+  /** the splats changed */
+  splashed = true;
   rings: Ring[] = [];
   tickAt = 0;
   /** how far between the last two ticks the picture is (0…1) */
@@ -236,7 +264,6 @@ export class HordeStage extends Stage2D {
   cam = { x: 0, y: 0, z: 1, set: false };
   pending: HordeTick[] = [];
   looksPending: Look[] = [];
-  faceTimers: ReturnType<typeof setTimeout>[] = [];
   /** emotes over the heads */
   heads = new HeadEmotes();
   built = false;
@@ -253,7 +280,13 @@ export class HordeStage extends Stage2D {
     { map, w, h, tiles, looks }: ArenaDef,
     [viewW, viewH]: [number, number] = [VIEW_W, VIEW_H],
   ) {
-    super(parent, { width: viewW, height: viewH, background: 0x05050c, cls: 'hd-canvas' });
+    super(parent, {
+      width: viewW,
+      height: viewH,
+      resolution: FINE,
+      background: 0x05050c,
+      cls: 'hd-canvas',
+    });
     this.viewW = viewW;
     this.viewH = viewH;
     this.w = w;
@@ -285,101 +318,143 @@ export class HordeStage extends Stage2D {
     for (const t of this.pending.splice(0)) this.push(t);
   }
 
-  /** A hall: tiles and blocks with neon edges. */
-  buildHall() {
+  /**
+   * A hall: the floor is one picture, blocks side by side are one (they have the same foot line).
+   * Gives the pictures for the atlas and what to do once it is there.
+   */
+  private paintHall(): { pics: HTMLCanvasElement[]; place: (of: Atlas) => void } {
     const th = THEMES[this.map as HallId] ?? THEMES.halle;
-    const floors = [0, 1].map((v) => Texture.from(floorCanvas(th, v)));
-    this.gateTex = [0, 1].map((f) => Texture.from(gateCanvas(th, f)));
-    const crate = Texture.from(crateCanvas(th));
-    const walls = new Map<number, Texture>();
-    this.owned.push(...floors, ...this.gateTex, crate);
+    const floors = [0, 1].map((v) => floorCanvas(th, v));
+    const gates = [0, 1].map((f) => gateCanvas(th, f));
+    const crate = crateCanvas(th);
     const at = (x: number, y: number) =>
       x < 0 || y < 0 || x >= this.w || y >= this.h ? WALL : this.tiles[y * this.w + x];
-    for (let y = 0; y < this.h; y++) {
-      for (let x = 0; x < this.w; x++) {
-        const code = at(x, y);
-        if (code === GATE) {
+    const wall = (x: number, y: number) => {
+      // the edges glow only where the neighbour is not a wall (the border counts as open)
+      const open =
+        (at(x, y - 1) !== WALL || y === 0 ? 1 : 0) |
+        (at(x + 1, y) !== WALL || x === this.w - 1 ? 2 : 0) |
+        (at(x, y + 1) !== WALL || y === this.h - 1 ? 4 : 0) |
+        (at(x - 1, y) !== WALL || x === 0 ? 8 : 0);
+      return wallCanvas(th, open);
+    };
+    const kindAt = (x: number, y: number) => {
+      const code = at(x, y);
+      return x >= this.w
+        ? null
+        : code === WALL
+          ? WALL
+          : code === CRATE || code === THING
+            ? CRATE
+            : null;
+    };
+    const gateAt: [number, number][] = [];
+    const runs: { pic: HTMLCanvasElement; x: number; y: number; z: number }[] = [];
+    const floor = canvasOf(this.w * T, this.h * T, (c) => {
+      for (let y = 0; y < this.h; y++) {
+        for (let x = 0; x < this.w; x++) {
+          const code = at(x, y);
+          c.drawImage(floors[(x + y) % 2], x * T, y * T);
+          if (code === GATE) gateAt.push([x, y]);
+          else if (code === LIQUID) {
+            c.globalCompositeOperation = 'multiply';
+            c.fillStyle = '#4060ff';
+            c.fillRect(x * T, y * T, T, T);
+            c.globalCompositeOperation = 'source-over';
+          }
+          const kind = kindAt(x, y);
+          if (kind === null || (x > 0 && kindAt(x - 1, y) === kind)) continue;
+          let n = 1;
+          while (kindAt(x + n, y) === kind) n++;
+          const up = kind === WALL ? WALL_UP : CRATE_UP;
+          const pic = canvasOf(n * T, T + up, (r) => {
+            for (let i = 0; i < n; i++)
+              r.drawImage(kind === WALL ? wall(x + i, y) : crate, i * T, 0);
+          });
+          runs.push({ pic, x: x * T, y: y * T - up, z: (y + 1) * T - (kind === WALL ? 0 : 1) });
+        }
+      }
+    });
+    return {
+      pics: [...gates, ...runs.map((r) => r.pic)],
+      place: (atlas) => {
+        const ground = Texture.from(floor, true);
+        this.owned.push(ground);
+        this.floorL.addChild(new Picture(ground));
+        this.gateTex = gates.map((g) => atlas.of(g));
+        for (const [x, y] of gateAt) {
           const g = new Sprite(this.gateTex[0]);
           g.position.set(x * T, y * T);
           this.floorL.addChild(g);
           this.gateSprites.push(g);
-          continue;
         }
-        const f = new Sprite(floors[(x + y) % 2]);
-        f.position.set(x * T, y * T);
-        this.floorL.addChild(f);
-        if (code === WALL) {
-          // the edges glow only where the neighbour is not a wall (the border counts as open)
-          const open =
-            (at(x, y - 1) !== WALL || y === 0 ? 1 : 0) |
-            (at(x + 1, y) !== WALL || x === this.w - 1 ? 2 : 0) |
-            (at(x, y + 1) !== WALL || y === this.h - 1 ? 4 : 0) |
-            (at(x - 1, y) !== WALL || x === 0 ? 8 : 0);
-          let tex = walls.get(open);
-          if (!tex) {
-            tex = Texture.from(wallCanvas(th, open));
-            walls.set(open, tex);
-            this.owned.push(tex);
-          }
-          const s = new Sprite(tex);
-          s.anchor.set(0, 1);
-          s.position.set(x * T, (y + 1) * T);
-          s.zIndex = (y + 1) * T;
-          this.objL.addChild(s);
-        } else if (code === LIQUID) f.tint = 0x4060ff;
-        else if (code === CRATE || code === THING) {
-          const s = new Sprite(crate);
-          s.anchor.set(0, 1);
-          s.position.set(x * T, (y + 1) * T);
-          s.zIndex = (y + 1) * T - 1;
+        for (const { pic, x, y, z } of runs) {
+          const s = new Sprite(atlas.of(pic));
+          s.position.set(x, y);
+          s.zIndex = z;
           this.objL.addChild(s);
         }
-      }
-    }
+      },
+    };
   }
 
   build() {
     const { arena } = this;
+    const hall = arena ? null : this.paintHall();
+    const sheets = new Map(ZOMBIES.map((k) => [k, zombieSheet(k)]));
+    const guns = new Map(WEAPONS.map((w) => [w, gunCanvas(w)]));
+    const picks = new Map(PICKUPS.map((k) => [k, pickupCanvas(k)]));
+    const shapes = shapeCanvases();
+    const atlas = (this.atlas = new Atlas([
+      ...sheets.values(),
+      ...guns.values(),
+      ...picks.values(),
+      ...Object.values(shapes),
+      ...(hall?.pics ?? []),
+    ]));
     if (arena) {
       this.floorL.addChild(arena.level.floor);
       this.objL.addChild(...arena.level.walls, ...arena.objects);
-    } else this.buildHall();
-    for (const k of ZOMBIES) {
-      const sheet = Texture.from(zombieSheet(k));
-      this.owned.push(sheet);
+    } else hall!.place(atlas);
+    for (const [k, c] of sheets) {
+      const { source, frame } = atlas.of(c);
       const L = ZLOOK[k];
       this.zTex.set(
         k,
         Array.from(
           { length: ZFRAMES },
           (_, f) =>
-            new Texture({ source: sheet.source, frame: new Rectangle(f * L.w, 0, L.w, L.h) }),
+            new Texture({ source, frame: new Rectangle(frame.x + f * L.w, frame.y, L.w, L.h) }),
         ),
       );
     }
-    for (const k of PICKUPS) {
-      const t = Texture.from(pickupCanvas(k));
-      this.pickTex.set(k, t);
-      this.owned.push(t);
-    }
+    for (const [w, c] of guns) this.guns.set(w, atlas.of(c));
+    for (const [k, c] of picks) this.pickTex.set(k, atlas.of(c));
+    const white = shapesOf(shapes, atlas);
+    this.decals = new Quads(white, 'normal', true);
+    this.shadows = new Quads(white);
+    this.fx = new Quads(white);
+    this.glow = new Quads(white, 'add');
+    this.bars = new Quads(white);
     this.objL.sortableChildren = true;
-    this.glow.blendMode = 'add';
+    this.waves.blendMode = 'add';
     this.world.addChild(
       this.floorL,
       this.decals,
       this.shadows,
+      this.marks,
       this.objL,
       // the night lies over the figures; shots, flashes and bars shine through it
       ...(arena ? [arena.level.light, arena.torches, arena.fx] : []),
       this.fx,
       this.glow,
+      this.waves,
+      this.bars,
       this.ui,
     );
     this.app.stage.addChild(this.world);
     this.applyCamera();
     this.built = true;
-    for (const ms of [300, 1200, 3000, 6000])
-      this.faceTimers.push(setTimeout(() => this.repaint(), ms));
   }
 
   /** A player (also one who joined late). */
@@ -389,23 +464,17 @@ export class HordeStage extends Stage2D {
       return;
     }
     if (this.heroes.some((h) => h.look.pid === look.pid)) return;
-    const tex = Texture.from(look.sprite.canvas);
-    this.owned.push(tex);
-    const sprite = new Sprite(tex);
+    const sprite = new Sprite(avatarTexture(look.sprite));
     sprite.anchor.set(0.5, 1);
     sprite.scale.set(0.5);
-    const guns = new Map(WEAPONS.map((w) => [w, Texture.from(gunCanvas(w))]));
-    this.owned.push(...guns.values());
-    const gun = new Sprite(guns.get('pistol')!);
+    const gun = new Sprite(this.guns.get('pistol')!);
     gun.anchor.set(0.2, 0.5);
     this.objL.addChild(sprite, gun);
     this.heroes.push({
       look,
-      tex,
       view: { view: 'front', mirror: false },
       sprite,
       gun,
-      guns,
       prev: [-10, -10],
       cur: [-10, -10],
       aim: Math.PI / 2,
@@ -418,12 +487,6 @@ export class HordeStage extends Stage2D {
       flashW: 'pistol',
       kick: 0,
     });
-  }
-
-  /** The avatars load their faces and items asynchronously: upload the canvases again. */
-  repaint() {
-    if (this.destroyed) return;
-    for (const h of this.heroes) h.tex.source.update();
   }
 
   /** A tick from the server. */
@@ -672,6 +735,7 @@ export class HordeStage extends Stage2D {
       });
     }
     if (this.decalList.length > 260) this.decalList.splice(0, this.decalList.length - 260);
+    this.splashed = true;
     if (kind === 'boss') this.shake = 12;
   }
 
@@ -695,6 +759,7 @@ export class HordeStage extends Stage2D {
     });
     this.burst(x, y - 0.2, 10, [0x4a4a55, 0x6a6a75, 0x3a3a40], 40 * r, 5, 1.1, { grow: 10 });
     this.decalList.push({ x: x * T, y: y * T, r: r * T * 0.5, color: 0x0a0a0a, life: 12 });
+    this.splashed = true;
   }
 
   hit(x: number, y: number) {
@@ -799,10 +864,12 @@ export class HordeStage extends Stage2D {
 
   applyCamera(sx = 0, sy = 0) {
     const s = SCALE * this.cam.z;
+    // on whole canvas pixels
+    const fine = this.app.renderer.resolution;
     this.world.scale.set(s);
     this.world.position.set(
-      Math.round(this.viewW / 2 - this.cam.x * s + sx),
-      Math.round(this.viewH / 2 - this.cam.y * s + sy),
+      Math.round((this.viewW / 2 - this.cam.x * s + sx) * fine) / fine,
+      Math.round((this.viewH / 2 - this.cam.y * s + sy) * fine) / fine,
     );
   }
 
@@ -817,15 +884,15 @@ export class HordeStage extends Stage2D {
 
   // ------------------------------------------------------------------ every frame
 
-  override frame(dt: number) {
+  override frame(dt: number): void | boolean {
+    // the map is still being painted
+    if (!this.built) return false;
     this.clock += dt;
     this.along = Math.min(1, (performance.now() - this.tickAt) / TICK_MS);
     const gf = Math.floor(this.clock * 3) % 2;
     for (const g of this.gateSprites) g.texture = this.gateTex[gf];
-    this.shadows.clear();
-    this.ui.clear();
-    this.fx.clear();
-    this.glow.clear();
+    for (const q of [this.shadows, this.bars, this.fx, this.glow]) q.begin();
+    for (const g of [this.marks, this.waves, this.ui]) if (g.context.instructions.length) g.clear();
 
     this.updateCamera(dt);
 
@@ -861,7 +928,6 @@ export class HordeStage extends Stage2D {
       // (front); 0 = aiming right, π/2 = down the screen (towards the camera)
       h.view = viewFor(Math.PI / 2 - h.aim, h.view);
       const back = h.view.view === 'back';
-      const seen = h.look.sprite.version;
       h.look.sprite.set({
         view: h.view.view,
         // the side view faces right; aiming left: mirrored
@@ -870,7 +936,7 @@ export class HordeStage extends Stage2D {
         t: this.clock,
         speed: 1.2,
       });
-      if (h.look.sprite.version !== seen) h.tex.source.update();
+      h.sprite.texture = avatarTexture(h.look.sprite);
       if (down) {
         // lying on the floor
         h.sprite.rotation = -Math.PI / 2;
@@ -885,7 +951,7 @@ export class HordeStage extends Stage2D {
       }
       // the gun in the hand, pointing where the player aims (pushed back by the recoil)
       if (h.gun.visible) {
-        h.gun.texture = h.guns.get(h.weapon)!;
+        h.gun.texture = this.guns.get(h.weapon)!;
         const hx = fx + Math.cos(h.aim) * (7 - h.kick * 3),
           hy = feet - 22 + Math.sin(h.aim) * 4;
         h.gun.position.set(hx, hy);
@@ -896,16 +962,15 @@ export class HordeStage extends Stage2D {
       }
       // the colour ring on the floor, the health bar over the head
       const color = hex(h.look.color);
-      this.shadows.ellipse(fx, feet, 11, 4).fill({ color: 0x000000, alpha: 0.35 });
+      this.shadows.disc(fx, feet, 11, 4, 0x000000, 0.35);
       if (alive) {
-        this.shadows.ellipse(fx, feet, 11, 4).stroke({ color, width: 1.5, alpha: 0.9 });
+        this.shadows.ring(fx, feet, color, 0.9);
         const bw = 26,
           by = feet - 60;
         const r = Math.max(0, Math.min(1, h.hp / Math.max(1, h.maxHp)));
-        this.ui.rect(fx - bw / 2 - 1, by - 1, bw + 2, 5).fill({ color: 0x000000, alpha: 0.7 });
-        this.ui
-          .rect(fx - bw / 2, by, bw * r, 3)
-          .fill({ color: r > 0.5 ? 0x6fdc4a : r > 0.25 ? 0xffd23f : 0xff4057 });
+        this.bars.rect(fx - bw / 2 - 1, by - 1, bw + 2, 5, 0x000000, 0.7);
+        const full = r > 0.5 ? 0x6fdc4a : r > 0.25 ? 0xffd23f : 0xff4057;
+        this.bars.rect(fx - bw / 2, by, bw * r, 3, full);
       } else if (down) {
         // the revive ring, filling up while a teammate stands next to them
         const pulse = 0.5 + Math.sin(this.clock * 6) * 0.5;
@@ -953,19 +1018,17 @@ export class HordeStage extends Stage2D {
             : z.flags & Z_CHARGE
               ? 0xffb070
               : 0xffffff;
-      this.shadows
-        .ellipse(fx, feet, def.r * T * 0.9, def.r * T * 0.32)
-        .fill({ color: 0x000000, alpha: 0.35 });
+      this.shadows.disc(fx, feet, def.r * T * 0.9, def.r * T * 0.32, 0x000000, 0.35);
       if (windup)
-        this.shadows
+        this.marks
           .ellipse(fx, feet, def.r * T * 1.4, def.r * T * 0.5)
           .stroke({ color: 0xff3030, width: 2, alpha: 0.8 });
       // big ones show their health
       if (z.hp < 100 && (z.kind === 'brute' || (z.kind === 'boss' && this.bossBar))) {
         const bw = z.kind === 'boss' ? 56 : 28,
           by = feet - ZLOOK[z.kind].h - 4;
-        this.ui.rect(fx - bw / 2 - 1, by - 1, bw + 2, 4).fill({ color: 0x000000, alpha: 0.7 });
-        this.ui.rect(fx - bw / 2, by, (bw * z.hp) / 100, 2).fill({ color: 0xff4057 });
+        this.bars.rect(fx - bw / 2 - 1, by - 1, bw + 2, 4, 0x000000, 0.7);
+        this.bars.rect(fx - bw / 2, by, (bw * z.hp) / 100, 2, 0xff4057);
       }
     }
 
@@ -975,32 +1038,24 @@ export class HordeStage extends Stage2D {
 
     this.drawBullets();
 
-    // splats on the floor fade out
-    this.decals.clear();
-    this.decalList = this.decalList.filter((d) => {
-      d.life -= dt;
-      if (d.life <= 0) return false;
-      this.decals
-        .ellipse(d.x, d.y, d.r, d.r * 0.55)
-        .fill({ color: d.color, alpha: Math.min(0.8, d.life / 3) });
-      return true;
-    });
+    this.drawDecals(dt);
 
     // shock waves
-    this.rings = this.rings.filter((r) => {
+    keep(this.rings, (r) => {
       r.life -= dt;
       if (r.life <= 0) return false;
       const p = 1 - r.life / r.max;
-      this.glow
+      this.waves
         .circle(r.x, r.y, r.r * (0.3 + p * 0.9))
         .stroke({ color: 0xffd23f, width: 6 * (1 - p) + 1, alpha: 1 - p });
-      this.fx
+      this.marks
         .ellipse(r.x, r.y + 6, r.r * (0.3 + p), r.r * (0.3 + p) * 0.45)
         .stroke({ color: 0xffffff, width: 2, alpha: (1 - p) * 0.5 });
       return true;
     });
 
     this.drawParticles(dt);
+    for (const q of [this.shadows, this.bars, this.fx, this.glow]) q.end();
 
     // emotes over the heads follow their player
     this.heads.update((pid) => {
@@ -1027,16 +1082,13 @@ export class HordeStage extends Stage2D {
     const mx = hx + Math.cos(h.aim) * len,
       my = hy + Math.sin(h.aim) * len;
     const s = FLASH[h.flashW] * (0.8 + Math.random() * 0.4);
-    this.glow.circle(mx, my, s * 1.8).fill({ color: 0xff8a3d, alpha: 0.35 });
+    this.glow.disc(mx, my, s * 1.8, s * 1.8, 0xff8a3d, 0.35);
     for (let i = -1; i <= 1; i++) {
       const a = h.aim + i * 0.5;
       const l = s * (i ? 1.3 : 2.4);
-      this.glow
-        .moveTo(mx, my)
-        .lineTo(mx + Math.cos(a) * l, my + Math.sin(a) * l)
-        .stroke({ color: 0xffe14d, width: i ? 2 : 3, alpha: 0.9 });
+      this.glow.line(mx, my, mx + Math.cos(a) * l, my + Math.sin(a) * l, i ? 2 : 3, 0xffe14d, 0.9);
     }
-    this.glow.circle(mx, my, s * 0.6).fill({ color: 0xffffff, alpha: 0.95 });
+    this.glow.disc(mx, my, s * 0.6, s * 0.6, 0xffffff, 0.95);
   }
 
   /** Tracers with a glowing, fading trail; the grenade spins, blinks and smokes. */
@@ -1047,17 +1099,12 @@ export class HordeStage extends Stage2D {
         ey = y * T - 10;
       if (b.w === 'launcher') {
         const spin = this.clock * 18;
-        this.fx
-          .circle(ex, ey, 4)
-          .fill({ color: 0x2a3a1a })
-          .circle(ex, ey, 4)
-          .stroke({ color: 0x111111, width: 1 });
-        this.fx
-          .moveTo(ex - Math.cos(spin) * 4, ey - Math.sin(spin) * 4)
-          .lineTo(ex + Math.cos(spin) * 4, ey + Math.sin(spin) * 4)
-          .stroke({ color: 0x6a7a5a, width: 1.5 });
-        if (Math.floor(this.clock * 14) % 2)
-          this.glow.circle(ex, ey, 3).fill({ color: 0xff3030, alpha: 0.9 });
+        const cx = Math.cos(spin) * 4,
+          cy = Math.sin(spin) * 4;
+        this.fx.disc(ex, ey, 4.5, 4.5, 0x111111);
+        this.fx.disc(ex, ey, 3.5, 3.5, 0x2a3a1a);
+        this.fx.line(ex - cx, ey - cy, ex + cx, ey + cy, 1.5, 0x6a7a5a);
+        if (Math.floor(this.clock * 14) % 2) this.glow.disc(ex, ey, 3, 3, 0xff3030, 0.9);
         if (Math.random() < 0.7)
           this.particles.push({
             x: ex - Math.cos(b.a) * 4,
@@ -1075,36 +1122,42 @@ export class HordeStage extends Stage2D {
       const tr = TRACER[b.w];
       b.trail.push([ex, ey]);
       if (b.trail.length > TRAIL[b.w]) b.trail.shift();
-      const head: [number, number] = [ex, ey];
-      const tail: [number, number] = [ex - Math.cos(b.a) * tr.len, ey - Math.sin(b.a) * tr.len];
-      const first = b.trail[0];
+      const tx = ex - Math.cos(b.a) * tr.len,
+        ty = ey - Math.sin(b.a) * tr.len;
       // the fading trail behind the bullet
-      if (b.trail.length > 1) {
-        for (let i = 1; i < b.trail.length; i++) {
-          const f = i / b.trail.length;
-          const [ax, ay] = b.trail[i - 1],
-            [bx, by] = b.trail[i];
-          this.glow
-            .moveTo(ax, ay)
-            .lineTo(bx, by)
-            .stroke({ color: tr.color, width: tr.width * (1 + f * 2), alpha: 0.12 + f * 0.25 });
-        }
+      const n = b.trail.length;
+      for (let i = 1; i < n; i++) {
+        const f = i / n;
+        const [ax, ay] = b.trail[i - 1],
+          [bx, by] = b.trail[i];
+        this.glow.line(ax, ay, bx, by, tr.width * (1 + f * 2), tr.color, 0.12 + f * 0.25);
       }
       // the glowing tracer and its white-hot head
-      this.glow
-        .moveTo(first?.[0] ?? tail[0], first?.[1] ?? tail[1])
-        .lineTo(head[0], head[1])
-        .stroke({ color: tr.color, width: tr.width * 3.5, alpha: 0.25 });
-      this.fx
-        .moveTo(tail[0], tail[1])
-        .lineTo(head[0], head[1])
-        .stroke({ color: tr.color, width: tr.width, alpha: 1 });
-      this.glow.circle(head[0], head[1], tr.width * 1.3).fill({ color: 0xffffff, alpha: 0.9 });
+      const [sx, sy] = b.trail[0] ?? [tx, ty];
+      this.glow.line(sx, sy, ex, ey, tr.width * 3.5, tr.color, 0.25);
+      this.fx.line(tx, ty, ex, ey, tr.width, tr.color);
+      this.glow.disc(ex, ey, tr.width * 1.3, tr.width * 1.3, 0xffffff, 0.9);
     }
   }
 
+  /** Splats on the floor fade out at the end; until then their picture stays as it is. */
+  drawDecals(dt: number) {
+    let paint = this.splashed;
+    keep(this.decalList, (d) => {
+      d.life -= dt;
+      if (d.life / 3 < 0.8) paint = true;
+      return d.life > 0;
+    });
+    if (!paint) return;
+    this.splashed = false;
+    this.decals.begin();
+    for (const d of this.decalList)
+      this.decals.disc(d.x, d.y, d.r, d.r * 0.55, d.color, Math.min(0.8, d.life / 3));
+    this.decals.end();
+  }
+
   drawParticles(dt: number) {
-    this.particles = this.particles.filter((p) => {
+    keep(this.particles, (p) => {
       p.life -= dt;
       if (p.life <= 0) return false;
       if (p.g !== undefined) {
@@ -1127,24 +1180,24 @@ export class HordeStage extends Stage2D {
       const g = p.glow ? this.glow : this.fx;
       if (p.grow) {
         const s = p.size + p.grow * (1 - p.life / p.max);
-        this.fx.circle(p.x, p.y - 8, s).fill({ color: p.color, alpha: a * 0.35 });
-      } else if (p.streak)
-        g.moveTo(ox, oy).lineTo(p.x, p.y).stroke({ color: p.color, width: p.size, alpha: a });
-      else if (p.size > 4) g.circle(p.x, p.y, p.size).fill({ color: p.color, alpha: a });
-      else
-        g.rect(Math.round(p.x), Math.round(p.y) - (p.g !== undefined ? 0 : 8), p.size, p.size).fill(
-          { color: p.color, alpha: a },
-        );
+        this.fx.disc(p.x, p.y - 8, s, s, p.color, a * 0.35);
+      } else if (p.streak) g.line(ox, oy, p.x, p.y, p.size, p.color, a);
+      else if (p.size > 4) g.disc(p.x, p.y, p.size, p.size, p.color, a);
+      else {
+        const y = Math.round(p.y) - (p.g !== undefined ? 0 : 8);
+        g.rect(Math.round(p.x), y, p.size, p.size, p.color, a);
+      }
       return true;
     });
     if (this.particles.length > 900) this.particles.splice(0, this.particles.length - 900);
   }
 
   override destroy() {
-    for (const t of this.faceTimers) clearTimeout(t);
     this.heads.clear();
     // it owns its textures
-    if (!this.destroyed) this.ready.then(() => this.arena?.destroy());
+    const first = !this.destroyed;
+    if (first) this.ready.then(() => this.arena?.destroy());
     super.destroy();
+    if (first) this.ready.then(() => this.atlas?.destroy());
   }
 }

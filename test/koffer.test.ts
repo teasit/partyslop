@@ -9,10 +9,12 @@ import {
   BULKY,
   fits,
   HANDBAG,
+  Hold,
   KINDS,
   landing,
   N,
   pieceCells,
+  rowAt,
   ROWS,
   S,
   sizeOf,
@@ -27,7 +29,7 @@ const seeded = (seed: number) => () => {
   seed = (seed * 1103515245 + 12345) & 0x7fffffff;
   return seed / 0x7fffffff;
 };
-const sorted = (c: number[][]) => c.map(String).sort();
+const sorted = (c: readonly (readonly number[])[]) => c.map(String).sort();
 
 test('koffer: every piece is whole, and four turns bring it back', () => {
   for (let k = 0; k < KINDS.length; k++) {
@@ -191,6 +193,103 @@ test('koffer: the bot fills gaps and keeps a bay going', () => {
   }
 });
 
+test('koffer: a screen that only hears the news sees the same bay', () => {
+  const crew = ['a', 'b', 'c'];
+  const w = widthFor(crew.length);
+  const rnd = seeded(11);
+  let b!: Bay;
+  let screen!: Hold;
+  let info: any;
+  let now = 1000;
+  let ms = 300;
+  let told = 0;
+  let steps = 0;
+  let drops = 0;
+  let loaded = 0;
+  /** a new flight: everything */
+  const start = () => {
+    b = new Bay(crew, w, rnd);
+    const view = b.state(null, now, ms);
+    screen = new Hold(w, view);
+    info = { ...view };
+  };
+  start();
+  /** the events of a step, then the news – as Koffer sends them */
+  const send = (events: ReturnType<Bay['step']>) => {
+    for (const e of events) {
+      if (e.e === 'rest') screen.rest({ ...e, bay: 0 });
+      else if (e.e === 'load') assert.deepEqual(screen.load(e.rows), e.cells, 'the same rows');
+      else screen.air.clear();
+    }
+    const news = b.news(null, now, ms);
+    if (news) {
+      told++;
+      screen.fly(news.air ?? []);
+      Object.assign(info, news, { next: { ...info.next, ...news.next } });
+    }
+    assert.deepEqual(screen.grid, b.grid);
+    assert.deepEqual([...screen.air.keys()].sort(), [...b.air.keys()].sort());
+    for (const p of b.air.values()) {
+      const f = screen.air.get(p.pid)!;
+      assert.deepEqual(f.p.slice(0, 5), [p.pid, p.id, p.kind, p.rot, p.x]);
+      const row = rowAt(f.p, f.land, now);
+      assert.ok(Math.abs(row - p.y) <= 1, `row ${row}, really ${p.y}`);
+      // on the ground it is exactly where it is
+      if (p.ground > 0.2) assert.equal(row, p.y);
+    }
+    const { grid: _, air: __, ...rest } = b.state(null, now, ms);
+    const { grid: ___, air: ____, bay: _____, ...known } = info;
+    assert.deepEqual(known, rest);
+  };
+  while (steps < 6000) {
+    steps++;
+    if (b.over) {
+      loaded += b.loaded;
+      start();
+    }
+    // a stalled server, now and then: the pieces wait, the clock doesn't
+    now += steps % 500 ? 50 : 700;
+    ms = Math.max(110, ms * 0.9995);
+    for (const pid of crew) if (!b.air.has(pid) && rnd() < 0.05) b.spawn(pid);
+    if (steps % 900 === 0) b.sendBulky(1);
+    send(b.step(0.05, ms / 1000));
+    for (const p of [...b.air.values()]) {
+      if (rnd() > 0.1 || !b.air.has(p.pid)) continue;
+      const spot = bestSpot(b.grid, w, p.kind);
+      if (rnd() < 0.1) b.down(p);
+      else if (spot && p.rot !== spot.rot) b.turnPiece(p, 1);
+      else if (spot && p.x !== spot.x) b.move(p, spot.x - p.x);
+      else if (rnd() < 0.3) {
+        drops++;
+        send(b.drop(p));
+        continue;
+      }
+      send([]);
+    }
+  }
+  assert.ok(loaded > 10 && drops > 20, `${loaded} rows, ${drops} dropped`);
+  assert.ok(told < steps, `${told} news in ${steps} steps`);
+});
+
+test('koffer: a piece that just falls is no news', () => {
+  const b = new Bay(['a'], 9, seeded(1));
+  assert.ok(b.news(null, 0, 500)?.next, 'at first everything');
+  assert.equal(b.news(null, 50, 500), null);
+  const p = b.spawn('a');
+  assert.equal(b.news(null, 50, 500)?.air?.length, 1);
+  let now = 50;
+  for (let i = 0; i < 60; i++) {
+    b.step(0.05, 0.5);
+    now += 50;
+    assert.equal(b.news(null, now, 500), null);
+  }
+  assert.ok(p.y > 1, 'it did fall');
+  b.move(p, 1);
+  const news = b.news(null, now, 500);
+  assert.deepEqual(Object.keys(news!), ['air'], 'only what changed');
+  assert.equal(news!.air![0][4], p.x);
+});
+
 let srv: TestServer;
 before(async () => {
   srv = await startServer();
@@ -224,9 +323,9 @@ async function table(names: string[], settings: object, teams = false) {
 const game = (p: Phone, msg: object) => p.ws.send({ t: 'game', ...msg });
 /** This player's piece as soon as it is in the air. */
 const pieceOf = async (p: Phone, not = 0) => {
-  const has = (b: any) => b.air.some((a: any) => a[0] === p.pid && a[1] !== not);
+  const has = (b: any) => b.air?.some((a: any) => a[0] === p.pid && a[1] !== not);
   const e = await p.ws.event((x: any) => x.e === 'tick' && x.bays.some(has), 9000);
-  return e.bays.flatMap((b: any) => b.air).find((a: any) => a[0] === p.pid);
+  return e.bays.flatMap((b: any) => b.air ?? []).find((a: any) => a[0] === p.pid);
 };
 
 test(
@@ -257,7 +356,11 @@ test(
     const to = x > 0 ? -1 : 1;
     game(a, { a: 'move', id, d: to });
     await a.ws.event(
-      (e: any) => e.e === 'tick' && e.bays[0].air.some((p: any) => p[1] === id && p[4] === x + to),
+      (e: any) =>
+        e.e === 'tick' &&
+        e.bays.some(
+          (s: any) => s.bay === 0 && s.air?.some((q: any) => q[1] === id && q[4] === x + to),
+        ),
     );
     game(a, { a: 'drop', id });
     const rest = await host.event((e: any) => e.e === 'rest' && e.pid === a.pid);
@@ -268,6 +371,57 @@ test(
   },
 );
 
+test('koffer: who comes back gets the bays as they are now', { timeout: 30_000 }, async () => {
+  const { host, phones, play, close } = await table(['B1', 'B2'], {});
+  assert.ok(play.bays[0].state.grid.every((c: number) => !c));
+  const [a] = phones;
+  const [, id, k] = await pieceOf(a);
+  game(a, { a: 'drop', id });
+  await host.event((e: any) => e.e === 'rest' && e.pid === a.pid);
+  // the next one is in the air
+  const [, next] = await pieceOf(a, id);
+  // the same view again: the game goes on after a pause
+  const again = () => (m: any) => m.t === 'view' && m.view.data?.bays[0].state.grid.some(Boolean);
+  const seen = [host.wait(again(), 5000, 'TV'), a.ws.wait(again(), 5000, 'phone')];
+  host.send({ t: 'pause' });
+  await host.wait((m: any) => m.t === 'room' && m.paused, 3000, 'paused');
+  host.send({ t: 'resume' });
+  for (const m of await Promise.all(seen)) {
+    const { grid, air } = m.view.data.bays[0].state;
+    assert.equal(grid.filter(Boolean).length, KINDS[k].cells.length);
+    assert.equal(air[0][1], next);
+    assert.ok(m.now - air[0][6] < 2000, 'it did not fall during the pause');
+  }
+  close();
+});
+
+test('koffer: a phone hears of its own bay, a PC of all', { timeout: 30_000 }, async () => {
+  const { host, phones, close } = await table(['P1', 'P2', 'P3'], {});
+  const [a, b, pc] = phones;
+  const heard = new Map<Phone, any[]>();
+  for (const p of phones) {
+    heard.set(p, []);
+    p.ws.ws.on('message', (raw) => {
+      const m = JSON.parse(String(raw));
+      if (m.t === 'gameEvent') heard.get(p)!.push(m.data);
+    });
+  }
+  const again = pc.ws.wait((m: any) => m.t === 'view' && m.view.data?.screen === 'play', 5000);
+  game(pc, { a: 'watch' });
+  await again;
+  const [, id] = await pieceOf(a);
+  const [, theirs] = await pieceOf(b);
+  const rest = (p: Phone) => (e: any) => e.e === 'rest' && e.pid === p.pid;
+  const all = [host.event(rest(a)), a.ws.event(rest(a)), pc.ws.event(rest(a))];
+  game(a, { a: 'drop', id });
+  await Promise.all(all);
+  game(b, { a: 'drop', id: theirs });
+  await b.ws.event(rest(b));
+  assert.ok(!heard.get(b)!.some(rest(a)), "not of somebody else's luggage");
+  assert.ok(!heard.get(a)!.some(rest(b)));
+  close();
+});
+
 test('koffer: together – everybody gets a piece at once', { timeout: 30_000 }, async () => {
   const { host, phones, play, close } = await table(['T1', 'T2', 'T3'], {
     flow: 'together',
@@ -275,7 +429,7 @@ test('koffer: together – everybody gets a piece at once', { timeout: 30_000 },
   });
   assert.equal(play.bays.length, 1);
   assert.equal(play.flights, 0, 'it goes on until the bay overflows');
-  const e = await host.event((x: any) => x.e === 'tick' && x.bays[0].air.length > 0, 9000);
+  const e = await host.event((x: any) => x.e === 'tick' && x.bays[0].air?.length > 0, 9000);
   assert.deepEqual(e.bays[0].air.map((a: any) => a[0]).sort(), phones.map((p) => p.pid).sort());
   close();
 });
@@ -308,17 +462,20 @@ test('koffer: the first full plane wins the flight', { timeout: 90_000 }, async 
   const [me] = phones;
   let id = 0;
   let over = false;
-  let grid: number[] = Array(9 * ROWS).fill(0);
+  // the pile is never sent: a phone stows by itself
+  const hold = new Hold(9, { grid: Array(9 * ROWS).fill(0), air: [] });
   me.ws.ws.on('message', (raw) => {
     const m = JSON.parse(String(raw));
-    if (m.t === 'gameEvent' && m.data.e === 'tick') grid = m.data.bays[0].grid ?? grid;
+    if (m.t !== 'gameEvent' || m.data.bay !== 0) return;
+    if (m.data.e === 'rest') hold.rest(m.data);
+    else if (m.data.e === 'load') hold.load(m.data.rows);
   });
   const done = host.game('result', () => true, 80_000).then((r: any) => ((over = true), r));
   while (!over) {
     const p = await Promise.race([pieceOf(me, id), done]);
     if (over || !Array.isArray(p)) break;
     id = p[1];
-    const spot = bestSpot(grid, 9, p[2])!;
+    const spot = bestSpot(hold.grid, 9, p[2])!;
     for (let i = 0; i < spot.rot; i++) game(me, { a: 'turn', id, d: 1 });
     // all the way to the left, then to the column
     game(me, { a: 'move', id, d: -9 });

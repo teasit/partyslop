@@ -23,6 +23,7 @@ import {
   settleWorld,
   shotFrom,
   stand,
+  topAt,
   toView,
   fromView,
   startAmmo,
@@ -363,6 +364,30 @@ test('tanks: fluids keep their volume when they flow into a crater or merge', ()
   for (let x = 60; x < 140; x += 6) carve(wd, x, 80, 6);
   settleFluids(wd);
   assert.equal(count(wd, FLUID), v, 'merged, same volume');
+});
+
+test('tanks: a crater the water does not reach leaves it as it is', () => {
+  const { world } = buildWorld('island', 'm', 2, 5);
+  settleFluids(world);
+  carve(world, world.w / 2, topAt(world, world.w / 2) + 4, 14);
+  const cells = world.cells.slice();
+  assert.equal(settleFluids(world), false);
+  assert.deepEqual(world.cells, cells);
+  // the water is poured again as soon as there is air under it, or beside it below its surface
+  const wd = flat(200, 120, 60);
+  wd.fluid = 'water';
+  carve(wd, 50, 60, 12);
+  for (let y = 66; y < 72; y++)
+    for (let x = 0; x < 200; x++) if (!cellAt(wd, x, y)) wd.cells[y * 200 + x] = FLUID;
+  assert.equal(settleFluids(wd), false, 'a pool');
+  const v = count(wd, FLUID);
+  // a hollow next to it, opened by a slit at the pool's bottom
+  carve(wd, 80, 80, 10);
+  assert.equal(settleFluids(wd), false, 'still closed');
+  for (let x = 50; x < 80; x++) if (cellAt(wd, x, 70) !== FLUID) wd.cells[70 * 200 + x] = AIR;
+  assert.ok(settleFluids(wd), 'it runs out');
+  assert.equal(count(wd, FLUID), v);
+  assert.equal(cellAt(wd, 80, 88), FLUID, 'down into the hollow');
 });
 
 test('tanks: tanks turn with the ground in 15° steps, roll over spikes and around planets', () => {

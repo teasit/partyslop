@@ -72,39 +72,43 @@ export const N = 1,
 export const cellOf = (kind: number, mask: number) => (kind + 1) * 32 + mask;
 export const kindOf = (cell: number) => (cell >> 5) - 1;
 
+type Turned = readonly (readonly [x: number, y: number])[];
+type PieceCells = readonly (readonly [x: number, y: number, cell: number])[];
+
+/** Every kind in its four turns, worked out once: server and screens ask for them all the time. */
+const TURNS = KINDS.map(({ cells: upright }, kind) => {
+  let cells: Turned = upright;
+  return [0, 1, 2, 3].map(() => {
+    const at = cells;
+    const h = Math.max(...at.map(([, y]) => y)) + 1;
+    const w = Math.max(...at.map(([x]) => x)) + 1;
+    cells = at.map(([x, y]) => [h - 1 - y, x] as const);
+    const has = (x: number, y: number) => at.some(([a, b]) => a === x && b === y);
+    const looks: PieceCells = at.map(([x, y], i) => [
+      x,
+      y,
+      cellOf(
+        kind,
+        (has(x, y - 1) ? N : 0) |
+          (has(x + 1, y) ? E : 0) |
+          (has(x, y + 1) ? S : 0) |
+          (has(x - 1, y) ? W : 0) |
+          (i === 0 ? TAG : 0),
+      ),
+    ]);
+    return { cells: at, size: [w, h] as const, looks };
+  });
+});
+
 /** The cells of a piece turned `rot` quarter turns clockwise, from its top left corner. */
-export function turned(kind: number, rot: number): [number, number][] {
-  let cells = KINDS[kind].cells.map(([x, y]) => [x, y] as [number, number]);
-  for (let i = 0; i < (rot & 3); i++) {
-    const h = Math.max(...cells.map(([, y]) => y)) + 1;
-    cells = cells.map(([x, y]) => [h - 1 - y, x]);
-  }
-  return cells;
-}
+export const turned = (kind: number, rot: number): Turned => TURNS[kind][rot & 3].cells;
 
 /** Width and height of a turned piece. */
-export function sizeOf(kind: number, rot: number): [number, number] {
-  const c = turned(kind, rot);
-  return [Math.max(...c.map(([x]) => x)) + 1, Math.max(...c.map(([, y]) => y)) + 1];
-}
+export const sizeOf = (kind: number, rot: number): readonly [w: number, h: number] =>
+  TURNS[kind][rot & 3].size;
 
 /** The cells of a turned piece with what they look like: [x, y, cell]. */
-export function pieceCells(kind: number, rot: number): [number, number, number][] {
-  const c = turned(kind, rot);
-  const has = (x: number, y: number) => c.some(([a, b]) => a === x && b === y);
-  return c.map(([x, y], i) => [
-    x,
-    y,
-    cellOf(
-      kind,
-      (has(x, y - 1) ? N : 0) |
-        (has(x + 1, y) ? E : 0) |
-        (has(x, y + 1) ? S : 0) |
-        (has(x - 1, y) ? W : 0) |
-        (i === 0 ? TAG : 0),
-    ),
-  ]);
-}
+export const pieceCells = (kind: number, rot: number): PieceCells => TURNS[kind][rot & 3].looks;
 
 export interface Placed {
   kind: number;
@@ -113,33 +117,75 @@ export interface Placed {
   y: number;
 }
 
-/** Whether a piece fits there: inside the walls, above the belt (y < 0 is the chute), on nothing. */
-export function fits(grid: Grid, w: number, p: Placed): boolean {
-  return turned(p.kind, p.rot).every(([dx, dy]) => {
-    const x = p.x + dx;
-    const y = p.y + dy;
-    return x >= 0 && x < w && y < ROWS && (y < 0 || !grid[y * w + x]);
-  });
+/**
+ * Whether a piece fits there (`y`: in another row): inside the walls, above the belt (y < 0 is the
+ * chute), on nothing.
+ */
+export function fits(grid: Grid, w: number, p: Placed, y = p.y): boolean {
+  for (const [dx, dy] of turned(p.kind, p.rot)) {
+    const cx = p.x + dx;
+    const cy = y + dy;
+    if (cx < 0 || cx >= w || cy >= ROWS || (cy >= 0 && grid[cy * w + cx])) return false;
+  }
+  return true;
 }
 
 /** Where the piece comes to rest when it falls from where it is. */
 export function landing(grid: Grid, w: number, p: Placed): number {
   let y = p.y;
-  while (fits(grid, w, { ...p, y: y + 1 })) y++;
+  while (fits(grid, w, p, y + 1)) y++;
   return y;
+}
+
+/** The piece stays there for good (what sticks out at the top is cut off) → the rows that are full now, top first. */
+export function stow(grid: Grid, w: number, p: Placed): number[] {
+  const full: number[] = [];
+  for (const [dx, dy, cell] of pieceCells(p.kind, p.rot))
+    if (p.y + dy >= 0) grid[(p.y + dy) * w + p.x + dx] = cell;
+  for (let y = 0; y < ROWS; y++) if (rowOf(grid, w, y).every(Boolean)) full.push(y);
+  return full;
+}
+
+export const rowOf = (grid: Grid, w: number, y: number): Grid => grid.slice(y * w, (y + 1) * w);
+
+/** Full rows leave: what was cut off closes up again, what is above sinks. */
+export function rollOff(grid: Grid, w: number, rows: readonly number[]) {
+  for (const y of rows) {
+    for (let x = 0; x < w; x++) {
+      if (y > 0) grid[(y - 1) * w + x] &= ~S;
+      if (y < ROWS - 1) grid[(y + 1) * w + x] &= ~N;
+    }
+    grid.splice(y * w, w);
+    grid.unshift(...Array<number>(w).fill(0));
+  }
 }
 
 /** How wide the bay is: more hands, more room. */
 export const widthFor = (crew: number) => Math.min(21, 7 + 2 * Math.max(1, crew));
 
-/** A piece in the air: whose, its number, kind, turn, column, row. */
-export type PieceRow = [pid: string, id: number, kind: number, rot: number, x: number, y: number];
+/**
+ * A piece in the air: whose, its number, kind, turn, column – and its fall: it came into row `y` at
+ * `at` (server time) and needs `ms` per row. The screens let it fall by themselves (`rowAt`).
+ */
+export type PieceRow = [
+  pid: string,
+  id: number,
+  kind: number,
+  rot: number,
+  x: number,
+  y: number,
+  at: number,
+  ms: number,
+];
 
-/** What changes in a bay while it is loaded. */
-export interface BayState {
-  /** the stowed luggage – in a tick only when it changed */
-  grid?: Grid;
-  air: PieceRow[];
+export const placed = ([, , kind, rot, x, y]: PieceRow): Placed => ({ kind, rot, x, y });
+
+/** The row a piece is in now; `land`: where it comes to rest (`landing`). */
+export const rowAt = ([, , , , , y, at, ms]: PieceRow, land: number, now: number): number =>
+  Math.min(land, y + Math.max(0, Math.floor((now - at) / ms)));
+
+/** What a bay is like, apart from its luggage. */
+export interface BayInfoState {
   /** rows in the plane at the gate */
   loaded: number;
   /** planes that took off (co-op) */
@@ -155,13 +201,72 @@ export interface BayState {
   over: boolean;
 }
 
+export interface BayState extends BayInfoState {
+  /** the stowed luggage */
+  grid: Grid;
+  air: PieceRow[];
+}
+
+/**
+ * What changed in a bay: only the pieces whose fall is a different one now (new ones, pushed,
+ * turned …) and of `next` only the players who got another kind. The pile is never in it: the
+ * screens stow and roll off themselves (`rest`, `load`).
+ */
+export interface BayTick extends Partial<BayInfoState> {
+  bay: number;
+  air?: PieceRow[];
+}
+
+/** The luggage of a bay as a screen or a bot knows it: the view's, kept up to date by the events. */
+export class Hold {
+  w: number;
+  grid: Grid = [];
+  /** pid → their piece in the air, and where it lands */
+  air = new Map<string, { p: PieceRow; land: number }>();
+
+  constructor(w: number, s: Pick<BayState, 'grid' | 'air'>) {
+    this.w = w;
+    this.set(s);
+  }
+
+  /** All of it, from a view. */
+  set({ grid, air }: Pick<BayState, 'grid' | 'air'>) {
+    this.grid = grid.slice();
+    this.air.clear();
+    this.fly(air);
+  }
+
+  /** New pieces, and pieces that fall differently now. */
+  fly(rows: readonly PieceRow[]) {
+    for (const p of rows) this.air.set(p[0], { p, land: landing(this.grid, this.w, placed(p)) });
+  }
+
+  rest(e: Extract<KofferEvent, { e: 'rest' }>) {
+    this.air.delete(e.pid);
+    stow(this.grid, this.w, e);
+    this.relocate();
+  }
+
+  /** Rows leave → what was in them. */
+  load(rows: readonly number[]): Grid[] {
+    const cells = rows.map((y) => rowOf(this.grid, this.w, y));
+    rollOff(this.grid, this.w, rows);
+    this.relocate();
+    return cells;
+  }
+
+  private relocate() {
+    for (const f of this.air.values()) f.land = landing(this.grid, this.w, placed(f.p));
+  }
+}
+
 /** A loading bay with its crew. */
 export interface BayInfo {
   /** the team's name; null: a player alone, or everybody together */
   name: string | null;
   color: string;
   crew: string[];
-  state: BayState & { grid: Grid };
+  state: BayState;
 }
 
 export interface Play {
@@ -222,19 +327,23 @@ export type KofferHostView =
 /** `me`: whose phone it is ('' for the audience) */
 export type KofferPlayerView = Intro | (Play & { screen: 'play'; me: string }) | Result;
 
+/** A phone hears of the other bays only `loaded`, `points` and `over`, unless it asked (`watch`). */
 export type KofferEvent =
-  | { e: 'tick'; bays: BayState[] }
-  /** a piece came to rest */
-  | { e: 'rest'; bay: number; pid: string; kind: number }
-  /** full rows roll into the plane: their row numbers (top first) and cells before they left */
-  | { e: 'load'; bay: number; pid: string; rows: number[]; cells: Grid[] }
+  /** only the bays in which something changed, and only what changed */
+  | { e: 'tick'; bays: BayTick[] }
+  /** a piece came to rest: there */
+  | { e: 'rest'; bay: number; pid: string; kind: number; rot: number; x: number; y: number }
+  /** full rows roll into the plane (after the `rest` that filled them; top first) */
+  | { e: 'load'; bay: number; pid: string; rows: number[] }
   | { e: 'bulky'; from: number; to: number; n: number }
   /** the plane at this bay is full and takes off */
   | { e: 'takeoff'; bay: number }
-  /** too much luggage: the bay is closed */
+  /** too much luggage: the bay is closed, nothing is in the air any more */
   | { e: 'over'; bay: number };
 
 export type KofferMsg =
+  /** this page shows all bays, not only its own (a PC): tell it about all of them */
+  | { a: 'watch' }
   /** `id`: the piece it is for – a late tap never moves the next one */
   | { a: 'move'; id: number; d: number }
   | { a: 'turn'; id: number; d: 1 | -1 }

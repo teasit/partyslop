@@ -19,7 +19,8 @@ pausable (only the aiming and the replay are timed, both with `…At` timestamps
 | [`server/games/tanks/sim.ts`](../../../server/games/tanks/sim.ts)           | `simulate()`: one volley – all projectiles at 60 steps per second, the strikes from above, hook, teleport, dome, explosions, fluids, damage, kills, sinking, crates. Plain state in, `Volley` + `BoomInfo[]` + lost tanks out; no timers, no I/O                             |
 | [`server/games/tanks/index.ts`](../../../server/games/tanks/index.ts)       | `Tanks`: rounds, turns (aim → fire → next), driving, wind, crates, scoring, achievements, views                                                                                                                                                                              |
 | [`server/games/tanks/bot.ts`](../../../server/games/tanks/bot.ts)           | `botAim()`: nearest enemy, a grid search over angle × power with the real flight, then human-like error (used by [`botbrain.ts`](../../../server/botbrain.ts))                                                                                                               |
-| [`client/games/tanks/scene.ts`](../../../client/games/tanks/scene.ts)       | `Battlefield`: the TV canvas (Canvas 2D, a 640 × 360 field painted 3× as big, scaled up pixelated) – the animated sky (`Sky2D`), ground, tanks with their players (`BustSprite`), crates, the volley replay, particles, shake                                                |
+| [`client/games/tanks/scene.ts`](../../../client/games/tanks/scene.ts)       | `Battlefield`, on the TV and the phone's map: a stack of Canvas 2D layers, each painted only when it changes – the animated sky (`Sky2D`), the ground, a small canvas per tank with its player (`BustSprite`), fluids, the volley replay, particles, shake                   |
+| [`client/games/tanks/ground.ts`](../../../client/games/tanks/ground.ts)     | `Ground`: the ground and the fluids from the cells, one canvas pixel each; `update()` repaints the columns that changed                                                                                                                                                      |
 | [`client/games/tanks/host.ts`](../../../client/games/tanks/host.ts)         | TV: intro, the battle (wind, clock, roster, names, labels, banners, sounds), the break                                                                                                                                                                                       |
 | [`client/games/tanks/player.ts`](../../../client/games/tanks/player.ts)     | phone: the others' faces, the timer, a zoomable map (`ZoomView`) with the guide, angle / power bars to drag along plus ◀ ▶ − + (hold to repeat), weapons, driving, FEUER!, result toasts, keyboard                                                                           |
 | [`client/games/tanks/fixtures.ts`](../../../client/games/tanks/fixtures.ts) | TV and phone previews: intro (both modes), aiming (4 / 8 tanks), every map, the strikes from above, one after another, a volley in the air, teams, the winner banner, the break; on the phone also marking an air strike and a planet                                        |
@@ -52,7 +53,7 @@ Changing it:
 - `placeDome(cx, cy, R, free)`: an upper half ring of glass, 3 px thick, its ends extended down to
   the ground (whatever its shape, so it closes air-tight); the circles in `free` (tanks under it)
   stay air.
-- `settleFluids()`: after every change the fluid flows: every body of it (connected cells) is
+- `settleFluids()`: after every change the fluid flows (unless no air is under or beside it): every body of it (connected cells) is
   lifted out and poured back into its basin, deepest reachable cell first (a bucket priority
   queue), bodies that run into each other merge (union-find) and are poured together. The number
   of fluid cells never changes, it cannot leave the field (the field's sides and bottom hold it),
@@ -80,8 +81,8 @@ explosion touches them, `FUSE_STEPS` later they explode as `blast` for the shoot
 `boom` event names the `thing`, the screens call `removeThing`), which can light the next one. To
 add one: `ThingKind`, `DEFS` and at least one of the `MIXES`.
 
-| Snow | A fuel tank goes off | War zone |
-|---|---|---|
+| Snow                                     | A fuel tank goes off                       | War zone                                        |
+| ---------------------------------------- | ------------------------------------------ | ----------------------------------------------- |
 | ![Snow](../models/tanks-cover-snow.webp) | ![Blast](../models/tanks-cover-blast.webp) | ![War zone](../models/tanks-cover-warzone.webp) |
 
 The server sends the grid as `WorldView` with `cells` run-length encoded per column (letters a–f
@@ -196,13 +197,27 @@ score in the TV roster is the total plus this round so far.
 
 ## TV
 
-`Battlefield` draws the field (512 × 288 to 896 × 504) into a canvas three times as big (so the avatars keep every
-art pixel), scaled up with `image-rendering: pixelated`: the animated sky (`Sky2D` from
+`Battlefield` draws the field (512 × 288 to 896 × 504) as a **stack of layers** (canvases in one
+element, scaled up with `image-rendering: pixelated`), because a Raspberry Pi and cheap phones
+can't paint a big canvas in every frame. Each layer is painted only when its own picture changes:
+
+| Layer  | Canvas pixels per field px              | Painted                                                                                        |
+| ------ | --------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| sky    | what the screen can show (1 … 3)        | when its clouds or birds move on by a pixel (at most 30 × a second)                            |
+| ground | 1                                       | the columns in which cells changed; lights and crates on top when they blink or fall           |
+| tanks  | 3 (`S`: every art pixel of the avatars) | a small canvas each, when the tank looks different; moved with a CSS transform                 |
+| fluid  | 1                                       | the columns that changed, the shimmer 8 × a second                                             |
+| fx     | 1                                       | in every frame of a volley; hidden otherwise (a few bubbles or smoke are elements, `.tk-dots`) |
+| marks  | what the screen can show (phone only)   | when the aim or my tank changes (`Overlay.seen()`)                                             |
+
+So anything new belongs into the layer that changes as often as it does, and whatever a tank's
+picture depends on has to be in the list of `drawTank`. The shake moves all layers but the sky.
+
+What is in the picture: the animated sky (`Sky2D` from
 `/js/common/sky.js`: banded gradient, sun/moon, twinkling stars, clouds drifting with the turn's
 wind, birds now and then; in space a nebula and far planets, in the city a skyline, on lava a
-red glow), far hills, the ground as an `ImageData` from the cells (top layer, dithered earth bands,
-specks, rock, concrete with windows, glass; repainted after every change), the fluid as its own
-layer with a shimmering surface, a blinking light on everything explosive, tanks from `fillRect`s in the player colour
+red glow), far hills, the ground from the cells (top layer, dithered earth bands,
+specks, rock, concrete with windows, glass), the fluid with a shimmering surface, a blinking light on everything explosive, tanks from `fillRect`s in the player colour
 (drawn upright into a small sprite, then turned by the tank's `rot`) – the
 gun on the front (the side the barrel points to, `gunSide`), the player sitting in an open hull
 behind it (`BustSprite`: front while standing, a profile while driving, moods: thinking when it's
@@ -213,7 +228,7 @@ three lasers closing in and the beam, the dome on its parachutes, the teleport's
 hook's rope, a tank sinking. The
 replay runs on the server clock (`serverNow() − fireAt`); events that are more than 1.2 s old (a
 reconnected TV) are applied without effects. Names, damage numbers, ✔, emotes and the banners are
-DOM over the canvas.
+DOM over the field.
 
 Colours per map: `PALETTES`.
 
@@ -229,7 +244,7 @@ same size with an icon and the value in the middle; dragging along the angle / p
 (the angle bar's left end points the barrel left). The **guide** is the first 40 % of a windless
 flight, a line that fades out. With a weapon from `TARGETED` the angle and power rows give way to
 a 🎯 bar for the mark (and, for the bombers, the side the plane comes from); a tap on the map sets
-the mark too (through the zoom: the canvas' bounding box), and the map shows the bomb's fall, the
+the mark too (through the zoom: the field's bounding box), and the map shows the bomb's fall, the
 beam, the dome's outline or the tank's ghost. The phone keeps its own angle and
 power while the player fiddles (sends at most every 80 ms), and takes the server's at a new turn.
 Fuel is counted on the phone from the own tank's movement in the aim rows. After a volley a toast

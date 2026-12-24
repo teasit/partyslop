@@ -30,7 +30,7 @@ import {
 } from '/shared/games/bowling.js';
 import { screen, type ScreenProps } from '/js/ui/screen.js';
 import { Emoji, Face, IconText, PlayerIntro, TimerBar } from '/js/ui/components.js';
-import { Pins } from './host.js';
+import { Pins } from './pins.js';
 import { portraitOnly } from '/js/common/landscape.js';
 import type { PlayerApi } from '/js/common/api.js';
 import type {

@@ -25,8 +25,13 @@
  * with an antenna) and astronauts; a dust devil under a dust storm; landing pads with landers;
  * Phobos passing by (on the ships' routes) and shooting stars, both well off the planet, and a UFO
  * instead of the kraken.
+ *
+ * How it is drawn (a Raspberry Pi shows it too): the picture is put together in memory (./pix.ts)
+ * TICK_FPS times a second and goes to the canvas in one piece. The land is painted once, of the sea
+ * only the pixels that can change are looked at, WATER_FPS times a second.
  */
 import { ZoomView } from '/js/common/zoom.js';
+import { Pix, pack } from './pix.js';
 import { rng } from '/shared/rng.js';
 import {
   RES,
@@ -51,8 +56,14 @@ import {
 } from '/shared/games/besiedeln.js';
 
 const SQ3 = Math.sqrt(3);
-/** water animation frames per second (the rest runs at the display rate) */
+/** pictures per second (the fastest, rain and shooting stars, move 2–4 of the large pixels in one) */
+const TICK_FPS = 30;
+/** a frame this close to the next picture (ms) shows it: every 2nd at 60 Hz, every 3rd at 90 Hz … */
+const TICK_SLACK = 8;
+/** the sea's pictures per second */
 const WATER_FPS = 12;
+/** what drips steadily (rain, dust, smoke): one step of it every 1 / STREAM_FPS s */
+const STREAM_FPS = 60;
 /** ships keep every pixel of their picture this far (px) off the coast … */
 const SHIP_CLEAR = 8;
 /** … and rather this far, where the sea allows (closer water costs more on the way) */
@@ -84,11 +95,6 @@ const rgb = (hex: string): [number, number, number] => {
   const n = parseInt(hex.slice(1), 16);
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
 };
-/** packed little-endian RGBA for a Uint32Array view of ImageData */
-const pack = (hex: string, a = 255) => {
-  const [r, g, b] = rgb(hex);
-  return ((a << 24) | (b << 16) | (g << 8) | r) >>> 0;
-};
 const shade = (hex: string, f: number) => {
   const [r, g, b] = rgb(hex).map((v) => Math.max(0, Math.min(255, Math.round(v * f))));
   return `#${((r << 16) | (g << 8) | b).toString(16).padStart(6, '0')}`;
@@ -102,41 +108,17 @@ const darker = (col: number, f: number) => {
   );
 };
 
-/**
- * The 2D context of one of the island's canvases, drawn on the CPU (`willReadFrequently`). They
- * are all tiny pixel art, copied around many times per frame; on some phones (Pixel 7, Chrome)
- * the GPU canvas showed half-drawn frames (only the ground, or some of the pieces), flickering.
- */
-function ctx2d(c: HTMLCanvasElement, opts: CanvasRenderingContext2DSettings = {}) {
-  return c.getContext('2d', { ...opts, willReadFrequently: true })!;
-}
-
 type Pal = Record<string, string>;
-/** ASCII pixel art → canvas ('.' = transparent). */
-function sprite(rows: string[], pal: Pal): HTMLCanvasElement {
-  const w = Math.max(...rows.map((r) => r.length));
-  const c = document.createElement('canvas');
-  c.width = w;
-  c.height = rows.length;
-  const g = ctx2d(c);
+/** ASCII pixel art → pixels ('.' = transparent). */
+function sprite(rows: string[], pal: Pal): Pix {
+  const p = new Pix(Math.max(...rows.map((r) => r.length)), rows.length);
   rows.forEach((row, y) => {
     for (let x = 0; x < row.length; x++) {
       const col = pal[row[x]];
-      if (!col) continue;
-      g.fillStyle = col;
-      g.fillRect(x, y, 1, 1);
+      if (col) p.data[y * p.width + x] = pack(col);
     }
   });
-  return c;
-}
-function flipX(src: HTMLCanvasElement): HTMLCanvasElement {
-  const c = document.createElement('canvas');
-  c.width = src.width;
-  c.height = src.height;
-  const g = ctx2d(c);
-  g.scale(-1, 1);
-  g.drawImage(src, -src.width, 0);
-  return c;
+  return p;
 }
 /** Shifts the rows of a sprite sideways (plants leaning in the wind): `shift(y)` px per row. */
 function lean(rows: string[], shift: (y: number) => number): string[] {
@@ -614,41 +596,36 @@ const DIGITS: Record<string, string[]> = {
   ':': ['.', '#', '.', '#', '.'],
 };
 const textWidth = (s: string) => [...s].reduce((w, ch) => w + DIGITS[ch][0].length + 1, -1);
-function drawText(g: CanvasRenderingContext2D, s: string, x: number, y: number) {
+function drawText(g: Pix, s: string, x: number, y: number, col: number) {
   for (const ch of s) {
     const rows = DIGITS[ch];
     rows.forEach((row, yy) => {
-      for (let xx = 0; xx < row.length; xx++) if (row[xx] === '#') g.fillRect(x + xx, y + yy, 1, 1);
+      for (let xx = 0; xx < row.length; xx++)
+        if (row[xx] === '#') g.rect(x + xx, y + yy, 1, 1, col);
     });
     x += rows[0].length + 1;
   }
 }
 
 /** A parchment plate with an optional icon and a text (number chips, harbour signs). */
-function plate(icon: HTMLCanvasElement | null, text: string, hot: boolean, red: boolean) {
+function plate(icon: Pix | null, text: string, hot: boolean, red: boolean) {
   const tw = textWidth(text);
   const iw = icon ? icon.width + 1 : 0;
   const w = 2 + iw + tw + 2;
   const h = 9;
-  const c = document.createElement('canvas');
-  c.width = w;
-  c.height = h;
-  const g = ctx2d(c);
-  g.fillStyle = hot ? '#ffd23f' : '#3b2a1a';
-  g.fillRect(1, 0, w - 2, h);
-  g.fillRect(0, 1, w, h - 2);
-  g.fillStyle = hot ? '#fff6c8' : '#f3e6c4';
-  g.fillRect(1, 1, w - 2, h - 2);
-  g.fillStyle = '#d9c597';
-  g.fillRect(1, h - 2, w - 2, 1);
-  if (icon) g.drawImage(icon, 2, Math.floor((h - icon.height) / 2));
-  g.fillStyle = red ? '#d0303a' : '#3b2a1a';
-  drawText(g, text, 2 + iw, 2);
-  return c;
+  const g = new Pix(w, h);
+  const frame = pack(hot ? '#ffd23f' : '#3b2a1a');
+  g.rect(1, 0, w - 2, h, frame);
+  g.rect(0, 1, w, h - 2, frame);
+  g.rect(1, 1, w - 2, h - 2, pack(hot ? '#fff6c8' : '#f3e6c4'));
+  g.rect(1, h - 2, w - 2, 1, pack('#d9c597'));
+  if (icon) g.draw(icon, 2, Math.floor((h - icon.height) / 2));
+  drawText(g, text, 2 + iw, 2, pack(red ? '#d0303a' : '#3b2a1a'));
+  return g;
 }
-const PLATES = new Map<string, HTMLCanvasElement>();
+const PLATES = new Map<string, Pix>();
 /** The chip in the middle of a tile: resource and number (6 and 8 in red); `hot`: just rolled. */
-function token(world: World, res: Res, n: number, hot: boolean): HTMLCanvasElement {
+function token(world: World, res: Res, n: number, hot: boolean): Pix {
   const key = `t|${world}|${res}|${n}|${hot}`;
   let c = PLATES.get(key);
   if (!c)
@@ -656,7 +633,7 @@ function token(world: World, res: Res, n: number, hot: boolean): HTMLCanvasEleme
   return c;
 }
 /** The sign of a harbour: "3:1", or the resource and "2:1". */
-function harborSign(world: World, res: Res | null): HTMLCanvasElement {
+function harborSign(world: World, res: Res | null): Pix {
   const key = `h|${world}|${res}`;
   let c = PLATES.get(key);
   if (!c)
@@ -677,34 +654,34 @@ export function setArtWorld(world: World) {
 }
 
 interface Sprites {
-  pine: HTMLCanvasElement[];
-  wheat: HTMLCanvasElement[];
-  mountain: HTMLCanvasElement;
-  boulder: HTMLCanvasElement;
-  mound: HTMLCanvasElement;
-  bricks: HTMLCanvasElement;
-  cactus: HTMLCanvasElement;
-  sheep: { r: HTMLCanvasElement; l: HTMLCanvasElement }[];
-  robber: HTMLCanvasElement;
-  tower: HTMLCanvasElement;
-  gull: HTMLCanvasElement[];
-  dolphin: { up: HTMLCanvasElement; flat: HTMLCanvasElement; down: HTMLCanvasElement }[];
-  icon: Record<Res, HTMLCanvasElement>;
-  hut: Map<string, HTMLCanvasElement>;
-  boat: Map<string, HTMLCanvasElement>;
+  pine: Pix[];
+  wheat: Pix[];
+  mountain: Pix;
+  boulder: Pix;
+  mound: Pix;
+  bricks: Pix;
+  cactus: Pix;
+  sheep: { r: Pix; l: Pix }[];
+  robber: Pix;
+  tower: Pix;
+  gull: Pix[];
+  dolphin: { up: Pix; flat: Pix; down: Pix }[];
+  icon: Record<Res, Pix>;
+  hut: Map<string, Pix>;
+  boat: Map<string, Pix>;
   /** by heading: 0 sailing right, 1 down-right, 2 down (towards the viewer) … 6 up, 7 up-right */
-  ship: HTMLCanvasElement[];
+  ship: Pix[];
   /** the easter egg by heading (Mars: the saucer), and its other frame (lights blinking) */
-  egg: HTMLCanvasElement[];
-  eggBlink: HTMLCanvasElement[];
-  kraken: { live: HTMLCanvasElement; dead: HTMLCanvasElement; hit: HTMLCanvasElement };
+  egg: Pix[];
+  eggBlink: Pix[];
+  kraken: { live: Pix; dead: Pix; hit: Pix };
   /** Mars */
-  dome: Map<string, HTMLCanvasElement>;
-  panel: HTMLCanvasElement;
-  vent: HTMLCanvasElement;
-  crater: HTMLCanvasElement;
-  ice: HTMLCanvasElement;
-  devil: HTMLCanvasElement[];
+  dome: Map<string, Pix>;
+  panel: Pix;
+  vent: Pix;
+  crater: Pix;
+  ice: Pix;
+  devil: Pix[];
 }
 
 const SPRITES: Partial<Record<World, Sprites>> = {};
@@ -722,20 +699,20 @@ function marsSprites(): Sprites {
     boulder: sprite(BOULDER, P),
     sheep: ROVER.map((rows) => {
       const r = sprite(rows, P);
-      return { r, l: flipX(r) };
+      return { r, l: r.flipped() };
     }),
     robber: sprite(outlined(DEVIL[0]), DEVIL_PAL),
     icon: Object.fromEntries(
       Object.entries(RES_ICON_MARS).map(([k, r]) => [k, sprite(r, { ...P, s: '#ffffff' })]),
-    ) as Record<Res, HTMLCanvasElement>,
+    ) as Record<Res, Pix>,
     hut: new Map(),
     boat: new Map(),
     dome: new Map(),
-    egg: Array<HTMLCanvasElement>(8).fill(sprite(SAUCER, P)),
-    eggBlink: Array<HTMLCanvasElement>(8).fill(sprite(SAUCER_BLINK, P)),
+    egg: Array<Pix>(8).fill(sprite(SAUCER, P)),
+    eggBlink: Array<Pix>(8).fill(sprite(SAUCER_BLINK, P)),
     // Phobos only looks left or right
     ship: (() => {
-      const l = flipX(ship);
+      const l = ship.flipped();
       return [ship, ship, ship, l, l, l, ship, ship];
     })(),
     kraken: {
@@ -778,31 +755,31 @@ function islandSprites(): Sprites {
     cactus: sprite(CACTUS, PAL),
     sheep: SHEEP.map((rows) => {
       const r = sprite(rows, PAL);
-      return { r, l: flipX(r) };
+      return { r, l: r.flipped() };
     }),
     robber: sprite(ROBBER, PAL),
     tower: sprite(TOWER, PAL),
     gull: GULL.map((r) => sprite(r, PAL)),
     dolphin: [
       { up: dUp, flat: dFlat, down: dDown },
-      { up: flipX(dUp), flat: flipX(dFlat), down: flipX(dDown) },
+      { up: dUp.flipped(), flat: dFlat.flipped(), down: dDown.flipped() },
     ],
     icon: Object.fromEntries(
       Object.entries(RES_ICON).map(([k, r]) => [k, sprite(r, { ...PAL, s: '#ffffff' })]),
-    ) as Record<Res, HTMLCanvasElement>,
+    ) as Record<Res, Pix>,
     hut: new Map(),
     boat: new Map(),
     ship: (() => {
       const [e, se, south, ne, north] = [SHIP, SHIP_SE, SHIP_S, SHIP_NE, SHIP_N].map((rows) =>
         sprite(rows, PAL),
       );
-      return [e, se, south, flipX(se), flipX(e), flipX(ne), north, ne];
+      return [e, se, south, se.flipped(), e.flipped(), ne.flipped(), north, ne];
     })(),
     ...(() => {
       const [e, se, south, ne, north] = [SHIP, SHIP_SE, SHIP_S, SHIP_NE, SHIP_N].map((rows) =>
         sprite(ragged(rows), PEARL_PAL),
       );
-      const egg = [e, se, south, flipX(se), flipX(e), flipX(ne), north, ne];
+      const egg = [e, se, south, se.flipped(), e.flipped(), ne.flipped(), north, ne];
       return { egg, eggBlink: egg };
     })(),
     kraken: {
@@ -822,23 +799,24 @@ function islandSprites(): Sprites {
     devil: [],
   };
 }
-const coloured = (
-  cache: Map<string, HTMLCanvasElement>,
-  rows: string[],
-  color: string,
-  pal: Pal = PAL,
-) => {
+const coloured = (cache: Map<string, Pix>, rows: string[], color: string, pal: Pal = PAL) => {
   let c = cache.get(color);
   if (!c) cache.set(color, (c = sprite(rows, { ...pal, p: color, P: shade(color, 0.7) })));
   return c;
 };
+
+/** the frame around pieces, their shadow, a flag's pole, Mars's steel */
+const OUTLINE = pack('#140c1c');
+const SHADOW = pack('#140c1c', 0.35);
+const POLE = pack('#6b3f22');
+const STEEL = pack('#d6dae2');
 
 /**
  * A settlement (a hut) or a city (a tower with a flag behind two houses) on corner (x, y) of `g`:
  * on the island, and as the icons of the build buttons. `t`, `wave`: the flag in the wind.
  */
 function drawHouse(
-  g: CanvasRenderingContext2D,
+  g: Pix,
   x: number,
   y: number,
   color: string,
@@ -850,30 +828,37 @@ function drawHouse(
   if (world === 'mars') return drawDome(g, x, y, color, city, t, wave);
   const sp = sprites('island');
   const hut = coloured(sp.hut, HUT, color);
-  g.fillStyle = 'rgba(20,12,28,0.35)';
   if (!city) {
-    g.fillRect(x - 5, y + 3, 13, 1);
-    g.drawImage(hut, x - 6, y - 10);
+    g.rect(x - 5, y + 3, 13, 1, SHADOW);
+    g.draw(hut, x - 6, y - 10);
     return;
   }
-  g.fillRect(x - 9, y + 5, 21, 1);
+  g.rect(x - 9, y + 5, 21, 1, SHADOW);
   const tx = x - 1;
   const ty = y - 17;
-  g.drawImage(sp.tower, tx, ty);
+  g.draw(sp.tower, tx, ty);
   // the flag on the tower's top: a pole, the cloth waving in the seat's colour
-  g.fillStyle = '#140c1c';
-  g.fillRect(tx + 3, ty - 7, 3, 7);
-  g.fillStyle = '#6b3f22';
-  g.fillRect(tx + 4, ty - 6, 1, 6);
+  g.rect(tx + 3, ty - 7, 3, 7, OUTLINE);
+  g.rect(tx + 4, ty - 6, 1, 6, POLE);
+  drawFlag(g, tx + 5, ty - 7, color, t, wave);
+  g.draw(hut, x - 10, y - 10);
+  g.draw(hut, x - 2, y - 8);
+}
+
+/** A flag's cloth in the wind, from its pole at (x, y) to the right. */
+function drawFlag(g: Pix, x: number, y: number, color: string, t: number, wave: number) {
+  const [cloth, fold] = flagColors(color);
   for (let c = 0; c < 5; c++) {
     const off = Math.round(Math.sin(t * 7 - c * 1.3 + wave) * 0.8);
-    g.fillStyle = '#140c1c';
-    g.fillRect(tx + 5 + c, ty - 7 + off, 1, 4);
-    g.fillStyle = c ? color : shade(color, 0.7);
-    g.fillRect(tx + 5 + c, ty - 6 + off, 1, 2);
+    g.rect(x + c, y + off, 1, 4, OUTLINE);
+    g.rect(x + c, y + 1 + off, 1, 2, c ? cloth : fold);
   }
-  g.drawImage(hut, x - 10, y - 10);
-  g.drawImage(hut, x - 2, y - 8);
+}
+const FLAGS = new Map<string, [number, number]>();
+function flagColors(color: string): [number, number] {
+  let f = FLAGS.get(color);
+  if (!f) FLAGS.set(color, (f = [pack(color), pack(shade(color, 0.7))]));
+  return f;
 }
 
 /**
@@ -881,7 +866,7 @@ function drawHouse(
  * an antenna with the seat's flag) on corner (x, y) – in the same boxes as the island's houses.
  */
 function drawDome(
-  g: CanvasRenderingContext2D,
+  g: Pix,
   x: number,
   y: number,
   color: string,
@@ -890,44 +875,28 @@ function drawDome(
   wave: number,
 ) {
   const sp = sprites('mars');
-  g.fillStyle = 'rgba(20,12,28,0.35)';
   if (!city) {
-    g.fillRect(x - 5, y + 3, 13, 1);
-    g.drawImage(coloured(sp.hut, HAB, color, MARS_PAL), x - 6, y - 8);
+    g.rect(x - 5, y + 3, 13, 1, SHADOW);
+    g.draw(coloured(sp.hut, HAB, color, MARS_PAL), x - 6, y - 8);
     return;
   }
-  g.fillRect(x - 9, y + 3, 21, 1);
+  g.rect(x - 9, y + 3, 21, 1, SHADOW);
   // the antenna behind the dome, the flag waving from its top
   const px = x + 5;
   const ty = y - 20;
-  g.fillStyle = '#140c1c';
-  g.fillRect(px - 1, ty, 3, 10);
-  g.fillStyle = '#d6dae2';
-  g.fillRect(px, ty + 1, 1, 9);
-  for (let c = 0; c < 5; c++) {
-    const off = Math.round(Math.sin(t * 7 - c * 1.3 + wave) * 0.8);
-    g.fillStyle = '#140c1c';
-    g.fillRect(px + 2 + c, ty + off, 1, 4);
-    g.fillStyle = c ? color : shade(color, 0.7);
-    g.fillRect(px + 2 + c, ty + 1 + off, 1, 2);
-  }
-  g.drawImage(coloured(sp.dome, DOME, color, MARS_PAL), x - 10, y - 11);
+  g.rect(px - 1, ty, 3, 10, OUTLINE);
+  g.rect(px, ty + 1, 1, 9, STEEL);
+  drawFlag(g, px + 2, ty, color, t, wave);
+  g.draw(coloured(sp.dome, DOME, color, MARS_PAL), x - 10, y - 11);
 }
 
 /**
  * A pixel sprite as an image URL: square (shown as a square <img> without stretching it), `pad` px
  * of room around it, scaled up 4× so the browser doesn't blur it.
  */
-function iconUrl(src: HTMLCanvasElement, pad = 1): string {
+function iconUrl(src: Pix, pad = 1): string {
   const n = Math.max(src.width, src.height) + 2 * pad;
-  const c = document.createElement('canvas');
-  c.width = c.height = n * 4;
-  const g = ctx2d(c);
-  g.imageSmoothingEnabled = false;
-  const x = Math.floor((n - src.width) / 2);
-  const y = Math.floor((n - src.height) / 2);
-  g.drawImage(src, x * 4, y * 4, src.width * 4, src.height * 4);
-  return c.toDataURL();
+  return src.toCanvas(4, n, n).toDataURL();
 }
 
 const ICON_URLS = new Map<string, string>();
@@ -987,33 +956,28 @@ export function pieceIconUrl(kind: PieceIcon, color: string, world: World = ART)
           ? [15, 13, 7, 9]
           : [15, 15, 7, 11]
         : [19, 13, 0, 0];
-  const src = document.createElement('canvas');
-  const dev = kind === 'dev' ? sprite(DEV_CARD, PAL) : null;
-  src.width = dev?.width ?? w;
-  src.height = dev?.height ?? h;
-  const g = ctx2d(src);
-  if (dev) g.drawImage(dev, 0, 0);
+  let src = new Pix(w, h);
+  if (kind === 'dev') src = sprite(DEV_CARD, PAL);
   else if (kind === 'road') {
     // like an edge of a tile: 30° up, outline, colour and a light top as on the island
     const pts: [number, number][] = [];
     for (let k = 0; k <= 14; k++) pts.push([2 + k, Math.round(10 - (k * 8) / 14)]);
-    g.fillStyle = '#140c1c';
-    for (const [px, py] of pts) g.fillRect(px - 2, py - 2, 5, 5);
-    g.fillStyle = color;
-    for (const [px, py] of pts) g.fillRect(px - 1, py - 1, 3, 3);
-    g.fillStyle = 'rgba(255,255,255,0.35)';
-    for (const [px, py] of pts) g.fillRect(px - 1, py - 1, 1, 1);
-  } else drawHouse(g, x, y, color, kind === 'city', 0, 0, world);
-  const big = document.createElement('canvas');
-  big.width = src.width * 4;
-  big.height = src.height * 4;
-  const bg = ctx2d(big);
-  bg.imageSmoothingEnabled = false;
-  bg.drawImage(src, 0, 0, big.width, big.height);
-  icon = { url: big.toDataURL(), w: src.width, h: src.height };
+    drawRoad(src, pts, pack(color));
+  } else drawHouse(src, x, y, color, kind === 'city', 0, 0, world);
+  icon = { url: src.toCanvas(4).toDataURL(), w: src.width, h: src.height };
   PIECE_ICONS.set(key, icon);
   return icon;
 }
+
+/**
+ * Roads through the points `pts`: dark outline (pass 0), the colour (1), a light top (2); all: -1.
+ */
+function drawRoad(g: Pix, pts: [number, number][], color: number, pass: -1 | 0 | 1 | 2 = -1) {
+  if (pass <= 0) for (const [x, y] of pts) g.rect(x - 2, y - 2, 5, 5, OUTLINE);
+  if (pass === -1 || pass === 1) for (const [x, y] of pts) g.rect(x - 1, y - 1, 3, 3, color);
+  if (pass === -1 || pass === 2) for (const [x, y] of pts) g.rect(x - 1, y - 1, 1, 1, ROAD_TOP);
+}
+const ROAD_TOP = pack('#ffffff', 0.35);
 
 // ------------------------------------------------------------------ scene
 
@@ -1056,6 +1020,44 @@ const SKY = ['#0b0710', '#120a16', '#1c0f1a', '#2c1520', '#43201f'].map((c) => p
 const HAZE = pack('#7a3a26');
 const STARS = ['#f4f0ff', '#c6c4d2', '#ffe8c0', '#9a92b0'].map((c) => pack(c));
 
+const WHITE = pack('#ffffff');
+const YELLOW = pack('#ffd23f');
+const ORANGE = pack('#ff8a3c');
+const GLOW = pack('#ffe866');
+/** the storm's rain, Mars: its dust; the smoke of the chimneys, of the methane vents */
+const RAIN = pack('#96b4f0', 0.7);
+const DUST = [pack('#d89a6a', 0.8), pack('#a0603a', 0.8)];
+const SMOKE = pack('#d8d4e4');
+const METHANE = pack('#d8c0f0');
+/** a tile to tap; a chip under the robber; foam at a boat's bow; shadows; a villager; the UFO's beam */
+const MARK = pack('#ffffff', 0.2);
+const CHIP_SHADE = pack('#140c1c', 0.55);
+const BOW_FOAM = pack('#e8fbff', 0.7);
+const GULL_SHADOW = pack('#0a1432', 0.25);
+const ROBBER_SHADOW = pack('#0a0614', 0.4);
+const SKIN = pack('#ffc7a0');
+const TROUSERS = pack('#3e2d72');
+const BEAM = pack('#b4ffb0', 0.25);
+/** the storm's cloud (Mars: red dust): [x, y, radius, colour] */
+const CLOUD: Record<World, [number, number, number, number][]> = {
+  island: [
+    [-7, 1, 5, pack('#4a4660')],
+    [7, 1, 5, pack('#4a4660')],
+    [0, 2, 6, pack('#3e3a52')],
+    [-3, -2, 5, pack('#6a6684')],
+    [4, -3, 5, pack('#6a6684')],
+    [0, -4, 4, pack('#86829e')],
+  ],
+  mars: [
+    [-7, 1, 5, pack('#a4684a')],
+    [7, 1, 5, pack('#a4684a')],
+    [0, 2, 6, pack('#8e5a40')],
+    [-3, -2, 5, pack('#c88c64')],
+    [4, -3, 5, pack('#c88c64')],
+    [0, -4, 4, pack('#e4b088')],
+  ],
+};
+
 type ObjKind =
   | 'pine'
   | 'wheat'
@@ -1074,6 +1076,23 @@ interface Obj {
   kind: ObjKind;
   ph: number;
 }
+/** the line an object stands on (a crater lies flat: what is on its rim is in front) */
+const footOf = (o: Obj) => (o.kind === 'crater' ? o.y - 4 : o.y);
+/** Something that moves among the objects: `y` is the line it stands on, `i` which one it is. */
+interface Mover {
+  y: number;
+  k: 'sheep' | 'house' | 'villager' | 'robber';
+  i: number;
+}
+/** A tile's number chip: its two pictures and where it lies. */
+interface Chip {
+  tile: number;
+  n: number;
+  x: number;
+  y: number;
+  cold: Pix;
+  hot: Pix;
+}
 interface Sheep {
   hx: number;
   hy: number;
@@ -1088,7 +1107,8 @@ interface Particle {
   vy: number;
   life: number;
   max: number;
-  color: string;
+  /** a pixel (`pack`) */
+  color: number;
   size: number;
   g: number;
 }
@@ -1182,12 +1202,12 @@ export interface IslandOptions {
 export class Island {
   W: number;
   H: number;
-  /** what is shown: gets the finished frame in one copy */
+  /** what is shown: gets the finished picture in one copy */
   canvas: HTMLCanvasElement;
   screen: CanvasRenderingContext2D;
-  /** the frame is drawn here (off screen) */
-  back: HTMLCanvasElement;
-  ctx: CanvasRenderingContext2D;
+  /** the picture is put together here (`pix`: its pixels) */
+  image: ImageData;
+  pix: Pix;
   hexes: Hex[];
   harbors: Harbor[];
   g: Graph;
@@ -1212,19 +1232,27 @@ export class Island {
   depth: Uint8Array = new Uint8Array(0);
   pixels: number[][] = [];
   border: number[][] = [];
-  ground: ImageData;
-  /** the sea and the land (`ground`), put here only when the water moves (12 times a second) */
-  groundLayer: HTMLCanvasElement;
-  groundCtx: CanvasRenderingContext2D;
-  g32: Uint32Array;
-  /** piers and harbour signs (static, over the water) */
-  deco: HTMLCanvasElement;
+  /** the sea and, never changing, the land with the piers and harbour signs */
+  ground: Pix;
   /** 1 where the piers and signs are */
   decoAt: Uint8Array;
+  /** the pixels of the sea that can change (see `prepareWater`) … */
+  surf = new Int32Array(0);
+  swell = new Int32Array(0);
+  far = new Int32Array(0);
+  /** … when a crest is at each of `swell`, and the long waves' phase per column */
+  swellPh = new Float64Array(0);
+  columns: { sin: Float64Array; cos: Float64Array };
   /** where each harbour's boat lies */
   boatSpots: [number, number][] = [];
-  roadsLayer: HTMLCanvasElement;
-  marks: HTMLCanvasElement;
+  /** the pixels of the roads and their colours */
+  roadAt: number[] = [];
+  roadCol: number[] = [];
+  /** the tiles to tap: their inner pixels and their borders */
+  markIn: number[] = [];
+  markEdge: number[] = [];
+  chips: Chip[] = [];
+  /** plants and rocks, back to front (`footOf`) */
   objs: Obj[] = [];
   sheep: Sheep[] = [];
   deep: number[] = [];
@@ -1268,6 +1296,13 @@ export class Island {
   bolt = 0;
   t = 0;
   lastWater = -1;
+  /** steps of what drips steadily that are due */
+  stream = 0;
+  /** something changed: the next frame shows it */
+  changed = true;
+  /** the canvas is on the screen (scrolled away it is not drawn) */
+  seen = true;
+  watch: IntersectionObserver;
   nextGull = 1;
   nextDolphin = 2.5;
   nextBolt = 4;
@@ -1300,8 +1335,16 @@ export class Island {
     this.canvas.className = 'bs-island';
     this.canvas.width = width;
     this.canvas.height = height;
-    // opaque: the sea covers everything anyway (cheaper to composite)
-    this.screen = ctx2d(this.canvas, { alpha: false });
+    // opaque: the sea covers everything anyway (cheaper to composite); on the CPU
+    // (`willReadFrequently`): it only gets whole pictures, and on some phones (Pixel 7, Chrome) a
+    // GPU canvas flickered
+    this.screen = this.canvas.getContext('2d', { alpha: false, willReadFrequently: true })!;
+    this.image = this.screen.createImageData(width, height);
+    this.pix = new Pix(width, height, new Uint32Array(this.image.data.buffer));
+    this.ground = new Pix(width, height);
+    const column = (fn: (a: number) => number) =>
+      Float64Array.from({ length: width }, (_, x) => fn(x * 0.13));
+    this.columns = { sin: column(Math.sin), cos: column(Math.cos) };
     this.hexes = table.hexes;
     this.harbors = table.harbors;
     this.world = table.world === 'mars' ? 'mars' : 'island';
@@ -1318,28 +1361,27 @@ export class Island {
     this.lace = new Float32Array(n);
     this.surfEdge = new Float32Array(n);
     this.decoAt = new Uint8Array(n);
-    const layer = () => {
-      const c = document.createElement('canvas');
-      c.width = width;
-      c.height = height;
-      return c;
-    };
-    this.back = layer();
-    this.ctx = ctx2d(this.back);
-    this.ctx.imageSmoothingEnabled = false;
-    this.groundLayer = layer();
-    this.groundCtx = ctx2d(this.groundLayer);
-    this.ground = this.groundCtx.createImageData(width, height);
-    this.g32 = new Uint32Array(this.ground.data.buffer);
-    this.deco = layer();
-    this.roadsLayer = layer();
-    this.marks = layer();
     this.layout(margin);
     this.rasterize();
     this.paintLand();
     this.placeObjects();
     this.drawHarbors();
+    this.prepareWater();
     this.findSea();
+    this.hexes.forEach((h, tile) => {
+      const res = YIELD[h.t];
+      if (!h.n || !res) return;
+      const cold = token(this.world, res, h.n, false);
+      const [x, y] = this.centers[tile];
+      this.chips.push({
+        tile,
+        n: h.n,
+        x: x - Math.floor(cold.width / 2),
+        y: y - 4,
+        cold,
+        hot: token(this.world, res, h.n, true),
+      });
+    });
     this.robber = table.robber;
     this.stormPos = [...this.robberSpot(table.robber, 'cloud')];
     this.robberPos = [...this.robberSpot(table.robber, 'figure')];
@@ -1351,6 +1393,11 @@ export class Island {
     } else parent.append(this.canvas);
     // with zoom the wrapper captures the pointer, so the click arrives there (not on the canvas)
     if (onTap || onKraken || onEgg) (this.wrap ?? this.canvas).addEventListener('click', this.tap);
+    this.watch = new IntersectionObserver((e) => {
+      this.seen = e[e.length - 1].isIntersecting;
+      this.changed = true;
+    });
+    this.watch.observe(this.canvas);
     this.last = performance.now();
     this.raf = requestAnimationFrame(this.frame);
   }
@@ -1527,7 +1574,7 @@ export class Island {
         const right = x < W - 1 ? this.hexAt[i + 1] : -1;
         const down = y < H - 1 ? this.hexAt[i + W] : -1;
         if ((right >= 0 && right !== ti) || (down >= 0 && down !== ti)) col = darker(col, 0.8);
-        this.g32[i] = col;
+        this.ground.data[i] = col;
       }
     }
   }
@@ -1648,6 +1695,7 @@ export class Island {
       }
       this.objs.push(...mine);
     });
+    this.objs.sort((a, b) => footOf(a) - footOf(b));
   }
 
   /** Where the robber stands (left of the chip) and its cloud floats (above). */
@@ -1672,8 +1720,8 @@ export class Island {
 
   /** Harbours: a pier from each of the two corners into the sea, the sign with the rate. */
   drawHarbors() {
-    const g = ctx2d(this.deco);
     const { s, W, H } = this;
+    const g = new Pix(W, H);
     for (const h of this.harbors) {
       const { A, B, mx, my, nx, ny } = this.edgeOut(h.e);
       for (const P of [A, B]) {
@@ -1682,30 +1730,30 @@ export class Island {
           const px = Math.round(P[0] + nx * k + (mx - P[0]) * 0.12 * (k / len));
           const py = Math.round(P[1] + ny * k + (my - P[1]) * 0.12 * (k / len));
           // a wooden pier (Mars: a steel gangway to the landing pad)
-          g.fillStyle = this.mars ? '#2a2a36' : '#4a2a16';
-          g.fillRect(px - 1, py - 1, 3, 3);
-          g.fillStyle = this.mars
+          g.rect(px - 1, py - 1, 3, 3, pack(this.mars ? '#2a2a36' : '#4a2a16'));
+          const plank = this.mars
             ? k % 3 === 0
               ? '#5c6270'
               : '#9aa0ac'
             : k % 3 === 0
               ? '#6b3f22'
               : '#a0663a';
-          g.fillRect(px - 1, py - 1, 2, 2);
-          if (k % 4 === 2 && k > s * 0.2) {
-            g.fillStyle = this.mars ? '#ff8a3c' : '#3a2210';
-            g.fillRect(px, py + 1, 1, 2);
-          }
+          g.rect(px - 1, py - 1, 2, 2, pack(plank));
+          if (k % 4 === 2 && k > s * 0.2)
+            g.rect(px, py + 1, 1, 2, pack(this.mars ? '#ff8a3c' : '#3a2210'));
         }
       }
       const sign = harborSign(this.world, h.res);
       const sx = Math.round(mx + nx * s * 0.72 - sign.width / 2);
       const sy = Math.round(my + ny * s * 0.72 - sign.height / 2);
-      g.drawImage(sign, sx, sy);
+      g.draw(sign, sx, sy);
     }
     // what the piers and signs cover: boats, ships and the kraken stay off it
-    const px = g.getImageData(0, 0, W, H).data;
-    for (let i = 0; i < W * H; i++) if (px[i * 4 + 3]) this.decoAt[i] = 1;
+    g.data.forEach((c, i) => {
+      if (!c) return;
+      this.decoAt[i] = 1;
+      this.ground.data[i] = c;
+    });
     this.boatSpots = this.harbors.map((h) => this.mooring(h.e));
   }
 
@@ -1953,13 +2001,15 @@ export class Island {
           vy: Math.sin(a) * 4 - 4,
           life: 0,
           max: 0.9 + Math.random() * 0.6,
-          color: this.mars
-            ? Math.random() < 0.5
-              ? '#b4ffb0'
-              : '#f4f0ff'
-            : Math.random() < 0.5
-              ? '#d8d4e4'
-              : '#9a92b0',
+          color: pack(
+            this.mars
+              ? Math.random() < 0.5
+                ? '#b4ffb0'
+                : '#f4f0ff'
+              : Math.random() < 0.5
+                ? '#d8d4e4'
+                : '#9a92b0',
+          ),
           size: this.mars ? 1 : 2,
           g: this.mars ? 0 : -2,
         });
@@ -2039,7 +2089,7 @@ export class Island {
           vy: Math.sin(a) * v * 0.5,
           life: 0,
           max: 1.6 + Math.random(),
-          color: this.mars ? (n % 3 ? '#ffe866' : '#b4ffb0') : n % 3 ? '#2a1838' : '#4a2a5a',
+          color: pack(this.mars ? (n % 3 ? '#ffe866' : '#b4ffb0') : n % 3 ? '#2a1838' : '#4a2a5a'),
           size: 2,
           g: 0,
         });
@@ -2062,6 +2112,7 @@ export class Island {
     if (changed) this.drawRoads();
     this.setKraken(t.kraken ?? null);
     this.setEgg(t.egg ?? null);
+    this.changed = true;
   }
 
   /**
@@ -2069,15 +2120,22 @@ export class Island {
    * join – every outline first, then every colour (no dark seam where two roads meet).
    */
   drawRoads() {
-    const g = ctx2d(this.roadsLayer);
-    g.clearRect(0, 0, this.W, this.H);
+    const g = new Pix(this.W, this.H);
     const built = this.roads.flatMap((seat, e) => (seat >= 0 ? [e] : []));
     for (const pass of [0, 1, 2] as const)
-      for (const e of built) this.drawRoad(g, e, this.colors[this.roads[e]] || '#fff', pass);
+      for (const e of built)
+        drawRoad(g, this.edgePts(e), pack(this.colors[this.roads[e]] || '#ffffff'), pass);
+    this.roadAt = [];
+    this.roadCol = [];
+    g.data.forEach((c, i) => {
+      if (!c) return;
+      this.roadAt.push(i);
+      this.roadCol.push(c);
+    });
   }
 
-  /** A road along edge e: dark outline (pass 0), the colour (1), a light top (2); all: -1. */
-  drawRoad(g: CanvasRenderingContext2D, e: number, color: string, pass: -1 | 0 | 1 | 2 = -1) {
+  /** The points of a road along edge e, corner to corner. */
+  edgePts(e: number): [number, number][] {
     const [a, b] = this.g.eV[e];
     const [x0, y0] = this.vpos[a];
     const [x1, y1] = this.vpos[b];
@@ -2085,18 +2143,7 @@ export class Island {
     const pts: [number, number][] = [];
     for (let k = 0; k <= n; k++)
       pts.push([Math.round(x0 + ((x1 - x0) * k) / n), Math.round(y0 + ((y1 - y0) * k) / n)]);
-    if (pass <= 0) {
-      g.fillStyle = '#140c1c';
-      for (const [x, y] of pts) g.fillRect(x - 2, y - 2, 5, 5);
-    }
-    if (pass === -1 || pass === 1) {
-      g.fillStyle = color;
-      for (const [x, y] of pts) g.fillRect(x - 1, y - 1, 3, 3);
-    }
-    if (pass === -1 || pass === 2) {
-      g.fillStyle = 'rgba(255,255,255,0.35)';
-      for (const [x, y] of pts) g.fillRect(x - 1, y - 1, 1, 1);
-    }
+    return pts;
   }
 
   /** What can be tapped (glows), the chosen target and the piece to show there. */
@@ -2104,20 +2151,19 @@ export class Island {
     this.targets = { v: new Set(t?.v ?? []), e: new Set(t?.e ?? []), h: new Set(t?.h ?? []) };
     this.selected = selected;
     this.ghost = ghost;
-    const g = ctx2d(this.marks);
-    const { W } = this;
-    g.clearRect(0, 0, this.W, this.H);
+    this.markIn = [];
+    this.markEdge = [];
     for (const ti of this.targets.h) {
-      g.fillStyle = 'rgba(255,255,255,0.2)';
-      for (const i of this.pixels[ti] || []) g.fillRect(i % W, Math.floor(i / W), 1, 1);
-      g.fillStyle = '#ffffff';
-      for (const i of this.border[ti] || []) g.fillRect(i % W, Math.floor(i / W), 1, 1);
+      const edge = new Set(this.border[ti]);
+      for (const i of this.pixels[ti] || []) (edge.has(i) ? this.markEdge : this.markIn).push(i);
     }
+    this.changed = true;
   }
 
   /** A piece appears (before the new table arrives): drop-in with dust. */
   built(kind: Piece, at: number, seat: number) {
-    const color = this.colors[seat] || '#fff';
+    const color = this.colors[seat] || '#ffffff';
+    this.changed = true;
     let x: number;
     let y: number;
     if (kind === 'road') {
@@ -2143,7 +2189,7 @@ export class Island {
         vy: Math.sin(a) * 6 - 4,
         life: 0,
         max: 0.7,
-        color: this.mars ? '#d89a6a' : '#e9d7a8',
+        color: pack(this.mars ? '#d89a6a' : '#e9d7a8'),
         size: 2,
         g: 10,
       });
@@ -2156,7 +2202,7 @@ export class Island {
         vy: -20 - Math.random() * 15,
         life: 0,
         max: 0.9,
-        color,
+        color: pack(color),
         size: 1,
         g: 30,
       });
@@ -2193,7 +2239,7 @@ export class Island {
         vy: Math.sin(a) * 5 - 3,
         life: 0,
         max: 0.6,
-        color: this.mars ? '#a0603a' : '#5a5070',
+        color: pack(this.mars ? '#a0603a' : '#5a5070'),
         size: 2,
         g: 8,
       });
@@ -2270,13 +2316,16 @@ export class Island {
     if (this.destroyed) return;
     // the next frame first: a frame that fails is skipped (the screen keeps the last whole one)
     this.raf = requestAnimationFrame(this.frame);
+    const ms = now - this.last;
+    if (!this.changed && ms < 1000 / TICK_FPS - TICK_SLACK) return;
+    this.changed = false;
     // the first frame's time can be from before the constructor ran: never run backwards
     // (a negative time made the sprite frames negative – sheep[-1] – and stopped the island)
-    const dt = Math.max(0, Math.min(0.1, (now - this.last) / 1000));
+    const dt = Math.max(0, Math.min(0.1, ms / 1000));
     this.last = Math.max(this.last, now);
     this.t += dt;
     this.step(dt);
-    this.draw();
+    if (this.seen) this.draw();
   };
 
   /** wind strength: gusts roll across the island from the left */
@@ -2374,7 +2423,7 @@ export class Island {
         vy: -cy * (1 + Math.random() * 2),
         life: 0,
         max: 1 + Math.random() * 0.6,
-        color: Math.random() < 0.5 ? '#e8fbff' : '#a8e2ff',
+        color: Math.random() < 0.5 ? FOAM : WATER[5],
         size: 1,
         g: 0,
       });
@@ -2391,7 +2440,7 @@ export class Island {
           vy: -10 - Math.random() * 8,
           life: 0,
           max: 0.5,
-          color: '#a8e2ff',
+          color: WATER[5],
           size: 1,
           g: 0,
         });
@@ -2401,8 +2450,11 @@ export class Island {
       )
         this.kraken = null;
     }
+    this.stream += dt * STREAM_FPS;
+    const drips = Math.floor(this.stream);
+    this.stream -= drips;
     // chimney smoke (Mars: the methane vents puff instead)
-    if (this.mars) this.puff();
+    if (this.mars) this.puff(drips);
     else
       this.vb.forEach((b, v) => {
         if (b < 0) return;
@@ -2410,22 +2462,23 @@ export class Island {
         if (hash(v, Math.floor(this.t * 1.3), 11) > (city ? 0.05 : 0.025)) return;
         const [x, y] = this.vpos[v];
         const ch = city ? [x + 6, y - 9] : [x + 2, y - 11];
-        if (this.particles.length < 400)
-          this.particles.push({
+        for (let n = 0; n < drips && this.particles.length < 400; n++)
+          this.drip(n, {
             x: ch[0],
             y: ch[1],
             vx: 4 + this.gust(x) * 4,
             vy: -6,
             life: 0,
             max: 2.2,
-            color: '#d8d4e4',
+            color: SMOKE,
             size: 1,
             g: -1,
           });
       });
     // rain under the robber's cloud, now and then a bolt (Mars: dust blowing, no lightning)
-    for (let k = 0; k < 2; k++) {
-      this.particles.push(
+    for (let k = 0; k < drips * 2; k++) {
+      this.drip(
+        k >> 1,
         this.mars
           ? {
               x: this.stormPos[0] + (Math.random() - 0.7) * 26,
@@ -2434,7 +2487,7 @@ export class Island {
               vy: 4,
               life: 0,
               max: 0.5,
-              color: Math.random() < 0.5 ? 'rgba(216,154,106,0.8)' : 'rgba(160,96,58,0.8)',
+              color: Math.random() < 0.5 ? DUST[0] : DUST[1],
               size: 1,
               g: 0,
             }
@@ -2445,7 +2498,7 @@ export class Island {
               vy: 70,
               life: 0,
               max: 0.22,
-              color: 'rgba(150,180,240,0.7)',
+              color: RAIN,
               size: 1,
               g: 0,
             },
@@ -2496,19 +2549,27 @@ export class Island {
     this.meteors = this.meteors.filter((m) => this.t - m.at < 0.9);
   }
 
+  /** One of a steady stream of particles: `n` steps of the stream (STREAM_FPS) old already. */
+  drip(n: number, p: Particle) {
+    p.life = n / STREAM_FPS;
+    p.x += p.vx * p.life;
+    p.y += p.vy * p.life;
+    this.particles.push(p);
+  }
+
   /** Mars: the methane vents puff violet now and then. */
-  puff() {
+  puff(drips: number) {
     for (const o of this.objs) {
       if (o.kind !== 'vent' || hash(o.x, Math.floor(this.t * 2 + o.ph), 23) > 0.04) continue;
-      if (this.particles.length < 400)
-        this.particles.push({
+      for (let n = 0; n < drips && this.particles.length < 400; n++)
+        this.drip(n, {
           x: o.x,
           y: o.y - 3,
           vx: 3 + this.gust(o.x) * 3,
           vy: -7,
           life: 0,
           max: 1.8,
-          color: '#d8c0f0',
+          color: METHANE,
           size: 1,
           g: -1,
         });
@@ -2524,7 +2585,7 @@ export class Island {
         vy: -18 - Math.random() * 16,
         life: 0,
         max: 0.7,
-        color: this.mars ? (k % 3 ? '#f4f0ff' : '#b4ffb0') : k % 3 ? '#e8fbff' : '#a8e2ff',
+        color: pack(this.mars ? (k % 3 ? '#f4f0ff' : '#b4ffb0') : k % 3 ? '#e8fbff' : '#a8e2ff'),
         size: 1,
         g: 70,
       });
@@ -2534,101 +2595,139 @@ export class Island {
   /**
    * The sea: depth bands (wobbly, from the distance to the coast plus noise), swell rolling in
    * towards the coast and breaking on the beach, calm dashes far out, sparkles on the swell.
+   * Most of it never changes: painted here once, only the rest is looked at again by `water`:
    *
-   * Every wave lives through one cycle (`SURF_PERIOD`, offset along the coast by `surfPh`, so a
-   * break rolls along the beach): its crest rolls in (a white lip just before the surf line), the
-   * foam runs up the beach (first third), then thins to bubbles and drains back.
+   * - `surf`: next to the coast, where the waves break (Mars: the shimmering haze)
+   * - `swell`: where crests pass (they thin out further away)
+   * - `far`: the open sea with its slow dashes (Mars: the stars that twinkle)
+   */
+  prepareWater() {
+    const { W, H, depth, wdist, surfPh } = this;
+    const g = this.ground.data;
+    const surf: number[] = [];
+    const swell: number[] = [];
+    const far: number[] = [];
+    const ph: number[] = [];
+    for (let i = 0; i < W * H; i++) {
+      if (this.land[i] || this.decoAt[i]) continue;
+      const x = i % W;
+      const y = Math.floor(i / W);
+      const d = wdist[i];
+      if (this.mars) {
+        const star = hash(x, y, 31);
+        const lit = depth[i] <= 2 && star < 0.006;
+        g[i] = lit ? STARS[Math.floor(hash(x, y, 32) * 3)] : SKY[Math.min(4, depth[i])];
+        if (d <= 2) surf.push(i);
+        else if (lit && star < 0.002) far.push(i);
+        continue;
+      }
+      g[i] = WATER[Math.min(5, depth[i])];
+      if (d <= SURF_LINE) surf.push(i);
+      else if (d >= 24) far.push(i);
+      else if (noise(x * 0.18, y * 0.18, 9) > 0.3 + ((d - SURF_LINE) / 24) * 0.6) {
+        swell.push(i);
+        ph.push((d - SURF_LINE) / SWELL_GAP + surfPh[i]);
+      }
+    }
+    this.surf = Int32Array.from(surf);
+    this.swell = Int32Array.from(swell);
+    this.far = Int32Array.from(far);
+    this.swellPh = Float64Array.from(ph);
+  }
+
+  /**
+   * The sea moves. Every wave lives through one cycle (`SURF_PERIOD`, offset along the coast by
+   * `surfPh`, so a break rolls along the beach): its crest rolls in (a white lip just before the
+   * surf line), the foam runs up the beach (first third), then thins to bubbles and drains back.
    */
   water() {
     if (this.mars) return this.sky();
-    const { W, H, t, g32, depth, wdist, surfPh, lace, surfEdge } = this;
+    const { W, t, depth, wdist, surf, swell, swellPh, far } = this;
+    const g = this.ground.data;
+    for (const i of surf) g[i] = this.surfAt(i);
+    // swell crests, parallel to the coast, rolling in
+    const cycle = t / SURF_PERIOD;
     const frame = Math.floor(t * 2);
-    for (let y = 0; y < H; y++) {
-      for (let x = 0; x < W; x++) {
-        const i = y * W + x;
-        if (this.land[i]) continue;
-        const d = wdist[i];
-        const cyc = (((t / SURF_PERIOD + surfPh[i]) % 1) + 1) % 1;
-        if (d <= SURF_LINE) {
-          if (cyc < 0.32) {
-            // the foam runs up the beach, easing out
-            const u = 1 - cyc / 0.32;
-            const front = SURF_LINE - (SURF_LINE - 0.6) * (1 - u * u) + surfEdge[i];
-            if (d >= front && d < front + 1.4) {
-              g32[i] = FOAM;
-              continue;
-            }
-            if (d >= front + 1.4 && lace[i] < 0.55) {
-              g32[i] = LACE;
-              continue;
-            }
-          } else {
-            // … and drains back, the bubbles popping one by one
-            const k = (cyc - 0.32) / 0.68;
-            const reach = 1 + (SURF_LINE - 1) * (1 - k) * 0.8;
-            if (d <= reach && lace[i] < 0.5 * (1 - k) ** 2) {
-              g32[i] = k < 0.25 && lace[i] < 0.15 ? FOAM : LACE;
-              continue;
-            }
-          }
-          if (d === 1) {
-            // the wet edge glints
-            g32[i] = noise(x * 0.3, y * 0.3 + t * 0.3, 8) > 0.62 ? LACE : WATER[5];
-            continue;
-          }
+    for (let k = 0; k < swell.length; k++) {
+      const i = swell[k];
+      let q = cycle + swellPh[k];
+      q -= Math.floor(q);
+      let lv = depth[i];
+      if (q < 0.17) {
+        if (q < 0.09 && wdist[i] <= SURF_LINE + 3) {
+          g[i] = LACE;
+          continue;
         }
-        let lv = depth[i];
-        if (d > SURF_LINE && d < 24) {
-          // swell crests, parallel to the coast, rolling in; they thin out further away
-          const q = ((((d - SURF_LINE) / SWELL_GAP + cyc) % 1) + 1) % 1;
-          if (q < 0.17 && noise(x * 0.18, y * 0.18, 9) > 0.3 + ((d - SURF_LINE) / 24) * 0.6) {
-            if (d <= SURF_LINE + 3 && q < 0.09) {
-              g32[i] = LACE;
-              continue;
-            }
-            lv++;
-            if (lv <= 3 && hash(x, y, frame) < 0.004) {
-              g32[i] = SPARKLE;
-              continue;
-            }
-          }
-        } else if (
-          d >= 24 &&
-          Math.sin(x * 0.13 + y * 0.05 + t * 0.35) * Math.sin(y * 0.4 - t * 0.25 + x * 0.02) > 0.93
-        )
-          lv++; // far out: a few slow dashes
-        g32[i] = WATER[Math.min(5, lv)];
+        lv++;
+        if (lv <= 3 && hash(i % W, Math.floor(i / W), frame) < 0.004) {
+          g[i] = SPARKLE;
+          continue;
+        }
       }
+      g[i] = WATER[lv > 5 ? 5 : lv];
     }
+    // far out: a few slow dashes, where the crests (or the troughs) of two long waves meet
+    const { sin, cos } = this.columns;
+    let y = -1;
+    let end = 0;
+    let rs = 0;
+    let rc = 0;
+    for (let k = 0; k < far.length; k++) {
+      const i = far[k];
+      if (i >= end) {
+        y = Math.floor(i / W);
+        end = (y + 1) * W;
+        rs = Math.sin(y * 0.05 + t * 0.35);
+        rc = Math.cos(y * 0.05 + t * 0.35);
+      }
+      const x = i - end + W;
+      // sin(x * 0.13 + y * 0.05 + t * 0.35); most pixels are out after this one
+      const a = sin[x] * rc + cos[x] * rs;
+      const dash =
+        (a > 0.93 || a < -0.93) && a * Math.sin(y * 0.4 - t * 0.25 + x * 0.02) > 0.93 ? 1 : 0;
+      g[i] = WATER[depth[i] + dash];
+    }
+  }
+
+  /** The breaking waves at pixel i of the surf, right now. */
+  surfAt(i: number): number {
+    const { W, t, lace, surfEdge } = this;
+    const d = this.wdist[i];
+    const cyc = (((t / SURF_PERIOD + this.surfPh[i]) % 1) + 1) % 1;
+    if (cyc < 0.32) {
+      // the foam runs up the beach, easing out
+      const u = 1 - cyc / 0.32;
+      const front = SURF_LINE - (SURF_LINE - 0.6) * (1 - u * u) + surfEdge[i];
+      if (d >= front && d < front + 1.4) return FOAM;
+      if (d >= front + 1.4 && lace[i] < 0.55) return LACE;
+    } else {
+      // … and drains back, the bubbles popping one by one
+      const k = (cyc - 0.32) / 0.68;
+      const reach = 1 + (SURF_LINE - 1) * (1 - k) * 0.8;
+      if (d <= reach && lace[i] < 0.5 * (1 - k) ** 2)
+        return k < 0.25 && lace[i] < 0.15 ? FOAM : LACE;
+    }
+    // the wet edge glints
+    if (d === 1)
+      return noise((i % W) * 0.3, Math.floor(i / W) * 0.3 + t * 0.3, 8) > 0.62 ? LACE : WATER[5];
+    return WATER[Math.min(5, this.depth[i])];
   }
 
   /**
    * Mars: the sky instead of the sea – darker away from the planet, an orange haze shimmering at
-   * the rim, stars twinkling (none in the haze).
+   * the rim, stars (most steady, some twinkle; none in the haze).
    */
   sky() {
-    const { W, H, t } = this;
+    const { W, t, wdist, depth, foamPh } = this;
+    const g = this.ground.data;
+    for (const i of this.surf)
+      g[i] =
+        Math.sin(t * 1.4 - wdist[i] * 1.2 + foamPh[i]) > 0.55 ? HAZE : SKY[Math.min(4, depth[i])];
     const frame = Math.floor(t * 3);
-    const g32 = this.g32;
-    for (let y = 0; y < H; y++) {
-      for (let x = 0; x < W; x++) {
-        const i = y * W + x;
-        if (this.land[i]) continue;
-        const d = this.wdist[i];
-        if (d <= 2 && Math.sin(t * 1.4 - d * 1.2 + this.foamPh[i]) > 0.55) {
-          g32[i] = HAZE;
-          continue;
-        }
-        const lv = this.depth[i];
-        const star = hash(x, y, 31);
-        if (lv <= 2 && star < 0.006) {
-          // a star: most steady, some twinkle
-          const tw = star < 0.002 && hash(x, y, frame) < 0.3;
-          g32[i] = STARS[tw ? 3 : Math.floor(hash(x, y, 32) * 3)];
-          continue;
-        }
-        g32[i] = SKY[Math.min(4, lv)];
-      }
+    for (const i of this.far) {
+      const x = i % W;
+      const y = Math.floor(i / W);
+      g[i] = STARS[hash(x, y, frame) < 0.3 ? 3 : Math.floor(hash(x, y, 32) * 3)];
     }
   }
 
@@ -2640,59 +2739,54 @@ export class Island {
   }
 
   draw() {
-    const { ctx, t, s } = this;
+    const { pix, t, W } = this;
     const sp = sprites(this.world);
     const wf = Math.floor(t * WATER_FPS);
     if (wf !== this.lastWater) {
       this.lastWater = wf;
       this.water();
-      this.groundCtx.putImageData(this.ground, 0, 0);
     }
-    ctx.drawImage(this.groundLayer, 0, 0);
-    ctx.drawImage(this.deco, 0, 0);
+    pix.data.set(this.ground.data);
 
     // tiles to tap (the robber), blinking
     if (this.targets.h.size) {
-      ctx.globalAlpha = 0.55 + Math.sin(t * 5) * 0.35;
-      ctx.drawImage(this.marks, 0, 0);
-      ctx.globalAlpha = 1;
+      pix.alpha = 0.55 + Math.sin(t * 5) * 0.35;
+      for (const i of this.markIn) pix.dot(i, MARK);
+      for (const i of this.markEdge) pix.dot(i, WHITE);
+      pix.alpha = 1;
     }
     if (this.selected?.k === 'h' && this.border[this.selected.i]) {
-      ctx.fillStyle = Math.floor(t * 6) % 2 ? '#ffd23f' : '#ffffff';
-      for (const i of this.border[this.selected.i])
-        ctx.fillRect(i % this.W, Math.floor(i / this.W), 1, 1);
+      const c = Math.floor(t * 6) % 2 ? YELLOW : WHITE;
+      for (const i of this.border[this.selected.i]) pix.data[i] = c;
     }
 
     // roads (a new one flashes white for a moment)
-    ctx.drawImage(this.roadsLayer, 0, 0);
+    const { roadAt, roadCol } = this;
+    for (let k = 0; k < roadAt.length; k++) pix.data[roadAt[k]] = roadCol[k];
     for (const [e, at] of this.spawnE) {
       const u = t - at;
       if (u > 0.6) {
         this.spawnE.delete(e);
         continue;
       }
-      ctx.globalAlpha = 1 - u / 0.6;
-      this.drawRoad(ctx, e, '#ffffff');
-      ctx.globalAlpha = 1;
+      pix.alpha = 1 - u / 0.6;
+      drawRoad(pix, this.edgePts(e), WHITE);
+      pix.alpha = 1;
     }
 
     // harbour boats (on the water next to their piers: see mooring())
     // (Mars: a lander hovering by its landing pad, its thrusters flickering)
+    const boat = this.mars
+      ? coloured(sp.boat, LANDER, '#ff8a3c', MARS_PAL)
+      : coloured(sp.boat, BOAT, '#f4f0ff');
     this.boatSpots.forEach(([x, y], k) => {
-      const boat = this.mars
-        ? coloured(sp.boat, LANDER, '#ff8a3c', MARS_PAL)
-        : coloured(sp.boat, BOAT, '#f4f0ff');
       const bx = Math.round(x + Math.cos(t * 0.4 + k) * 1.5);
       const by = Math.round(y + Math.sin(t * 2 + k) * (this.mars ? 1.5 : 0.8));
-      ctx.drawImage(boat, bx - 3, by - 5);
+      pix.draw(boat, bx - 3, by - 5);
       if (this.mars) {
-        ctx.fillStyle = Math.floor(t * 10 + k) % 2 ? '#ffd23f' : '#ff8a3c';
-        ctx.fillRect(bx, by + 2, 1, 1 + (Math.floor(t * 7 + k) % 2));
-        return;
-      }
-      ctx.fillStyle = 'rgba(232,251,255,0.7)';
-      if (Math.floor(t * 3 + k) % 2) ctx.fillRect(bx - 3, by + 2, 1, 1);
-      else ctx.fillRect(bx + 4, by + 2, 1, 1);
+        const fire = Math.floor(t * 10 + k) % 2 ? YELLOW : ORANGE;
+        pix.rect(bx, by + 2, 1, 1 + (Math.floor(t * 7 + k) % 2), fire);
+      } else pix.rect(Math.floor(t * 3 + k) % 2 ? bx - 3 : bx + 4, by + 2, 1, 1, BOW_FOAM);
     });
 
     // shooting stars (Mars): a bright head with a fading tail
@@ -2701,16 +2795,16 @@ export class Island {
       for (let k = 0; k < 6; k++) {
         const uu = u - k * 0.02;
         if (uu < 0) continue;
-        ctx.globalAlpha = (1 - k / 6) * Math.max(0, 1 - u / 0.9);
-        ctx.fillStyle = k ? '#ffe8c0' : '#ffffff';
-        ctx.fillRect(Math.round(m.x + m.vx * uu), Math.round(m.y + m.vy * uu), 1, 1);
+        pix.alpha = (1 - k / 6) * Math.max(0, 1 - u / 0.9);
+        const c = k ? STARS[2] : WHITE;
+        pix.rect(Math.round(m.x + m.vx * uu), Math.round(m.y + m.vy * uu), 1, 1, c);
       }
-      ctx.globalAlpha = 1;
+      pix.alpha = 1;
     }
 
     // gull shadows (none on Mars: there are no gulls)
-    ctx.fillStyle = 'rgba(10,20,50,0.25)';
-    for (const g of this.gulls) ctx.fillRect(Math.round(g.x - 2), Math.round(g.y + g.h), 5, 1);
+    for (const g of this.gulls)
+      pix.rect(Math.round(g.x - 2), Math.round(g.y + g.h), 5, 1, GULL_SHADOW);
 
     // dolphins (below the objects: they are in the open sea)
     for (const d of this.dolphins) {
@@ -2720,7 +2814,7 @@ export class Island {
       const y = d.y - Math.sin(u * Math.PI) * 13;
       const set = sp.dolphin[d.dir > 0 ? 0 : 1];
       const img = u < 0.35 ? set.up : u < 0.65 ? set.flat : set.down;
-      ctx.drawImage(img, Math.round(x - img.width / 2), Math.round(y - img.height / 2));
+      pix.draw(img, Math.round(x - img.width / 2), Math.round(y - img.height / 2));
     }
 
     // ships passing by, rocking a little
@@ -2732,107 +2826,38 @@ export class Island {
         sh.egg && this.mars
           ? Math.round(Math.sin(t * 3) * 1.5)
           : Math.round(Math.sin(t * 1.4 + sh.v) * 0.6);
-      ctx.drawImage(img, Math.round(sh.x - img.width / 2), sh.y - img.height + 1 + bob);
+      pix.draw(img, Math.round(sh.x - img.width / 2), Math.round(sh.y) - img.height + 1 + bob);
     }
 
     this.drawKraken();
 
     // the chips: resource and number in the middle of every tile; the rolled number flashes
-    const hotNow =
+    const hot =
       this.rolled !== null &&
       t >= this.rolledAt &&
       t - this.rolledAt < 4.5 &&
       Math.floor((t - this.rolledAt) * 4) % 2 === 0;
-    this.hexes.forEach((h, ti) => {
-      const res = YIELD[h.t];
-      if (!h.n || !res) return;
-      const img = token(this.world, res, h.n, hotNow && h.n === this.rolled);
-      const [x, y] = this.centers[ti];
-      const tx = x - Math.floor(img.width / 2);
-      const ty = y - 4;
-      ctx.drawImage(img, tx, ty);
-      if (ti === this.robber) {
-        ctx.fillStyle = 'rgba(20,12,28,0.55)';
-        ctx.fillRect(tx, ty, img.width, img.height);
-      }
-    });
+    for (const c of this.chips) {
+      pix.draw(hot && c.n === this.rolled ? c.hot : c.cold, c.x, c.y);
+      if (c.tile === this.robber) pix.rect(c.x, c.y, c.cold.width, c.cold.height, CHIP_SHADE);
+    }
 
     // objects, animals, buildings and the robber, back to front
-    type Draw = { y: number; fn: () => void };
-    const list: Draw[] = [];
-    for (const o of this.objs) {
-      if (o.kind === 'mountain')
-        list.push({ y: o.y, fn: () => ctx.drawImage(sp.mountain, o.x - 6, o.y - 9) });
-      else if (o.kind === 'boulder')
-        list.push({ y: o.y, fn: () => ctx.drawImage(sp.boulder, o.x - 2, o.y - 2) });
-      else if (o.kind === 'mound')
-        list.push({ y: o.y, fn: () => ctx.drawImage(sp.mound, o.x - 4, o.y - 3) });
-      else if (o.kind === 'bricks')
-        list.push({ y: o.y, fn: () => ctx.drawImage(sp.bricks, o.x - 3, o.y - 3) });
-      else if (o.kind === 'cactus')
-        list.push({ y: o.y, fn: () => ctx.drawImage(sp.cactus, o.x - 2, o.y - 7) });
-      else if (o.kind === 'panel')
-        list.push({
-          y: o.y,
-          fn: () => {
-            ctx.drawImage(sp.panel, o.x - 4, o.y - 5);
-            // a glint runs across the panel now and then
-            const u = (t * 0.7 + o.ph) % 4;
-            if (u < 1) {
-              ctx.fillStyle = '#ffffff';
-              ctx.fillRect(o.x - 3 + Math.floor(u * 6), o.y - 4, 1, 1);
-            }
-          },
-        });
-      else if (o.kind === 'vent')
-        list.push({ y: o.y, fn: () => ctx.drawImage(sp.vent, o.x - 3, o.y - 2) });
-      else if (o.kind === 'crater')
-        list.push({ y: o.y - 4, fn: () => ctx.drawImage(sp.crater, o.x - 4, o.y - 2) });
-      else if (o.kind === 'ice')
-        list.push({ y: o.y, fn: () => ctx.drawImage(sp.ice, o.x - 2, o.y - 3) });
-      else {
-        const frames = o.kind === 'pine' ? sp.pine : sp.wheat;
-        const g = this.gust(o.x) + Math.sin(t * 2.3 + o.ph) * 0.25;
-        const f = g > 0.85 ? 3 : g > 0.35 ? 2 : g < -0.75 ? 0 : 1;
-        const img = frames[f];
-        list.push({
-          y: o.y,
-          fn: () => ctx.drawImage(img, o.x - Math.floor(img.width / 2), o.y - img.height + 1),
-        });
-      }
-    }
-    for (const sh of this.sheep) {
-      // slow loops around a spot; now and then they graze
-      const a = t * 0.18 + sh.ph;
-      const x = Math.round(sh.hx + Math.sin(a) * sh.r * 2);
-      const y = Math.round(sh.hy + Math.sin(a * 0.7) * sh.r);
-      const dir = Math.cos(a) >= 0 ? 'r' : 'l';
-      const graze = Math.sin(t * 0.5 + sh.ph * 3) > 0.55;
-      const f = graze ? 2 : Math.floor(t * 3 + sh.ph) % 2;
-      const img = sp.sheep[f][dir];
-      list.push({ y, fn: () => ctx.drawImage(img, x - 3, y - 4) });
-    }
-    this.vb.forEach((b, v) => {
+    const movers: Mover[] = this.sheep.map((_, i) => ({ y: this.sheepAt(i)[1], k: 'sheep', i }));
+    this.vb.forEach((b, i) => {
       if (b < 0) return;
-      const [x, y] = this.vpos[v];
-      const seat = vbSeat(b);
-      const color = this.colors[seat] || '#fff';
-      const since = this.spawnV.has(v) ? t - this.spawnV.get(v)! : 9;
-      const drop = this.drop(since);
-      list.push({ y: y + 2, fn: () => this.drawHouse(x, y + drop, color, vbCity(b), v) });
-      // a villager walking around the house
-      const a = t * 0.5 + v * 2.1;
-      const vx = Math.round(x + Math.sin(a) * s * 0.36);
-      const vy = Math.round(y + 6 + Math.cos(a) * 1.5);
-      list.push({
-        y: vy,
-        fn: () => this.drawVillager(vx, vy, color, Math.cos(a) > 0 ? 1 : -1),
-      });
+      movers.push({ y: this.vpos[i][1] + 2, k: 'house', i });
+      movers.push({ y: this.villagerAt(i)[1], k: 'villager', i });
     });
-    const [rx, ry] = this.robberPos;
-    list.push({ y: ry, fn: () => this.drawRobber(rx, ry, 1) });
-    list.sort((a, b) => a.y - b.y);
-    for (const d of list) d.fn();
+    movers.push({ y: this.robberPos[1], k: 'robber', i: 0 });
+    movers.sort((a, b) => a.y - b.y);
+    let next = 0;
+    for (const m of movers) {
+      while (next < this.objs.length && footOf(this.objs[next]) <= m.y)
+        this.drawObj(this.objs[next++], sp);
+      this.drawMover(m, sp);
+    }
+    while (next < this.objs.length) this.drawObj(this.objs[next++], sp);
 
     this.drawTargets();
 
@@ -2842,20 +2867,20 @@ export class Island {
       if (u < 0) continue;
       const img = sp.icon[p.res];
       const y = p.y - Math.min(1, u / 0.5) * 10 - (u > 1 ? (u - 1) * 10 : 0);
-      ctx.globalAlpha = u > 1.1 ? Math.max(0, 1 - (u - 1.1) / 0.5) : 1;
-      ctx.drawImage(img, Math.round(p.x - img.width / 2), Math.round(y - img.height));
-      ctx.globalAlpha = 1;
+      pix.alpha = u > 1.1 ? Math.max(0, 1 - (u - 1.1) / 0.5) : 1;
+      pix.draw(img, Math.round(p.x - img.width / 2), Math.round(y - img.height));
+      pix.alpha = 1;
     }
 
     // particles
     for (const p of this.particles) {
-      ctx.globalAlpha = p.g === -1 ? Math.max(0, 0.8 - p.life / p.max) : 1;
-      ctx.fillStyle = p.color;
-      const sz = p.g === -1 ? (p.life > p.max * 0.4 ? 2 : 1) : p.size;
-      if (p.vy > 60) ctx.fillRect(Math.round(p.x), Math.round(p.y), 1, 3);
-      else ctx.fillRect(Math.round(p.x), Math.round(p.y), sz, sz);
+      const smoke = p.g === -1;
+      if (smoke) pix.alpha = Math.max(0, 0.8 - p.life / p.max);
+      const sz = smoke ? (p.life > p.max * 0.4 ? 2 : 1) : p.size;
+      if (p.vy > 60) pix.rect(Math.round(p.x), Math.round(p.y), 1, 3, p.color);
+      else pix.rect(Math.round(p.x), Math.round(p.y), sz, sz, p.color);
+      pix.alpha = 1;
     }
-    ctx.globalAlpha = 1;
 
     this.drawStorm(...this.stormPos);
 
@@ -2863,33 +2888,101 @@ export class Island {
     for (const g of this.gulls) {
       const f = Math.floor(t * 6 + g.ph) % 4;
       const img = sp.gull[f === 3 ? 1 : f];
-      ctx.drawImage(img, Math.round(g.x - 3), Math.round(g.y + Math.sin(t * 2 + g.ph) * 2));
+      pix.draw(img, Math.round(g.x - 3), Math.round(g.y + Math.sin(t * 2 + g.ph) * 2));
     }
 
-    if (this.flash > 0) {
-      ctx.fillStyle = `rgba(255,255,240,${Math.min(0.3, this.flash * 1.2)})`;
-      ctx.fillRect(0, 0, this.W, this.H);
+    if (this.flash > 0) pix.rect(0, 0, W, this.H, pack('#fffff0', Math.min(0.3, this.flash * 1.2)));
+    // the finished picture in one go (never a half-drawn one)
+    this.screen.putImageData(this.image, 0, 0);
+  }
+
+  /** A plant, a rock, a panel … (plants lean in the wind). */
+  drawObj(o: Obj, sp: Sprites) {
+    const { pix, t } = this;
+    switch (o.kind) {
+      case 'mountain':
+        return pix.draw(sp.mountain, o.x - 6, o.y - 9);
+      case 'boulder':
+        return pix.draw(sp.boulder, o.x - 2, o.y - 2);
+      case 'mound':
+        return pix.draw(sp.mound, o.x - 4, o.y - 3);
+      case 'bricks':
+        return pix.draw(sp.bricks, o.x - 3, o.y - 3);
+      case 'cactus':
+        return pix.draw(sp.cactus, o.x - 2, o.y - 7);
+      case 'vent':
+        return pix.draw(sp.vent, o.x - 3, o.y - 2);
+      case 'crater':
+        return pix.draw(sp.crater, o.x - 4, o.y - 2);
+      case 'ice':
+        return pix.draw(sp.ice, o.x - 2, o.y - 3);
+      case 'panel': {
+        pix.draw(sp.panel, o.x - 4, o.y - 5);
+        // a glint runs across the panel now and then
+        const u = (t * 0.7 + o.ph) % 4;
+        if (u < 1) pix.rect(o.x - 3 + Math.floor(u * 6), o.y - 4, 1, 1, WHITE);
+        return;
+      }
+      default: {
+        const g = this.gust(o.x) + Math.sin(t * 2.3 + o.ph) * 0.25;
+        const f = g > 0.85 ? 3 : g > 0.35 ? 2 : g < -0.75 ? 0 : 1;
+        const img = (o.kind === 'pine' ? sp.pine : sp.wheat)[f];
+        pix.draw(img, o.x - Math.floor(img.width / 2), o.y - img.height + 1);
+      }
     }
-    // the finished frame in one go (never a half-drawn one)
-    this.screen.drawImage(this.back, 0, 0);
+  }
+
+  drawMover({ k, i }: Mover, sp: Sprites) {
+    const { pix, t } = this;
+    if (k === 'robber') return this.drawRobber(...this.robberPos, 1);
+    if (k === 'sheep') {
+      const sh = this.sheep[i];
+      const [x, y] = this.sheepAt(i);
+      const dir = Math.cos(t * 0.18 + sh.ph) >= 0 ? 'r' : 'l';
+      const graze = Math.sin(t * 0.5 + sh.ph * 3) > 0.55;
+      const f = graze ? 2 : Math.floor(t * 3 + sh.ph) % 2;
+      return pix.draw(sp.sheep[f][dir], x - 3, y - 4);
+    }
+    const color = this.colors[vbSeat(this.vb[i])] || '#ffffff';
+    if (k === 'villager') {
+      const [x, y] = this.villagerAt(i);
+      return this.drawVillager(x, y, color, Math.cos(t * 0.5 + i * 2.1) > 0 ? 1 : -1);
+    }
+    const [x, y] = this.vpos[i];
+    const since = this.spawnV.has(i) ? t - this.spawnV.get(i)! : 9;
+    this.drawHouse(x, y + this.drop(since), color, vbCity(this.vb[i]), i);
+  }
+
+  /** Where sheep i is: slow loops around a spot; now and then they graze. */
+  sheepAt(i: number): [number, number] {
+    const sh = this.sheep[i];
+    const a = this.t * 0.18 + sh.ph;
+    return [
+      Math.round(sh.hx + Math.sin(a) * sh.r * 2),
+      Math.round(sh.hy + Math.sin(a * 0.7) * sh.r),
+    ];
+  }
+
+  /** Where the villager of the house on corner v is, walking around it. */
+  villagerAt(v: number): [number, number] {
+    const [x, y] = this.vpos[v];
+    const a = this.t * 0.5 + v * 2.1;
+    return [Math.round(x + Math.sin(a) * this.s * 0.36), Math.round(y + 6 + Math.cos(a) * 1.5)];
   }
 
   /** Corners and edges to tap: blinking rings and dashes; the chosen one as a ghost piece. */
   drawTargets() {
-    const { ctx, t } = this;
-    const on = Math.floor(t * 4) % 2 === 0;
+    const { pix, t } = this;
+    const lit = Math.floor(t * 4) % 2 === 0 ? WHITE : YELLOW;
     const sel = this.selected;
     for (const v of this.targets.v) {
       if (sel?.k === 'v' && sel.i === v) continue;
       const [x, y] = this.vpos[v];
-      ctx.fillStyle = '#140c1c';
-      ctx.fillRect(x - 3, y - 2, 7, 5);
-      ctx.fillRect(x - 2, y - 3, 5, 7);
-      ctx.fillStyle = on ? '#ffffff' : '#ffd23f';
-      ctx.fillRect(x - 2, y - 1, 5, 3);
-      ctx.fillRect(x - 1, y - 2, 3, 5);
-      ctx.fillStyle = '#140c1c';
-      ctx.fillRect(x - 1, y - 1, 3, 3);
+      pix.rect(x - 3, y - 2, 7, 5, OUTLINE);
+      pix.rect(x - 2, y - 3, 5, 7, OUTLINE);
+      pix.rect(x - 2, y - 1, 5, 3, lit);
+      pix.rect(x - 1, y - 2, 3, 5, lit);
+      pix.rect(x - 1, y - 1, 3, 3, OUTLINE);
     }
     for (const e of this.targets.e) {
       if (sel?.k === 'e' && sel.i === e) continue;
@@ -2901,16 +2994,14 @@ export class Island {
         if ((k + Math.floor(t * 8)) % 4 > 1) continue;
         const x = Math.round(ax + ((bx - ax) * k) / n);
         const y = Math.round(ay + ((by - ay) * k) / n);
-        ctx.fillStyle = '#140c1c';
-        ctx.fillRect(x - 1, y - 1, 3, 3);
-        ctx.fillStyle = on ? '#ffffff' : '#ffd23f';
-        ctx.fillRect(x, y, 1, 1);
+        pix.rect(x - 1, y - 1, 3, 3, OUTLINE);
+        pix.rect(x, y, 1, 1, lit);
       }
     }
     if (!sel || !this.ghost) return;
-    const color = this.colors[this.ghost.seat] || '#fff';
-    ctx.globalAlpha = 0.6 + Math.sin(t * 6) * 0.25;
-    if (sel.k === 'e') this.drawRoad(ctx, sel.i, color);
+    const color = this.colors[this.ghost.seat] || '#ffffff';
+    pix.alpha = 0.6 + Math.sin(t * 6) * 0.25;
+    if (sel.k === 'e') drawRoad(pix, this.edgePts(sel.i), pack(color));
     else if (sel.k === 'v') {
       const [x, y] = this.vpos[sel.i];
       this.drawHouse(x, y, color, this.ghost.kind === 'city', sel.i);
@@ -2918,7 +3009,7 @@ export class Island {
       const [x, y] = this.robberSpot(sel.i, 'figure');
       this.drawRobber(x, y, 0);
     }
-    ctx.globalAlpha = 1;
+    pix.alpha = 1;
   }
 
   /**
@@ -2926,33 +3017,30 @@ export class Island {
    * (x, y) – over the ends of the roads that meet there. `wave`: the flag's phase.
    */
   drawHouse(x: number, y: number, color: string, city: boolean, wave: number) {
-    drawHouse(this.ctx, x, y, color, city, this.t, wave, this.world);
+    drawHouse(this.pix, x, y, color, city, this.t, wave, this.world);
   }
 
   /** A villager (Mars: an astronaut – white helmet and boots, the suit in the seat's colour). */
   drawVillager(x: number, y: number, color: string, dir: number) {
-    const { ctx, t } = this;
+    const { pix, t } = this;
     const step = Math.floor(t * 6) % 2;
-    ctx.fillStyle = this.mars ? '#f4f0ff' : '#ffc7a0';
-    ctx.fillRect(x, y - 4, 1, 1);
-    ctx.fillStyle = color;
-    ctx.fillRect(x, y - 3, 1, 2);
+    pix.rect(x, y - 4, 1, 1, this.mars ? STARS[0] : SKIN);
+    pix.rect(x, y - 3, 1, 2, flagColors(color)[0]);
     // legs: together, then a step in the walking direction
-    ctx.fillStyle = this.mars ? '#d6dae2' : '#3e2d72';
-    ctx.fillRect(x, y - 1, 1, 1);
-    if (step) ctx.fillRect(x + dir, y - 1, 1, 1);
+    const legs = this.mars ? STEEL : TROUSERS;
+    pix.rect(x, y - 1, 1, 1, legs);
+    if (step) pix.rect(x + dir, y - 1, 1, 1, legs);
   }
 
   /** The robber: a hooded figure with glowing eyes and a shadow; it bobs a little (Mars: a dust devil, swirling). */
   drawRobber(x: number, y: number, bob: number) {
-    const { ctx, t } = this;
+    const { pix, t } = this;
     const sp = sprites(this.world);
     const img = this.mars ? sp.devil[Math.floor(t * 8) % 2] : sp.robber;
     const b = bob ? Math.round(Math.sin(t * 2.5)) : 0;
-    ctx.fillStyle = 'rgba(10,6,20,0.4)';
-    ctx.fillRect(Math.round(x) - 4, Math.round(y), 9, 2);
-    if (this.mars) ctx.drawImage(img, Math.round(x - 4), Math.round(y - 9 + b));
-    else ctx.drawImage(img, Math.round(x - 3), Math.round(y - 10 + b));
+    pix.rect(Math.round(x) - 4, Math.round(y), 9, 2, ROBBER_SHADOW);
+    if (this.mars) pix.draw(img, Math.round(x - 4), Math.round(y - 9 + b));
+    else pix.draw(img, Math.round(x - 3), Math.round(y - 10 + b));
   }
 
   /**
@@ -2963,7 +3051,7 @@ export class Island {
     const k = this.kraken;
     if (!k) return;
     if (this.mars) return this.drawUfo(k);
-    const { ctx, t } = this;
+    const { pix, t } = this;
     const sp = sprites('island').kraken;
     let up = Math.min(1, (t - k.at) / 0.6);
     if (k.gone !== null) up = Math.min(up, 1 - (t - k.gone) / 0.6);
@@ -2976,10 +3064,7 @@ export class Island {
     const x = k.x + (t - k.hitAt < 0.3 ? Math.round(Math.sin(t * 80) * 1.5) : 0);
     const wl = k.y;
     const bob = dead ? 0 : Math.round(Math.sin(t * 2.2));
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(0, 0, this.W, wl + 1);
-    ctx.clip();
+    pix.bottom = wl + 1;
     // tentacles: [offset, length, phase]; the outlines first, then the colour and the suckers
     const arms: [number, number, number][] = [
       [-17, 15, 0],
@@ -2988,6 +3073,8 @@ export class Island {
       [17, 16, 4.6],
     ];
     const sway = dead ? 0.6 : 3;
+    const skin = pack(flash ? '#eef2fc' : '#c0457e');
+    const sucker = pack('#f6d2e2');
     for (const pass of [0, 1])
       for (const [dx, h, ph] of arms) {
         const side = Math.sign(dx);
@@ -3000,27 +3087,23 @@ export class Island {
           const w = f < 0.45 ? 3 : f < 0.8 ? 2 : 1;
           const lx = px - (w >> 1);
           if (pass === 0) {
-            ctx.fillStyle = '#140c1c';
-            ctx.fillRect(lx - 1, py - 1, w + 2, 3);
+            pix.rect(lx - 1, py - 1, w + 2, 3, OUTLINE);
             continue;
           }
-          ctx.fillStyle = flash ? '#eef2fc' : '#c0457e';
-          ctx.fillRect(lx, py, w, 1);
-          if (!flash && w > 1 && j % 3 === 1) {
-            ctx.fillStyle = '#f6d2e2';
-            ctx.fillRect(side > 0 ? lx : lx + w - 1, py, 1, 1);
-          }
+          pix.rect(lx, py, w, 1, skin);
+          if (!flash && w > 1 && j % 3 === 1)
+            pix.rect(side > 0 ? lx : lx + w - 1, py, 1, 1, sucker);
         }
       }
     const img = flash ? sp.hit : dead ? sp.dead : sp.live;
-    ctx.drawImage(img, x - Math.floor(img.width / 2), wl - 13 + sink + bob);
-    ctx.restore();
+    pix.draw(img, x - Math.floor(img.width / 2), wl - 13 + sink + bob);
+    pix.bottom = this.H;
     // foam where it breaks the surface
-    ctx.fillStyle = 'rgba(232,251,255,0.85)';
+    const foam = pack('#e8fbff', 0.85);
     const frame = Math.floor(t * 8);
     for (let dx = -21; dx <= 21; dx++)
       if (hash(dx, frame, 21) < 0.5 * e)
-        ctx.fillRect(x + dx, wl + (hash(dx, frame, 22) < 0.5 ? 0 : 1), 1, 1);
+        pix.rect(x + dx, wl + (hash(dx, frame, 22) < 0.5 ? 0 : 1), 1, 1, foam);
   }
 
   /**
@@ -3028,7 +3111,7 @@ export class Island {
    * running; a hit flashes and shakes it; snapped (killed), it zooms off upwards; gone, it fades.
    */
   drawUfo(k: Kraken) {
-    const { ctx, t } = this;
+    const { pix, t } = this;
     const sp = sprites('mars').kraken;
     let a = Math.min(1, (t - k.at) / 0.5);
     let lift = 0;
@@ -3043,58 +3126,32 @@ export class Island {
     const x = k.x + (t - k.hitAt < 0.3 ? Math.round(Math.sin(t * 80) * 1.5) : 0);
     const y = k.y - 8 - lift + Math.round(Math.sin(t * 2.2) * 1.5);
     const img = flash ? sp.hit : k.dead !== null ? sp.dead : sp.live;
-    ctx.globalAlpha = a;
+    pix.alpha = a;
     // a pale beam under it while it hovers
-    if (k.dead === null) {
-      ctx.fillStyle = 'rgba(180,255,176,0.25)';
-      for (let yy = 0; yy < 8; yy++) ctx.fillRect(x - 2 - (yy >> 1), y + 6 + yy, 5 + yy, 1);
-    }
-    ctx.drawImage(img, x - Math.floor(img.width / 2), y - 5);
+    if (k.dead === null)
+      for (let yy = 0; yy < 8; yy++) pix.rect(x - 2 - (yy >> 1), y + 6 + yy, 5 + yy, 1, BEAM);
+    pix.draw(img, x - Math.floor(img.width / 2), y - 5);
     // the running lights
-    if (!flash) {
-      ctx.fillStyle = '#ffe866';
-      ctx.fillRect(x - 6 + (Math.floor(t * 8) % 4) * 3, y + 1, 1, 1);
-    }
-    ctx.globalAlpha = 1;
+    if (!flash) pix.rect(x - 6 + (Math.floor(t * 8) % 4) * 3, y + 1, 1, 1, GLOW);
+    pix.alpha = 1;
   }
 
+  /** The robber's cloud (Mars: a cloud of red dust), now and then a bolt under it. */
   drawStorm(sx: number, sy: number) {
-    const { ctx, t } = this;
+    const { pix, t } = this;
     const x = Math.round(sx + Math.sin(t * 0.8) * 1.5);
     const y = Math.round(sy);
-    // Mars: a cloud of red dust
-    const puffs: [number, number, number, string][] = this.mars
-      ? [
-          [-7, 1, 5, '#a4684a'],
-          [7, 1, 5, '#a4684a'],
-          [0, 2, 6, '#8e5a40'],
-          [-3, -2, 5, '#c88c64'],
-          [4, -3, 5, '#c88c64'],
-          [0, -4, 4, '#e4b088'],
-        ]
-      : [
-          [-7, 1, 5, '#4a4660'],
-          [7, 1, 5, '#4a4660'],
-          [0, 2, 6, '#3e3a52'],
-          [-3, -2, 5, '#6a6684'],
-          [4, -3, 5, '#6a6684'],
-          [0, -4, 4, '#86829e'],
-        ];
-    ctx.globalAlpha = 0.92;
-    for (const [dx, dy, r, c] of puffs) {
-      ctx.fillStyle = c;
+    pix.alpha = 0.92;
+    for (const [dx, dy, r, c] of CLOUD[this.world])
       for (let yy = -r; yy <= r; yy++) {
         const w = Math.round(Math.sqrt(r * r - yy * yy));
-        ctx.fillRect(x + dx - w, y + dy + yy, w * 2 + 1, 1);
+        pix.rect(x + dx - w, y + dy + yy, w * 2 + 1, 1, c);
       }
-    }
-    ctx.globalAlpha = 1;
-    // lightning
+    pix.alpha = 1;
     if (!this.mars && this.bolt > 0.08) {
-      ctx.fillStyle = '#ffe866';
       let lx = x;
       for (let k = 0; k < 5; k++) {
-        ctx.fillRect(lx, y + 7 + k * 2, 1, 2);
+        pix.rect(lx, y + 7 + k * 2, 1, 2, GLOW);
         lx += k % 2 ? 1 : -1;
       }
     }
@@ -3103,6 +3160,7 @@ export class Island {
   destroy() {
     this.destroyed = true;
     cancelAnimationFrame(this.raf);
+    this.watch.disconnect();
     (this.wrap ?? this.canvas).removeEventListener('click', this.tap);
     this.canvas.remove();
     this.wrap?.remove();

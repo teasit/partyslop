@@ -5,11 +5,13 @@
 import type { BotKit, GameBot } from '../../types.ts';
 import {
   fits,
+  Hold,
   landing,
+  placed,
+  rowAt,
   ROWS,
   sizeOf,
   turned,
-  type BayState,
   type Grid,
   type KofferEvent,
   type KofferPlayerView,
@@ -58,37 +60,37 @@ export function bestSpot(grid: Grid, w: number, kind: number): { rot: number; x:
 export function kofferBot(kit: BotKit): GameBot {
   let bay = -1;
   let me = '';
-  let w = 0;
-  let grid: Grid = [];
-  let state: BayState | null = null;
+  let hold: Hold | null = null;
   /** the piece the bot is busy with */
   let id = 0;
 
-  const mine = () => state?.air.find((a) => a[0] === me && a[1] === id);
+  const mine = () => {
+    const f = hold?.air.get(me);
+    return f && f.p[1] === id ? { ...placed(f.p), y: rowAt(f.p, f.land, Date.now()) } : null;
+  };
 
   /** One step towards the spot, then the next one. */
   const carry = (goal: { rot: number; x: number }, left: number) => {
     const p = mine();
-    if (!p) return;
-    const [, , kind, rot, x, y] = p;
-    if (left > 0 && rot !== goal.rot) kit.send({ a: 'turn', id, d: 1 });
-    else if (left > 0 && x !== goal.x) kit.send({ a: 'move', id, d: Math.sign(goal.x - x) });
+    if (!p || !hold) return;
+    if (left > 0 && p.rot !== goal.rot) kit.send({ a: 'turn', id, d: 1 });
+    else if (left > 0 && p.x !== goal.x) kit.send({ a: 'move', id, d: Math.sign(goal.x - p.x) });
     else {
       // somebody else's piece may have changed the plan in the meantime
-      if (fits(grid, w, { kind, rot, x, y })) kit.send({ a: 'drop', id });
+      if (fits(hold.grid, hold.w, p)) kit.send({ a: 'drop', id });
       return;
     }
     kit.later(() => carry(goal, left - 1), 120, 320);
   };
 
   const look = () => {
-    const a = state?.air.find((x) => x[0] === me);
+    const a = hold?.air.get(me)?.p;
     if (!a || a[1] === id) return;
     id = a[1];
     kit.later(
       () => {
         const p = mine();
-        const goal = p && bestSpot(grid, w, p[2]);
+        const goal = p && bestSpot(hold!.grid, hold!.w, p.kind);
         if (goal) carry(goal, 24);
       },
       500,
@@ -96,23 +98,22 @@ export function kofferBot(kit: BotKit): GameBot {
     );
   };
 
-  const take = (s: BayState | undefined) => {
-    if (!s) return;
-    state = s;
-    if (s.grid) grid = s.grid;
-    look();
-  };
-
   return {
     view(d: KofferPlayerView) {
       if (d.screen !== 'play') return;
       me = d.me;
-      w = d.w;
       bay = d.bays.findIndex((b) => b.crew.includes(me));
-      take(d.bays[bay]?.state);
+      hold = bay < 0 ? null : new Hold(d.w, d.bays[bay].state);
+      look();
     },
     event(e: KofferEvent) {
-      if (e.e === 'tick' && w) take(e.bays[bay]);
+      if (!hold) return;
+      if (e.e === 'tick') hold.fly(e.bays.find((b) => b.bay === bay)?.air ?? []);
+      else if (!('bay' in e) || e.bay !== bay) return;
+      else if (e.e === 'rest') hold.rest(e);
+      else if (e.e === 'load') hold.load(e.rows);
+      else if (e.e === 'over') hold.air.clear();
+      look();
     },
   };
 }

@@ -5,13 +5,18 @@ import {
   HANDBAG,
   KINDS,
   landing,
-  N,
-  pieceCells,
+  placed,
+  rollOff,
+  rowAt,
+  rowOf,
   ROWS,
-  S,
   sizeOf,
+  stow,
+  type BayInfoState,
   type BayState,
+  type BayTick,
   type Grid,
+  type PieceRow,
   type Placed,
 } from '../../../shared/games/koffer.ts';
 import { shuffled } from '../../../shared/kit/loot.ts';
@@ -20,6 +25,8 @@ import { shuffled } from '../../../shared/kit/loot.ts';
 const REST = 0.45;
 /** … and every push starts that anew, at most so many times */
 const PUSHES = 10;
+/** the screens let a piece fall by themselves; they are told again when they are this far off (ms) */
+const DRIFT = 80;
 
 export interface Piece extends Placed {
   id: number;
@@ -29,11 +36,13 @@ export interface Piece extends Placed {
   /** seconds on the ground */
   ground: number;
   pushes: number;
+  /** what the screens know of it */
+  told: PieceRow | null;
 }
 
 /** What happened in a step. */
 export type BayEvent =
-  | { e: 'rest'; pid: string; kind: number }
+  | { e: 'rest'; pid: string; kind: number; rot: number; x: number; y: number }
   | { e: 'load'; pid: string; rows: number[]; cells: Grid[]; handbag: boolean }
   | { e: 'over'; pid: string };
 
@@ -55,10 +64,8 @@ export class Bay {
   over = false;
   /** the highest pile so far (rows) */
   peak = 0;
-  /** the grid changed since the last tick */
-  dirty = true;
-  /** a piece fell a row since the last step */
-  moved = false;
+  /** what the screens know of the rest */
+  told: BayInfoState | null = null;
   /** relay: index into the crew whose turn is next */
   turn = 0;
   rnd: () => number;
@@ -94,7 +101,8 @@ export class Bay {
     const lane = this.w / this.crew.length;
     const mid = lane * (this.crew.indexOf(pid) + 0.5);
     const x = Math.max(0, Math.min(this.w - pw, Math.round(mid - pw / 2)));
-    const p = { id: ++ids, pid, kind, rot: 0, x, y: -ph, fall: 0, ground: 0, pushes: 0 };
+    const at = { kind, rot: 0, x, y: -ph };
+    const p: Piece = { id: ++ids, pid, ...at, fall: 0, ground: 0, pushes: 0, told: null };
     this.air.set(pid, p);
     return p;
   }
@@ -139,20 +147,18 @@ export class Bay {
   /** Time passes; `fall`: seconds a piece needs per row. */
   step(dt: number, fall: number): BayEvent[] {
     const out: BayEvent[] = [];
-    for (const p of [...this.air.values()]) {
-      if (this.over) break;
+    for (const p of this.air.values()) {
       p.fall += dt / fall;
       while (p.fall >= 1) {
         p.fall--;
-        if (!fits(this.grid, this.w, { ...p, y: p.y + 1 })) {
+        if (!fits(this.grid, this.w, p, p.y + 1)) {
           p.fall = 0;
           break;
         }
         p.y++;
         p.ground = 0;
-        this.moved = true;
       }
-      if (fits(this.grid, this.w, { ...p, y: p.y + 1 })) p.ground = 0;
+      if (fits(this.grid, this.w, p, p.y + 1)) p.ground = 0;
       else {
         p.ground += dt;
         if (p.ground >= REST) out.push(...this.rest(p));
@@ -164,32 +170,21 @@ export class Bay {
   /** The piece stays where it is; full rows roll off. */
   rest(p: Piece): BayEvent[] {
     const { w, grid } = this;
-    this.air.delete(p.pid);
-    this.dirty = true;
-    const out: BayEvent[] = [{ e: 'rest', pid: p.pid, kind: p.kind }];
-    let above = false;
-    for (const [dx, dy, cell] of pieceCells(p.kind, p.rot)) {
-      if (p.y + dy < 0) above = true;
-      else grid[(p.y + dy) * w + p.x + dx] = cell;
-    }
-    const row = (y: number) => grid.slice(y * w, (y + 1) * w);
-    const full = Array.from({ length: ROWS }, (_, y) => y).filter((y) => row(y).every(Boolean));
-    if (full.length) {
-      out.push({
-        e: 'load',
-        pid: p.pid,
-        rows: full,
-        cells: full.map(row),
-        handbag: p.kind === HANDBAG,
-      });
-      this.rollOff(full);
-      this.loaded += full.length;
+    const { pid, kind, rot, x, y } = p;
+    this.air.delete(pid);
+    const out: BayEvent[] = [{ e: 'rest', pid, kind, rot, x, y }];
+    const rows = stow(grid, w, p);
+    if (rows.length) {
+      const cells = rows.map((r) => rowOf(grid, w, r));
+      out.push({ e: 'load', pid, rows, cells, handbag: kind === HANDBAG });
+      rollOff(grid, w, rows);
+      this.loaded += rows.length;
     }
     // a row that rolls off makes room again: only what sticks out without one is too much
-    if (above && !full.length) {
+    if (y < 0 && !rows.length) {
       this.over = true;
       this.air.clear();
-      out.push({ e: 'over', pid: p.pid });
+      out.push({ e: 'over', pid });
       return out;
     }
     const top = grid.findIndex(Boolean);
@@ -199,37 +194,60 @@ export class Bay {
     return out;
   }
 
-  private rollOff(rows: number[]) {
-    const { w } = this;
-    for (const y of rows) {
-      // what was cut off closes up again
-      for (let x = 0; x < w; x++) {
-        if (y > 0) this.grid[(y - 1) * w + x] &= ~S;
-        if (y < ROWS - 1) this.grid[(y + 1) * w + x] &= ~N;
-      }
-      this.grid.splice(y * w, w);
-      this.grid.unshift(...Array<number>(w).fill(0));
-    }
-  }
-
   /** A new plane, the same bay (co-op). */
   nextPlane(goal: number) {
     this.loaded -= goal;
     this.planes++;
   }
 
-  state(up: string | null, full: boolean): BayState {
-    const { loaded, planes, points, next, over } = this;
-    return {
-      ...(full ? { grid: this.grid } : {}),
-      air: [...this.air.values()].map((p) => [p.pid, p.id, p.kind, p.rot, p.x, p.y]),
-      loaded,
-      planes,
-      points,
-      next: { ...next },
-      up,
-      bulky: this.bulky.length,
-      over,
-    };
+  private info(up: string | null): BayInfoState {
+    const { loaded, planes, points, over } = this;
+    return { loaded, planes, points, next: { ...this.next }, up, bulky: this.bulky.length, over };
+  }
+
+  /** A piece at the time `now` (ms), falling at `ms` per row. */
+  private row(p: Piece, now: number, ms: number): PieceRow {
+    return [p.pid, p.id, p.kind, p.rot, p.x, p.y, Math.round(now - p.fall * ms), Math.round(ms)];
+  }
+
+  /** Everything, for a view. */
+  state(up: string | null, now: number, ms: number): BayState {
+    const air = [...this.air.values()].map((p) => this.row(p, now, ms));
+    return { grid: this.grid, air, ...this.info(up) };
+  }
+
+  /** Whether the screens, which let it fall by themselves, see the piece where it is. */
+  private known(p: Piece, now: number): boolean {
+    const { told } = p;
+    if (!told || told[3] !== p.rot || told[4] !== p.x || told[5] > p.y) return false;
+    const land = landing(this.grid, this.w, placed(told));
+    if (land < p.y) return false;
+    if (land === p.y && rowAt(told, land, now) === land) return true;
+    const [, , , , , y, at, ms] = told;
+    return Math.abs(now - at - (p.y + p.fall - y) * ms) < DRIFT;
+  }
+
+  /**
+   * What the screens don't know yet at the time `now` (ms; pieces fall at `ms` per row) – null:
+   * nothing. A piece that just falls is not news.
+   */
+  news(up: string | null, now: number, ms: number): Omit<BayTick, 'bay'> | null {
+    const out: Omit<BayTick, 'bay'> = {};
+    for (const p of this.air.values())
+      if (!this.known(p, now)) (out.air ??= []).push((p.told = this.row(p, now, ms)));
+    const { told } = this;
+    const info = this.info(up);
+    this.told = info;
+    if (!told) return { ...out, ...info };
+    if (info.loaded !== told.loaded) out.loaded = info.loaded;
+    if (info.planes !== told.planes) out.planes = info.planes;
+    if (info.points !== told.points) out.points = info.points;
+    if (info.up !== told.up) out.up = info.up;
+    if (info.bulky !== told.bulky) out.bulky = info.bulky;
+    if (info.over !== told.over) out.over = info.over;
+    for (const pid of this.crew)
+      if (info.next[pid] !== told.next[pid]) (out.next ??= {})[pid] = info.next[pid];
+    for (const _ in out) return out;
+    return null;
   }
 }

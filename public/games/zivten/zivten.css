@@ -22,10 +22,6 @@
   width: 100%;
   height: 100%;
   image-rendering: pixelated;
-  filter: brightness(0.75);
-}
-.sab-dark .zv-map > canvas {
-  filter: brightness(0.25);
 }
 .sab-raid .zv-map {
   animation: zv-police 0.8s steps(2) infinite;
@@ -419,9 +415,32 @@
   --pp-panel: #1a1238;
   --pp-pad-bg: #0a0712;
 }
-.zv-canvas {
+/* the streets (scene.ts): the map, people and things (patches.ts), the darkness, the arrows */
+.zv-view {
   position: absolute;
   inset: 0;
+  overflow: hidden;
+  contain: strict;
+  isolation: isolate;
+  background: #0a0712;
+}
+.zv-view canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+.zv-ground {
+  image-rendering: pixelated;
+}
+.zv-world {
+  position: absolute;
+  top: 0;
+  left: 0;
+  will-change: transform;
+}
+.zv-view .zv-fog {
   width: 100%;
   height: 100%;
 }
@@ -987,8 +1006,15 @@
   width: 20%;
   background: #6fdc4a;
 }
+/* as wide as the bar: its percentages move the needle without a layout */
+.zv-way {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
 .zv-needle {
   position: absolute;
+  left: 0;
   top: -8px;
   bottom: -8px;
   width: 8px;
@@ -998,7 +1024,8 @@
 }
 .zv-fill {
   height: 100%;
-  width: 0;
+  transform: scaleX(0);
+  transform-origin: 0 0;
   background: #6fdc4a;
 }
 
@@ -1122,10 +1149,17 @@
 }
 
 /* ---------------------------------------------------------------- graffiti, customers */
-.zv-map > .zv-live {
+.zv-live {
   position: absolute;
   inset: 0;
-  filter: none;
+  isolation: isolate;
+}
+.zv-live canvas {
+  position: absolute;
+  top: 0;
+  left: 0;
+  image-rendering: pixelated;
+  will-change: transform;
 }
 .zv-cash {
   color: #6fdc4a;

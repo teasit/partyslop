@@ -13,17 +13,17 @@ import {
   TICK_MS,
   widthFor,
   type BayInfo,
+  type BayTick,
   type KofferEvent,
   type KofferSettings,
   type KofferTypes,
+  type Play,
 } from '../../../shared/games/koffer.ts';
 
 const INTRO_MS = 14_000;
 const RESULT_MS = 9000;
 /** the takeoff is seen before the result covers it */
 const END_MS = 2600;
-/** every so many ticks everybody gets the whole bays (a TV or phone that came back) */
-const FULL_EVERY = 40;
 /** relay: the breath between a piece at rest and the next one (s) */
 const BREATH = 0.2;
 /** together: the breath once every bay is done with a wave (s) */
@@ -48,6 +48,19 @@ interface Crew {
   before: number;
 }
 
+/** What a phone that shows one bay needs of an event: of the others only how full their planes are. */
+function ofBay(e: KofferEvent, bay: number): KofferEvent | null {
+  if (e.e === 'bulky') return e.to === bay ? e : null;
+  if (e.e !== 'tick') return e.bay === bay ? e : null;
+  const bays = e.bays.flatMap((b): BayTick[] => {
+    if (b.bay === bay) return [b];
+    const { loaded, points, over } = b;
+    if (loaded === undefined && points === undefined && over === undefined) return [];
+    return [{ bay: b.bay, loaded, points, over }];
+  });
+  return bays.length ? { e: 'tick', bays } : null;
+}
+
 /**
  * Übergepäck: crews stow luggage on a belt; full rows roll into their plane. Relay: the pieces come
  * one after the other, faster and faster, until the whole crew is stowing at once. Together:
@@ -63,12 +76,16 @@ class Koffer extends RoundGame<KofferTypes, KofferSettings> {
   goAt = 0;
   /** seconds this flight has been played (stands still while paused) */
   t = 0;
-  tickN = 0;
+  /** when the last step was (ms), and how fast the pieces fall since then (ms per row) */
+  now = 0;
+  fall = 1000;
   /** together: seconds until the next wave, and since every bay is done */
   wave = 0;
   waveIdle = 0;
-  /** something moved since the last tick */
-  changed = true;
+  /** the view of this flight */
+  view: (Play & { screen: 'play' }) | null = null;
+  /** who sees all bays (a PC): they hear everything, a phone only of its own bay */
+  wide = new Set<string>();
   /** pid → rows their pieces completed */
   rows = new Map<string, number>();
   loop = new RealtimeLoop(this.ctx, TICK_MS, (dt, now) => this.step(dt, now), {
@@ -134,7 +151,7 @@ class Koffer extends RoundGame<KofferTypes, KofferSettings> {
       c.before = points;
       c.wait = c.idle = 0;
     }
-    this.t = this.wave = this.waveIdle = this.tickN = 0;
+    this.t = this.wave = this.waveIdle = 0;
     this.goAt = Date.now() + COUNTDOWN_MS;
     this.phase = 'play';
     this.broadcast();
@@ -142,18 +159,16 @@ class Koffer extends RoundGame<KofferTypes, KofferSettings> {
   }
 
   step(dt: number, now: number) {
+    this.now = now;
     if (now >= this.goAt) {
       this.t += dt;
       const speed = cruise(this.s.flow, this.s.pace, this.t, this.coop, this.crews[0].bay.planes);
+      this.fall = speed.fall * 1000;
       if (this.s.flow === 'relay') for (const c of this.crews) this.relay(c, dt, speed);
       else this.together(dt, speed);
       if (this.phase !== 'play') return;
       for (const c of this.crews) {
-        const events = c.bay.step(dt, speed.fall);
-        // between two rows nothing changes for anybody: no tick
-        if (c.bay.moved) this.changed = true;
-        c.bay.moved = false;
-        this.handle(c, events);
+        this.handle(c, c.bay.step(dt, speed.fall));
         if (this.phase !== 'play') return;
       }
     }
@@ -171,7 +186,6 @@ class Koffer extends RoundGame<KofferTypes, KofferSettings> {
   give(c: Crew, pid: string) {
     c.bay.spawn(pid);
     c.bay.turn = (c.bay.crew.indexOf(pid) + 1) % c.bay.crew.length;
-    this.changed = true;
   }
 
   /** One after the other: the next piece comes when the last one lies, or when its time is up. */
@@ -213,15 +227,24 @@ class Koffer extends RoundGame<KofferTypes, KofferSettings> {
     this.waveIdle = 0;
   }
 
+  /** To the TV, and to every phone what its screen shows: less to send, and less to wake up for. */
   event(e: KofferEvent) {
-    this.ctx.hostEvent(e);
-    this.ctx.broadcastEvent(e);
+    const { ctx, wide } = this;
+    ctx.hostEvent(e);
+    // the audience may be on a PC, too
+    if (this.crews.length === 1 || ctx.audienceMembers().length) return ctx.broadcastEvent(e);
+    this.crews.forEach((c, bay) => {
+      const mine = ofBay(e, bay);
+      for (const pid of c.bay.crew) {
+        const it = wide.has(pid) ? e : mine;
+        if (it) ctx.playerEvent(pid, it);
+      }
+    });
   }
 
   handle(c: Crew, events: BayEvent[]) {
     const bay = this.crews.indexOf(c);
     for (const e of events) {
-      this.changed = true;
       if (e.e === 'rest') {
         this.event({ ...e, bay });
         this.ctx.stat(e.pid, 'pieces');
@@ -239,8 +262,8 @@ class Koffer extends RoundGame<KofferTypes, KofferSettings> {
 
   loadRows(c: Crew, bay: number, e: Extract<BayEvent, { e: 'load' }>) {
     const n = e.rows.length;
-    const { pid, rows, cells } = e;
-    this.event({ e: 'load', bay, pid, rows, cells });
+    const { pid, rows } = e;
+    this.event({ e: 'load', bay, pid, rows });
     c.bay.points += n * POINTS.row;
     this.rows.set(pid, (this.rows.get(pid) ?? 0) + n);
     this.ctx.stat(pid, 'rows', n);
@@ -272,8 +295,7 @@ class Koffer extends RoundGame<KofferTypes, KofferSettings> {
       if (this.s.goal >= TIDY_GOAL && winner.bay.peak <= TIDY_ROWS)
         for (const p of winner.bay.crew) this.ctx.unlock(p, 'tidy');
     }
-    this.changed = true;
-    this.tick(true);
+    this.tick();
     this.after(END_MS, () => this.result(how, winner));
   }
 
@@ -383,13 +405,22 @@ class Koffer extends RoundGame<KofferTypes, KofferSettings> {
   }
 
   broadcast() {
+    const state = (c: Crew) => {
+      // the last step is long ago after a pause
+      const now = Math.max(this.now, Date.now() - TICK_MS);
+      return c.bay.state(this.upNext(c), now, this.fall);
+    };
+    // The view stays alive: whoever (re)connects or comes back after a pause gets it again, with
+    // the bays as they are then – the events only tell what changes.
     const bays: BayInfo[] = this.crews.map((c) => ({
       name: c.team?.name ?? null,
       color: c.color,
       crew: c.bay.crew,
-      state: { ...c.bay.state(this.upNext(c), true), grid: c.bay.grid },
+      get state() {
+        return state(c);
+      },
     }));
-    const view = {
+    const view = (this.view = {
       screen: 'play' as const,
       key: `f${this.flight}`,
       flight: this.flight,
@@ -400,31 +431,34 @@ class Koffer extends RoundGame<KofferTypes, KofferSettings> {
       goAt: this.goAt,
       record: this.record,
       bays,
-    };
+    });
     this.ctx.host(view);
     this.ctx.allPlayers((me) => ({ ...view, me }));
     this.ctx.audience({ ...view, me: '' });
   }
 
-  tick(force = false) {
-    const full = force || this.tickN++ % FULL_EVERY === 0;
-    if (!full && !this.changed) return;
-    this.changed = false;
-    this.event(this.bays(full));
-    for (const c of this.crews) c.bay.dirty = false;
-  }
-
-  bays(full = false): KofferEvent {
-    return {
-      e: 'tick',
-      bays: this.crews.map((c) => c.bay.state(this.upNext(c), full || c.bay.dirty)),
-    };
+  /** Tells everybody what is new – a piece that just falls is not (`Bay.news`). */
+  tick() {
+    const bays = this.crews.flatMap((c, bay) => {
+      const news = c.bay.news(this.upNext(c), this.now, this.fall);
+      return news ? [{ bay, ...news }] : [];
+    });
+    if (bays.length) this.event({ e: 'tick', bays });
   }
 
   // ------------------------------------------------------------------ input
 
   onPlayer(pid: string, msg: KofferTypes['playerMsg']) {
-    if (this.phase !== 'play' || !msg || typeof msg !== 'object') return;
+    if (!msg || typeof msg !== 'object') return;
+    if (msg.a === 'watch') {
+      if (this.wide.has(pid)) return;
+      this.wide.add(pid);
+      // what it has not heard of so far
+      if (this.view && (this.phase === 'play' || this.phase === 'end'))
+        this.ctx.player(pid, { ...this.view, me: pid });
+      return;
+    }
+    if (this.phase !== 'play') return;
     const c = this.crews.find((x) => x.bay.crew.includes(pid));
     const p = c?.bay.air.get(pid);
     // a tap meant for the piece before
@@ -440,28 +474,13 @@ class Koffer extends RoundGame<KofferTypes, KofferSettings> {
     else if (msg.a === 'drop') this.handle(c, c.bay.drop(p));
     else return;
     if (this.phase !== 'play') return;
-    this.changed = true;
-    // at once, not with the next step: the piece answers the thumb. New luggage on the pile is for
-    // everybody; a piece that only moved is for the TV and the player's own phone, the others see
-    // it with the next step (eight thumbs would be a hundred messages a second for every phone)
-    if (c.bay.dirty) return this.tick();
-    const now = this.bays();
-    this.ctx.hostEvent(now);
-    this.ctx.playerEvent(pid, now);
-  }
-
-  onLeave() {
-    // whose turn it is next may change
-    this.changed = true;
+    // at once, not with the next step: the piece answers the thumb
+    this.tick();
   }
 
   override onHost(msg: { a?: unknown }) {
     // "Weiter" skips the intro and the result – never a running flight
     if (msg?.a === 'next' && this.phase !== 'play') this.skip();
-  }
-
-  override onReconnect() {
-    if (this.phase === 'play') this.broadcast();
   }
 
   override dispose() {

@@ -187,6 +187,16 @@ export class Sky2D {
     this.birds(c, dt);
   }
 
+  /**
+   * How fast the fastest thing in it moves now (units per second): a sky that only drifts on by a
+   * pixel now and then need not be painted in every frame.
+   */
+  get speed(): number {
+    const wind = Math.abs(this.wind);
+    const clouds = this.clouds.length ? (wind < 0.5 ? 1.2 : wind) * this.o.drift : 0;
+    return Math.max(clouds, this.flock ? 22 + wind * 2 : 0);
+  }
+
   /** a pixel cloud: a flat bottom, two puffs on top */
   private cloud(c: CanvasRenderingContext2D, x: number, y: number, w: number, far: boolean) {
     const k = far ? 0.7 : 1;

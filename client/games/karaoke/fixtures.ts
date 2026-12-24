@@ -32,6 +32,8 @@ const PART1 = [
   line(11_500, ['die ', 'gan', 'ze ', 'Nacht'], [60, 62, 64, 60]),
 ];
 
+const KINDS = ['La ', 'la ', 'la ', 'la ', 'la ', 'la ', 'la ', 'la'];
+
 const singers = (ctx: PreviewCtx, ready = [true, false]): Singer[] =>
   ctx.players.slice(0, 2).map((p, i) => ({ pid: p.id, part: i, ready: ready[i], mic: i === 0 }));
 
@@ -85,6 +87,40 @@ export const fixtures: Fixtures<KaraokeTypes> = {
       parts: [PART0, PART1],
       vocals: 0.5,
     }),
+  },
+  sung: {
+    title: 'Two singers on their notes (golden, rap and free ones, too)',
+    view: (ctx) => ({
+      ...turn(ctx),
+      singers: singers(ctx, [true, true]).map((s) => ({ ...s, mic: true })),
+      screen: 'sing',
+      startAt: ctx.now - 4100,
+      parts: [
+        line(
+          1500,
+          KINDS,
+          [60, 62, 64, 64, 62, 67, 65, 64],
+          ['n', 'g', 'r', 'R', 'f', 'r', 'f', 'g'],
+        ),
+        line(
+          1500,
+          KINDS,
+          [67, 65, 64, 62, 60, 62, 64, 65],
+          ['n', 'r', 'g', 'f', 'n', 'R', 'n', 'f'],
+        ),
+      ].map((l) => [l]),
+      vocals: 0.5,
+    }),
+    events: (ctx) =>
+      ctx.players.slice(0, 2).map((p, i) => ({
+        e: 'pitch',
+        pid: p.id,
+        // a frame every 40 ms that wanders around the notes [song ms, MIDI × 10]
+        f: Array.from({ length: 65 }, (_, k) => [
+          1500 + k * 40,
+          k % 16 === 15 ? 0 : Math.round(10 * (63 + 3 * Math.sin(k / 9 + i * 2))),
+        ]).flat(),
+      })),
   },
   rate: {
     title: 'Audience rates',

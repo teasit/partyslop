@@ -104,5 +104,6 @@ export class SceneView extends PinMap {
       class: `wm-dim ${cls}`,
     });
     add('circle', { cx: x, cy: y, r, class: `wm-ring ${cls}` });
+    if (cls === 'wm-spot') add('circle', { cx: x, cy: y, r, class: `wm-ring ${cls} wm-pulse` });
   }
 }
