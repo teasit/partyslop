@@ -9,26 +9,28 @@ the number of boats, players pick their team).
 
 ## Files
 
-| File                                                                              |                                                                                                                                                           |
-| --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`shared/games/kanu.ts`](../../../shared/games/kanu.ts)                           | course from a seed (bends, lanes, gate, decoration), boat physics, `stepBoat` (lane buoys, log boom, gate), `PoseCatcher` (a pose = held still), contract |
-| [`shared/kanu-paddle.ts`](../../../shared/kanu-paddle.ts)                         | `PaddleTracker`: motion sensors → the way of a stroke, `PADDLE` (its parameters)                                                                          |
-| [`server/games/kanu/pulls.ts`](../../../server/games/kanu/pulls.ts)               | `PullLimit`: how far hands can pull                                                                                                                       |
-| [`server/games/kanu/index.ts`](../../../server/games/kanu/index.ts)               | `Kanu`: boats from the teams, calibration phase, races (20 Hz ticks), results, scores                                                                     |
-| [`server/games/kanu/bot.ts`](../../../server/games/kanu/bot.ts)                   | the bot: paddles on the side that turns towards `aim`, alternates on course                                                                               |
-| [`server/games/kanu/training.ts`](../../../server/games/kanu/training.ts)         | training mode: the file of a recording, checks of the phone's pieces, the row on the admin page                                                           |
-| [`client/games/kanu/paddle.ts`](../../../client/games/kanu/paddle.ts)             | sensor stream, live strokes, `MotionRecorder` (training mode)                                                                                             |
-| [`client/games/kanu/player.tsx`](../../../client/games/kanu/player.tsx)           | the phone: calibration screen, race with steering hint, result                                                                                            |
-| [`server/games/kanu/practice.ts`](../../../server/games/kanu/practice.ts)         | `KanuTraining`: the training mode (no race, one tester)                                                                                                   |
-| [`client/games/kanu/controls.ts`](../../../client/games/kanu/controls.ts)         | calibration widget and the paddle (gauge, buttons, strokes) for race and training                                                                         |
-| [`client/games/kanu/practice.tsx`](../../../client/games/kanu/practice.tsx)       | the phone in training mode: test, keep or delete, end of a round                                                                                          |
-| [`client/games/kanu/practice-tv.tsx`](../../../client/games/kanu/practice-tv.tsx) | the TV in training mode: the boat on its spot, the movement to do                                                                                         |
-| [`client/games/kanu/movement.ts`](../../../client/games/kanu/movement.ts)         | the animation of a paddling movement (TV and phone)                                                                                                       |
-| [`client/games/kanu/poses.ts`](../../../client/games/kanu/poses.ts)               | `BoatPoses`: the boats between the last two ticks                                                                                                         |
-| [`client/games/kanu/scene.ts`](../../../client/games/kanu/scene.ts)               | the 3D river (3D kit): water, banks, props, buoys, boom and gates, boats with seated avatars and paddles, chase camera                                    |
-| [`client/games/kanu/host.tsx`](../../../client/games/kanu/host.tsx)               | the TV: intro, calibration overview, split screen (one `Stage3D` per boat), results                                                                       |
-| [`client/games/kanu/dev3d.ts`](../../../client/games/kanu/dev3d.ts)               | camera poses for `scripts/scene3d.ts kanu`                                                                                                                |
-| [`client/games/kanu/fixtures.ts`](../../../client/games/kanu/fixtures.ts)         | previews: TV (intro, calibration, 1–4 boats, result, training) and phone (race, result, training)                                                         |
+| File                                                                              |                                                                                                                                                                 |
+| --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`shared/games/kanu.ts`](../../../shared/games/kanu.ts)                           | course from a seed (bends, lanes, gate, decoration), boat physics, `stepBoat` (lane buoys, log boom, gate), `PoseCatcher` (a pose = held still), contract       |
+| [`shared/kanu-paddle.ts`](../../../shared/kanu-paddle.ts)                         | `PaddleTracker`: motion sensors → the way of a stroke, `PADDLE` (its parameters)                                                                                |
+| [`server/games/kanu/pulls.ts`](../../../server/games/kanu/pulls.ts)               | `PullLimit`: how far hands can pull                                                                                                                             |
+| [`server/games/kanu/index.ts`](../../../server/games/kanu/index.ts)               | `Kanu`: boats from the teams, calibration phase, races (20 Hz ticks), results, scores                                                                           |
+| [`server/games/kanu/bot.ts`](../../../server/games/kanu/bot.ts)                   | the bot: paddles on the side that turns towards `aim`, alternates on course                                                                                     |
+| [`server/games/kanu/training.ts`](../../../server/games/kanu/training.ts)         | training mode: the file of a recording, checks of the phone's pieces, the row on the admin page                                                                 |
+| [`client/games/kanu/paddle.ts`](../../../client/games/kanu/paddle.ts)             | sensor stream, live strokes, `MotionRecorder` (training mode)                                                                                                   |
+| [`client/games/kanu/player.tsx`](../../../client/games/kanu/player.tsx)           | the phone: calibration screen, race with steering hint, result                                                                                                  |
+| [`server/games/kanu/practice.ts`](../../../server/games/kanu/practice.ts)         | `KanuTraining`: the training mode (no race, one tester)                                                                                                         |
+| [`client/games/kanu/controls.ts`](../../../client/games/kanu/controls.ts)         | calibration widget and the paddle (gauge, buttons, strokes) for race and training                                                                               |
+| [`client/games/kanu/practice.tsx`](../../../client/games/kanu/practice.tsx)       | the phone in training mode: test, keep or delete, end of a round                                                                                                |
+| [`client/games/kanu/practice-tv.tsx`](../../../client/games/kanu/practice-tv.tsx) | the TV in training mode: the boat on its spot, the movement to do                                                                                               |
+| [`client/games/kanu/movement.ts`](../../../client/games/kanu/movement.ts)         | the animation of a paddling movement (TV and phone)                                                                                                             |
+| [`client/games/kanu/poses.ts`](../../../client/games/kanu/poses.ts)               | `BoatPoses`: the boats between the last two ticks                                                                                                               |
+| [`client/games/kanu/river.ts`](../../../client/games/kanu/river.ts)               | what stands still, made once for all views: water, banks, props, buoys, boom and gates in pieces of 40 m (one draw call each, the sun painted into the colours) |
+| [`client/games/kanu/scene.ts`](../../../client/games/kanu/scene.ts)               | `RiverWorld` (the river and its boats in one or more views), boats with seated avatars and paddles, chase camera                                                |
+| [`client/games/kanu/split.ts`](../../../client/games/kanu/split.ts)               | `SplitStage`: one canvas below all cells of the split screen, a view per cell                                                                                   |
+| [`client/games/kanu/host.tsx`](../../../client/games/kanu/host.tsx)               | the TV: intro, calibration overview, split screen (a view per boat), results                                                                                    |
+| [`client/games/kanu/dev3d.ts`](../../../client/games/kanu/dev3d.ts)               | camera poses for `scripts/scene3d.ts kanu`                                                                                                                      |
+| [`client/games/kanu/fixtures.ts`](../../../client/games/kanu/fixtures.ts)         | previews: TV (intro, calibration, 1–4 boats, result, training) and phone (race, result, training)                                                               |
 
 ## Course
 
@@ -100,8 +102,14 @@ its boat 4×/s (`togo`, speed, place, `aim` – where to steer, also used by the
 
 ## Split screen
 
-One `Stage3D` (own WebGL context, `scale: 'auto'`) per boat, each with the whole river and all
-boats; its chase camera follows its boat's smoothed heading (not the zigzag of every stroke) and
+One canvas below all cells (`SplitStage`): one `Stage3D` and in it a `View3D` per boat, in the
+rectangle of its cell. The views share the shapes, materials and pictures, so four boats cost the
+graphics chip four times the drawing but not four times the memory and uploads. `River` cuts the
+still world into pieces of 40 m; a view shows those in front of its camera and nearer than the
+haze (`FOG_FAR`). Their light is painted into the colours, only the boats and paddles are lit while
+drawing. A boat behind a camera is left out of that view.
+
+Each view has a chase camera: it follows its boat's smoothed heading (not the zigzag of every stroke) and
 rises with the crew size so the front paddlers stay visible. The avatars are the platform's pixel
 avatars cut at the waist (they sit), as billboards; a paddle per seat rolls with the lean and
 sweeps back on a stroke (with a splash).

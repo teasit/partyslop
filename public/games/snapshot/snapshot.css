@@ -33,7 +33,8 @@
   overflow: hidden;
 }
 
-/* the round: one view per player, as big as the grid allows (--cols, --cw, --ch from fitGrid) */
+/* the round: one view per player. They are all on one canvas (.pp-views, MultiView of the 3D kit), the
+   cells lie exactly over their parts of it: --cols, --cw, --ch, --gx, --gy, --left, --top come from its grid */
 .sn-views {
   position: relative;
   flex: 1;
@@ -42,8 +43,17 @@
   display: grid;
   grid-template-columns: repeat(var(--cols, 2), var(--cw, 40vw));
   grid-auto-rows: var(--ch, 22vw);
-  gap: 8px;
-  place-content: center;
+  gap: var(--gy, 8px) var(--gx, 8px);
+  place-content: start;
+  box-sizing: border-box;
+  padding: var(--top, 0) 0 0 var(--left, 0);
+}
+.sn-views .pp-views {
+  position: absolute;
+  left: var(--left, 0);
+  top: var(--top, 0);
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
 }
 .sn-field .sn-side {
   flex: 0 0 21vw;
@@ -51,19 +61,7 @@
 .sn-cell {
   position: relative;
   overflow: hidden;
-  background: #c3d3c4;
-  box-shadow:
-    0 0 0 0.35vh var(--c),
-    0 0.8vh 2vh rgba(0, 0, 0, 0.55);
-}
-.sn-cell-pic,
-.sn-cell-pic canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  image-rendering: pixelated;
-  image-rendering: crisp-edges;
+  box-shadow: 0 0 0 0.35vh var(--c);
 }
 .sn-cell-tag {
   position: absolute;
@@ -144,8 +142,14 @@
   background: #ffb040;
   animation: sn-cell-snapped 0.9s ease-out;
 }
-.sn-cell.dazzled .sn-cell-pic {
-  filter: brightness(1.5) saturate(0.4);
+.sn-cell-dazzle {
+  position: absolute;
+  inset: 0;
+  display: none;
+}
+.sn-cell.dazzled .sn-cell-dazzle {
+  display: block;
+  backdrop-filter: brightness(1.5) saturate(0.4);
 }
 @keyframes sn-cell-snapped {
   0% {

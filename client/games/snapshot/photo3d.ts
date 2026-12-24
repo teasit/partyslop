@@ -18,8 +18,6 @@ export const PH = 252;
 
 export interface PhotoKit {
   map: SnapMap;
-  /** the ground texture (of the TV map, when there is one) */
-  ground?: HTMLCanvasElement;
   avatars: { pid: string; look: AvatarLook }[];
 }
 
@@ -36,9 +34,11 @@ export class PhotoCam {
     this.ready = this.stage.ready.then(() => {
       if (this.stage.destroyed) return;
       this.forest = new Forest3D(kit.map, this.stage.view, {
-        ground: kit.ground ?? groundCanvas(kit.map),
+        ground: groundCanvas(kit.map),
       });
       for (const a of kit.avatars) this.forest.addPlayer(a.pid, a.look);
+      // not when the first photo comes in
+      this.forest.warm(() => this.stage.app.render());
     });
   }
 
@@ -52,14 +52,14 @@ export class PhotoCam {
       .then(() => {
         if (this.stage.destroyed) return;
         const f = this.forest;
-        // avatars are painted asynchronously (selfies, gear): take the latest look
-        f.refreshAvatars();
+        f.firstPerson(p.x, p.y, p.yaw, p.pitch, FOV_V);
+        f.look();
         const eye = { x: p.x, y: p.y };
         for (const pid of this.pids) {
           const r = p.scene.find((s) => s[0] === pid);
           f.setPlayer(
             pid,
-            pid === p.pid || !r
+            pid === p.pid || !r || !f.sees(r[1], f.ground(r[1], r[2]), r[2])
               ? null
               : {
                   x: r[1],
@@ -75,7 +75,6 @@ export class PhotoCam {
             eye,
           );
         }
-        f.firstPerson(p.x, p.y, p.yaw, p.pitch, FOV_V);
         f.update(0);
         this.stage.capture(cv);
       });

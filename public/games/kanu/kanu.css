@@ -337,24 +337,11 @@
   overflow: hidden;
   min-width: 0;
   min-height: 0;
-  outline: 0.5vh solid var(--team);
-  outline-offset: -0.5vh;
+  /* the gap between the cells: the canvas goes on below it */
+  box-shadow: 0 0 0 0.5vh #0b1630;
+  contain: layout;
 }
-.kn-cell.done {
-  outline-color: var(--yellow);
-  box-shadow: inset 0 0 4vh rgba(255, 210, 63, 0.5);
-}
-.kn-cell.bump .kn-stage {
-  animation: kn-shake 0.25s steps(4);
-}
-@keyframes kn-shake {
-  25% {
-    transform: translateX(-0.6vh);
-  }
-  75% {
-    transform: translateX(0.6vh);
-  }
-}
+/* the picture: one canvas below all cells */
 .kn-stage {
   position: absolute;
   inset: 0;
@@ -398,13 +385,32 @@
 .kn-hud-team .kn-face.r {
   animation: kn-hop-r 0.35s steps(3);
 }
+/* the next stroke on the same side: another name starts the hop again */
+.kn-hud-team .kn-face.l.again {
+  animation-name: kn-hop-l2;
+}
+.kn-hud-team .kn-face.r.again {
+  animation-name: kn-hop-r2;
+}
 @keyframes kn-hop-l {
   40% {
     transform: translate(-0.4vh, -0.5vh);
     filter: drop-shadow(0 0 0.5vh #fff);
   }
 }
+@keyframes kn-hop-l2 {
+  40% {
+    transform: translate(-0.4vh, -0.5vh);
+    filter: drop-shadow(0 0 0.5vh #fff);
+  }
+}
 @keyframes kn-hop-r {
+  40% {
+    transform: translate(0.4vh, -0.5vh);
+    filter: drop-shadow(0 0 0.5vh #fff);
+  }
+}
+@keyframes kn-hop-r2 {
   40% {
     transform: translate(0.4vh, -0.5vh);
     filter: drop-shadow(0 0 0.5vh #fff);
@@ -438,9 +444,10 @@
 }
 .kn-hud-fill {
   height: 100%;
-  width: 0;
+  transform: scaleX(0);
+  transform-origin: 0 0;
   background: var(--team);
-  transition: width 0.2s linear;
+  transition: transform 0.2s linear;
 }
 
 .kn-banner {
@@ -523,7 +530,6 @@
   justify-content: center;
   gap: 2vh;
   padding: 4vh 4vw;
-  outline: none;
   background:
     repeating-linear-gradient(90deg, transparent 0 9.5%, rgba(255, 255, 255, 0.08) 9.5% 10%),
     linear-gradient(180deg, #2f86b8, #24709e);

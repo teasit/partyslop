@@ -1,38 +1,26 @@
 /**
  * Split screen for the TV: one 3D scene seen by several cameras (every player's view), with a
- * single WebGL context. An offscreen Stage3D renders the views one after another and copies each
- * picture into its own 2D canvas, which the page lays out (`fitGrid`) and scales up pixelated.
+ * single WebGL context and one canvas. Every view has its part of the canvas; the page puts its
+ * frames and names over it, in the grid that `fit` works out:
  *
- *   const mv = new MultiView(forestStage({ width: 480, height: 270 }), order.length);
- *   grid.append(...mv.canvases);
+ *   const mv = new MultiView(forestStage({ width: 480, height: 270 }), order.length, 'forest-tv');
+ *   mv.mount(box);
+ *   mv.onGrid = (g) => …;                         // where the cells are: CSS variables of the page
+ *   mv.fit(box.clientWidth, box.clientHeight, 8); // and again when the box changes
  *   mv.start({
  *     frame: (dt) => world.update(dt),            // once per animation frame
  *     view: (i, dt) => placeCameraFor(order[i]),  // before view i is rendered
  *   });
  *
- * When the frame budget is used up the remaining views wait for the next frame (round robin), so
- * many players on a slow TV get fewer frames per view, never a frozen page.
+ * When the frame budget is used up the remaining views wait for the next frame (round robin). While
+ * frames are missing the views get fewer pixels (`Quality`, remembered per `key`) and not all of them
+ * are drawn per frame (`ViewTurns`): many players on a slow TV get fewer pictures per view, never a
+ * frozen page.
  */
+import { Container, type WebGLRenderer } from '/vendor/pixi.mjs';
+import { Quality } from '../quality.js';
 import { Stage3D, type StageOptions } from './stage.js';
-
-export interface GridFit {
-  cols: number;
-  rows: number;
-  /** cell size (px) */
-  w: number;
-  h: number;
-}
-
-/** The grid that shows `n` cells of `aspect` (w/h) biggest in a W×H box. */
-export function fitGrid(n: number, W: number, H: number, aspect = 16 / 9, gap = 0): GridFit {
-  let best: GridFit = { cols: 1, rows: Math.max(1, n), w: 0, h: 0 };
-  for (let cols = 1; cols <= Math.max(1, n); cols++) {
-    const rows = Math.ceil(n / cols);
-    const w = Math.min((W - gap * (cols - 1)) / cols, ((H - gap * (rows - 1)) / rows) * aspect);
-    if (w > best.w) best = { cols, rows, w, h: w / aspect };
-  }
-  return best;
-}
+import { viewGrid, ViewTurns, type ViewGrid } from './viewgrid.js';
 
 export interface MultiViewLoop {
   /** once per animation frame, before the views (animations, particles, effects) */
@@ -41,32 +29,94 @@ export interface MultiViewLoop {
   view(i: number, dt: number): void;
 }
 
+/** the pixels of a view, best first (Quality) */
+const SCALES = [1, 0.8, 0.64];
+
 export class MultiView {
   stage: Stage3D;
-  canvases: HTMLCanvasElement[];
   /** ms per animation frame the views may take (default 12: most of a 60 Hz frame) */
   budget = 12;
+  /** what this device manages */
+  quality: Quality;
+  grid: ViewGrid;
+  /** the cells moved (`fit`, or fewer pixels) */
+  onGrid: (g: ViewGrid) => void = () => {};
+  readonly count: number;
+  /** the canvas between the views (0xrrggbb) */
+  private back: number;
+  /** the names over the scene, drawn on their own: cut off at the edge of the view */
+  private names = new Container();
+  /** pixels of a view: at its best, and now */
+  private full: { w: number; h: number };
+  private size: { w: number; h: number };
+  private box = { w: 0, h: 0, gap: 0 };
+  /** the canvas has a new size, so it is empty: every view has to be drawn */
+  private empty = true;
+  private turns: ViewTurns;
   private raf = 0;
   private next = 0;
   private last: number[];
   private prev = 0;
 
-  constructor(o: StageOptions, count: number) {
-    const width = o.width ?? 480,
-      height = o.height ?? 270;
-    this.stage = new Stage3D({ ...o, parent: undefined, width, height });
-    this.canvases = Array.from({ length: count }, () => {
-      const c = document.createElement('canvas');
-      c.width = width;
-      c.height = height;
-      c.className = 'pp-view';
-      return c;
+  /** `width` and `height`: the pixels of one view; `key`: the quality is remembered under this name. */
+  constructor(o: StageOptions & { back?: number }, count: number, key: string) {
+    const w = o.width ?? 480,
+      h = o.height ?? 270;
+    this.count = count;
+    this.turns = new ViewTurns(count);
+    this.back = o.back ?? 0;
+    this.full = { w, h };
+    this.last = Array.from({ length: count }, () => 0);
+    this.quality = new Quality(key, SCALES.length, () => this.resize());
+    this.size = this.pixels();
+    this.grid = viewGrid(count, w, h, w, h);
+    this.stage = new Stage3D({ ...o, parent: undefined, width: w, height: h });
+    this.stage.ready.then(() => {
+      if (this.stage.destroyed) return;
+      // the canvas is not cleared: every view covers its last picture itself
+      this.stage.view.background = o.background ?? 0x000000;
+      this.names.addChild(this.stage.tags.layer);
+      this.resize();
     });
-    this.last = this.canvases.map(() => 0);
   }
 
   get ready() {
     return this.stage.ready;
+  }
+
+  /** Puts the canvas into the page, before what is there: the cells lie over it. */
+  mount(parent: HTMLElement) {
+    this.ready.then(() => {
+      if (this.stage.destroyed) return;
+      const c = this.stage.app.canvas;
+      c.classList.add('pp-views');
+      parent.prepend(c);
+    });
+  }
+
+  /** Lays the views out in a box of the page (CSS pixels), as big as they fit. */
+  fit(w: number, h: number, gap = 0) {
+    this.box = { w, h, gap };
+    this.resize();
+  }
+
+  private pixels() {
+    const k = SCALES[this.quality.picture];
+    return { w: Math.round(this.full.w * k), h: Math.round(this.full.h * k) };
+  }
+
+  private resize() {
+    const { w, h } = (this.size = this.pixels());
+    const g = (this.grid = viewGrid(this.count, w, h, this.box.w, this.box.h, this.box.gap));
+    const { app, view, destroyed } = this.stage;
+    if (view && !destroyed) {
+      app.renderer.resize(g.cols * (w + g.gap) - g.gap, g.rows * (h + g.gap) - g.gap, 1);
+      app.canvas.style.width = `${g.width}px`;
+      app.canvas.style.height = `${g.height}px`;
+      view.setSize(w, h);
+      this.empty = true;
+    }
+    this.onGrid(g);
   }
 
   /** Renders the views every animation frame until stop(). */
@@ -75,24 +125,50 @@ export class MultiView {
     const tick = (now: number) => {
       this.raf = requestAnimationFrame(tick);
       if (this.stage.destroyed || !this.stage.view) return;
-      const dt = this.prev ? Math.min(0.1, (now - this.prev) / 1000) : 0;
+      const ms = this.prev ? now - this.prev : 0;
+      if (ms) this.quality.frame(ms);
+      const dt = Math.min(0.1, ms / 1000);
       this.prev = now;
       loop.frame?.(dt);
-      const n = this.canvases.length;
+      const { quality: q, count: n } = this;
+      const all = this.empty;
+      // the last step: half of the views per frame; fewer while the page stutters
+      const some = this.turns.frame(ms, q.level >= q.levels ? Math.ceil(n / 2) : n);
+      const most = all ? n : some;
       const t0 = performance.now();
-      for (let k = 0; k < n; k++) {
+      for (let k = 0; k < most; k++) {
         const i = this.next;
         this.next = (this.next + 1) % n;
         const vdt = this.last[i] ? Math.min(0.25, (now - this.last[i]) / 1000) : dt;
         this.last[i] = now;
-        loop.view(i, vdt);
-        this.stage.capture(this.canvases[i]);
-        if (performance.now() - t0 > this.budget) break;
+        this.draw(i, () => loop.view(i, vdt));
+        if (!all && performance.now() - t0 > this.budget) break;
       }
     };
     this.stage.ready.then(() => {
       if (!this.stage.destroyed) this.raf = requestAnimationFrame(tick);
     });
+  }
+
+  /** Renders view `i` into its part of the canvas; `place` puts the camera and the names there. */
+  private draw(i: number, place: () => void) {
+    const { app, view, tags } = this.stage;
+    const { w, h } = this.size;
+    const { cols, gap } = this.grid;
+    const x = (i % cols) * (w + gap),
+      y = Math.floor(i / cols) * (h + gap);
+    view.position.set(x, y);
+    place();
+    // (the view fills its part with the background and clears the depth there by itself)
+    app.renderer.render({ container: app.stage, clear: this.empty, clearColor: this.back });
+    this.empty = false;
+    if (!tags.layer.children.some((t) => t.visible)) return;
+    // a name at the edge must not reach into the next view
+    const gl = (app.renderer as Partial<WebGLRenderer>).gl;
+    gl?.enable(gl.SCISSOR_TEST);
+    gl?.scissor(x, app.canvas.height - y - h, w, h);
+    app.renderer.render({ container: this.names, clear: false });
+    gl?.disable(gl.SCISSOR_TEST);
   }
 
   stop() {
@@ -103,5 +179,6 @@ export class MultiView {
   destroy() {
     this.stop();
     this.stage.destroy();
+    this.ready.then(() => this.names.destroy({ children: true }));
   }
 }

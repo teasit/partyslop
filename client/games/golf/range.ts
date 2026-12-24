@@ -50,6 +50,49 @@ export function missText(api: Api, why: ShotWhy): string {
   return parts.join(' · ');
 }
 
+/** What never moves on a lane: sky, trees, grass, the distance boards, the mat (painted once). */
+let backdrop: HTMLCanvasElement | null = null;
+function laneBackdrop(): HTMLCanvasElement {
+  if (backdrop) return backdrop;
+  backdrop = document.createElement('canvas');
+  backdrop.width = W;
+  backdrop.height = H;
+  const c = backdrop.getContext('2d')!;
+  // sky, trees, grass with mowing stripes
+  const sky = c.createLinearGradient(0, 0, 0, 50);
+  sky.addColorStop(0, '#7cc4f0');
+  sky.addColorStop(1, '#c4e8fa');
+  c.fillStyle = sky;
+  c.fillRect(0, 0, W, 50);
+  c.fillStyle = '#3d8a3a';
+  for (let x = 0; x < W; x += 6) {
+    const th = 6 + ((x * 37) % 11);
+    c.fillRect(x, 50 - th, 6, th);
+  }
+  c.fillStyle = '#2f7a28';
+  c.fillRect(0, 48, W, 3);
+  for (let y = 51; y < H; y += 5) {
+    c.fillStyle = Math.floor((y - 51) / 5) % 2 ? '#5cb83a' : '#66c444';
+    c.fillRect(0, y, W, 5);
+  }
+  // the distance boards
+  c.font = '7px monospace';
+  c.textAlign = 'center';
+  for (let m = 50; m < RANGE_M; m += 50) {
+    const x = Math.round(BALL_X + m * K);
+    c.fillStyle = '#e8e8f0';
+    c.fillRect(x, 40, 1, 12);
+    c.fillStyle = m % 100 ? '#ffe14d' : '#ff4057';
+    c.fillRect(x - 8, 33, 16, 8);
+    c.fillStyle = '#140c1c';
+    c.fillText(String(m), x, 40);
+  }
+  // the mat
+  c.fillStyle = '#2a6a24';
+  c.fillRect(BALL_X - 24, GROUND - 1, 40, 4);
+  return backdrop;
+}
+
 /** One lane of the range. */
 class Lane {
   el: HTMLElement;
@@ -72,6 +115,8 @@ class Lane {
   trail: [number, number][] = [];
   /** where the last ball came down (art px) and its carry */
   landed: { x: number; carry: number } | null = null;
+  /** the light and the ball in the picture: a lane where nothing moves is not painted */
+  private shown = '';
 
   constructor(api: Api, pid: string) {
     const p = api.player(pid);
@@ -139,38 +184,20 @@ class Lane {
       }
     } else this.theta += (this.goal - this.theta) * Math.min(1, dt * 14);
 
-    // sky, trees, grass with mowing stripes
-    const sky = c.createLinearGradient(0, 0, 0, 50);
-    sky.addColorStop(0, '#7cc4f0');
-    sky.addColorStop(1, '#c4e8fa');
-    c.fillStyle = sky;
-    c.fillRect(0, 0, W, 50);
-    c.fillStyle = '#3d8a3a';
-    for (let x = 0; x < W; x += 6) {
-      const th = 6 + ((x * 37) % 11);
-      c.fillRect(x, 50 - th, 6, th);
-    }
-    c.fillStyle = '#2f7a28';
-    c.fillRect(0, 48, W, 3);
-    for (let y = 51; y < H; y += 5) {
-      c.fillStyle = Math.floor((y - 51) / 5) % 2 ? '#5cb83a' : '#66c444';
-      c.fillRect(0, y, W, 5);
-    }
-    // the distance boards
-    c.font = '7px monospace';
-    c.textAlign = 'center';
-    for (let m = 50; m < RANGE_M; m += 50) {
-      const x = Math.round(BALL_X + m * K);
-      c.fillStyle = '#e8e8f0';
-      c.fillRect(x, 40, 1, 12);
-      c.fillStyle = m % 100 ? '#ffe14d' : '#ff4057';
-      c.fillRect(x - 8, 33, 16, 8);
-      c.fillStyle = '#140c1c';
-      c.fillText(String(m), x, 40);
-    }
-    // the mat
-    c.fillStyle = '#2a6a24';
-    c.fillRect(BALL_X - 24, GROUND - 1, 40, 4);
+    const ball = ballAt ?? (sh ? null : [BALL_X, GROUND]);
+    // waiting for the address: the grip circle blinks over the head
+    const light =
+      this.st === 'address'
+        ? '#7dff6a'
+        : this.st === 'settle' && Math.floor(clock * 4) % 2
+          ? '#ffe14d'
+          : '';
+    const turned = this.golfer.paint(this.theta);
+    const what = `${light}|${ball && `${Math.round(ball[0])},${Math.round(ball[1])}`}|${this.trail.length}|${this.landed?.carry}`;
+    if (!turned && what === this.shown) return;
+    this.shown = what;
+
+    c.drawImage(laneBackdrop(), 0, 0);
     // the trail and the ball
     c.fillStyle = 'rgba(255,255,255,0.7)';
     for (const [x, y] of this.trail) c.fillRect(Math.round(x), Math.round(y), 1, 1);
@@ -179,9 +206,10 @@ class Lane {
       c.fillStyle = '#140c1c';
       c.fillRect(x - 11, GROUND - 22, 22, 9);
       c.fillStyle = '#ffe14d';
+      c.font = '7px monospace';
+      c.textAlign = 'center';
       c.fillText(`${this.landed.carry}m`, x, GROUND - 15);
     }
-    const ball = ballAt ?? (sh ? null : [BALL_X, GROUND]);
     if (ball) {
       c.fillStyle = '#140c1c';
       c.fillRect(Math.round(ball[0]) - 1, Math.round(ball[1]) - 2, 3, 3);
@@ -189,7 +217,6 @@ class Lane {
       c.fillRect(Math.round(ball[0]), Math.round(ball[1]) - 1, 1, 1);
     }
     // the golfer, feet on the mat, the club head at the ball
-    this.golfer.paint(this.theta);
     const gw = GOLFER_W * GS,
       gh = GOLFER_H * GS;
     c.drawImage(
@@ -199,12 +226,8 @@ class Lane {
       gw,
       gh,
     );
-    // waiting for the address: the grip circle blinks over the head
-    if (this.st === 'settle' && Math.floor(clock * 4) % 2) {
-      c.fillStyle = '#ffe14d';
-      c.fillRect(BALL_X - 2, 2, 5, 5);
-    } else if (this.st === 'address') {
-      c.fillStyle = '#7dff6a';
+    if (light) {
+      c.fillStyle = light;
       c.fillRect(BALL_X - 2, 2, 5, 5);
     }
   }
@@ -217,6 +240,9 @@ class StepsDemo {
   golfer: Golfer;
   steps: HTMLElement[];
   t = 0;
+  /** the step lit, and whether the ball lies there */
+  private step = -1;
+  private ball: boolean | null = null;
 
   constructor(api: Api) {
     const { t } = api;
@@ -267,19 +293,24 @@ class StepsDemo {
       step = 2;
       th = -210;
     }
-    this.golfer.paint(th);
+    if (step !== this.step) {
+      this.step = step;
+      this.steps.forEach((el, i) => el.classList.toggle('on', i === step));
+    }
+    // gone after the impact
+    const ball = x < 2.98;
+    if (!this.golfer.paint(th) && ball === this.ball) return;
+    this.ball = ball;
     const c = this.canvas.getContext('2d')!;
     c.imageSmoothingEnabled = false;
     c.clearRect(0, 0, GOLFER_W, GOLFER_H);
     c.drawImage(this.golfer.canvas, 0, 0);
-    // the ball (gone after the impact)
-    if (x < 2.98) {
+    if (ball) {
       c.fillStyle = '#140c1c';
       c.fillRect(GOLFER_W / 2 - 2, GOLFER_H - 6, 5, 5);
       c.fillStyle = '#fff';
       c.fillRect(GOLFER_W / 2 - 1, GOLFER_H - 5, 3, 3);
     }
-    this.steps.forEach((el, i) => el.classList.toggle('on', i === step));
   }
 }
 

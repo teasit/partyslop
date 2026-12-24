@@ -58,8 +58,20 @@ phones ── PadState { x, y, p, b } ──▶ server tick (50 ms) ──▶ { 
   instant; the other players come from the server's rows.
 - The ticks go to the phones and the TV. The TV plays them through a `TickQueue` (jitter buffer) and
   draws everybody one tick behind, interpolated (`RunnerTicks`); it does not predict. Its views use
-  the TV's GPU in turns (`MultiView`: one WebGL context, a frame budget, round robin when it runs
-  out), so 8 players cost about as much as 2–3 full-screen views.
+  the TV's GPU in turns (`MultiView`: one WebGL context and one canvas, a frame budget, round robin
+  when it runs out; a slow TV gets fewer pixels and fewer views per frame). The names and
+  frames of the page lie over the canvas.
+
+## What a view draws
+
+A view of the whole forest would be 140,000 triangles, eight times per frame – more than the graphics
+chip of a Raspberry Pi manages. So the ground and the buildings are cut into tiles (`TILES` in
+`world3d.ts`), and the trees are left out one by one: what is behind the camera or behind the end of the
+fog (`camera.far` = where the fog is opaque) is not drawn. A slow device (`quality.lean`) also gets firs
+with fewer branches and a nearer fog (`setLean`). Players the camera can't see (`look()` once
+per view, then `sees()`) are not placed, get no name and no line-of-sight check; their walk goes on
+(`walk()`). `warm()` draws one of everything before the round begins, so that no shader is built in the
+middle of it.
 
 ## Grenades: down and back
 

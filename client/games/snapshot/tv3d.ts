@@ -2,8 +2,8 @@
  * The TV of Schnappschuss Spektakel: every player's view of the forest side by side (split
  * screen) – behind their avatar like on their phone, through their camera while they aim.
  *
- * One Forest3D in a MultiView of the 3D kit (one WebGL context, the views rendered one after
- * another into their canvases). The ticks are played out by a TickQueue (even on a jittery
+ * One Forest3D in a MultiView of the 3D kit (one WebGL context and one canvas, the views rendered
+ * one after another into their parts of it). The ticks are played out by a TickQueue (even on a jittery
  * Wi-Fi) and drawn one tick behind, interpolated; there is no prediction on the TV. Explosions
  * shake every view by how close it was.
  */
@@ -37,6 +37,9 @@ export function viewSize(n: number): { width: number; height: number } {
   return { width: 400, height: 225 };
 }
 
+/** the page behind the views (snapshot.css) */
+const BACK = 0x08120b;
+
 export class TvStage {
   map: SnapMap;
   order: string[];
@@ -50,8 +53,6 @@ export class TvStage {
   offsets: ShakeOffset[];
   /** this frame's look of every player (also for the overlays of the page) */
   looks: (Look | null)[] = [];
-  /** the walking animation moves on once per frame, not once per view */
-  walkDt = 0;
   /** name tags: can view i see player j? (checked every few renders) */
   seen: Map<string, boolean>[];
   renders: number[];
@@ -64,10 +65,15 @@ export class TvStage {
     this.shakes = o.order.map(() => new Shake());
     this.offsets = o.order.map(() => ({ x: 0, y: 0, roll: 0 }));
     this.seen = o.order.map(() => new Map());
-    this.renders = o.order.map(() => 0);
+    // (not all of them check in the same frame)
+    this.renders = o.order.map((_, i) => i);
     this.mv = new MultiView(
-      forestStage({ ...viewSize(o.order.length), fog: { near: 26, far: 75 } }),
+      {
+        ...forestStage({ ...viewSize(o.order.length), fog: { near: 26, far: 75 } }),
+        back: BACK,
+      },
       o.order.length,
+      'snapshot-tv',
     );
     this.mv.ready.then(() => {
       const stage = this.mv.stage;
@@ -83,15 +89,12 @@ export class TvStage {
           }),
         );
       }
+      this.forest.warm(() => stage.app.render());
       this.mv.start({
         frame: (dt) => this.frame(dt),
         view: (i) => this.view(i),
       });
     });
-  }
-
-  get canvases() {
-    return this.mv.canvases;
   }
 
   /** A tick from the server (`stamp`: the server's clock when it was sent). */
@@ -137,7 +140,9 @@ export class TvStage {
     const k = this.ticks.k();
     this.looks = this.order.map((_, i) => this.ticks.lookOf(i, k));
     this.offsets = this.shakes.map((s) => s.update(dt));
-    this.walkDt = dt;
+    // the walking animation moves on once per frame, not once per view
+    this.order.forEach((pid) => this.forest.walk(pid, dt));
+    this.forest.setLean(this.mv.quality.lean);
     this.forest.update(dt);
   }
 
@@ -157,22 +162,33 @@ export class TvStage {
       f.firs.hideNear(at, { x: l.x, z: l.y });
     }
     shakeCamera(cam, this.offsets[i], aiming ? 0.25 : 0.5);
+    f.look();
     const eye = { x: cam.position.x, y: cam.position.z };
     const eyeH = cam.position.y;
     const check = this.renders[i]++ % 6 === 0;
     const seen = this.seen[i];
-    this.order.forEach((pid, j) => {
+    for (let j = 0; j < this.order.length; j++) {
+      const pid = this.order[j];
       const lj = this.looks[j];
-      f.setPlayer(pid, j === i && aiming ? null : lj, eye, this.walkDt);
+      const h = lj ? f.feet(pid, lj) : 0;
+      if (!lj || !f.sees(lj.x, h, lj.y)) {
+        f.setPlayer(pid, null, eye);
+        stage.tags.place(pid, null);
+        seen.delete(pid);
+        continue;
+      }
+      f.setPlayer(pid, j === i && aiming ? null : lj, eye);
       // the name over the head: not your own, not the cloaked, not through fog, trees and walls
-      if (j === i || !lj) return stage.tags.place(pid, null);
       const d = Math.hypot(lj.x - eye.x, lj.y - eye.y);
-      const head = f.ground(lj.x, lj.y) + AVATAR_H * (lj.status === 'tiny' ? 0.6 : 1) + 0.35;
-      if (check) seen.set(pid, d < 8 || f.clear(eye.x, eyeH, eye.y, lj.x, head - 0.3, lj.y));
-      const show = lj.status !== 'cloak' && d < 50 && seen.get(pid) !== false;
-      stage.tags.place(pid, show ? { x: lj.x, y: head, z: lj.y } : null, d);
-    });
-    this.walkDt = 0;
+      if (j === i || lj.status === 'cloak' || d >= 50) {
+        stage.tags.place(pid, null);
+        continue;
+      }
+      const head = h + AVATAR_H * (lj.status === 'tiny' ? 0.6 : 1) + 0.35;
+      if (check || !seen.has(pid))
+        seen.set(pid, d < 8 || f.clear(eye.x, eyeH, eye.y, lj.x, head - 0.3, lj.y));
+      stage.tags.place(pid, seen.get(pid) ? { x: lj.x, y: head, z: lj.y } : null, d);
+    }
   }
 
   destroy() {

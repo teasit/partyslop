@@ -6,7 +6,6 @@ import { Emoji, Face, HostIntro, TimerBar, useMount } from '/js/ui/components.js
 import { serverClock } from '/js/ui/time.js';
 import { MapView, colorOf } from './map.js';
 import { TvStage } from './tv3d.js';
-import { fitGrid } from '/js/common/3d/index.js';
 import type { Look as AvatarLook } from '/js/common/pixel.js';
 import { PhotoCam } from './photo3d.js';
 import { iconCanvas } from './icons.js';
@@ -220,27 +219,24 @@ function previewPickups(kinds: PickupKind[]): Pickup[] {
     : [];
 }
 
-/** One player's view: the canvas of the TvStage, their name and points, what they are doing. */
+/** What lies over a player's view (their part of the TvStage's canvas): name, points, what they are doing. */
 function ViewCell({
   api,
   pid,
-  canvas,
   score,
   kept,
   cellRef,
 }: {
   api: Api;
   pid: string;
-  canvas: HTMLCanvasElement;
   score: number;
   kept: number;
   cellRef: (el: HTMLDivElement | null) => void;
 }) {
   const p = api.player(pid);
-  const holder = useMount<HTMLDivElement>(canvas);
   return (
     <div class="sn-cell" style={{ '--c': p.color }} ref={cellRef}>
-      <div class="sn-cell-pic" ref={holder} />
+      <div class="sn-cell-dazzle" />
       <div class="sn-cell-frame">
         <div class="sn-corner tl" />
         <div class="sn-corner tr" />
@@ -302,37 +298,49 @@ function Field({ data: x, api }: Props<'field'>) {
     const c = photoCam(x.seed, runnersOf(api, x.order), map);
     cam.current = c;
     for (const p of x.photos.slice(-3)) addPhoto(p, false);
-    // the grid: as big as the views fit (16:9 each)
+    // the grid: as big as the views fit (16:9 each), the cells exactly over their parts of the canvas
     const box = views.current!;
-    const fit = () => {
-      const g = fitGrid(x.order.length, box.clientWidth, box.clientHeight, 16 / 9, 8);
+    const mv = stage.mv;
+    mv.mount(box);
+    mv.onGrid = (g) => {
+      const px = {
+        cw: g.w,
+        ch: g.h,
+        gx: g.gapX,
+        gy: g.gapY,
+        left: Math.max(0, Math.floor((box.clientWidth - g.width) / 2)),
+        top: Math.max(0, Math.floor((box.clientHeight - g.height) / 2)),
+      };
       box.style.setProperty('--cols', String(g.cols));
-      box.style.setProperty('--cw', `${Math.floor(g.w)}px`);
-      box.style.setProperty('--ch', `${Math.floor(g.h)}px`);
+      for (const [k, v] of Object.entries(px)) box.style.setProperty(`--${k}`, `${v}px`);
     };
+    const fit = () => mv.fit(box.clientWidth, box.clientHeight, 8);
     fit();
     const ro = new ResizeObserver(fit);
-    ro.observe(box);
-    // what every player does right now: classes and texts on their cell (no re-render per frame)
+    // (the grid changes the padding: only the size outside counts, or it would call itself)
+    ro.observe(box, { box: 'border-box' });
+    // what every player does right now: classes and texts on their cell (no re-render per frame,
+    // the page is only touched when something changed)
     let raf = 0;
+    const shown: string[] = [];
     const loop = () => {
       raf = requestAnimationFrame(loop);
       stage.looks.forEach((l, i) => {
         const el = cells.current[i];
         if (!el || !l) return;
-        const aim = l.aiming && l.status !== 'down';
+        const down = l.status === 'down';
+        const aim = l.aiming && !down;
+        const left = down ? Math.max(1, Math.ceil(STATUS_MS.down / 1000 - (l.downT ?? 0))) : 0;
+        const now = `${l.status ?? ''} ${aim} ${l.dazzled} ${left}`;
+        if (now === shown[i]) return;
+        shown[i] = now;
         el.classList.toggle('aim', aim);
         el.classList.toggle('dazzled', l.dazzled);
-        el.classList.toggle('down', l.status === 'down');
+        el.classList.toggle('down', down);
         el.dataset.status = l.status ?? '';
-        const st = el.querySelector<HTMLElement>('.sn-cell-status')!;
-        const stt = l.status && l.status !== 'down' ? t(`snapshot.status.${l.status}`) : '';
-        if (st.textContent !== stt) st.textContent = stt;
-        if (l.status === 'down') {
-          const n = String(Math.max(1, Math.ceil(STATUS_MS.down / 1000 - (l.downT ?? 0))));
-          const cnt = el.querySelector<HTMLElement>('.sn-cell-count')!;
-          if (cnt.textContent !== n) cnt.textContent = n;
-        }
+        el.querySelector('.sn-cell-status')!.textContent =
+          l.status && !down ? t(`snapshot.status.${l.status}`) : '';
+        if (down) el.querySelector('.sn-cell-count')!.textContent = String(left);
       });
     };
     loop();
@@ -399,7 +407,6 @@ function Field({ data: x, api }: Props<'field'>) {
             key={pid}
             api={api}
             pid={pid}
-            canvas={stage.canvases[i]}
             score={x.scores[pid] || 0}
             kept={x.kept[pid] || 0}
             cellRef={(el) => (cells.current[i] = el)}

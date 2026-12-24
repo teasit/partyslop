@@ -72,7 +72,7 @@ export class Golfer {
       c.translate(GOLFER_W, 0);
       c.scale(-1, 1);
     }
-    c.drawImage(sp.canvas, PAD_X, PAD_TOP);
+    c.drawImage(sp.frame ?? sp.canvas, PAD_X, PAD_TOP);
     const info = sp.info;
     if (!info) return true;
     // the club from the hands: grip, shaft, head

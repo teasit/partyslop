@@ -11,9 +11,9 @@ import {
   rgbOf,
   shade,
   type Geometry3D,
-  type PhongMaterial,
   type RGB,
 } from '/js/common/3d/index.js';
+import { faceted, type LowPolyMaterial } from './lowpoly.js';
 import type { Jet } from '/shared/games/kart/jet.js';
 
 const DARK = rgbOf(0x241a33);
@@ -90,7 +90,7 @@ function drumGeometry() {
   }
   for (const s of [1, -1])
     g.box(s * 0.26 - 0.1, 0.56, -0.84, s * 0.26 + 0.1, 0.76, -0.42, YELLOW, WHITE);
-  return g.build();
+  return faceted([{ mesh: g }])[0];
 }
 
 /** A pipe with a collar at its end; its front at z = 0. */
@@ -105,7 +105,7 @@ function pipeGeometry(r: number, len: number, c: RGB) {
     [-len, r + 0.06, DARK],
     [-len, r - 0.08, DARK],
   ]);
-  return g.build();
+  return faceted([{ mesh: g }])[0];
 }
 
 /** One petal of the nozzle, its hinge at 0: copper outside, glowing inside. */
@@ -138,7 +138,7 @@ function petalGeometry() {
         c,
       );
   }
-  return g.build();
+  return faceted([{ mesh: g }])[0];
 }
 
 /** A side engine: a fat little rocket with its own nozzle. */
@@ -160,7 +160,7 @@ function sideGeometry() {
     ],
     12,
   );
-  return g.build();
+  return faceted([{ mesh: g }])[0];
 }
 
 /** Cones into each other, 1 m long, the tip at the back. */
@@ -192,25 +192,40 @@ function flameGeometry(cones: [r: number, len: number, c: number][]) {
 
 type Shape =
   'drum' | 'pipe1' | 'pipe2' | 'petal' | 'side' | 'arm' | 'glow' | 'core' | 'fire' | 'halo';
-export type JetShapes = Record<Shape, Geometry3D>;
+/** the fire: opaque, and the two veils around it */
+type Fire = 'hot' | 'fire' | 'haze';
+export interface JetShapes {
+  geo: Record<Shape, Geometry3D>;
+  metal: LowPolyMaterial;
+  mat: Record<Fire, FlatMaterial>;
+}
 
-/** The shapes all afterburners of a scene share. */
-export function jetShapes(): JetShapes {
+/** The shapes and materials all afterburners of a scene share. */
+export function jetShapes(metal: LowPolyMaterial): JetShapes {
   const arm = new Geo();
   arm.box(0, -0.05, -0.12, 1, 0.05, 0.12, STEEL);
-  return {
+  const flat = (alpha = 1) =>
+    new FlatMaterial({
+      baseColor: 0xffffff,
+      vertexColors: true,
+      doubleSided: true,
+      fog: false,
+      ...(alpha < 1 ? { alphaMode: 'blend', alpha } : {}),
+    });
+  const geo = {
     drum: drumGeometry(),
     pipe1: pipeGeometry(0.54, 1, WHITE),
     pipe2: pipeGeometry(0.46, 0.95, rgbOf(0x8a84a0)),
     petal: petalGeometry(),
     side: sideGeometry(),
-    arm: arm.build(),
+    arm: faceted([{ mesh: arm }])[0],
     glow: flameGeometry([[THROAT, 0.3, 0xfff3a0]]),
     // white-hot inside, orange around it, red at the edge
     core: flameGeometry([[0.55, 0.7, 0xffffff]]),
     fire: flameGeometry([[0.8, 0.86, 0xffc21c]]),
     halo: flameGeometry([[1, 1, 0xff4a10]]),
   };
+  return { geo, metal, mat: { hot: flat(), fire: flat(0.38), haze: flat(0.4) } };
 }
 
 export class JetModel {
@@ -223,20 +238,9 @@ export class JetModel {
   private flames: { mesh: Mesh3D; r: number; len: number }[] = [];
   private glow: Mesh3D;
 
-  constructor(material: PhongMaterial, g: JetShapes) {
-    const flat = (alpha = 1) =>
-      new FlatMaterial({
-        baseColor: 0xffffff,
-        vertexColors: true,
-        doubleSided: true,
-        fog: false,
-        ...(alpha < 1 ? { alphaMode: 'blend', alpha } : {}),
-      });
-    const part = (geometry: Geometry3D, m: PhongMaterial | FlatMaterial = material) =>
-      new Mesh3D({ geometry, material: m });
-    const hot = flat(),
-      fire = flat(0.38),
-      haze = flat(0.4);
+  constructor({ geo: g, metal, mat: { hot, fire, haze } }: JetShapes) {
+    const part = (geometry: Geometry3D, material: LowPolyMaterial | FlatMaterial = metal) =>
+      new Mesh3D({ geometry, material });
     this.pipe1 = part(g.pipe1);
     this.pipe2 = part(g.pipe2);
     this.glow = part(g.glow, hot);

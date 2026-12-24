@@ -12,9 +12,9 @@ import {
   rgbOf,
   shade,
   type Geometry3D,
-  type PhongMaterial,
   type RGB,
 } from '/js/common/3d/index.js';
+import { faceted, type LowPolyMaterial } from './lowpoly.js';
 import { bazookaAt } from '/shared/games/kart/bazooka.js';
 
 const DARK = rgbOf(0x241a33);
@@ -183,7 +183,7 @@ function bodyGeometry(color: number, accent?: number): Geometry3D {
   );
   for (const s of [1, -1])
     g.box(s * 0.62 - 0.02, 0.54, -1.06, s * 0.62 + 0.02, 0.76, -0.76, own ?? WHITE);
-  return g.build();
+  return faceted([{ mesh: g }])[0];
 }
 
 /** The rocket, nose at +z: the one in the bazooka and the one that flies. */
@@ -220,7 +220,7 @@ export function rocketGeometry(): Geometry3D {
     const f = (r: number, z: number) => [Math.cos(a) * r, Math.sin(a) * r, z];
     g.poly([f(0.12, -0.14), f(0.34, -0.42), f(0.34, -0.56), f(0.12, -0.46)], RED);
   }
-  return g.build();
+  return faceted([{ mesh: g }])[0];
 }
 
 /** The bazooka on its arm; the pivot is the foot of the arm, the muzzle at MUZZLE. */
@@ -252,7 +252,7 @@ export function bazookaGeometry(): Geometry3D {
   g.box(-0.05, 0, -0.06, 0.05, MUZZLE.y - 0.15, 0.06, STEEL);
   g.box(-0.04, 0.2, 0.16, 0.04, MUZZLE.y - 0.15, 0.26, DARK);
   g.box(-0.02, MUZZLE.y + 0.18, 0.05, 0.02, MUZZLE.y + 0.3, 0.13, DARK);
-  return g.build();
+  return faceted([{ mesh: g }])[0];
 }
 
 /** The oil barrel: blue with two bands, like its icon. Lies along x, the open end at +x. */
@@ -281,7 +281,7 @@ export function barrelGeometry(): Geometry3D {
   cap(-0.42, 0.3, shade(BLUE, 0.7));
   cap(0.42, 0.3, shade(BLUE, 0.7));
   cap(0.425, 0.17, rgbOf(0x140c1c));
-  return g.build();
+  return faceted([{ mesh: g }])[0];
 }
 
 /** A wheel around the x axis, radius 1 and half width 1 (scaled to size): tyre, rim, spokes. */
@@ -307,7 +307,7 @@ export function wheelGeometry(): Geometry3D {
       ring(i, 0.16, s * 0.75, 0, s * 0.95, rgbOf(0xffd23f));
     }
   }
-  return g.build();
+  return faceted([{ mesh: g }])[0];
 }
 
 /** One kart: the body (leans on its own) and the wheels. */
@@ -327,7 +327,7 @@ export class KartModel {
   /** `color`: the body, `accent`: see bodyGeometry; `g`: the shapes all karts of a scene share */
   constructor(
     { color, accent }: { color: number; accent?: number },
-    material: PhongMaterial,
+    material: LowPolyMaterial,
     g: { wheel: Geometry3D; bazooka: Geometry3D; rocket: Geometry3D; flash: Geometry3D },
   ) {
     const { wheel } = g;

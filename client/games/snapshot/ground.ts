@@ -26,8 +26,18 @@ export const css = (n: number, a = 1) => `rgba(${rgb(n).join(',')},${a})`;
 
 // ------------------------------------------------------------------ the ground
 
-/** The ground as one texture: height colours, hill shading, contour lines, paths, water, gardens. */
+let last: { seed: number; canvas: HTMLCanvasElement } | null = null;
+
+/**
+ * The ground as one texture: height colours, hill shading, contour lines, paths, water, gardens.
+ * Painting it takes a moment: the preview, the views and the photos of a round share the picture.
+ */
 export function groundCanvas(map: SnapMap): HTMLCanvasElement {
+  if (last?.seed !== map.seed) last = { seed: map.seed, canvas: paintGround(map) };
+  return last.canvas;
+}
+
+function paintGround(map: SnapMap): HTMLCanvasElement {
   const w = MAP_W * Q;
   const hgt = MAP_H * Q;
   const c = document.createElement('canvas');

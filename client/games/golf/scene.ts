@@ -35,7 +35,6 @@ import {
   SHOT_FPS,
   fairwayHalf,
   heightAt,
-  makeHole,
   pointAt,
   rng,
   surfaceAt,
@@ -47,6 +46,7 @@ import {
   type ShotResult,
 } from '/shared/games/golf.js';
 import { TRACE_MS } from '/shared/golf-swing.js';
+import { Quality } from '/js/common/quality.js';
 import { Golfer, GOLFER_H, standardTrace } from './golfer.js';
 import { viewFor } from '/shared/avatar/rig.js';
 import type { View } from '/shared/items.js';
@@ -58,6 +58,14 @@ const D2R = Math.PI / 180;
 const PX_M = 88 / 1.8;
 /** pixels of the ground texture per metre */
 const PPM = 2.5;
+/** a slow device draws fewer pixels (640 wide is all of them), then every second frame */
+const SCALES = [1, 0.8, 0.6];
+/** nearer than this (m) to where it is going, the camera is there and the picture stands still */
+const CAM_EPS = 0.0002;
+/** the flag flutters in steps of so many pixels */
+const FLAG_PX = 0.5;
+/** the pennant reaches this far from the pole (m) */
+const FLAG_M = 1.19;
 
 type P3 = { x: number; y: number; z: number };
 const w3 = (x: number, y: number, z: number): P3 => ({ x, y: z, z: -y });
@@ -77,6 +85,7 @@ const COL: Record<Lie | 'stripe' | 'greenStripe', RGB> = {
   water: rgbOf(0x3a8fd8),
   oob: rgbOf(0x2a6a24),
 };
+const FOAM = rgbOf(0xa8dcff);
 
 /** a small hash noise 0 … 1 per texel */
 const noise = (x: number, y: number) => {
@@ -85,7 +94,94 @@ const noise = (x: number, y: number) => {
   return ((n ^ (n >>> 16)) >>> 0) / 4294967296;
 };
 
-/** Paints the ground of a hole: one texel per 1/PPM m, shaded by the slope (light from the top left). */
+/** a square of the ground this wide (m) with one surface all around has no other one inside */
+const BLOCK_M = 3.2;
+/** the surfaces as numbers for `lieGrid` */
+const LIES = [
+  'tee',
+  'fairway',
+  'fringe',
+  'green',
+  'rough',
+  'deep',
+  'bunker',
+  'water',
+  'oob',
+] as const satisfies readonly Lie[];
+
+/**
+ * The surface of every texel (index into LIES; row 0 is the far end). Asking for each of them is
+ * most of the work of a hole, so it goes by squares: the texels on their edges are asked for, the
+ * inside only where the edge is not the same all around. Bunkers, the tee and the creek are wider
+ * than a square, so nothing hides inside.
+ */
+export function lieGrid(h: Hole, W: number, H: number, k: number): Uint8Array {
+  const { x0, y1 } = h.bounds;
+  const out = new Uint8Array(W * H);
+  const ask = (c: number, r: number) =>
+    LIES.indexOf(surfaceAt(h, x0 + (c + 0.5) / k, y1 - (r + 0.5) / k));
+  const B = Math.max(1, Math.floor(BLOCK_M * k));
+  // the edges: every B-th row and column
+  for (let r = 0; r < H; r++) {
+    const step = r % B ? B : 1;
+    for (let c = 0; c < W; c += step) out[r * W + c] = ask(c, r);
+  }
+  for (let r0 = 0; r0 < H; r0 += B)
+    for (let c0 = 0; c0 < W; c0 += B) {
+      const r1 = r0 + B,
+        c1 = c0 + B;
+      const lie = out[r0 * W + c0];
+      let same = r1 < H && c1 < W;
+      for (let i = 0; same && i <= B; i++)
+        same =
+          out[r0 * W + c0 + i] === lie &&
+          out[r1 * W + c0 + i] === lie &&
+          out[(r0 + i) * W + c0] === lie &&
+          out[(r0 + i) * W + c1] === lie;
+      for (let r = r0 + 1; r < Math.min(H, r1); r++) {
+        if (same) out.fill(lie, r * W + c0 + 1, r * W + c1);
+        else for (let c = c0 + 1; c < Math.min(W, c1); c++) out[r * W + c] = ask(c, r);
+      }
+    }
+  return out;
+}
+
+/** The light on every square metre of a hole, by its slope (from the top left). */
+interface Light {
+  w: number;
+  h: number;
+  /** row 0 is the near end */
+  at: Float64Array;
+}
+/** the ground and the map show the same hole */
+const lights = new WeakMap<Hole, Light>();
+function lightOf(h: Hole): Light {
+  const kept = lights.get(h);
+  if (kept) return kept;
+  const { x0, x1, y0, y1 } = h.bounds;
+  // from the heights at the corners of a square
+  const gw = Math.ceil(x1 - x0) + 2;
+  const gh = Math.ceil(y1 - y0) + 2;
+  const hg = new Float32Array(gw * gh);
+  for (let j = 0; j < gh; j++)
+    for (let i = 0; i < gw; i++) hg[j * gw + i] = heightAt(h, x0 + i, y0 + j);
+  const sun = [-0.45, 0.35, 0.82];
+  const at = new Float64Array(gw * gh);
+  for (let j = 0; j < gh - 1; j++)
+    for (let i = 0; i < gw - 1; i++) {
+      const g = j * gw + i;
+      const sx = hg[g + 1] - hg[g];
+      const sy = hg[g + gw] - hg[g];
+      const l = Math.sqrt(sx * sx + sy * sy + 1);
+      const lit = (-sx * sun[0] - sy * sun[1] + sun[2]) / l;
+      at[g] = Math.max(0.65, Math.min(1.2, 0.35 + lit * 0.75));
+    }
+  const light = { w: gw, h: gh, at };
+  lights.set(h, light);
+  return light;
+}
+
+/** Paints the ground of a hole: one texel per 1/PPM m, shaded by the slope. */
 export function paintGround(h: Hole, ppm = PPM): HTMLCanvasElement {
   const { x0, x1, y0, y1 } = h.bounds;
   const k = Math.min(ppm, 2048 / Math.max(x1 - x0, y1 - y0));
@@ -97,54 +193,46 @@ export function paintGround(h: Hole, ppm = PPM): HTMLCanvasElement {
   const ctx = cv.getContext('2d')!;
   const img = ctx.createImageData(W, H);
   const d = img.data;
-  // heights every metre for the shading
-  const gw = Math.ceil(x1 - x0) + 2;
-  const gh = Math.ceil(y1 - y0) + 2;
-  const hg = new Float32Array(gw * gh);
-  for (let j = 0; j < gh; j++)
-    for (let i = 0; i < gw; i++) hg[j * gw + i] = heightAt(h, x0 + i, y0 + j);
-  const sun = [-0.45, 0.35, 0.82];
+  const light = lightOf(h);
+  const lies = lieGrid(h, W, H, k);
   for (let r = 0; r < H; r++) {
     // row 0 is the far end (+y) – the texture's v runs with 3D z = −y
     const y = y1 - (r + 0.5) / k;
+    const gj = Math.min(light.h - 2, Math.max(0, Math.floor(y - y0)));
     for (let c = 0; c < W; c++) {
       const x = x0 + (c + 0.5) / k;
-      const lie = surfaceAt(h, x, y);
+      const lie = LIES[lies[r * W + c]];
       let col: RGB = COL[lie];
+      // the colour times m1, then m2, then the light (each at most 1 per channel)
+      let m1 = 1,
+        m2 = 1;
       const n = noise(c, r);
       if (lie === 'fairway' || lie === 'tee') {
-        const { s } = toPath(h.path, x, y);
-        if (Math.floor(s / 7) % 2) col = COL.stripe;
+        const at = toPath(h.path, x, y);
+        if (Math.floor(at.s / 7) % 2) col = COL.stripe;
         // a darker edge where the fairway meets the rough
-        const { d: dd, s: ss } = toPath(h.path, x, y);
-        if (fairwayHalf(h, ss) - dd < 0.9) col = shade(col, 0.88);
+        if (fairwayHalf(h, at.s) - at.d < 0.9) m1 = 0.88;
       } else if (lie === 'green') {
         if ((Math.floor((x + y) / 2.2) + Math.floor((x - y) / 2.2)) % 2) col = COL.greenStripe;
       } else if (lie === 'rough' || lie === 'deep' || lie === 'oob') {
-        col = shade(col, 0.9 + n * 0.22);
-        if (n > 0.93) col = shade(col, 1.25);
+        m1 = 0.9 + n * 0.22;
+        if (n > 0.93) m2 = 1.25;
       } else if (lie === 'bunker') {
-        col = shade(col, 0.95 + n * 0.08);
-        if (n > 0.9) col = shade(col, 0.85);
+        m1 = 0.95 + n * 0.08;
+        if (n > 0.9) m2 = 0.85;
       } else if (lie === 'water') {
         const wave = Math.sin(x * 0.9 + Math.floor(y * 1.5) * 1.7) > 0.93;
-        col = wave ? rgbOf(0xa8dcff) : shade(col, 0.95 + n * 0.08);
+        if (wave) col = FOAM;
+        else m1 = 0.95 + n * 0.08;
       }
       // slope shading
-      if (lie !== 'water') {
-        const gi = Math.min(gw - 2, Math.max(0, Math.floor(x - x0)));
-        const gj = Math.min(gh - 2, Math.max(0, Math.floor(y - y0)));
-        const z00 = hg[gj * gw + gi];
-        const sx = hg[gj * gw + gi + 1] - z00;
-        const sy = hg[(gj + 1) * gw + gi] - z00;
-        const l = Math.hypot(sx, sy, 1);
-        const lit = (-sx * sun[0] - sy * sun[1] + sun[2]) / l;
-        col = shade(col, Math.max(0.65, Math.min(1.2, 0.35 + lit * 0.75)));
-      }
+      const m3 =
+        lie === 'water'
+          ? 1
+          : light.at[gj * light.w + Math.min(light.w - 2, Math.max(0, Math.floor(x - x0)))];
       const i = (r * W + c) * 4;
-      d[i] = col[0] * 255;
-      d[i + 1] = col[1] * 255;
-      d[i + 2] = col[2] * 255;
+      for (let q = 0; q < 3; q++)
+        d[i + q] = Math.min(1, Math.min(1, Math.min(1, col[q] * m1) * m2) * m3) * 255;
       d[i + 3] = 255;
     }
   }
@@ -184,7 +272,19 @@ function disc(g: Geo, cx: number, cy: number, cz: number, r: number, sides: numb
   );
 }
 
+/** The golfer in the world: a camera-facing sprite, the feet on the ground. */
+const golferSprite = (texture: Texture) => ({
+  texture,
+  billboardMode: 'cylindrical' as const,
+  anchor: { x: 0.5, y: (40 + 104) / GOLFER_H },
+  alphaMode: 'mask' as const,
+  alphaCutoff: 0.5,
+  height: GOLFER_H / PX_M,
+});
+
 // ------------------------------------------------------------------ the stage
+
+const CAM_KEYS = ['x', 'y', 'z', 'lx', 'ly', 'lz'] as const;
 
 export type CamMode = 'flyover' | 'aim' | 'swing' | 'chase' | 'land' | 'putt' | 'orbit';
 
@@ -222,6 +322,8 @@ export class GolfStage {
   cam = { x: 0, y: 40, z: 0, lx: 0, ly: 0, lz: -50 };
   camGoal = { x: 0, y: 40, z: 0, lx: 0, ly: 0, lz: -50 };
   camK = 1;
+  /** where the camera stood in the last frame */
+  drawn = { x: NaN, y: NaN, z: NaN, lx: NaN, ly: NaN, lz: NaN };
 
   ballGeo = new SphereGeometry({ radius: 1, widthSegments: 8, heightSegments: 6 });
   ball!: Mesh3D;
@@ -262,13 +364,23 @@ export class GolfStage {
   playing: Playing | null = null;
   ballPos = { x: 0, y: 0, z: 0 };
   trailAt = 0;
+  /** something in the picture moved since the last frame: draw it (`frame`) */
+  changed = true;
+  /** the things of `warmUp`, for one picture */
+  warm: Container3D | null = null;
+  warmDrawn = false;
+  /** the angle of the flag in the picture */
+  flagAt = 0;
 
   constructor(parent: HTMLElement) {
     const width = parent.clientWidth || window.innerWidth;
     const scale = Math.max(0.22, Math.min(1, 640 / width));
+    const quality = new Quality('golf', SCALES.length, (level) =>
+      this.stage.setScale(scale * SCALES[level]),
+    );
     this.stage = new Stage3D({
       parent,
-      scale,
+      scale: scale * SCALES[quality.picture],
       background: SKY,
       sky: 0xfff6e0,
       groundLight: 0x4a6a2a,
@@ -283,6 +395,7 @@ export class GolfStage {
       near: 0.1,
       far: 900,
     });
+    this.stage.quality = quality;
     this.ready = this.stage.ready.then(() => {
       if (this.stage.destroyed) return;
       const root = this.stage.view.root;
@@ -321,6 +434,26 @@ export class GolfStage {
     });
   }
 
+  /**
+   * The first picture of a round draws one of everything that comes later (balls, aim, golfer),
+   * too small to see: the graphics chip builds its programs now, not when the first player steps up.
+   */
+  warmUp() {
+    const box = new Container3D();
+    const add = (geometry: Geometry3D, material: Mesh3D['material']) =>
+      box.addChild(new Mesh3D({ geometry, material }));
+    add(this.ballGeo, this.ball.material);
+    add(this.ballGeo, this.trail[0].material);
+    add(this.shadow.geometry, this.shadow.material);
+    const g = new Geo();
+    disc(g, 0, 0, 0, 1, 3, [1, 1, 1]);
+    add(g.build(), this.aimMat);
+    box.addChild(new Sprite3D(golferSprite(Texture.WHITE)));
+    box.scale.set(1e-4);
+    this.world.addChild(box);
+    this.warm = box;
+  }
+
   /** Pixel clouds high up, drifting slowly. */
   clouds(root: Container3D) {
     const r = rng(7);
@@ -353,13 +486,13 @@ export class GolfStage {
     );
   }
 
-  /** Builds hole `n` of course `seed`. */
-  loadHole(seed: number, n: number) {
+  /** Builds a hole of course `seed`. */
+  loadHole(h: Hole, seed: number) {
     if (this.holeNodes) {
       this.world.removeChild(this.holeNodes);
       this.holeNodes.destroy({ children: true });
     }
-    const h = makeHole(seed, n);
+    if (!this.hole) this.warmUp();
     this.hole = h;
     const node = new Container3D();
     this.holeNodes = node;
@@ -374,6 +507,7 @@ export class GolfStage {
       step: 2.5,
       height: (x, z) => heightAt(h, x, -z),
       uv: (x, z) => [(x - x0) / (x1 - x0), (y1 + z) / (y1 - y0)],
+      flat: true,
     });
     node.addChild(
       new Mesh3D({
@@ -399,7 +533,7 @@ export class GolfStage {
       ],
       rgbOf(0x2c6a28),
     );
-    const r = rng(seed + n * 13);
+    const r = rng(seed + h.n * 13);
     for (let i = 0; i < 34; i++) {
       const a = (i / 34) * Math.PI * 2 + r() * 0.1;
       const dist = 420 + r() * 160;
@@ -431,6 +565,8 @@ export class GolfStage {
         turn: t.x * 0.37,
       })),
     );
+    // most of the hole's 800 trees are beside or behind the camera
+    forest.mesh.cull = 'cpu';
     node.addChild(forest.mesh);
     this.forest = forest;
     // tee markers, the cup, the flag
@@ -481,6 +617,7 @@ export class GolfStage {
     flag.scale.set(1.25);
     node.addChild(flag);
     this.flag = flag;
+    this.flagAt = 0;
     for (const m of this.others.values()) m.destroy();
     this.others.clear();
     this.hideTrail();
@@ -488,6 +625,7 @@ export class GolfStage {
     this.shadow.visible = false;
     this.setAimLine(null);
     this.playing = null;
+    this.changed = true;
   }
 
   ground(x: number, y: number) {
@@ -496,7 +634,7 @@ export class GolfStage {
 
   // ------------------------------------------------------------------ the golfer
 
-  /** The golfer at turn (their avatar paints itself late: call refreshGolfer to update). */
+  /** The golfer at turn (selfie and gear may arrive later: `frame` sees that). */
   setGolfer(look: Look, lefty: boolean) {
     if (!this.golfer || this.golfer.look?.id !== look.id) {
       this.golfer = new Golfer(look);
@@ -508,28 +646,17 @@ export class GolfStage {
     this.lefty = lefty;
     this.golfer.paint(this.liveTheta, true);
     this.golferTex!.source.update();
+    this.changed = true;
     if (!this.golferSprite) {
-      this.golferSprite = new Sprite3D({
-        texture: this.golferTex!,
-        billboardMode: 'cylindrical',
-        anchor: { x: 0.5, y: (40 + 104) / GOLFER_H },
-        alphaMode: 'mask',
-        alphaCutoff: 0.5,
-        height: GOLFER_H / PX_M,
-      });
+      this.golferSprite = new Sprite3D(golferSprite(this.golferTex!));
       this.world.addChild(this.golferSprite);
     }
     this.placeGolfer();
   }
 
-  refreshGolfer() {
-    if (!this.golfer || !this.golferTex) return;
-    this.golfer.paint(this.liveTheta, true);
-    this.golferTex.source.update();
-  }
-
   hideGolfer() {
     if (this.golferSprite) this.golferSprite.visible = false;
+    this.changed = true;
   }
 
   /** The camera while aiming: down the target line, or face-on at the golfer. */
@@ -543,6 +670,7 @@ export class GolfStage {
   /** Stands the golfer beside the ball, facing it across the target line. */
   placeGolfer() {
     if (!this.golferSprite) return;
+    this.changed = true;
     // down the line the camera looks past the golfer's back: there they would only be in the way
     if (this.view === 'line' && this.mode !== 'swing') {
       this.golferSprite.visible = false;
@@ -608,6 +736,7 @@ export class GolfStage {
 
   /** Dots along the aim on the ground, and a ring where a full swing would land. */
   setAimLine(on: boolean | null) {
+    this.changed = true;
     if (this.aimMesh) {
       this.world.removeChild(this.aimMesh);
       this.aimMesh.geometry.destroy();
@@ -760,17 +889,20 @@ export class GolfStage {
 
   putBall(x: number, y: number, z: number) {
     this.ballPos = { x, y, z };
+    this.changed = true;
     this.ball.position.set(x, z, -y);
     this.shadow.position.set(x, this.ground(x, y) + 0.02, -y);
   }
 
   hideTrail() {
     for (const m of this.trail) m.visible = false;
+    this.changed = true;
     this.trailAt = 0;
   }
 
   /** The other players' balls on the hole (small, coloured). */
   setOthers(balls: BallState[], colors: Map<string, number>, active: string | null) {
+    this.changed = true;
     const seen = new Set<string>();
     for (const b of balls) {
       if (b.pid === active || b.holed || b.picked || b.strokes === 0) continue;
@@ -805,6 +937,7 @@ export class GolfStage {
     this.setAimLine(null);
     this.ball.visible = false;
     this.shadow.visible = false;
+    this.changed = true;
   }
 
   orbit() {
@@ -816,12 +949,10 @@ export class GolfStage {
 
   // ------------------------------------------------------------------ every frame
 
-  frame(dt: number) {
+  /** Moves everything; false: the picture stands still, nothing to draw. */
+  frame(dt: number): boolean {
     this.clock += dt;
-    const h = this.hole;
-    if (!h) return;
-    // the flag flutters
-    if (this.flagCloth) this.flagCloth.rotation.y = Math.sin(this.clock * 2.3) * 0.45;
+    if (!this.hole) return this.done();
     const p = this.playing;
     // the club: live from the phone, or the recorded swing
     let theta = this.liveTheta;
@@ -855,7 +986,58 @@ export class GolfStage {
       this.golferView = v;
       this.golfer.view = v.view === 'side' ? 'side' : 'front';
     }
-    if (this.golfer && this.golferTex && this.golfer.paint(theta)) this.golferTex.source.update();
+    if (this.golfer && this.golferTex && this.golfer.paint(theta)) {
+      this.golferTex.source.update();
+      this.changed = true;
+    }
+    this.camera(dt);
+    this.flutter();
+    return this.done();
+  }
+
+  /** The flag flutters: a new angle only when it is seen (from the tee it is two pixels wide). */
+  flutter() {
+    if (!this.flagCloth) return;
+    const turn = Math.sin(this.clock * 2.3) * 0.45;
+    const c = this.stage.view.camera;
+    const f = this.flag.position;
+    const d = Math.hypot(c.position.x - f.x, c.position.y - f.y, c.position.z - f.z);
+    const { height } = this.stage.app.screen;
+    const pxPerM = (height * this.stage.scale) / (2 * Math.tan((c.fov * D2R) / 2)) / Math.max(1, d);
+    if (Math.abs(turn - this.flagAt) * FLAG_M * pxPerM < FLAG_PX) return;
+    this.flagCloth.rotation.y = this.flagAt = turn;
+    this.changed = true;
+  }
+
+  /** Has anything changed since the last frame? Then the sizes and trees follow the camera. */
+  done(): boolean {
+    if (!this.changed) return false;
+    this.changed = false;
+    if (this.hole) {
+      this.sizes();
+      this.warmth();
+    }
+    return true;
+  }
+
+  /** The things of `warmUp`: right before the camera in this picture, gone in the next one. */
+  warmth() {
+    const { warm, cam } = this;
+    if (!warm) return;
+    if (this.warmDrawn) {
+      warm.destroy({ children: true });
+      this.warm = null;
+      return;
+    }
+    const [x, y, z] = [cam.lx - cam.x, cam.ly - cam.y, cam.lz - cam.z];
+    const k = 2 / (Math.hypot(x, y, z) || 1);
+    this.warmDrawn = true;
+    warm.position.set(cam.x + x * k, cam.y + y * k, cam.z + z * k);
+    this.changed = true;
+  }
+
+  /** Balls stay a few pixels big; trees in the way are hidden. */
+  sizes() {
     // the ball is always a few pixels big
     const c = this.stage.view.camera.position;
     const bd = Math.hypot(c.x - this.ballPos.x, c.y - this.ballPos.z, c.z + this.ballPos.y);
@@ -875,11 +1057,13 @@ export class GolfStage {
       const d = Math.hypot(c.x - m.position.x, c.y - m.position.y, c.z - m.position.z);
       m.scale.set(Math.max(0.03, d * 0.004));
     }
-    this.camera(dt);
+    this.clearView();
   }
 
   flyBall(p: Playing, dt: number) {
     const s = p.shot;
+    // lies still (its trail of a flight that ended in the air still fades out)
+    if (p.rested && p.frame >= s.landAt + 2) return;
     const n = s.frames.length / 3;
     p.frame = Math.min(n - 1, p.frame + dt * SHOT_FPS);
     const i = Math.floor(p.frame);
@@ -988,15 +1172,18 @@ export class GolfStage {
     const k = this.camK >= 1 ? 1 : 1 - Math.pow(1 - this.camK, dt * 60);
     const c = this.cam,
       g = this.camGoal;
-    c.x += (g.x - c.x) * k;
-    c.y += (g.y - c.y) * k;
-    c.z += (g.z - c.z) * k;
-    c.lx += (g.lx - c.lx) * k;
-    c.ly += (g.ly - c.ly) * k;
-    c.lz += (g.lz - c.lz) * k;
+    let moved = false;
+    for (const q of CAM_KEYS) {
+      const d = g[q] - c[q];
+      // almost there is there: the picture comes to rest
+      c[q] = Math.abs(d) < CAM_EPS ? g[q] : c[q] + d * k;
+      if (c[q] !== this.drawn[q]) moved = true;
+      this.drawn[q] = c[q];
+    }
+    if (!moved) return;
+    this.changed = true;
     cam.position.set(c.x, c.y, c.z);
     cam.lookAt({ x: c.lx, y: c.ly, z: c.lz });
-    this.clearView();
   }
 
   /**

@@ -103,7 +103,6 @@ export class PhoneStage {
   /** the server knows where we are */
   synced = false;
   idx: number;
-  texT = 0;
   /** name tags: can the eye see the head? (checked every few frames) */
   seen = new Map<string, boolean>();
   frameN = 0;
@@ -127,6 +126,7 @@ export class PhoneStage {
         this.forest.addPlayer(r.pid, r.look);
         if (r.pid !== o.me) this.stage.tags.add(r.pid, r.name, { color: r.color });
       }
+      this.forest.warm(() => this.stage.app.render());
       this.stage.onFrame((dt) => this.frame(dt));
     });
   }
@@ -259,10 +259,12 @@ export class PhoneStage {
     const eye = { x: cam.position.x, y: cam.position.z };
     const eyeH = aiming ? f.ground(this.me.x, this.me.y) + EYE : cam.position.y;
 
-    // everybody
+    // everybody (whom the camera sees)
+    f.look();
     const k = this.ticks.k();
     const check = this.frameN++ % 6 === 0;
     this.o.order.forEach((pid, i) => {
+      f.walk(pid, dt);
       if (pid === this.o.me) {
         const l = this.ticks.lookOf(i, 1);
         f.setPlayer(
@@ -279,27 +281,29 @@ export class PhoneStage {
                 moving: this.me.moving,
               },
           eye,
-          dt,
         );
         return;
       }
       const l = this.ticks.lookOf(i, k);
-      f.setPlayer(pid, l, eye, dt);
+      const h = l ? f.feet(pid, l) : 0;
+      if (!l || !f.sees(l.x, h, l.y)) {
+        f.setPlayer(pid, null, eye);
+        this.stage.tags.place(pid, null);
+        this.seen.delete(pid);
+        return;
+      }
+      f.setPlayer(pid, l, eye);
       // the name above the head: not for the cloaked, not through the fog, not through trees and walls
-      const d = l ? Math.hypot(l.x - eye.x, l.y - eye.y) : 99;
-      const head = l ? f.ground(l.x, l.y) + AVATAR_H * (l.status === 'tiny' ? 0.6 : 1) + 0.35 : 0;
-      if (l && check)
+      const d = Math.hypot(l.x - eye.x, l.y - eye.y);
+      const head = h + AVATAR_H * (l.status === 'tiny' ? 0.6 : 1) + 0.35;
+      if (check || !this.seen.has(pid))
         this.seen.set(pid, d < 8 || f.clear(eye.x, eyeH, eye.y, l.x, head - 0.3, l.y));
-      const show = !!l && l.status !== 'cloak' && d < 55 && this.seen.get(pid) !== false;
-      this.stage.tags.place(pid, show ? { x: l!.x, y: head, z: l!.y } : null, d);
+      const show = l.status !== 'cloak' && d < 55 && this.seen.get(pid);
+      this.stage.tags.place(pid, show ? { x: l.x, y: head, z: l.y } : null, d);
     });
     f.setGrenades(this.grenades);
+    f.setLean(!!this.stage.quality?.lean);
     f.update(dt);
-    this.texT += dt;
-    if (this.texT > 1.5) {
-      this.texT = 0;
-      f.refreshAvatars();
-    }
   }
 
   destroy() {

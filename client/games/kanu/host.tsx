@@ -3,7 +3,6 @@ import { useMemo } from 'preact/hooks';
 import { useCss, screenRouter } from '/js/common/ui.js';
 import { screen, useOnce, type ScreenProps } from '/js/ui/screen.js';
 import { Dom, HostIntro, TeamsBar, TimerBar } from '/js/ui/components.js';
-import { Stage3D } from '/js/common/3d/index.js';
 import {
   buildCourse,
   toGo,
@@ -14,10 +13,12 @@ import {
   type KanuTypes,
 } from '/shared/games/kanu.js';
 import type { HostApi } from '/js/common/api.js';
+import type { View3D } from '/js/common/3d/index.js';
 import type { Look } from '/js/common/pixel.js';
 import { BoatPoses } from './poses.js';
 import { training } from './practice-tv.js';
-import { BoatCam, RiverWorld, riverStage } from './scene.js';
+import { BoatCam, RiverWorld } from './scene.js';
+import { SplitStage } from './split.js';
 import { paddleHowto } from './howto.js';
 
 type Api = HostApi<KanuTypes>;
@@ -135,9 +136,9 @@ interface Cell {
   team: number;
   info: BoatInfo;
   el: HTMLElement;
-  stage: Stage3D;
-  world: RiverWorld | null;
   cam: BoatCam;
+  /** when the boat bumped into the buoys the last time (performance.now) */
+  bumpAt: number;
   hud: {
     place: HTMLElement;
     togo: HTMLElement;
@@ -146,6 +147,23 @@ interface Cell {
     banner: HTMLElement;
     faces: HTMLElement;
   };
+}
+
+/** ms the picture of a cell shakes after a bump */
+const BUMP_MS = 250;
+/** … by so much, where the camera looks (m; twice that in cells of half the height) */
+const SHAKE_M = 0.14;
+
+/** The shake after a bump: −1 … 1, in steps. */
+function shakeAt(ms: number): number {
+  const k = Math.floor((ms / BUMP_MS) * 16) / 16;
+  if (k >= 1) return 0;
+  return k < 0.25 ? -k * 4 : k < 0.75 ? k * 4 - 2 : (1 - k) * 4;
+}
+
+/** Writes a text only when it changed: the same text again would lay out the page again. */
+function put(el: HTMLElement, text: string) {
+  if (el.textContent !== text) el.textContent = text;
 }
 
 /** The view(s) of the split screen: 1 → full, 2 → side by side, 3–4 → 2×2. */
@@ -157,20 +175,20 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
   const { t } = api;
   let view = d;
   const course: Course = buildCourse(d.seed, d.length, d.boats.length);
-  const split = h(`div.kn-split.${layoutOf(d.boats.length)}`);
+  const stageEl = h('div.kn-stage');
+  const split = h(`div.kn-split.${layoutOf(d.boats.length)}`, stageEl);
   const countdown = h('div.kn-countdown');
   const clock = h('div.kn-clock.chip');
   const raceChip = h('div.kn-racechip.chip', t('kanu.race.n', { n: d.race, total: d.races }));
   root.append(h('div.kn-race-tv', split, h('div.kn-top', raceChip, clock), countdown));
 
-  // the crews' looks (every stage paints its own avatars)
+  // the crews' looks
   const avatars = new Map<string, Look>();
   for (const b of d.boats) for (const pid of b.crew) avatars.set(pid, api.player(pid));
 
   const poses = new BoatPoses(d.rows);
 
   const cells: Cell[] = d.boats.map((info) => {
-    const stageEl = h('div.kn-stage');
     const place = h('span.kn-hud-place');
     const togo = h('span.kn-hud-togo');
     const speed = h('span.kn-hud-speed');
@@ -180,7 +198,6 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
     const el = h(
       'div.kn-cell',
       { style: { '--team': info.color } },
-      stageEl,
       h(
         'div.kn-hud',
         h('div.kn-hud-team', h('span.kn-hud-name', info.name), faces),
@@ -190,28 +207,14 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
       banner,
     );
     split.append(el);
-    const stage = new Stage3D(riverStage({ parent: stageEl, scale: 'auto' }));
-    const cell: Cell = {
+    return {
       team: info.team,
       info,
       el,
-      stage,
-      world: null,
       cam: new BoatCam(),
+      bumpAt: -Infinity,
       hud: { place, togo, speed, bar: barFill, banner, faces },
     };
-    stage.ready.then(() => {
-      if (stage.destroyed) return;
-      const world = new RiverWorld(course, stage.view);
-      for (const b of d.boats) {
-        world.addBoat(b, avatars);
-        if (b.team !== info.team)
-          stage.tags.add(`b${b.team}`, b.name, { color: parseInt(b.color.slice(1), 16) });
-      }
-      cell.world = world;
-      stage.onFrame((dt) => frame(cell, dt));
-    });
-    return cell;
   });
   // three boats: the fourth corner shows the course from above
   let mini: HTMLElement | null = null;
@@ -229,32 +232,48 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
       mini.append(h('div.kn-mini-lane', { style: { '--team': b.color } }, dot));
     }
 
-  function frame(cell: Cell, dt: number) {
-    const world = cell.world!;
-    const now = performance.now();
-    const own = poses.at(cell.team, now);
-    if (!own) return;
-    const eye = cell.cam.update(cell.stage.view, own, cell.info.crew.length, dt);
-    for (const [team, viz] of world.boats) {
-      const p = team === cell.team ? own : poses.at(team, now);
-      if (!p) continue;
-      viz.set(p, eye, dt, world.clock);
-      if (team !== cell.team)
-        cell.stage.tags.place(
-          `b${team}`,
-          viz.tagPoint(),
-          Math.hypot(viz.tagPoint().x - eye.x, viz.tagPoint().z - eye.z) / 2,
-        );
-    }
-    world.update(dt);
-  }
+  const stage = new SplitStage(
+    stageEl,
+    cells.map((c) => c.el),
+  );
+  let world: RiverWorld | null = null;
+  stage.ready.then((views) => {
+    if (stage.destroyed) return;
+    const w = (world = new RiverWorld(course, views));
+    for (const b of d.boats) w.addBoat(b, avatars);
+    cells.forEach((c, i) => {
+      for (const b of d.boats)
+        if (b.team !== c.team)
+          stage.addTag(i, `b${b.team}`, b.name, parseInt(b.color.slice(1), 16));
+    });
+    let first = true;
+    stage.stage.onFrame((dt) => {
+      stage.layout();
+      frame(w, views, dt);
+      if (first) for (const c of cells) w.warm(c.team);
+      first = false;
+    });
+  });
 
-  // the avatars are painted late: refresh their textures a few times
-  let refreshes = 0;
-  const refresher = setInterval(() => {
-    for (const c of cells) for (const b of c.world?.boats.values() ?? []) b.refresh();
-    if (++refreshes >= 6) clearInterval(refresher);
-  }, 1000);
+  function frame(w: RiverWorld, views: View3D[], dt: number) {
+    const now = performance.now();
+    const eyes = cells.map((c, i) => {
+      const own = poses.at(c.team, now) ?? w.boats.get(c.team)!.pose;
+      const aside = shakeAt(now - c.bumpAt) * SHAKE_M * (cells.length > 2 ? 2 : 1);
+      return c.cam.update(views[i], own, c.info.crew.length, dt, aside);
+    });
+    for (const [team, viz] of w.boats) {
+      const p = poses.at(team, now);
+      if (!p) continue;
+      viz.set(p, eyes, dt, w.clock);
+      const at = viz.tagPoint();
+      cells.forEach((c, i) => {
+        if (c.team !== team)
+          stage.placeTag(i, `b${team}`, at, Math.hypot(at.x - eyes[i].x, at.z - eyes[i].z) / 2);
+      });
+    }
+    w.update(dt, eyes);
+  }
 
   // the HUD (a few times a second) and the countdown / clock
   let lastCount = -1;
@@ -265,7 +284,7 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
     const left = view.goAt - now;
     if (left > 0) {
       const n = Math.ceil(left / 1000);
-      countdown.textContent = String(n);
+      put(countdown, String(n));
       countdown.className = 'kn-countdown on';
       if (n !== lastCount && n <= 3) api.audio.tick(n === 1);
       lastCount = n;
@@ -275,12 +294,12 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
         api.audio.playMusic('chase');
       }
       lastCount = 0;
-      countdown.textContent = t('kanu.race.go');
+      put(countdown, t('kanu.race.go'));
       countdown.className = 'kn-countdown on go';
     } else countdown.className = 'kn-countdown';
     const run = Math.max(0, Math.min(now, view.endsAt) - view.goAt);
     const rest = view.endsAt - now;
-    clock.textContent = fmtTime(run);
+    put(clock, fmtTime(run));
     clock.classList.toggle('urgent', rest < 15_000 && rest > 0);
     if (performance.now() - hudAt > 200) {
       hudAt = performance.now();
@@ -308,11 +327,11 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
       const fin = finished.get(c.team);
       const go = toGo(course, { y: b.y, crew, h: b.h, finished: fin ? fin.time : null });
       const place = order.findIndex(([team]) => team === c.team) + 1;
-      c.hud.place.textContent = cells.length > 1 ? `${place}.` : '';
-      c.hud.togo.textContent = fin ? '🏁' : t('kanu.race.togo', { n: Math.round(go) });
-      c.hud.speed.textContent = t('kanu.race.speed', { n: Math.round(Math.abs(b.v) * 3.6) });
+      put(c.hud.place, cells.length > 1 ? `${place}.` : '');
+      put(c.hud.togo, fin ? '🏁' : t('kanu.race.togo', { n: Math.round(go) }));
+      put(c.hud.speed, t('kanu.race.speed', { n: Math.round(Math.abs(b.v) * 3.6) }));
       const done = Math.max(0, Math.min(1, 1 - go / course.length));
-      c.hud.bar.style.width = `${done * 100}%`;
+      c.hud.bar.style.transform = `scaleX(${done.toFixed(3)})`;
       const dot = miniDots.get(c.team);
       if (dot) dot.style.left = `${done * 100}%`;
     }
@@ -322,9 +341,10 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
     for (const c of cells) {
       const f = c.hud.faces.querySelector<HTMLElement>(`[data-pid="${pid}"]`);
       if (!f) continue;
-      f.classList.remove('l', 'r');
-      void f.offsetWidth;
-      f.classList.add(side < 0 ? 'l' : 'r');
+      // two names for the same hop: it starts again without laying out the page in between
+      const cls = side < 0 ? 'l' : 'r';
+      const again = f.classList.contains(cls) && !f.classList.contains('again');
+      f.className = `kn-face ${cls}${again ? ' again' : ''}`;
     }
   };
 
@@ -350,16 +370,12 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
       if (e.e === 'tick') {
         poses.push(e.b);
         for (const [pid, v] of e.l)
-          for (const c of cells)
-            for (const b of c.world?.boats.values() ?? []) b.setLean(pid, v / 100);
+          for (const b of world?.boats.values() ?? []) b.setLean(pid, v / 100);
         for (const [pid, side] of e.s) {
           flashFace(pid, side);
-          for (const c of cells) {
-            if (!c.world) continue;
-            for (const b of c.world.boats.values()) {
-              const at = b.stroke(pid, side);
-              if (at) c.world.splash(at.x, at.y, at.z);
-            }
+          for (const b of world?.boats.values() ?? []) {
+            const at = b.stroke(pid, side);
+            if (at) world!.splash(at.x, at.y, at.z);
           }
         }
       } else if (e.e === 'bump') {
@@ -369,12 +385,8 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
           api.audio.knock();
           showBanner(c, t('kanu.race.boom'), 'boom', 1300);
           const b = poses.rows.get(e.team);
-          if (b && c.world) c.world.splash(b.x, 0.1, -b.y - 1, true);
-        } else {
-          c.el.classList.remove('bump');
-          void c.el.offsetWidth;
-          c.el.classList.add('bump');
-        }
+          if (b) world?.splash(b.x, 0.1, -b.y - 1, true);
+        } else c.bumpAt = performance.now();
       } else if (e.e === 'finish') {
         finished.set(e.team, { time: e.time, place: e.place });
         const c = cellOf(e.team);
@@ -382,7 +394,6 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
         // the first boat home wins, the others just arrive
         if (e.place === 1) api.audio.win();
         else api.audio.ding();
-        c.el.classList.add('done');
         showBanner(
           c,
           cells.length > 1
@@ -390,16 +401,14 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
             : t('kanu.race.finishedSolo', { time: fmtTime(e.time) }),
           'fin',
         );
-        if (c.world) {
-          const b = poses.rows.get(e.team);
-          if (b) c.world.splash(b.x, 0.5, -b.y, true);
-        }
+        const b = poses.rows.get(e.team);
+        if (b) world?.splash(b.x, 0.5, -b.y, true);
       }
     },
     destroy() {
       cancelAnimationFrame(raf);
-      clearInterval(refresher);
-      for (const c of cells) c.stage.destroy();
+      stage.destroy();
+      stage.ready.then(() => world?.destroy());
     },
   };
 }
