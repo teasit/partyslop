@@ -35,6 +35,8 @@ function raceView(ctx: PreviewCtx, track: string, goIn: number, teams: RaceTeam[
     track,
     laps: 3,
     goAt: ctx.now + goIn,
+    // (made long before the start: nothing stands still)
+    at: -60_000,
     order: ctx.players.map((p) => p.id),
     teams,
     steer: 'tilt',
@@ -214,7 +216,14 @@ export const fixtures: Fixtures<KartTypes> = {
 const phoneRace = (steer: 'touch' | 'tilt', track: string, goIn: number) => (ctx: PreviewCtx) => {
   const { scores: _s, teamScores: _t, ...race } = raceView(ctx, track, goIn);
   const me = ctx.players[0];
-  return { ...race, steer, screen: 'race' as const, me: me.id, color: me.color || '#ff4f9a' };
+  return {
+    ...race,
+    steer,
+    screen: 'race' as const,
+    me: me.id,
+    color: me.color || '#ff4f9a',
+    mine: null,
+  };
 };
 
 export const phone: PhoneFixtures<KartTypes> = {

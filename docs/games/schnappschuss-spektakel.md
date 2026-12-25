@@ -2,9 +2,9 @@
 
 > Off to the Black Forest – snap everybody else before they snap you!
 
-| Players | Teams | Audience | Pause         |
-| ------- | ----- | -------- | ------------- |
-| 2–8     | –     | –        | ✘ (real time) |
+| Players | Teams | Audience | Pause |
+| ------- | ----- | -------- | ----- |
+| 2–8     | –     | –        | ✔     |
 
 Uses the accelerometer (tilt) – browsers only deliver it on secure pages, see
 [HTTPS](../../README.md#ports--security). Without sensors the phone shows a slider.

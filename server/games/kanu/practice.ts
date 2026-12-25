@@ -121,7 +121,7 @@ export class KanuTraining extends RoundGame<KanuTypes, KanuSettings> {
     this.goAt = Date.now() + DEMO_MS;
     this.endsAt = this.goAt + PADDLE_MS;
     this.views();
-    if (!this.stopTick) this.loop();
+    if (!this.stopTick) this.nextTick();
     // strokes of the last moment may still be on their way
     this.after(this.endsAt - Date.now() + this.ctx.grace(), () => this.review());
   }
@@ -184,7 +184,7 @@ export class KanuTraining extends RoundGame<KanuTypes, KanuSettings> {
     return [0, r2(b.x), r2(b.y), Math.round(b.h * 1000), Math.round(b.v * 100), 0];
   }
 
-  loop() {
+  nextTick() {
     this.stopTick = this.ctx.timer(TICK_MS, () => {
       const dt = TICK_MS / 1000;
       const b = this.boat;
@@ -201,7 +201,7 @@ export class KanuTraining extends RoundGame<KanuTypes, KanuSettings> {
         l: [[this.tester, Math.round(this.lean * 100)]],
       });
       this.strokes = [];
-      this.loop();
+      this.nextTick();
     });
   }
 

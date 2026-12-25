@@ -2,9 +2,9 @@
 
 > Drift, jump, loop the loop – your phone is the steering wheel!
 
-| Players | Teams         | Audience | Pause         |
-| ------- | ------------- | -------- | ------------- |
-| 1–8     | optional, 2–4 | –        | ✘ (real time) |
+| Players | Teams         | Audience | Pause |
+| ------- | ------------- | -------- | ----- |
+| 1–8     | optional, 2–4 | –        | ✔     |
 
 ## How to play
 

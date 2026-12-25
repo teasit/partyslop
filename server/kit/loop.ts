@@ -4,7 +4,9 @@
  *
  * `dt` is the real time since the last step in seconds, capped at `maxDt` (a stalled server does
  * not teleport anybody): timers fire late under load, and a game that assumed a fixed dt would
- * run slower than the clock. It runs on ctx.timer, so it also ends with the game.
+ * run slower than the clock. It runs on the game's timers, so it also ends with the game and stands
+ * still in a pause. In the countdown after one (ctx.heldUntil) it beats without moving anything
+ * (`dt` 0, `now` stays): the screens already see the game they go on with.
  *
  *   this.loop = new RealtimeLoop(ctx, TICK_MS, (dt, now) => this.step(dt, now), {
  *     while: () => this.phase === 'play',
@@ -14,6 +16,8 @@
  */
 export interface Timers {
   timer(ms: number, fn: () => void): () => void;
+  loopTimer?(ms: number, fn: () => void): () => void;
+  heldUntil?(): number;
 }
 
 export class RealtimeLoop {
@@ -58,15 +62,19 @@ export class RealtimeLoop {
   }
 
   #schedule() {
-    this.#cancel = this.#timers.timer(this.ms, () => {
+    const beat = () => {
       this.#cancel = null;
       if (!this.#active) return;
-      const now = Date.now();
-      const dt = Math.min(this.#maxDt, Math.max(0, (now - this.#last) / 1000));
+      const held = this.#timers.heldUntil?.() ?? 0;
+      const now = Math.max(Date.now(), held);
+      const dt = now === held ? 0 : Math.min(this.#maxDt, Math.max(0, (now - this.#last) / 1000));
       this.#last = now;
       this.#step(dt, now);
       if (this.#active && this.#while()) this.#schedule();
       else this.#active = false;
-    });
+    };
+    this.#cancel = this.#timers.loopTimer
+      ? this.#timers.loopTimer(this.ms, beat)
+      : this.#timers.timer(this.ms, beat);
   }
 }

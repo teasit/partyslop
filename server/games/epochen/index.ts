@@ -43,7 +43,7 @@ const TEAM_COLOR_FALLBACK = ['#4a8cff', '#ff4057'];
 class Epochen extends RoundGame<EpochenTypes, EpochenSettings> {
   world: World;
   teamMeta: { id: number; name: string; color: string }[];
-  loop = new RealtimeLoop(this.ctx, TICK_MS, (dt, now) => this.step(dt, now), {
+  override loop = new RealtimeLoop(this.ctx, TICK_MS, (dt, now) => this.step(dt, now), {
     while: () => this.phase === 'play',
   });
   tickN = 0;
@@ -380,6 +380,15 @@ class Epochen extends RoundGame<EpochenTypes, EpochenSettings> {
     else if (this.phase === 'roles') this.rolesViews();
   }
 
+  override onResume() {
+    super.onResume();
+    this.broadcast(true);
+  }
+
+  timed() {
+    return [this.world];
+  }
+
   override dispose() {
     super.dispose();
     this.loop.stop();
@@ -461,7 +470,6 @@ const epochen: GameDef<EpochenSettings, EpochenTypes> = {
   order: 198,
   beta: true,
   icon: '🏰',
-  pausable: false,
   minPlayers: 2,
   maxPlayers: 8,
   screen: 'shared',

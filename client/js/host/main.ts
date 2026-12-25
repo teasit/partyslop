@@ -48,6 +48,7 @@ import { goTo, tvStatus, untilWorks } from '../common/unattended.js';
 import { refreshAlone } from '../common/update.js';
 import { pairTv } from './pair.js';
 import { restWhileHidden } from './rest.js';
+import { createResumeCount } from '../common/resume-count.js';
 
 /** A mounted TV screen: the lobby, a game, the podium … (every hook is optional). */
 export interface HostScreen {
@@ -542,6 +543,9 @@ const moderator = createModerator({
   subtitles: () => state.room?.moderator?.prefs.subtitles !== false,
 });
 
+// (the TV picture on a player's page: the page counts)
+const resumeCount = embed ? null : createResumeCount({ beep: () => audio.tick() });
+
 const introFaces = readyFaces((pid) => state.players.get(pid));
 
 function onMessage(m: ServerToHost) {
@@ -564,6 +568,7 @@ function onMessage(m: ServerToHost) {
       state.players = new Map(m.players.map((p) => [p.id, p]));
       state.emotes = new Map((m.emotes || []).map((e) => [e.id, e]));
       if (m.phase === 'lobby') state.view = null;
+      resumeCount?.update(m.resumeAt);
       render();
       break;
     case 'view':

@@ -2,9 +2,9 @@
 
 > Two teams, one road, five ages – tear down their castle!
 
-| Players              | Teams                                              | Audience | Pause         |
-| -------------------- | -------------------------------------------------- | -------- | ------------- |
-| 2–8 (up to 4 a team) | 2 teams, always even: the AI fills the smaller one | –        | ✘ (real time) |
+| Players              | Teams                                              | Audience | Pause |
+| -------------------- | -------------------------------------------------- | -------- | ----- |
+| 2–8 (up to 4 a team) | 2 teams, always even: the AI fills the smaller one | –        | ✔     |
 
 ## How to play
 

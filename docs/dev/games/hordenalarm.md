@@ -7,7 +7,7 @@ A co-op top-down wave shooter: everybody on **one shared arena** on the TV (no s
 from a slanted view, with their own avatar. The map is bigger than the screen: the camera follows the
 middle of the players. The phones are twin-stick pads that can show the arena, too (`screen: 'helps'`). The name,
 art, maps, weapons and rules are our own. Server-side simulation at 30 ticks per second.
-`pausable: false`, `beta: true`, no teams (all co-op), 1–8 players.
+`beta: true`, no teams (all co-op), 1–8 players.
 
 ## Files
 

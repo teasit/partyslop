@@ -63,7 +63,7 @@ class Blast extends RoundGame<BlastTypes, BlastSettings> {
   endsAt = 0;
   suddenAt = 0;
   /** the simulation: TICK_MS steps while the round is played */
-  loop = new RealtimeLoop(this.ctx, TICK_MS, (dt, now) => this.step(dt, now), {
+  override loop = new RealtimeLoop(this.ctx, TICK_MS, (dt, now) => this.step(dt, now), {
     while: () => this.phase === 'play',
   });
   tickN = 0;
@@ -611,6 +611,15 @@ class Blast extends RoundGame<BlastTypes, BlastSettings> {
     if (this.phase === 'play') this.broadcast();
   }
 
+  override onResume() {
+    super.onResume();
+    this.broadcast();
+  }
+
+  timed() {
+    return this.arenas;
+  }
+
   override dispose() {
     super.dispose();
     this.loop.stop();
@@ -652,7 +661,6 @@ const blast: GameDef<BlastSettings, BlastTypes> = {
       'Bombenstimmung: Alle laufen gleichzeitig durch ein Labyrinth aus Kisten, legen Bomben, sprengen Kisten und einander und sammeln Extras. Wer zuletzt steht, gewinnt die Runde. Ab neun Spielern laufen zwei Arenen gleichzeitig nebeneinander, die Besten steigen von Arena B in Arena A auf.',
   },
   icon: '💣',
-  pausable: false,
   // emotes appear over the heads in the arena: one every 5 s per player
   emoteCooldown: 5000,
   minPlayers: 1,

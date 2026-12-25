@@ -4,7 +4,7 @@
 
 | Players | Teams | Audience | Pause |
 | ------- | ----- | -------- | ----- |
-| 4–16    | –     | –        | –     |
+| 4–16    | –     | –        | ✔     |
 
 Social deduction in a cartoon red-light district, with drugs, sex work and guns as slapstick.
 

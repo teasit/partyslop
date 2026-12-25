@@ -18,6 +18,7 @@ import {
   steerRocket,
   type Hazard,
   type Item,
+  type KartBack,
   type KartMsg,
   type KartPlayerEvent,
 } from '../kart.ts';
@@ -33,7 +34,7 @@ import {
   step,
   type Input,
 } from './physics.ts';
-import { packKart, RemoteKart } from './remote.ts';
+import { packKart, RemoteKart, unpackKart } from './remote.ts';
 import type { Track } from './track.ts';
 
 /** a rocket start: the drift button in the last moment before the start signal */
@@ -64,6 +65,9 @@ export interface RacerOptions {
   hazards: Hazard[];
   /** a team race: my team – we don't hurt each other */
   mates?: string[];
+  /** the race is already running: the clock of the view (it stands still until then) and my kart */
+  at?: number;
+  mine?: KartBack | null;
   send(msg: KartMsg): void;
 }
 
@@ -87,6 +91,8 @@ export class Racer {
   finished = false;
   /** the start signal came */
   going = false;
+  /** the race goes on after this moment (ms on the racer's clock) */
+  from: number;
   acc = 0;
   lastSend = -Infinity;
   /** the drift button before the start: armed (rocket start) or too early */
@@ -113,6 +119,16 @@ export class Racer {
     this.send = o.send;
     const g = o.track.grid(Math.max(0, o.order.indexOf(o.me)));
     placeKart(this.k, g.s, g.d);
+    this.from = o.at ?? -Infinity;
+    if (o.mine) {
+      const { row, lap, sec, item, uses } = o.mine;
+      unpackKart(row, this.k);
+      Object.assign(this.laps, { lap, sec });
+      this.item = item;
+      this.uses = uses;
+      this.finished = lap >= o.laps;
+      this.going = row[0] >= 0;
+    }
     for (const pid of o.order) if (pid !== o.me) this.others.set(pid, new RemoteKart(o.track));
   }
 
@@ -123,6 +139,8 @@ export class Racer {
   frame(now: number, dt: number, input: Input) {
     const k = this.k,
       t = this.track;
+    // the countdown after a pause: everything stands still
+    if (now <= this.from) return;
     for (const r of this.others.values()) r.update(dt);
     if (now < 0) {
       // on the grid: only the rocket start can be tried
@@ -264,7 +282,7 @@ export class Racer {
   /** The item button. */
   useItem(now: number) {
     const k = this.k;
-    if (!this.item || now < 0 || k.fallT > 0) return;
+    if (!this.item || now < 0 || now <= this.from || k.fallT > 0) return;
     const it = this.item;
     if (it === 'boost' || it === 'boost3') k.boostT = Math.max(k.boostT, ITEM_BOOST);
     if (it === 'shield') k.shieldT = SHIELD_S;

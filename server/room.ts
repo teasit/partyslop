@@ -145,13 +145,13 @@ const VOLUME = new Set<string>(['musicVol', 'sfxVol']);
 
 const clampVol = (vol: number) => Math.round(Math.max(0, Math.min(100, vol)));
 
-/** Game timers that can be frozen while the host pauses the game. */
+/** Game timers that can be frozen while the host pauses the game (`at`: the time it stands at). */
 interface GameClock {
-  pause(): void;
+  pause(at: number): void;
   resume(): void;
 }
 
-/** Timestamps (keys ending in "At") further in the future than this are not game deadlines. */
+/** Timestamps further in the future than this are not game deadlines. */
 const MAX_DEADLINE_MS = 24 * 3_600_000;
 
 const EMOTE_RATE = 5; // tokens per second
@@ -316,6 +316,11 @@ export class Room {
   reconnecting = new Map<string, NodeJS.Timeout>();
   /** when the host paused the running game (null: running) */
   pausedAt: number | null = null;
+  /** the countdown after a pause (GameInstance.resumeLead): the game stands still until then (0: no) */
+  heldUntil = 0;
+  holdTimer: NodeJS.Timeout | null = null;
+  /** the stick each phone holds during that countdown: it counts from the first step on */
+  heldPads = new Map<string, Extract<PlayerToServer, { t: 'game' }>>();
   /** the TV's music (volume, track) as it last reported it – for the VIP remotes */
   music: MusicState | null = null;
   /** … and the volume of its sound effects */
@@ -993,6 +998,7 @@ export class Room {
       ratingFloor: this.ratingFloor,
       moderator: this.moderatorInfo(),
       paused: this.pausedAt !== null,
+      ...(this.heldUntil > Date.now() ? { resumeAt: this.heldUntil } : {}),
       pausable: this.canPause(),
     };
   }
@@ -1013,6 +1019,7 @@ export class Room {
       players,
       teams,
       paused: this.pausedAt !== null,
+      ...(this.heldUntil > Date.now() ? { resumeAt: this.heldUntil } : {}),
     };
     const say = this.sayInfo();
     if (say) msg.say = say;
@@ -1404,25 +1411,51 @@ export class Room {
     );
   }
 
+  /** The game stands still: paused, or in the countdown after a pause. */
+  get halted(): boolean {
+    return this.pausedAt !== null || Date.now() < this.heldUntil;
+  }
+
   /** The host pauses the game: its timers stand still and phones can't play until it goes on. */
   pauseGame() {
     if (this.pausedAt !== null || !this.canPause() || !this.ctx) return;
-    this.pausedAt = Date.now();
-    this.clocks.get(this.ctx)?.pause();
+    // (paused again during the countdown: the game has not moved on yet)
+    this.pausedAt = Math.max(Date.now(), this.heldUntil);
+    this.endHold();
+    this.clocks.get(this.ctx)?.pause(this.pausedAt);
     this.broadcastRoom();
+  }
+
+  /** No countdown (any more). */
+  endHold() {
+    if (this.holdTimer) clearTimeout(this.holdTimer);
+    this.holdTimer = null;
+    this.heldUntil = 0;
+    this.heldPads.clear();
   }
 
   /**
    * The game goes on: deadlines and start times move by the paused time, the timers run on with
    * what was left, and every screen gets its view again (TV and phones redraw their countdowns).
+   * A real-time game counts down first (`resumeLead`): the screens already show it, standing still.
    */
   resumeGame() {
     if (this.pausedAt === null) return;
     const at = this.pausedAt;
-    const delta = Date.now() - at;
+    const lead = this.game?.resumeLead?.() ?? 0;
+    const from = Date.now() + lead;
     this.pausedAt = null;
+    if (lead > 0) {
+      this.heldUntil = from;
+      this.holdTimer = setTimeout(() => {
+        const pads = [...this.heldPads];
+        this.endHold();
+        for (const [pid, msg] of pads) if (this.plays(pid)) this.game?.onPlayer?.(pid, msg);
+      }, lead);
+    }
     if (this.ctx) {
-      this.shiftDeadlines(delta, at);
+      this.shiftDeadlines(from - at, at);
+      this.game?.onResume?.();
       this.clocks.get(this.ctx)?.resume();
     }
     // views first, then the room message: the screens redraw with the moved deadlines
@@ -1433,33 +1466,44 @@ export class Room {
   }
 
   /**
-   * Games keep their deadlines as absolute timestamps (endsAt, turnEndsAt, startedAt …) in their
-   * state and in the views they sent. After a pause all of them move by the paused time.
+   * Games keep their deadlines as absolute timestamps (endsAt, statusUntil, offlineSince …) in
+   * their state and in the views they sent. After a pause all of them move by the paused time. A
+   * timestamp is known by its value: no other number of a game lies between its start and tomorrow.
    */
   shiftDeadlines(delta: number, pausedAt: number) {
     const lo = this.gameStartedAt;
     const hi = pausedAt + MAX_DEADLINE_MS;
     const seen = new Set<object>();
-    const walk = (o: unknown, depth: number) => {
-      if (!o || typeof o !== 'object' || depth > 10 || seen.has(o)) return;
+    const isTime = (v: unknown): v is number => typeof v === 'number' && v >= lo && v <= hi;
+    // `own`: inside a simulation the game named (`timed`), its class instances are state, too
+    const walk = (o: unknown, depth: number, own = false) => {
+      if (!o || typeof o !== 'object' || depth > 10 || seen.has(o) || ArrayBuffer.isView(o)) return;
       seen.add(o);
-      if (o instanceof Map || o instanceof Set || Array.isArray(o)) {
-        for (const v of o.values()) walk(v, depth + 1);
+      if (o instanceof Map) {
+        for (const [k, v] of o) {
+          if (isTime(v)) o.set(k, v + delta);
+          else walk(v, depth + 1, own);
+        }
         return;
       }
-      // only game state: plain objects and the game itself – never class instances like engines,
+      if (o instanceof Set) {
+        for (const v of o) walk(v, depth + 1, own);
+        return;
+      }
+      // only game state: plain objects and the game itself – never other class instances like
       // content trackers or services (they may reach the store with its persistent timestamps)
       const proto = Object.getPrototypeOf(o);
-      if (o !== this.game && proto !== Object.prototype && proto !== null) return;
+      const plain = Array.isArray(o) || proto === Object.prototype || proto === null;
+      if (o !== this.game && !own && !plain) return;
       const rec = o as Record<string, unknown>;
       for (const k of Object.keys(rec)) {
         if (k === 'ctx') continue;
         const v = rec[k];
-        if (typeof v === 'number') {
-          if (/At$/.test(k) && v >= lo && v <= hi) rec[k] = v + delta;
-        } else walk(v, depth + 1);
+        if (isTime(v)) rec[k] = v + delta;
+        else walk(v, depth + 1, own);
       }
     };
+    for (const sim of this.game?.timed?.() ?? []) walk(sim, 0, true);
     walk(this.game, 0);
     walk(this.hostView, 0);
     walk(this.audienceView, 0);
@@ -1631,7 +1675,7 @@ export class Room {
       case 'next':
         if (this.phase === 'podium') this.showStats();
         else if (this.phase === 'stats') this.toLobby();
-        else if (this.pausedAt === null) this.game?.onHost?.({ a: 'next' });
+        else if (!this.halted) this.game?.onHost?.({ a: 'next' });
         break;
       case 'pause':
         this.pauseGame();
@@ -1640,7 +1684,7 @@ export class Room {
         this.resumeGame();
         break;
       case 'game':
-        if (this.pausedAt === null) this.game?.onHost?.(msg);
+        if (!this.halted) this.game?.onHost?.(msg);
         break;
       case 'lobby':
       case 'abort':
@@ -1892,7 +1936,11 @@ export class Room {
         // when the player acted / saw the screen: bounded, then off the message (kit/timing.ts)
         this.stamps.set(pid, takeStamps(msg));
         // paused: nobody plays until the host lets the game go on
-        if (this.pausedAt !== null) return;
+        if (this.halted) {
+          const when = this.heldUntil ? this.game?.whileHeld?.(msg as { a?: unknown }) : null;
+          if (when === 'later') this.heldPads.set(pid, msg);
+          if (when !== 'now') return;
+        }
         if (this.plays(pid)) this.game?.onPlayer?.(pid, msg);
         else if (this.isAudience(pid)) this.game?.onAudience?.(pid, msg);
         this.game?.settle?.();
@@ -1978,16 +2026,34 @@ export class Room {
 
   makeCtx(gameId: string): GameCtx {
     // timers can be frozen (host pause): each remembers what is left
-    type Timer = { fn: () => void; left: number; due: number; h: NodeJS.Timeout | null };
+    // (`loop`: the heartbeat of a simulation, it also beats in the countdown after a pause)
+    type Timer = {
+      fn: () => void;
+      left: number;
+      due: number;
+      h: NodeJS.Timeout | null;
+      loop: boolean;
+    };
     const timers = new Set<Timer>();
+    const room = this;
     const arm = (e: Timer) => {
-      e.due = Date.now() + e.left;
+      const now = Date.now();
+      e.due = (e.loop ? now : Math.max(now, room.heldUntil)) + e.left;
       e.h = setTimeout(() => {
         timers.delete(e);
         if (!ctx.disposed) e.fn();
-      }, e.left);
+      }, e.due - now);
     };
-    const room = this;
+    const addTimer = (ms: number, fn: () => void, loop: boolean) => {
+      const e: Timer = { fn, left: Math.max(0, ms), due: 0, h: null, loop };
+      timers.add(e);
+      // a timer started during a pause (e.g. somebody left) waits for the game to go on
+      if (room.pausedAt === null || room.ctx !== ctx) arm(e);
+      return () => {
+        if (e.h) clearTimeout(e.h);
+        timers.delete(e);
+      };
+    };
     const { store, i18n } = this.d;
     const tracks = new Map<string, ContentTrack>();
     const ctx: GameCtx = {
@@ -2069,16 +2135,9 @@ export class Room {
       // ------------------------------------------------ teams (game modules opt in with `teams: {min,max}`)
       teams: () => (room.teamsActive ? room.teamsList() : []),
       teamOf: (pid) => (room.teamsActive ? (room.teamOf.get(pid) ?? null) : null),
-      timer(ms, fn) {
-        const e: Timer = { fn, left: Math.max(0, ms), due: 0, h: null };
-        timers.add(e);
-        // a timer started during a pause (e.g. somebody left) waits for the game to go on
-        if (room.pausedAt === null || room.ctx !== ctx) arm(e);
-        return () => {
-          if (e.h) clearTimeout(e.h);
-          timers.delete(e);
-        };
-      },
+      timer: (ms, fn) => addTimer(ms, fn, false),
+      loopTimer: (ms, fn) => addTimer(ms, fn, true),
+      heldUntil: () => room.heldUntil,
       unlock: (pid, achId) => room.unlock(pid, `${gameId}:${achId}`),
       stat(pid, key, n = 1) {
         const p = store.profile(pid);
@@ -2198,13 +2257,13 @@ export class Room {
       },
     };
     this.clocks.set(ctx, {
-      pause() {
+      pause(at) {
         const now = Date.now();
         for (const e of timers) {
           if (!e.h) continue;
           clearTimeout(e.h);
           e.h = null;
-          e.left = Math.max(0, e.due - now);
+          e.left = Math.max(0, e.due - (e.loop ? now : at));
         }
       },
       resume() {
@@ -2267,6 +2326,7 @@ export class Room {
     this.audienceView = null;
     this.result = null;
     this.pausedAt = null;
+    this.endHold();
     this.gameStartedAt = Date.now();
     const ctx = this.makeCtx(gameId);
     let game: GameInstance<any>;
@@ -2313,6 +2373,7 @@ export class Room {
     this.game = null;
     this.ctx = null;
     this.pausedAt = null;
+    this.endHold();
   }
 
   toLobby() {

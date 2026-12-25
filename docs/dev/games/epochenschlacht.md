@@ -6,7 +6,7 @@ Game id `epochen` · [Player docs](../../games/epochenschlacht.md) · general mo
 A team tower defense on one lane, in the spirit of the classic "age" lane battlers – the name,
 art, music, numbers and rules are our own. Two teams of up to four, always even (AI commanders fill
 the smaller team), every player with their own gold, stacks, special cooldown, troop upgrades and
-one turret slot. Server-side simulation at 20 steps per second. `pausable: false`, `beta: true`,
+one turret slot. Server-side simulation at 20 steps per second. `beta: true`,
 teams `{ min: 2, max: 2, minPerTeam: 1 }`, 2–8 players.
 
 ## Files

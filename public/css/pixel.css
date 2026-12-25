@@ -1193,3 +1193,21 @@ html.popover-open iframe {
   font-size: max(1.4rem, 2vw);
   text-align: center;
 }
+
+/* 3 … 2 … 1 before a real-time game goes on after a pause (js/common/resume-count.ts) */
+.resume-count {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  background: rgba(20, 12, 28, 0.35);
+  color: #fff;
+  font-size: 28vmin;
+  text-shadow: 0 0.05em 0 #140c1c;
+}
+.resume-count.hidden {
+  display: none;
+}

@@ -2,9 +2,9 @@
 
 > Drop bombs, blow up crates – last one standing wins!
 
-| Players                  | Teams          | Audience | Pause         |
-| ------------------------ | -------------- | -------- | ------------- |
-| 1–16 (up to 8 per arena) | optional (2–4) | –        | ✘ (real time) |
+| Players                  | Teams          | Audience | Pause |
+| ------------------------ | -------------- | -------- | ----- |
+| 1–16 (up to 8 per arena) | optional (2–4) | –        | ✔     |
 
 ## How to play
 

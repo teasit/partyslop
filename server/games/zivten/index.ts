@@ -136,7 +136,7 @@ export class Zivten extends RoundGame<ZivtenTypes, ZivtenSettings> {
   tickN = 0;
   /** the meetings so far (view keys) */
   meetN = 0;
-  loop = new RealtimeLoop(this.ctx, TICK_MS, (dt, now) => this.step(dt, now), {
+  override loop = new RealtimeLoop(this.ctx, TICK_MS, (dt, now) => this.step(dt, now), {
     while: () => this.phase === 'play',
   });
 
@@ -796,7 +796,6 @@ const zivten: GameDef<ZivtenSettings, ZivtenTypes> = {
   screen: 'helps',
   beta: true,
   icon: '🚨',
-  pausable: false,
   minPlayers: 4,
   maxPlayers: MAX_PLAYERS,
   moderator: {

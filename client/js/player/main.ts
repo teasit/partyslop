@@ -24,6 +24,7 @@ import {
 import { pickSelfie, selfieEditor } from './editor.js';
 import { createFab } from './fab.js';
 import { createRemote } from './remote.js';
+import { createResumeCount } from '../common/resume-count.js';
 import { createReporter } from './report.js';
 import { createSaySheet } from './say.js';
 import { createArcade } from './arcade/index.js';
@@ -1876,6 +1877,7 @@ function onMessage(m: ServerToPlayer) {
       tvView.setControl(!!m.vip && !isPhone());
       tvView.setFill(m.phase === 'lobby');
       renderPcBar();
+      resumeCount.update(m.resumeAt);
       if (pauseChanged) renderView();
       updateGameBar();
       const me = m.players.find((p) => p.id === state.me?.id);
@@ -2043,6 +2045,8 @@ function mountView(key: string, factory: (el: HTMLElement) => Screen | void): Sc
   current = { key, inst };
   return inst;
 }
+
+const resumeCount = createResumeCount();
 
 function isPaused(): boolean {
   return state.room?.phase === 'game' && !!state.room.paused;

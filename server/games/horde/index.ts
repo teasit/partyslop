@@ -50,7 +50,7 @@ class Horde extends RoundGame<HordeTypes, HordeSettings> {
   phaseEndsAt = 0;
   result: 'won' | 'lost' | null = null;
   /** the simulation: TICK_MS steps while the round is played */
-  loop = new RealtimeLoop(this.ctx, TICK_MS, (dt, now) => this.step(dt, now), {
+  override loop = new RealtimeLoop(this.ctx, TICK_MS, (dt, now) => this.step(dt, now), {
     while: () => this.phase === 'play',
   });
   /** the map on the wire: it never changes */
@@ -382,6 +382,15 @@ class Horde extends RoundGame<HordeTypes, HordeSettings> {
     if (this.phase === 'play') this.broadcast();
   }
 
+  override onResume() {
+    super.onResume();
+    this.broadcast();
+  }
+
+  timed() {
+    return [this.world];
+  }
+
   override dispose() {
     super.dispose();
     this.loop.stop();
@@ -393,7 +402,6 @@ const horde: GameDef<HordeSettings, HordeTypes> = {
   order: 195,
   beta: true,
   icon: '🧟',
-  pausable: false,
   // emotes appear over the heads in the arena
   emoteCooldown: 5000,
   minPlayers: 1,

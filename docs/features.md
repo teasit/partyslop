@@ -310,7 +310,9 @@ lobby's owner has no ✕. **🤖 +** adds a bot.
    emotes (drag it anywhere, the place is remembered): game selection, settings, start,
    skip, abort, pause, _Nochmal_, sound on the TV, the lobby switches (_Ab 18_, Discord …) – so the
    TV browser needs no mouse. Only the VIP who opened the lobby has the remote: another VIP who
-   joins it plays like everybody else.
+   joins it plays like everybody else. A paused real-time game (Vollgas, Hordenalarm …) counts down
+   3 … 2 … 1 on every screen before it goes on; only Karaoke, Bowling, Golf and Kanu-Cup can't be
+   paused.
 3. To use the VIP profile on another phone: _Profil wechseln_ → tap the profile with the ⭐ →
    enter the PIN. The PIN screens are login forms with the VIP's name as user name, so the browser
    offers to save the PIN (the lobby code is kept out of the password manager).
