@@ -102,6 +102,68 @@ test('kart: the engine pulls to ~100 km/h on the flat, brakes stop it', () => {
   assert.ok(k2.vx < v0 - 9, 'brakes bite');
 });
 
+test('kart: a drift beside the road brakes harder than driving there, and charges nothing', () => {
+  // a wide field without barriers, all road or all grass; the kart is held where the ribbon is
+  // straight, so only the ground differs
+  const field = (grass: boolean): Track =>
+    Object.assign(Object.create(getTrack('sonnenring')) as Track, {
+      roadAt: () => (grass ? -1 : 1e6),
+      wallAt: () => 1e6,
+      padAt: () => false,
+      cutOf: () => null,
+    });
+  const drive = (t: Track, k: Kart, s: number, input: Input) =>
+    run(t, k, s, (kk) => {
+      kk.s = kk.lastS = 5;
+      return input;
+    });
+  const start = (t: Track) => {
+    const k = new Kart();
+    placeKart(k, 1, 0);
+    k.vx = 25;
+    return k;
+  };
+  const speed = (k: Kart) => Math.hypot(k.vx, k.vy);
+  /** hop, steer into the slide, hold it for `s` seconds */
+  const slide = (t: Track, k: Kart, s: number) => {
+    drive(t, k, 0.3, { ...GAS, steer: 0.9, drift: true });
+    assert.notEqual(k.drift, 0, 'it slides');
+    drive(t, k, s - 0.3, { ...GAS, drift: true });
+  };
+
+  // on the road: the slide charges, letting go fires the mini turbo
+  const road = field(false);
+  const a = start(road);
+  slide(road, a, 2.5);
+  assert.ok(a.driftLvl >= 2 && speed(a) > 25, `charged and fast (${speed(a).toFixed(1)} m/s)`);
+  drive(road, a, 0.2, GAS);
+  assert.ok(a.boostT > 0, 'the mini turbo');
+
+  // beside it: slower than a kart that just drives there, nothing charged, no boost
+  const grass = field(true);
+  const rolls = start(grass);
+  drive(grass, rolls, 2.5, GAS);
+  const b = start(grass);
+  slide(grass, b, 2.5);
+  assert.equal(b.offroad, true);
+  assert.ok(
+    speed(b) < speed(rolls) - 1 && speed(b) < 20,
+    `sliding digs in (${speed(b).toFixed(1)} vs ${speed(rolls).toFixed(1)} m/s rolling)`,
+  );
+  assert.equal(b.driftLvl, 0, 'no charge in the sand');
+  drive(grass, b, 0.2, GAS);
+  assert.equal(b.boostT, 0, 'and no mini turbo out of it');
+  assert.ok(speed(b) < 20, `still slow (${speed(b).toFixed(1)} m/s)`);
+
+  // what was charged on the road is kept, it only stops growing
+  const c = start(road);
+  slide(road, c, 1.2);
+  assert.equal(c.driftLvl, 1);
+  drive(grass, c, 1.5, { ...GAS, drift: true });
+  assert.equal(c.driftLvl, 1, 'not more');
+  assert.notEqual(c.drift, 0, 'still sliding');
+});
+
 test('kart: grass is slow, barriers hold the kart on the track', () => {
   const t = getTrack('sonnenring');
   const k = new Kart();

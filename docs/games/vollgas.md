@@ -75,7 +75,9 @@ own rocket or oil did.
 
 Sliding wheels leave **skid marks** on the road that fade after a while, a rainbow leaves its colours.
 
-Barriers and other karts bounce you off; the grass beside the road slows you down.
+Barriers and other karts bounce you off; the grass beside the road slows you down. A drift
+over grass, sand or mud slows you down even more, and the mini turbo does not charge there: a slide
+through the sand is no short cut.
 
 After the finish line your kart drives a lap of honour by itself, and your driver turns round to
 the camera and shows how it went until everybody is home: the **first cheers** 🥳, the **last one
