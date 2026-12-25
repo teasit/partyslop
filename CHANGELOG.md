@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.21.2](https://github.com/teasit/partyslop/compare/v0.21.1...v0.21.2) (2026-12-25)
+
+
+### Bug fixes
+
+* **content:** the second hint for the Einwegpfand question no longer gives the year away ([ff0563b](https://github.com/teasit/partyslop/commit/ff0563b8c313001320605700640cc7f7ead1d180)), refs [#340](https://github.com/teasit/partyslop/issues/340)
+* **halbe:** the food stays on the board until the knife is through ([#343](https://github.com/teasit/partyslop/issues/343)) ([d57fa95](https://github.com/teasit/partyslop/commit/d57fa95e6772fdb64d60b443be09b5270abc19eb))
+
 ## [0.21.1](https://github.com/teasit/partyslop/compare/v0.21.0...v0.21.1) (2026-12-25)
 
 
