@@ -445,11 +445,13 @@ export interface ArcadeScoreResult {
 
 // ------------------------------------------------------------------ lobby
 
-/** Team settings of a game module: `teams: { min, max, minPerTeam }`. */
+/** Team settings of a game module: `teams: { min, max, minPerTeam, maxPerTeam }`. */
 export interface TeamRule {
   min?: number;
   max?: number;
   minPerTeam?: number;
+  /** no bigger teams: the lobby offers only as many teams as hold all players */
+  maxPerTeam?: number;
   /** teams are a lobby choice: free-for-all (default) or teams */
   optional?: boolean;
 }

@@ -1,0 +1,79 @@
+{
+  "name": "Fifty-Fifty",
+  "tagline": "One cut, two halves. Well … roughly.",
+  "settings": {
+    "rounds": "Rounds",
+    "cutTime": "Time per cut",
+    "how": "Alone, everybody for themselves or in teams of at most two players."
+  },
+  "foods": {
+    "steak": "Steak",
+    "banana": "Banana",
+    "schnitzel": "Schnitzel",
+    "pizza": "Pizza",
+    "donut": "Donut",
+    "egg": "Fried egg",
+    "avocado": "Avocado",
+    "fish": "Fish",
+    "cheese": "Cheese",
+    "ginger": "Gingerbread man",
+    "melon": "Watermelon",
+    "croissant": "Croissant",
+    "carrot": "Carrot",
+    "sausage": "Sausage",
+    "toast": "Toast"
+  },
+  "intro": {
+    "same": "Everybody gets the same piece. Halve it with one straight cut, right down the middle!",
+    "single": "Set two points: drag them with a finger or put two fingers down. The cut runs through both.",
+    "pair": "In a pair each of you sets one point, and the cut runs through both. Talk to each other!",
+    "holes": "Only what is there counts: holes weigh nothing.",
+    "points": "50 : 50 is worth {full} points, every percent off costs {per}. The closest cut gets {closest} extra.",
+    "pointsAlone": "50 : 50 is worth {full} points, every percent off costs {per}.",
+    "info": "{rounds} rounds · {time} seconds per cut"
+  },
+  "round": "Round {n}/{total}",
+  "aiming": "Where is the middle?",
+  "done": "done",
+  "missed": "Missed!",
+  "points": "+{n}",
+  "record": "Record: {n}",
+  "newRecord": "New record: {n}!",
+  "player": {
+    "single": "Drag the points – or use two fingers.",
+    "pair": "Drag your point. {name} has the other one.",
+    "keys": "Mouse or arrow keys, 1 and 2 switch the point, Enter cuts.",
+    "keysPair": "Mouse or arrow keys, Enter locks your point in.",
+    "cut": "Cut!",
+    "lock": "Lock it in",
+    "locked": "Locked in!",
+    "waitPartner": "{name} is still aiming …",
+    "waitOthers": "The others are still aiming …",
+    "resting": "{name} is cutting this round.",
+    "watch": "The knives are sharpened …"
+  },
+  "stats": {
+    "played": "Fifty-Fifty played",
+    "won": "Fifty-Fifty won",
+    "cuts": "Cuts made",
+    "closest": "Closest cuts"
+  },
+  "ach": {
+    "perfect": {
+      "name": "To the crumb",
+      "desc": "Cut at most 0.2% off the middle."
+    },
+    "steady": {
+      "name": "Steady hand",
+      "desc": "At most 1% off three times in a row."
+    },
+    "crumb": {
+      "name": "Just a nibble",
+      "desc": "Cut off a piece of less than 5%. That one was for the ants."
+    },
+    "air": {
+      "name": "Cutting air",
+      "desc": "Missed the food altogether. It was right there."
+    }
+  }
+}

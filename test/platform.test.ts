@@ -14,7 +14,7 @@ import {
   adminReq,
   hostCookie,
 } from './helpers.ts';
-import { balanceTeams, shuffleTeams } from '../server/teams.ts';
+import { balanceTeams, shuffleTeams, teamRange } from '../server/teams.ts';
 import { hashPin, verifyPin } from '../server/auth.ts';
 import fs from 'node:fs';
 import os from 'node:os';
@@ -84,6 +84,18 @@ test('team balancing keeps choices and evens out sizes', () => {
   assert.equal(sh.size, 5);
   assert.ok([0, 1, 2].every((t) => [...sh.values()].includes(t)));
   assert.equal(balanceTeams(['x'], new Map(), 4).get('x'), 0, 'fewer players than teams');
+});
+
+test('how many teams: as the game says, and enough that none is too big', () => {
+  assert.deepEqual(teamRange({ min: 2, max: 4 }, 8), { min: 2, max: 4 });
+  assert.deepEqual(teamRange(undefined, 8), { min: 2, max: 4 });
+  assert.deepEqual(teamRange({ min: 2, max: 9 }, 1), { min: 2, max: 4 }, 'four colours');
+  const pairs = { min: 1, max: 4, maxPerTeam: 2 };
+  assert.deepEqual(
+    [0, 1, 2, 3, 4].map((n) => teamRange(pairs, n).min),
+    [1, 1, 1, 2, 2],
+  );
+  assert.deepEqual(teamRange(pairs, 20), { min: 4, max: 4 }, 'never more than the game allows');
 });
 
 test('PIN hashing', () => {

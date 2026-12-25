@@ -1,0 +1,622 @@
+/* ============================================================ Halbe-Halbe */
+/* without animations (preview &still) everything stands as it ends: the food is cut, the knife gone */
+
+/* ------------------------------------------------------- the board and a cut */
+.hh-board {
+  position: relative;
+  flex: none;
+  width: var(--hh-size, 100%);
+  aspect-ratio: 1;
+}
+.hh-aim {
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+  cursor: crosshair;
+}
+.hh-pic {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+.hh-piece {
+  position: absolute;
+  inset: 0;
+  transform: translate(var(--x), var(--y));
+  animation: hh-part 0.35s var(--at) backwards cubic-bezier(0.2, 1.6, 0.5, 1);
+}
+@keyframes hh-part {
+  from {
+    transform: none;
+  }
+}
+/* the whole food lies on top of its pieces until the knife is through */
+.hh-cut .hh-whole {
+  opacity: 0;
+}
+.hh-piece .hh-pic {
+  animation: hh-there 0.01s var(--at) backwards;
+}
+@keyframes hh-there {
+  from {
+    opacity: 0;
+  }
+}
+.hh-swing {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  margin: -50% 0 0 -50%;
+  pointer-events: none;
+}
+/* the edge of the blade is 17 of 20 pixels down */
+.hh-swing .hh-knife {
+  left: 100%;
+  top: 39.4%;
+  width: 48.75%;
+  height: 12.5%;
+  opacity: 0;
+  animation: hh-slice var(--for) var(--from) linear;
+}
+@keyframes hh-slice {
+  0% {
+    opacity: 0;
+    transform: translate(0, -40%);
+  }
+  15% {
+    opacity: 1;
+    transform: translate(-20%, 0);
+  }
+  85% {
+    opacity: 1;
+    transform: translate(-280%, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(-305%, -40%);
+  }
+}
+.hh-size {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  padding: 0.25em 0.45em;
+  background: #0d0820d9;
+  color: var(--g);
+  font-family: var(--title);
+  font-weight: normal;
+  font-size: var(--hh-num, 14px);
+  line-height: 1;
+  white-space: nowrap;
+  animation: hh-pop 0.25s var(--at) backwards steps(4);
+}
+.hh-air {
+  left: 50%;
+  top: 50%;
+}
+@keyframes hh-pop {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.7);
+  }
+}
+.hh-size,
+.hh-pair {
+  --g: var(--text);
+}
+.hh-size.top,
+.hh-pair.top {
+  --g: var(--green);
+}
+.hh-size.good,
+.hh-pair.good {
+  --g: var(--cyan);
+}
+.hh-size.fair,
+.hh-pair.fair {
+  --g: var(--yellow);
+}
+.hh-size.bad,
+.hh-pair.bad {
+  --g: var(--orange);
+}
+.hh-film {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+/* ------------------------------------------------------------------- aiming */
+.hh-line {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+}
+.hh-line line {
+  vector-effect: non-scaling-stroke;
+}
+.hh-line .under {
+  stroke: #0d0820b3;
+  stroke-width: 5px;
+}
+.hh-line .over {
+  stroke: #fff;
+  stroke-width: 2px;
+  stroke-dasharray: 8 5;
+}
+.hh-end {
+  position: absolute;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+}
+.hh-end i {
+  position: absolute;
+  left: -17px;
+  top: -17px;
+  width: 34px;
+  height: 34px;
+  box-sizing: border-box;
+  border: 4px solid var(--c);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 2px #0d0820,
+    inset 0 0 0 2px #0d0820;
+}
+/* the exact point */
+.hh-end i::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  background: #fff;
+  box-shadow: 0 0 0 1px #0d0820;
+}
+.hh-end:not(.mine) i {
+  border-style: dashed;
+}
+.hh-end.locked i {
+  border-style: solid;
+  background: color-mix(in srgb, var(--c) 45%, transparent);
+}
+.hh-wide .hh-end.chosen i {
+  border-color: var(--yellow);
+}
+.hh-end span {
+  position: absolute;
+  left: 0;
+  bottom: 22px;
+  transform: translateX(-50%);
+  min-width: 20px;
+  padding: 2px 4px;
+  background: #0d0820d9;
+  color: #fff;
+  font-family: var(--title);
+  font-size: 12px;
+  line-height: 1.3;
+  text-align: center;
+}
+.hh-end.low span {
+  bottom: auto;
+  top: 22px;
+}
+
+/* ---------------------------------------------------------- crews and results */
+.hh-crew {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.35em;
+  min-width: 0;
+  max-width: 100%;
+}
+.hh-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: color-mix(in srgb, var(--c) 65%, #fff);
+}
+.hh-pair {
+  color: var(--g);
+  font-family: var(--title);
+  white-space: nowrap;
+}
+.hh-verdict {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.35em 0.9em;
+  animation: hh-late 0.2s var(--at) backwards;
+}
+.hh-gain {
+  color: var(--yellow);
+  font-family: var(--title);
+  white-space: nowrap;
+}
+.hh-late {
+  animation: hh-late 0.3s var(--at) backwards;
+}
+@keyframes hh-late {
+  from {
+    opacity: 0;
+  }
+}
+/* all cuts side by side, each as wide as the columns and the height allow */
+.hh-cuts {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--hh-gap);
+}
+.hh-col {
+  flex: none;
+  width: var(--hh-size);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.6em 0.5em;
+  background: #0d0820bf;
+  box-shadow: inset 0 4px 0 var(--c);
+}
+.hh-col.best {
+  outline: 4px solid transparent;
+  animation: hh-best 0.3s var(--all) forwards;
+}
+@keyframes hh-best {
+  to {
+    outline-color: var(--yellow);
+  }
+}
+.hh-fit {
+  position: relative;
+  width: 100%;
+}
+.hh-fit > .hh-board {
+  width: 100%;
+}
+/* side by side there is no room for all in one line */
+.hh-col .hh-pair {
+  flex: 1 0 100%;
+  text-align: center;
+}
+.hh-total {
+  color: var(--text);
+}
+
+/* ----------------------------------------------------------------------- TV */
+.hh-tv > :not(.hh-scene) {
+  position: relative;
+}
+.hh-scene {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  background: #3f7a3a;
+}
+.hh-scene canvas {
+  display: block;
+  image-rendering: pixelated;
+}
+.hh-scene .hh-garden {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.hh-scene.dim::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: #0d0820a6;
+}
+.hh-path {
+  position: absolute;
+  left: 0;
+  top: 0;
+  animation: 40s linear infinite;
+}
+.hh-flutter {
+  transform: translate(8vw, 20vh);
+  animation-name: hh-flutter;
+}
+.hh-flutter2 {
+  transform: translate(88vw, 52vh);
+  animation-name: hh-flutter2;
+}
+.hh-buzz {
+  transform: translate(45vw, 5vh);
+  animation-name: hh-buzz;
+}
+.hh-peck {
+  transform: translate(1vw, 60vh);
+  animation-name: hh-peck;
+}
+@keyframes hh-flutter {
+  0%,
+  100% {
+    transform: translate(-6vw, 30vh);
+  }
+  15% {
+    transform: translate(8vw, 18vh);
+  }
+  30% {
+    transform: translate(16vw, 32vh);
+  }
+  45% {
+    transform: translate(9vw, 56vh);
+  }
+  60% {
+    transform: translate(18vw, 74vh);
+  }
+  80% {
+    transform: translate(4vw, 86vh);
+  }
+}
+@keyframes hh-flutter2 {
+  0%,
+  100% {
+    transform: translate(102vw, 70vh);
+  }
+  20% {
+    transform: translate(86vw, 58vh);
+  }
+  40% {
+    transform: translate(91vw, 34vh);
+  }
+  60% {
+    transform: translate(80vw, 20vh);
+  }
+  80% {
+    transform: translate(90vw, 6vh);
+  }
+}
+@keyframes hh-buzz {
+  0%,
+  100% {
+    transform: translate(39vw, 2vh);
+  }
+  20% {
+    transform: translate(46vw, 9vh);
+  }
+  35% {
+    transform: translate(56vw, 4vh);
+  }
+  55% {
+    transform: translate(64vw, 11vh);
+  }
+  75% {
+    transform: translate(50vw, 3vh);
+  }
+}
+@keyframes hh-peck {
+  0%,
+  100% {
+    transform: translate(-7vw, 62vh);
+  }
+  20%,
+  45% {
+    transform: translate(1vw, 60vh);
+  }
+  60%,
+  85% {
+    transform: translate(0.5vw, 72vh);
+  }
+}
+
+.hh-tv .hh-table {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.hh-tv .hh-table > .hh-board {
+  --hh-size: min(66vh, 60vw);
+}
+.hh-crews {
+  flex: none;
+  display: flex;
+  justify-content: center;
+  gap: 1.2vw;
+}
+.hh-card {
+  display: flex;
+  align-items: center;
+  gap: 0.8vw;
+  padding: 0.6vh 1vw;
+  max-width: 40vw;
+  background: #0d0820bf;
+  box-shadow: inset 0 4px 0 var(--c);
+}
+.hh-card > .hh-name {
+  font-size: 1.4rem;
+}
+.hh-tv .hh-cuts {
+  --hh-gap: 1.4vw;
+}
+.hh-tv .hh-cuts.n1,
+.hh-tv .hh-cuts.n2 {
+  --hh-size: min(54vh, 42vw);
+}
+.hh-tv .hh-cuts.n3 {
+  --hh-size: min(54vh, 30vw);
+}
+.hh-tv .hh-cuts.n4 {
+  --hh-size: min(54vh, 22.4vw);
+}
+.hh-tv .hh-col {
+  font-size: 1.4rem;
+}
+.hh-tv .hh-col .hh-pair {
+  font-size: 1.2rem;
+}
+.hh-tv .hh-col .hh-gain {
+  font-size: 1rem;
+}
+.hh-tv .hh-size {
+  font-size: 1.1rem;
+}
+.hh-record {
+  align-self: center;
+  flex: none;
+}
+/* the intro: next to the rules */
+.hh-example {
+  width: min(24vw, 44vh);
+}
+
+/* -------------------------------------------------------------------- phone */
+.hh-wood {
+  background: var(--hh-planks) 0 0 / 128px;
+  image-rendering: pixelated;
+}
+.hh-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1em;
+  color: var(--muted);
+}
+.hh-head b {
+  color: var(--yellow);
+  font-weight: normal;
+}
+.hh-hint {
+  margin: 0;
+  text-align: center;
+  color: var(--muted);
+}
+.hh-locked {
+  text-align: center;
+}
+.hh-locked b {
+  color: var(--green);
+  font-family: var(--title);
+  font-weight: normal;
+}
+.hh-phone .hh-wood {
+  /* the button below it is always in sight */
+  --hh-size: min(100%, calc(var(--app-h, 100vh) - 400px));
+  align-self: stretch;
+  display: flex;
+  justify-content: center;
+  padding: 6px;
+}
+.hh-phone .hh-verdict {
+  font-size: 0.85rem;
+  gap: 0.35em 0.7em;
+}
+.hh-rank {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.hh-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px 4px 6px;
+  background: var(--panel);
+  border-left: 4px solid var(--c);
+}
+.hh-row.mine {
+  background: var(--panel3);
+}
+.hh-row .hh-crew {
+  flex: 1;
+  justify-content: flex-start;
+}
+.hh-row .hh-pair {
+  font-size: 0.55rem;
+}
+.hh-row b {
+  min-width: 2.4em;
+  text-align: right;
+  color: var(--yellow);
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .hh-phone .hh-wood {
+    --hh-size: min(calc(var(--pcols-h) - 12px), var(--pcols-pic-max));
+  }
+}
+
+/* ----------------------------------------------------------------------- PC */
+.hh-wide .hh-head {
+  width: 100%;
+  font-size: 1.2rem;
+}
+.hh-wide .tbar {
+  width: 100%;
+}
+.hh-wide .hh-table {
+  container-type: size;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.hh-wide .hh-table > .hh-board {
+  --hh-size: min(98cqw, 98cqh);
+}
+.hh-wide .hh-end i {
+  left: -14px;
+  top: -14px;
+  width: 28px;
+  height: 28px;
+  border-width: 3px;
+}
+.hh-wide .hh-cuts {
+  --hh-gap: 14px;
+  height: 100%;
+}
+.hh-wide .hh-cuts.n1 {
+  --hh-size: min(90cqw, calc(100cqh - 150px));
+}
+.hh-wide .hh-cuts.n2 {
+  --hh-size: min(47cqw, calc(100cqh - 150px));
+}
+.hh-wide .hh-cuts.n3 {
+  --hh-size: min(31cqw, calc(100cqh - 150px));
+}
+/* four: two rows, the words next to the board */
+.hh-wide .hh-cuts.n4 {
+  --hh-size: min(24cqw, calc(50cqh - 76px));
+  flex-wrap: wrap;
+  align-content: center;
+}
+.hh-wide .hh-cuts.n4 .hh-col {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto 1fr;
+  width: 47cqw;
+}
+.hh-wide .hh-cuts.n4 .hh-crew {
+  grid-column: 1 / -1;
+}
+.hh-wide .hh-cuts.n4 .hh-fit {
+  width: var(--hh-size);
+}
+.hh-wide .hh-cuts.n4 .hh-pair {
+  font-size: 0.7rem;
+}
