@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.21.0](https://github.com/teasit/partyslop/compare/v0.20.0...v0.21.0) (2026-12-25)
+
+
+### Features
+
+* **emotes:** the number pad sends the emotes, the favorites first ([#330](https://github.com/teasit/partyslop/issues/330)) ([338376a](https://github.com/teasit/partyslop/commit/338376a4c29c0598ea665f6f134d87b9833dc485))
+* **kart:** split screen on the TV, scenery round the tracks, squealing tyres, faces at the finish ([#331](https://github.com/teasit/partyslop/issues/331)) ([4f5f25d](https://github.com/teasit/partyslop/commit/4f5f25dcefbfbd442b1e77110a178f9f9e757401))
+* **player:** an iPhone is told how to get full screen ([03fdc8d](https://github.com/teasit/partyslop/commit/03fdc8d84bcb9289ca63792356d2c5b8b1a67fa8))
+
+
+### Bug fixes
+
+* **kart:** sliding tyres screech like rubber, not like a mosquito ([c15df4f](https://github.com/teasit/partyslop/commit/c15df4fcec533026d3a20e970f37ef44c6fbff33))
+* **quality:** a phone keeps its pixels when fewer do not make it faster ([36192f3](https://github.com/teasit/partyslop/commit/36192f37e58352f82057a6292eb7005515dcafca))
+
 ## [0.20.0](https://github.com/teasit/partyslop/compare/v0.19.0...v0.20.0) (2026-12-25)
 
 
