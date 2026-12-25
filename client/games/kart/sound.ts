@@ -1,12 +1,13 @@
 /**
  * Vollgas – the sound of the race, made live on the page's sound effect bus: the karts near the
- * camera with their engines, squealing tyres, grass and wind, and short sounds for what happens
+ * camera with their engines, screeching tyres, grass and wind, and short sounds for what happens
  * to them. The TV hears the karts it shows from its camera, a phone the own kart and the ones
  * around it.
  *
- * Cheap on purpose (old TV boxes): a kart is one oscillator with the engine's waveform, one for the
- * squeal of its tyres and one filter on a noise that all karts share; the values change 20 times a
- * second; no nodes at all while the sound effects are off. What happens is read off the karts themselves (`Marks`), so
+ * Cheap on purpose (old TV boxes): a kart is one oscillator with the engine's waveform and three
+ * filters on a noise that all karts share (two narrow ones for the screech of its tyres, a wide one
+ * for wind, grass and scrubbing rubber); the values change 20 times a second; no nodes at all while
+ * the sound effects are off. What happens is read off the karts themselves (`Marks`), so
  * it works the same for the own kart and for one that comes over the network.
  */
 import type { Chip } from '/js/common/audio.js';
@@ -18,9 +19,10 @@ import {
   IDLE_HZ,
   loudness,
   marksOf,
+  bite,
   rush,
-  squeal,
-  SQUEAL_HZ,
+  screech,
+  SCREECH_HZ,
   type Happening,
   type Marks,
 } from '/shared/games/kart/noise.js';
@@ -33,21 +35,28 @@ const STEP_S = 0.05;
 const ENGINE_WAVE = [0.5, 1, 0.5, 0.75, 0.34, 0.5, 0.24, 0.34, 0.16, 0.24, 0.12, 0.16, 0.08, 0.1];
 
 /**
- * … and of a squealing tyre, from the fundamental up: rubber that sticks and slips is a bright,
- * nasal tone, not a hiss
+ * A screeching tyre is noise through two narrow filters: rubber that sticks and slips rings around
+ * a pitch, roughly, and never holds it – a tone of its own (an oscillator) whines like a mosquito.
+ * How narrow the band at the pitch is …
  */
-const SQUEAL_WAVE = [1, 0.5, 0.62, 0.24, 0.3, 0.1, 0.12, 0.05];
-/** the squeal at its loudest */
-const SQUEAL_VOL = 0.07;
-/** … and how much its pitch and its level flutter from step to step (the tyre sticks and slips) */
-const SQUEAL_FLUTTER = 0.06;
+const SCREECH_Q = 8;
+/** … and a second, weaker one above it (× the pitch, off the harmonics): the harsh edge of rubber */
+const SCREECH_2 = { ratio: 1.5, q: 6, vol: 0.55 };
+/** the screech at its loudest */
+const SCREECH_VOL = 0.62;
+/** how far its pitch wanders while the tyre slides (±) */
+const SCREECH_WANDER = 0.05;
 
 /** The sounding nodes of one kart. */
 interface Voice {
   engine: OscillatorNode;
   engineVol: GainNode;
-  tyres: OscillatorNode;
+  /** the screech of the tyres: both bands of it, and how long they have been sliding (s) */
+  tyres: BiquadFilterNode;
+  tyres2: BiquadFilterNode;
   tyresVol: GainNode;
+  slide: number;
+  wander: number;
   band: BiquadFilterNode;
   bandVol: GainNode;
   /** distance; the short sounds of the kart go in here too */
@@ -80,7 +89,6 @@ export class KartSound {
   private dists = new Map<string, number>();
   private noise: AudioBufferSourceNode | null = null;
   private wave: PeriodicWave | null = null;
-  private tyreWave: PeriodicWave | null = null;
   private ctx: AudioContext | null = null;
   private wait = 0;
   private rainbowWait = 0;
@@ -149,7 +157,7 @@ export class KartSound {
     if (have) return have;
     const a = this.audio;
     const c = a.ctx!;
-    if (this.ctx !== c || !this.noise || !this.wave || !this.tyreWave) {
+    if (this.ctx !== c || !this.noise || !this.wave) {
       this.ctx = c;
       const wave = (harmonics: number[]) => {
         const n = harmonics.length + 1;
@@ -163,7 +171,6 @@ export class KartSound {
         return c.createPeriodicWave(re, im);
       };
       this.wave = wave(ENGINE_WAVE);
-      this.tyreWave = wave(SQUEAL_WAVE);
       this.noise = c.createBufferSource();
       this.noise.buffer = a.noiseBuf;
       this.noise.loop = true;
@@ -177,28 +184,35 @@ export class KartSound {
     const engine = c.createOscillator();
     engine.setPeriodicWave(this.wave);
     engine.frequency.value = IDLE_HZ / 2;
-    const tyres = c.createOscillator();
-    tyres.setPeriodicWave(this.tyreWave);
-    tyres.frequency.value = SQUEAL_HZ;
-    const band = c.createBiquadFilter();
-    band.type = 'bandpass';
+    const filter = (hz: number, q: number) => {
+      const f = c.createBiquadFilter();
+      f.type = 'bandpass';
+      f.frequency.value = hz;
+      f.Q.value = q;
+      return f;
+    };
+    const tyres2Vol = gain();
+    tyres2Vol.gain.value = SCREECH_2.vol;
     const v: Voice = {
       engine,
       engineVol: gain(),
-      tyres,
+      tyres: filter(SCREECH_HZ, SCREECH_Q),
+      tyres2: filter(SCREECH_HZ * SCREECH_2.ratio, SCREECH_2.q),
       tyresVol: gain(),
-      band,
+      slide: 0,
+      wander: 0,
+      band: filter(650, 0.7),
       bandVol: gain(),
       mix: gain(),
       pan: typeof c.createStereoPanner === 'function' ? c.createStereoPanner() : null,
     };
     engine.connect(v.engineVol).connect(v.mix);
-    tyres.connect(v.tyresVol).connect(v.mix);
-    this.noise.connect(band).connect(v.bandVol).connect(v.mix);
+    this.noise.connect(v.tyres).connect(v.tyresVol).connect(v.mix);
+    this.noise.connect(v.tyres2).connect(tyres2Vol).connect(v.tyresVol);
+    this.noise.connect(v.band).connect(v.bandVol).connect(v.mix);
     if (v.pan) v.mix.connect(v.pan).connect(a.sfxBus);
     else v.mix.connect(a.sfxBus);
     engine.start();
-    tyres.start();
     this.voices.set(pid, v);
     return v;
   }
@@ -219,11 +233,14 @@ export class KartSound {
     // half: the wave starts at the half order
     to(v.engine.frequency, hz / 2, 0.04);
     to(v.engineVol.gain, k.fallT > 0 ? 0 : boost ? 0.13 : 0.1);
-    // the tyres stick and slip: the squeal is never a steady whistle
-    const q = squeal(k);
-    const flutter = () => 1 + (Math.random() - 0.5) * 2 * SQUEAL_FLUTTER;
-    to(v.tyres.frequency, q.hz * flutter(), 0.025);
-    to(v.tyresVol.gain, q.vol * SQUEAL_VOL * (q.vol ? flutter() ** 3 : 1), 0.03);
+    // the tyres stick and slip: the screech bites, settles and never holds its pitch
+    const q = screech(k);
+    v.slide = q.vol ? v.slide + STEP_S : 0;
+    v.wander = Math.max(-1, Math.min(1, v.wander + (Math.random() - 0.5) * 0.9));
+    const pitch = q.hz * (1 + SCREECH_WANDER * v.wander);
+    to(v.tyres.frequency, pitch, 0.09);
+    to(v.tyres2.frequency, pitch * SCREECH_2.ratio, 0.09);
+    to(v.tyresVol.gain, q.vol * SCREECH_VOL * bite(v.slide), 0.03);
     const r = rush(k);
     to(v.band.frequency, r.hz);
     to(v.band.Q, r.q);
@@ -245,16 +262,16 @@ export class KartSound {
       (v.pan ?? v.mix).disconnect();
     };
     v.engine.stop(t + 0.25);
-    v.tyres.stop(t + 0.25);
   }
 
   /** The shared noise lets go of a voice (or it would keep its nodes alive). */
   private noiseOff(v: Voice) {
-    try {
-      this.noise?.disconnect(v.band);
-    } catch {
-      /* from an older context */
-    }
+    for (const f of [v.band, v.tyres, v.tyres2])
+      try {
+        this.noise?.disconnect(f);
+      } catch {
+        /* from an older context */
+      }
   }
 
   private releaseAll() {

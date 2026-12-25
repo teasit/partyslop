@@ -102,11 +102,12 @@ what would move stands still.
 
 ## Sound
 
-- **TV**: the karts near its cameras – engines with their gears, squealing tyres, grass, boosts,
+- **TV**: the karts near its cameras – engines with their gears, screeching tyres, grass, boosts,
   jumps – each from the picture it is closest in, plus the countdown, rockets and explosions. The
   music gets more tense with every lap of the leader.
-- **Tyres**: a sliding tyre squeals – a tone that climbs with the speed and with every step of the
-  mini turbo, never a hiss; a kart that spins out screeches lower.
+- **Tyres**: a sliding tyre screeches – rough, like rubber on a road: neither a hiss nor a whining
+  tone. It bites when the slide starts and then settles, and is a little higher at speed; a kart
+  that spins out screeches lower.
 - **Phone**: the race from your own kart, with the two karts nearest to you. Like every phone sound
   it is off at first: tap 🔊 at the top right of the race.
 - **Without a TV** the owner's phone plays the race; while its owner drives, it is their own kart's
@@ -189,8 +190,9 @@ The game is built for real party Wi-Fi with high and jittery ping:
 - **Bots** are virtual phones on the server: the same `Racer` (`shared/games/kart/racer.ts`) with
   a driver (`shared/games/kart/driver.ts`) instead of a thumb.
 - **Sound** (`client/games/kart/sound.ts`, what a kart sounds like: `shared/games/kart/noise.ts`):
-  made live, per kart one oscillator for the engine, one for the squeal of its tyres (`squeal()`)
-  and one filter on a shared noise. What happens to a kart is read off its state
+  made live, per kart one oscillator for the engine and three filters on a shared noise: two narrow
+  ones for the screech of its tyres (`screech()`, `bite()`), a wide one for wind, grass and
+  scrubbing rubber (`rush()`). What happens to a kart is read off its state
   from frame to frame, so nothing extra goes over the network.
 - **Rockets** (`steerRocket`, `pickTarget` in `shared/games/kart.ts`): the server picks the target
   and sets the launch 550 ms after the button; the bazooka's movement is `bazookaAt()`. The victim's
