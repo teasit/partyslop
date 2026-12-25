@@ -786,6 +786,8 @@ export interface HostRoomMsg {
   moderator?: ModeratorInfo;
   /** the running game is paused by the host / can be paused at all */
   paused: boolean;
+  /** the countdown after a pause: the game stands still until then (server time) */
+  resumeAt?: number;
   pausable: boolean;
 }
 
@@ -856,6 +858,8 @@ export interface PlayerRoomMsg {
   teams: TeamsInfo;
   /** the running game is paused by the host */
   paused: boolean;
+  /** the countdown after a pause: the game stands still until then (server time) */
+  resumeAt?: number;
   /** a TV is connected: it plays the game's sound (a PC's sound is off by default then) */
   tv?: true;
   /** this profile has a phone connected: on a PC, motion games are played on it */

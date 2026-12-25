@@ -2,9 +2,9 @@
 
 > Eat, grow, cut them off – the longest snake wins!
 
-| Players | Teams | Audience | Pause         |
-| ------- | ----- | -------- | ------------- |
-| 1–16    | –     | –        | ✘ (real time) |
+| Players | Teams | Audience | Pause |
+| ------- | ----- | -------- | ----- |
+| 1–16    | –     | –        | ✔     |
 
 ## How to play
 

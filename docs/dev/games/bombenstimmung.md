@@ -6,7 +6,7 @@ Game id `blast` · [Player docs](../../games/bombenstimmung.md) · general modul
 A grid arena game in the spirit of the bomb-laying genre. The name, art, maps, items and rules are
 our own. Up to **8 players per arena**; with 9–16 players **two arenas run in parallel**, side by
 side on the TV. Server-side simulation at 30 ticks per second; the TV draws it, the phones are
-game pads that can show the arena, too (`screen: 'helps'`). `pausable: false`, `teams: { min: 2, max: 4, minPerTeam: 1, optional: true }`.
+game pads that can show the arena, too (`screen: 'helps'`). `teams: { min: 2, max: 4, minPerTeam: 1, optional: true }`.
 
 ## Files
 

@@ -88,7 +88,7 @@ class Koffer extends RoundGame<KofferTypes, KofferSettings> {
   wide = new Set<string>();
   /** pid → rows their pieces completed */
   rows = new Map<string, number>();
-  loop = new RealtimeLoop(this.ctx, TICK_MS, (dt, now) => this.step(dt, now), {
+  override loop = new RealtimeLoop(this.ctx, TICK_MS, (dt, now) => this.step(dt, now), {
     while: () => this.phase === 'play',
   });
 

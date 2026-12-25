@@ -104,7 +104,7 @@ export function kartBot(kit: BotKit): GameBot {
     kit.every(() => {
       if (racer !== mine) return false;
       const t = Date.now();
-      const dt = (t - last) / 1000;
+      const dt = Math.min(0.1, (t - last) / 1000);
       last = t;
       const now = t - goAt;
       chooseWay(mine);
@@ -122,7 +122,11 @@ export function kartBot(kit: BotKit): GameBot {
         racer = null;
         return;
       }
-      if (v.key === key) return;
+      if (v.key === key) {
+        // (after a pause the clock has moved)
+        goAt = v.goAt;
+        return;
+      }
       key = v.key;
       start(v);
     },

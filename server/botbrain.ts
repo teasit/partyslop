@@ -15,6 +15,9 @@ import type { ServerToPlayer } from '../shared/protocol.ts';
 import type { BotKit, BotMsg, GameBot } from './types.ts';
 import { allGames } from './games/index.ts';
 
+/** how often a bot looks whether a pause is over */
+const HOLD_MS = 100;
+
 const pick = <T>(arr: T[]): T => arr[Math.floor(Math.random() * arr.length)];
 
 export type { BotMsg };
@@ -43,13 +46,28 @@ export function createBotBrain({
   };
   const timers = new Set<NodeJS.Timeout>();
   let stopped = false;
+  /** paused (or counting down after it): what the bot is about to do waits */
+  let paused = false;
+  let resumeAt = 0;
+  const held = () => paused || Date.now() < resumeAt;
   let lastKey: string | null = null;
 
+  const wait = (fn: () => void) => {
+    const h = setTimeout(() => {
+      timers.delete(h);
+      if (stopped) return;
+      if (held()) wait(fn);
+      else fn();
+    }, HOLD_MS);
+    timers.add(h);
+  };
   const later = (fn: () => void, min = 800, max = 4000) => {
     const h = setTimeout(
       () => {
         timers.delete(h);
-        if (!stopped) fn();
+        if (stopped) return;
+        if (held()) wait(fn);
+        else fn();
       },
       (min + Math.random() * (max - min)) * speed,
     );
@@ -58,6 +76,7 @@ export function createBotBrain({
   const every = (fn: () => boolean, ms: number, { realtime = false } = {}) => {
     const h = setInterval(
       () => {
+        if (!stopped && held()) return;
         if (stopped || fn() === false) {
           clearInterval(h);
           timers.delete(h);
@@ -87,6 +106,11 @@ export function createBotBrain({
   return {
     onMessage(m) {
       if (stopped) return;
+      if (m.t === 'room') {
+        paused = m.paused;
+        resumeAt = m.resumeAt ?? 0;
+        return;
+      }
       if (m.t === 'gameEvent') {
         return ownBot(m.game)?.event?.(m.data); // called as a method, so a bot's event keeps its `this`
       }

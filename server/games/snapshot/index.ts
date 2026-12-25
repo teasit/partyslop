@@ -104,7 +104,7 @@ class Snapshot extends RoundGame<SnapTypes, SnapSettings> {
     yaw: lerpDeg(a.yaw, b.yaw, k),
   }));
   /** the simulation: TICK_MS steps with the time that really passed (timers fire late under load) */
-  loop = new RealtimeLoop(this.ctx, TICK_MS, (dt) => this.tick(dt), {
+  override loop = new RealtimeLoop(this.ctx, TICK_MS, (dt, now) => this.tick(dt, now), {
     while: () => this.phase === 'play',
   });
   stopRound: (() => void) | null = null;
@@ -209,8 +209,7 @@ class Snapshot extends RoundGame<SnapTypes, SnapSettings> {
     return true;
   }
 
-  tick(dt: number) {
-    const now = Date.now();
+  tick(dt: number, now = Date.now()) {
     let changed = false;
     for (const r of this.runners.values()) {
       if (r.status && now >= r.statusUntil) {
@@ -694,6 +693,11 @@ class Snapshot extends RoundGame<SnapTypes, SnapSettings> {
     if (this.phase !== 'intro' && this.phase !== 'init') this.broadcast();
   }
 
+  override onResume() {
+    super.onResume();
+    if (this.phase === 'play') this.broadcast();
+  }
+
   override dispose() {
     super.dispose();
     this.loop.stop();
@@ -721,7 +725,6 @@ const snapshot: GameDef<SnapSettings, SnapTypes> = {
   beta: true,
   icon: '📸',
   // real-time movement: no pause
-  pausable: false,
   minPlayers: 2,
   maxPlayers: 8,
   screen: 'shared',

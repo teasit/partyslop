@@ -345,7 +345,8 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
   };
 
   // ---- the racer and the scene
-  const now = () => api.serverNow() - d.goAt;
+  // (after a pause the clock stands still until the countdown is over)
+  const now = () => Math.max(api.serverNow() - d.goAt, d.at);
   const racer = new Racer({
     track,
     me: d.me,
@@ -355,6 +356,8 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
     boxes: d.boxes,
     hazards: d.hazards,
     mates: d.teams.find((tm) => tm.members.includes(d.me))?.members,
+    at: d.at,
+    mine: d.mine,
     send: (msg) => api.send(msg),
   });
   const auto = new Driver({ skill: 0.8, line: 0, drifts: false });
@@ -415,8 +418,9 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
   let shownLvl = '';
   let shownAngle = '';
   let shownLap = -2;
-  let honour = false;
-  let goShown = false;
+  // (a race that is already running: nothing of its start)
+  let honour = racer.finished;
+  let goShown = d.at > 0;
   let counted = 4;
   let wrongWay = 0;
   let rushing = 0;

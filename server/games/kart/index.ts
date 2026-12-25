@@ -32,6 +32,7 @@ import { cleanRow } from '../../../shared/games/kart/remote.ts';
 import { mixGrid, teamPlacePts, teamRace } from '../../../shared/games/kart/teams.ts';
 import { getTrack, TRACK_IDS } from '../../../shared/games/kart/tracks.ts';
 import type { Track } from '../../../shared/games/kart/track.ts';
+import { RealtimeLoop } from '../../kit/loop.ts';
 import type { GameDef } from '../../types.ts';
 
 const INTRO_MS = 12_000;
@@ -85,7 +86,10 @@ class KartGame extends RoundGame<KartTypes, KartSettings> {
   hazards: Hazard[] = [];
   nextId = 1;
   firstHomeAt = 0;
-  stopTick: (() => void) | null = null;
+  /** passes the karts on (every TICK_MS while the race runs) */
+  override loop = new RealtimeLoop(this.ctx, TICK_MS, () => this.tick(), {
+    while: () => this.phase === 'race',
+  });
   tickN = 0;
   results: RaceResult[] = [];
   lastTracks: string[] = [];
@@ -184,7 +188,7 @@ class KartGame extends RoundGame<KartTypes, KartSettings> {
     this.tickN = 0;
     this.phase = 'race';
     this.broadcast();
-    this.loop();
+    this.loop.start();
     this.ctx.moderate({
       kind: 'race',
       weight: 0.3,
@@ -193,16 +197,9 @@ class KartGame extends RoundGame<KartTypes, KartSettings> {
     });
   }
 
-  /** ms since the start signal */
+  /** ms since the start signal (it stands still in the countdown after a pause) */
   now() {
-    return Date.now() - this.goAt;
-  }
-
-  loop() {
-    this.stopTick = this.ctx.timer(TICK_MS, () => {
-      this.tick();
-      if (this.phase === 'race') this.loop();
-    });
+    return Math.max(Date.now(), this.ctx.heldUntil()) - this.goAt;
   }
 
   tick() {
@@ -268,8 +265,7 @@ class KartGame extends RoundGame<KartTypes, KartSettings> {
 
   endRace() {
     if (this.phase !== 'race') return;
-    this.stopTick?.();
-    this.stopTick = null;
+    this.loop.stop();
     this.phase = 'results';
     const places = this.places();
     const list = [...this.racers.values()].sort(
@@ -387,6 +383,7 @@ class KartGame extends RoundGame<KartTypes, KartSettings> {
       track: this.trackId,
       laps: this.s.laps,
       goAt: this.goAt,
+      at: this.now(),
       order: this.order,
       teams: this.teams,
       steer: this.s.steer,
@@ -405,16 +402,18 @@ class KartGame extends RoundGame<KartTypes, KartSettings> {
       scores: Object.fromEntries([...this.scores]),
       teamScores: Object.fromEntries([...this.teamScores]),
     });
-    this.ctx.allPlayers((pid) =>
-      this.racers.has(pid)
-        ? {
-            screen: 'race',
-            ...this.base(key),
-            me: pid,
-            color: this.ctx.profile(pid)?.color || '#ff4f9a',
-          }
-        : { screen: 'watch', key: `watch${this.race}` },
-    );
+    this.ctx.allPlayers((pid) => {
+      const r = this.racers.get(pid);
+      if (!r) return { screen: 'watch', key: `watch${this.race}` };
+      const { row, laps, item, uses } = r;
+      return {
+        screen: 'race',
+        ...this.base(key),
+        me: pid,
+        color: this.ctx.profile(pid)?.color || '#ff4f9a',
+        mine: row && { row, lap: laps.lap, sec: laps.sec, item, uses },
+      };
+    });
   }
 
   // ------------------------------------------------------------------ input
@@ -608,9 +607,14 @@ class KartGame extends RoundGame<KartTypes, KartSettings> {
     if (this.phase === 'race') this.broadcast();
   }
 
+  override onResume() {
+    super.onResume();
+    this.broadcast();
+  }
+
   override dispose() {
     super.dispose();
-    this.stopTick?.();
+    this.loop.stop();
   }
 }
 
@@ -629,7 +633,6 @@ const kart: GameDef<KartSettings, KartTypes> = {
   beta: true,
   screen: 'own',
   icon: '🏎️',
-  pausable: false,
   emoteCooldown: EMOTE_CD,
   phoneEmotes: true,
   minPlayers: 1,

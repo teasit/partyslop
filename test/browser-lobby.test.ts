@@ -197,6 +197,13 @@ test(
       );
       if (process.env.SHOTS)
         await phone.screenshot({ path: `${process.env.SHOTS}/remote-game.png` });
+      // ⏸ and ▶ from the remote
+      const pause = phone.locator('.remote > .btn.block', { hasText: 'Pause' });
+      await pause.click();
+      await tv.locator('.paused-screen').waitFor({ timeout: 5_000 });
+      await phone.locator('.remote > .btn.yellow', { hasText: 'Weiterspielen' }).click();
+      await tv.locator('.paused-screen').waitFor({ state: 'detached', timeout: 5_000 });
+      await pause.waitFor({ timeout: 5_000 });
       assert.ok(boxes.length >= 3, JSON.stringify(boxes));
       const size = ({ x, w, h }: (typeof boxes)[0]) => ({ x, w, h });
       for (const box of boxes) assert.deepEqual(size(box), size(boxes[0]), JSON.stringify(boxes));
@@ -739,3 +746,42 @@ test(
     }
   },
 );
+
+test('browser: the remote pauses a real-time game, 3-2-1 and it goes on', { skip }, async () => {
+  const { cookie } = await newHost(b.srv, 'PauseHost');
+  const [name, value] = cookie.split('=');
+  const cookies = [{ name, value, url: b.srv.P }];
+  const tvs = await b.browser.newContext({ viewport: { width: 1280, height: 720 } });
+  const phones = await b.browser.newContext({
+    viewport: { width: 844, height: 390 },
+    hasTouch: true,
+    isMobile: true,
+  });
+  await tvs.addCookies(cookies);
+  await phones.addCookies(cookies);
+  try {
+    const { page: phone, errors } = await b.openIn(phones, '/?host');
+    await phone.waitForURL(/\/[A-Z]{5}$/, { timeout: 10_000 });
+    const { page: tv, errors: tvErrors } = await b.openIn(tvs, `/tv/${phone.url().slice(-5)}`);
+    await phone.click('.remote-fab');
+    await phone.locator('.remote-game', { hasText: 'Schlangengrube' }).click();
+    await phone.locator('.remote-players-box h3 .btn').click();
+    await phone.locator('.remote-dock .btn.yellow', { hasText: 'Weiter' }).click();
+    await phone.locator('.remote-dock .btn.yellow', { hasText: 'Spiel starten' }).click();
+    await phone.locator('.remote > .btn.cyan', { hasText: 'Weiter' }).click();
+    const canvas = tv.locator('.snake canvas').first();
+    await canvas.waitFor({ timeout: 10_000 });
+    await phone.locator('.remote > .btn.block', { hasText: 'Pause' }).click();
+    await tv.locator('.paused-screen').waitFor({ timeout: 5_000 });
+    await phone.locator('.remote > .btn.yellow', { hasText: 'Weiterspielen' }).click();
+    for (const page of [tv, phone])
+      await page.locator('.resume-count', { hasText: /^[123]$/ }).waitFor({ timeout: 3_000 });
+    await canvas.waitFor({ timeout: 5_000 });
+    for (const page of [tv, phone])
+      await page.locator('.resume-count').waitFor({ state: 'hidden', timeout: 5_000 });
+    assert.deepEqual([...errors, ...tvErrors], []);
+  } finally {
+    await phones.close();
+    await tvs.close();
+  }
+});

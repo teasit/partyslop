@@ -41,7 +41,7 @@ class Snake extends RoundGame<SnakeTypes, SnakeSettings> {
   goAt = 0;
   endsAt = 0;
   /** the simulation: TICK_MS steps while the round is played */
-  loop = new RealtimeLoop(this.ctx, TICK_MS, (dt, now) => this.step(dt, now), {
+  override loop = new RealtimeLoop(this.ctx, TICK_MS, (dt, now) => this.step(dt, now), {
     while: () => this.phase === 'play',
   });
   tickN = 0;
@@ -347,6 +347,15 @@ class Snake extends RoundGame<SnakeTypes, SnakeSettings> {
     if (this.phase === 'play') this.broadcast();
   }
 
+  override onResume() {
+    super.onResume();
+    this.broadcast();
+  }
+
+  timed() {
+    return this.world ? [this.world] : [];
+  }
+
   override dispose() {
     super.dispose();
     this.loop.stop();
@@ -363,7 +372,6 @@ const snake: GameDef<SnakeSettings, SnakeTypes> = {
       'Schlangengrube: Alle steuern gleichzeitig eine Schlange durch eine Arena, fressen leuchtende Kugeln und wachsen. Wer mit dem Kopf in eine andere Schlange kracht, zerfällt zu Futter und startet klein neu. Am Ende jeder Runde gewinnt die längste Schlange, jeder Abschuss gibt Extrapunkte.',
   },
   icon: '🐍',
-  pausable: false,
   minPlayers: 1,
   maxPlayers: MAX_PLAYERS,
   // the phones can show the pit themselves (client/games/snake/player.tsx)

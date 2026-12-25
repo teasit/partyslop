@@ -194,7 +194,7 @@ class Kanu extends RoundGame<KanuTypes, KanuSettings> {
     this.stopRace?.();
     this.stopRace = this.ctx.timer(this.endsAt - Date.now(), () => this.endRace());
     this.raceViews();
-    this.loop();
+    this.nextTick();
   }
 
   raceViews() {
@@ -244,12 +244,12 @@ class Kanu extends RoundGame<KanuTypes, KanuSettings> {
     ]);
   }
 
-  loop() {
+  nextTick() {
     this.stopTick?.();
     this.stopTick = this.ctx.timer(TICK_MS, () => {
       if (this.phase !== 'race') return;
       this.tick(TICK_MS / 1000);
-      this.loop();
+      this.nextTick();
     });
   }
 

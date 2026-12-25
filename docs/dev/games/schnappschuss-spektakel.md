@@ -6,7 +6,7 @@ contract: [Writing a game](../../../server/games/README.md)
 The only real-time action game: a server-side simulation at 20 ticks per second, a deterministic
 procedural map, client-side prediction on the phones and one 3D forest for everything: the phones
 show their player's view, the TV every player's view side by side (split screen). The map from above
-is only a preview (the intro; later the choice of a map). `pausable: false`, `needs: ['motion']`.
+is only a preview (the intro; later the choice of a map). `needs: ['motion']`.
 
 ## Files
 

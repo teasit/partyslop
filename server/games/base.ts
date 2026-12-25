@@ -1,7 +1,11 @@
 import type { GameCtx, GameInstance, HostMsg, Settings } from '../types.ts';
 import type { Standing } from '../../shared/games/common.ts';
+import type { RealtimeLoop } from '../kit/loop.ts';
 
 export type { Standing };
+
+/** a real-time game counts down this long before it goes on after a pause */
+export const RESUME_LEAD_MS = 3000;
 
 /** The views of `sendStandings` (a game's own view types contain them). */
 interface StandingsTypes {
@@ -24,6 +28,8 @@ export class RoundGame<G = {}, S = Settings> implements GameInstance<G> {
   cancel: (() => void) | null = null;
   pending: (() => void) | null = null;
   phase: string = 'init';
+  /** the simulation of a real-time game (while it runs, a pause ends with a countdown) */
+  loop: RealtimeLoop | null = null;
   #gate: {
     phase: string;
     done: (pid: string) => boolean;
@@ -172,6 +178,25 @@ export class RoundGame<G = {}, S = Settings> implements GameInstance<G> {
   }
 
   onReconnect(_pid: string) {}
+
+  resumeLead(): number {
+    return this.loop?.running ? RESUME_LEAD_MS : 0;
+  }
+
+  /** The names every game with a simulation uses for them. */
+  whileHeld({ a }: { a?: unknown }): 'now' | 'later' | null {
+    if (a === 'view' || a === 'radar' || a === 'watch') return 'now';
+    return a === 'pad' || a === 'in' ? 'later' : null;
+  }
+
+  /**
+   * After a pause: nobody holds a stick or a button any more (the phones built their pads again). A
+   * game with a simulation adds its full views – the last ones may be from the start of the round.
+   */
+  onResume() {
+    const game: GameInstance<G> = this;
+    if (this.loop?.running) for (const pid of this.ctx.participants()) game.onLeave?.(pid);
+  }
 
   dispose() {
     this.cancel?.();

@@ -185,7 +185,8 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
   let focusAt = 0;
   /** who has the afterburner on */
   const jets = new Set<string>();
-  const now = () => api.serverNow() - d.goAt;
+  // (after a pause the clock stands still until the countdown is over)
+  const now = () => Math.max(api.serverNow() - d.goAt, d.at);
 
   const teamOf = (pid: string) => d.teams.find((tm) => tm.members.includes(pid));
   /** The teams: the points so far and what the places right now would add. */
@@ -244,12 +245,14 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
   };
 
   /** the leader's lap: the music gets more tense, the final one is announced */
-  let leadLap = 0;
+  let leadLap = d.at > 0 ? -1 : 0;
   const onLead = (lap: number) => {
     if (lap <= leadLap || lap >= d.laps) return;
+    // (the first news of a race that is already running)
+    const known = leadLap < 0;
     leadLap = lap;
-    audio.setIntensity(CALM + ((TENSE - CALM) * lap) / (d.laps - 1));
-    if (lap < d.laps - 1) return;
+    audio.setIntensity(CALM + ((TENSE - CALM) * lap) / Math.max(1, d.laps - 1));
+    if (known || lap < d.laps - 1) return;
     sound.lap(true);
     big.textContent = t('kart.hud.final');
     big.className = 'kt-big final';
@@ -277,7 +280,7 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
 
   /** the karts for the sound (null: not on the road) */
   const heard = new Map<string, Kart | null>();
-  let goShown = false;
+  let goShown = d.at > 0;
   let counted = 4;
   let shownSec = '';
   let alive = true;
@@ -287,7 +290,7 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
       const n = now();
       scene.tick(dt);
       for (const [pid, r] of karts) {
-        r.update(dt);
+        if (n > d.at) r.update(dt);
         const k = r.has ? r.shown : null;
         heard.set(pid, k);
         scene.setKart(pid, k, dt);
@@ -296,7 +299,7 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
       for (const x of hazards.values()) {
         if (n - x.t0 > x.life) hazards.delete(x.id);
         const to = x.to ? karts.get(x.to) : null;
-        steerRocket(track, x, n, dt, to?.has ? to.shown : null);
+        if (n > d.at) steerRocket(track, x, n, dt, to?.has ? to.shown : null);
       }
       scene.setHazards(hazards.values(), n);
       // follow the leader (not too nervously)

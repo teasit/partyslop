@@ -247,6 +247,17 @@ export interface RaceResult {
   pts: number;
 }
 
+/** Where a phone goes on in a running race (after a pause, loaded again). */
+export interface KartBack {
+  /** the last row the server took from it */
+  row: KartRow;
+  /** LapCounter: the laps so far and the sector it is in */
+  lap: number;
+  sec: number;
+  item: Item | null;
+  uses: number;
+}
+
 /** Per kart in the order of the race: [lap, place, finished (0/1)] */
 export type Standing = [number, number, number];
 
@@ -258,6 +269,8 @@ interface RaceBase {
   laps: number;
   /** server ms (Date.now) of the start signal; rows count from here */
   goAt: number;
+  /** ms since the start signal when this view was made: after a pause the race goes on from here */
+  at: number;
   /** the karts of this race (grid order) */
   order: string[];
   /** a team race (else empty) */
@@ -309,7 +322,13 @@ export type KartPlayerView =
       /** my team (null: everybody for themselves) */
       team: RaceTeam | null;
     }
-  | ({ screen: 'race'; me: string; color: string } & RaceBase)
+  | ({
+      screen: 'race';
+      me: string;
+      color: string;
+      /** my kart in a race that is already running (null: on the grid) */
+      mine: KartBack | null;
+    } & RaceBase)
   | { screen: 'watch'; key: string }
   | {
       screen: 'results';

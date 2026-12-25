@@ -338,6 +338,10 @@ export interface GameCtx<G = {}> {
   teamOf(pid: string): number | null;
   /** A timer that is cleared when the game ends; returns a cancel function. */
   timer(ms: number, fn: () => void): () => void;
+  /** The next beat of a simulation (RealtimeLoop): like `timer`, but it goes on during the countdown after a pause. */
+  loopTimer(ms: number, fn: () => void): () => void;
+  /** The countdown after a pause runs until then, the game stands still (0: no countdown). */
+  heldUntil(): number;
   unlock(pid: string, achId: string): void;
   stat(pid: string, key: string, n?: number): void;
   getStat(pid: string, key: string): number;
@@ -381,6 +385,21 @@ export interface GameInstance<G = {}> {
   onAudience?(pid: string, msg: GamePart<G, 'playerMsg'>): void;
   onLeave?(pid: string): void;
   onReconnect?(pid: string): void;
+  /** How long the screens count down before the game goes on after a pause (ms, default 0: at once). */
+  resumeLead?(): number;
+  /**
+   * What becomes of a phone's message during that countdown: `now` – it only says what the phone
+   * shows, `later` – a stick or button it holds (the last one counts when the game goes on), else
+   * it is dropped.
+   */
+  whileHeld?(msg: { a?: unknown }): 'now' | 'later' | null;
+  /** The host lets the game go on (its timestamps have moved): the moment to send full views. */
+  onResume?(): void;
+  /**
+   * The simulations (class instances) that keep timestamps: they move by the paused time, like
+   * those in the game's own fields. Never something that reaches the store or a service.
+   */
+  timed?(): Iterable<object>;
   /**
    * Called by the room after every game message and when a player drops out – the moment to
    * check "is everybody done?" (RoundGame: waitFor).
@@ -431,7 +450,7 @@ export interface GameDef<S = any, G = any> {
    * the TV picture button highlighted for `shared` games; the remote marks them with 📺.
    */
   screen: GameScreen;
-  /** false: the host can't pause it (real-time games: music, physics, live movement) */
+  /** false: the host can't pause it (a song, throws and strokes with the phone) */
   pausable?: boolean;
   /** ms between two emotes of a player while this game runs (e.g. emotes shown over the players' heads) */
   emoteCooldown?: number;

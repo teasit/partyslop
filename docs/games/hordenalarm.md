@@ -2,9 +2,9 @@
 
 > Back to back against the zombie waves!
 
-| Players     | Teams                        | Audience | Pause         |
-| ----------- | ---------------------------- | -------- | ------------- |
-| 1–8 (co-op) | – (everybody is on one team) | –        | ✘ (real time) |
+| Players     | Teams                        | Audience | Pause |
+| ----------- | ---------------------------- | -------- | ----- |
+| 1–8 (co-op) | – (everybody is on one team) | –        | ✔     |
 
 ## How to play
 
