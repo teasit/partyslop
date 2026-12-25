@@ -1,5 +1,5 @@
 /** What the TV, the phone and the PC layout of Halbe-Halbe share: the board, a cut on it, the crews. */
-import type { ComponentChildren } from 'preact';
+import type { ComponentChildren, CSSProperties } from 'preact';
 import { useLayoutEffect, useMemo, useRef } from 'preact/hooks';
 import { locale, points, t } from '/js/common/i18n.js';
 import { fxFrames } from '/js/common/pixel-art.js';
@@ -83,14 +83,16 @@ export function Board({
   food,
   children,
   cls = '',
+  style,
   ...on
 }: {
   food: Food;
   children?: ComponentChildren;
   cls?: string;
+  style?: CSSProperties;
 } & Fingers) {
   return (
-    <div class={`hh-board ${cls}`} {...on}>
+    <div class={`hh-board ${cls}`} style={style} {...on}>
       <Pic of={cuttingBoard()} />
       <Pic of={wholeFood(food)} cls="hh-whole" />
       {children}
@@ -136,14 +138,14 @@ export function CutBoard({
   );
   const [dx, dy] = [blade.nx * APART, blade.ny * APART];
   return (
-    <Board food={food} cls={percent === null ? 'hh-missed' : 'hh-cut'}>
-      {/* for the animations in halbe.css: when the knife is through */}
+    <Board
+      food={food}
+      cls={percent === null ? 'hh-missed' : 'hh-cut'}
+      // for the animations in halbe.css: when the knife is through
+      style={{ '--at': `${at}ms` }}
+    >
       {pieces.map(({ side, pic }) => (
-        <div
-          key={side}
-          class="hh-piece"
-          style={{ '--at': `${at}ms`, '--x': `${side * dx}%`, '--y': `${side * dy}%` }}
-        >
+        <div key={side} class="hh-piece" style={{ '--x': `${side * dx}%`, '--y': `${side * dy}%` }}>
           <Pic of={pic} />
         </div>
       ))}
@@ -161,11 +163,7 @@ export function CutBoard({
           {num(size)}
         </b>
       ))}
-      {percent === null && (
-        <b class="hh-size hh-air bad" style={{ '--at': `${at}ms` }}>
-          {t('halbe.missed')}
-        </b>
-      )}
+      {percent === null && <b class="hh-size hh-air bad">{t('halbe.missed')}</b>}
     </Board>
   );
 }
