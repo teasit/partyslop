@@ -32,7 +32,15 @@ import {
   SECTORS,
   type Hazard,
 } from '../shared/games/kart.ts';
-import { engineHz, happened, loudness, marksOf, rush, squeal } from '../shared/games/kart/noise.ts';
+import {
+  bite,
+  engineHz,
+  happened,
+  loudness,
+  marksOf,
+  rush,
+  screech,
+} from '../shared/games/kart/noise.ts';
 import { decorOf, GROUND_UNDER, MOUND_SLOPE } from '../shared/games/kart/decor.ts';
 import { buildModel, mergePlaced } from '../shared/models/model.ts';
 import { createBotBrain, type BotMsg } from '../server/botbrain.ts';
@@ -631,37 +639,41 @@ test('kart: the sound follows the driving', () => {
   assert.deepEqual(happened(up, marksOf(k)), ['fall'], 'only the fall');
 });
 
-test('kart: sliding tyres squeal, they do not hiss', () => {
+test('kart: sliding tyres screech, they neither hiss nor whine', () => {
   const k = new Kart();
   k.vx = 22;
-  assert.equal(squeal(k).vol, 0, 'tyres that hold are quiet');
+  assert.equal(screech(k).vol, 0, 'tyres that hold are quiet');
   const wind = rush(k).vol;
   k.drift = 1;
-  const slide = squeal(k);
-  assert.ok(slide.vol > 0.5, 'a drift squeals');
-  assert.ok(slide.hz > 600 && slide.hz < 1400, `a tone of rubber (${slide.hz.toFixed(0)} Hz)`);
-  assert.ok(rush(k).vol < 0.12, 'and the noise under it is only a whisper');
-  assert.ok(rush(k).vol < slide.vol / 4 && wind < slide.vol, 'the tone leads');
-  // faster and more charged: higher
+  const slide = screech(k);
+  assert.ok(slide.vol > 0.5, 'a drift screeches');
+  assert.ok(slide.hz > 600 && slide.hz < 1000, `where rubber rings (${slide.hz.toFixed(0)} Hz)`);
+  assert.ok(rush(k).vol < 0.12, 'and the scrubbing under it is only a whisper');
+  assert.ok(rush(k).vol < slide.vol / 4 && wind < slide.vol, 'the screech leads');
+  // faster is higher; the charge of the mini turbo is not: a pitch that climbs step by step whines
   k.vx = 27;
-  assert.ok(squeal(k).hz > slide.hz, 'faster is higher');
-  const fast = squeal(k).hz;
+  assert.ok(screech(k).hz > slide.hz, 'faster is higher');
+  const fast = screech(k).hz;
   k.driftLvl = 2;
-  assert.ok(squeal(k).hz > fast, 'a charged mini turbo is higher');
+  assert.equal(screech(k).hz, fast, 'a charged mini turbo sounds the same');
+  // a slide bites when it starts, then it settles: nobody listens to seconds of the same screech
+  assert.equal(bite(0), 1);
+  assert.ok(bite(0.1) < 1 && bite(0.1) > bite(0.3), 'it settles');
+  assert.ok(bite(1) < 0.6 && bite(10) >= 0.5, 'to about half, and stays there');
   // spun out by oil: all four tyres, lower
   k.drift = 0;
   k.driftLvl = 0;
   k.spinT = 1;
-  assert.equal(squeal(k).vol, 1);
-  assert.ok(squeal(k).hz < slide.hz);
+  assert.equal(screech(k).vol, 1);
+  assert.ok(screech(k).hz < slide.hz);
   // in the air and falling nothing touches the road
   k.spinT = 0;
   k.drift = 1;
   k.air = true;
-  assert.equal(squeal(k).vol, 0, 'no squeal in the air');
+  assert.equal(screech(k).vol, 0, 'no screech in the air');
   k.air = false;
   k.fallT = 1;
-  assert.equal(squeal(k).vol, 0, 'no squeal while falling');
+  assert.equal(screech(k).vol, 0, 'no screech while falling');
 });
 
 test('kart: home – the first cheers, the last one cries, those between look cool', () => {

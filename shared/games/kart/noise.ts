@@ -37,27 +37,37 @@ export function rush(k: Kart): { hz: number; q: number; vol: number } {
   if (k.fallT > 0) return { hz: 700, q: 0.7, vol: 0 };
   // the afterburner: a deep roar over everything
   if (jetPhase(k) === 2) return { hz: 330, q: 0.4, vol: 1.5 };
-  // sliding tyres squeal (`squeal`): under the tone only a little of the rubber scrubbing
-  if (!k.air && (k.drift || k.spinT > 0)) return { hz: 2400, q: 1.2, vol: 0.05 + 0.04 * v };
+  // sliding tyres screech (`screech`): under it the rubber scrubs over the road
+  if (!k.air && (k.drift || k.spinT > 0)) return { hz: 1300, q: 0.75, vol: 0.036 + 0.024 * v };
   if (!k.air && k.offroad) return { hz: 260, q: 0.9, vol: 0.75 * v };
   if (k.boostT > 0 || k.rainbowT > 0) return { hz: 1000, q: 0.6, vol: 0.3 };
   return { hz: 650 + 900 * k.tow, q: 0.7, vol: 0.09 * v * v + 0.22 * k.tow };
 }
 
-/** the squeal of a tyre that slides at walking pace (Hz) */
-export const SQUEAL_HZ = 880;
+/** where the screech of a tyre that slides at walking pace sits (Hz) */
+export const SCREECH_HZ = 680;
+/** a slide bites when it starts and then settles at this much of its level … */
+const SETTLED = 0.55;
+/** … this quickly (s) */
+const BITE_S = 0.25;
 
 /**
- * Sliding tyres squeal: a tone (Hz) and its level (0 … 1; 0: they hold). It climbs with the speed
- * and, step by step, with the charge of the mini turbo; a kart that spins screeches lower, on all
- * four tyres.
+ * Sliding tyres screech: rubber that sticks and slips rings around a pitch (Hz) – the screens make
+ * it from noise, a rough band and not a whistle – at a level (0 … 1; 0: they hold). Faster is a
+ * little higher, the charge of the mini turbo does not change it (a tone that climbs and climbs is
+ * a mosquito); a kart that spins screeches lower, on all four tyres.
  */
-export function squeal(k: Kart): { hz: number; vol: number } {
+export function screech(k: Kart): { hz: number; vol: number } {
   const slides = !k.air && k.fallT <= 0 && jetPhase(k) !== 2 && (k.drift !== 0 || k.spinT > 0);
-  if (!slides) return { hz: SQUEAL_HZ, vol: 0 };
-  if (!k.drift) return { hz: SQUEAL_HZ * 0.84, vol: 1 };
-  const v = Math.min(1.2, Math.abs(k.vx) / 27);
-  return { hz: SQUEAL_HZ * (1 + 0.28 * v) * (1 + 0.07 * k.driftLvl), vol: 0.5 + 0.4 * v };
+  if (!slides) return { hz: SCREECH_HZ, vol: 0 };
+  if (!k.drift) return { hz: SCREECH_HZ * 0.84, vol: 1 };
+  const v = Math.min(1, Math.abs(k.vx) / 27);
+  return { hz: SCREECH_HZ * (1 + 0.2 * v), vol: 0.55 + 0.45 * v };
+}
+
+/** The level of a screech `s` seconds into the slide: all of it at first, then it settles. */
+export function bite(s: number): number {
+  return SETTLED + (1 - SETTLED) * Math.exp(-Math.max(0, s) / BITE_S);
 }
 
 /** The afterburner: 0 off, 1 unfolds, 2 burns, 3 folds away. */
