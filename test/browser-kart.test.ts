@@ -83,6 +83,22 @@ test('browser: the phone hears the race once its sound is turned on', { skip }, 
       return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
     };
     assert.ok((await middle()).x < 844 / 2, 'the stick starts on the left');
+    // an emote with the other thumb while one steers: a second finger makes no click
+    await page.locator('.kt-emotes:not(.cool)').waitFor({ timeout: 10_000 });
+    const cdp = await ctx.newCDPSession(page);
+    const fingers = (
+      type: 'touchStart' | 'touchEnd',
+      touchPoints: { x: number; y: number; id: number }[],
+    ) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
+    const thumb = { ...(await middle()), id: 1 };
+    const emote = (await page.locator('.kt-emote-btn').first().boundingBox())!;
+    await fingers('touchStart', [thumb]);
+    await fingers('touchStart', [
+      thumb,
+      { x: emote.x + emote.width / 2, y: emote.y + emote.height / 2, id: 2 },
+    ]);
+    await fingers('touchEnd', []);
+    await page.locator('.kt-emotes.cool').waitFor({ timeout: 3000 });
     await page.locator('.pp-pad-gear').tap();
     await page.getByRole('button', { name: 'Rechts (Linkshänder)' }).tap();
     const rows = page.getByRole('button', { name: 'Umgekehrt' });
