@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.21.1](https://github.com/teasit/partyslop/compare/v0.21.0...v0.21.1) (2026-12-25)
+
+
+### Bug fixes
+
+* **emotes:** an emote can be sent while the other thumb steers ([#339](https://github.com/teasit/partyslop/issues/339)) ([f596ae3](https://github.com/teasit/partyslop/commit/f596ae3e1193850991dfb6b91becef0f70160bfc))
+* **kart:** a drift beside the road slows down, and charges no mini turbo ([#337](https://github.com/teasit/partyslop/issues/337)) ([89cc80b](https://github.com/teasit/partyslop/commit/89cc80be8a6671ae44c3ba29350f07f331afcc01))
+
 ## [0.21.0](https://github.com/teasit/partyslop/compare/v0.20.0...v0.21.0) (2026-12-25)
 
 
