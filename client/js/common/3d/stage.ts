@@ -3,7 +3,8 @@
  *
  * - on screen (`parent`): fills the element, renders at a reduced resolution that adapts to the
  *   frame rate (`scale: 'auto'`, then every second frame: ../quality.ts) – chunky pixels fit the
- *   pixel look and keep cheap phones smooth
+ *   pixel look and keep cheap phones smooth; the short side keeps 252 pixels (`keepSharp`), so a
+ *   phone's picture never turns to mush
  * - offscreen (no `parent`): a fixed size, rendered on demand and copied into a 2D canvas
  *   (photos, replays, thumbnails on the TV)
  * - name tags: 2D labels that follow points in the world
@@ -11,7 +12,7 @@
  * Everything 3D goes into `view.root`; the camera is `view.camera`.
  */
 import { Application, Container, Text } from '/vendor/pixi.mjs';
-import { Quality } from '../quality.js';
+import { keepSharp, Quality } from '../quality.js';
 import { countStage, endStage } from '../stages.js';
 import { DirectionalLight, View3D } from './pixi3d.js';
 
@@ -123,10 +124,8 @@ export class Stage3D {
     this.o = o;
     const on = !!o.parent;
     if (on && o.scale === 'auto')
-      this.quality = new Quality(o.key ?? '3d', SCALES.length, (level) =>
-        this.setScale(SCALES[level]),
-      );
-    this.scale = typeof o.scale === 'number' ? o.scale : SCALES[this.quality?.picture ?? 0];
+      this.quality = new Quality(o.key ?? '3d', SCALES.length, () => this.setScale(this.#auto()));
+    this.scale = typeof o.scale === 'number' ? o.scale : this.#auto();
     this.ready = this.app
       .init({
         ...(on
@@ -199,8 +198,18 @@ export class Stage3D {
     this.frameFns.push(fn);
   }
 
+  /** The render scale of 'auto' right now: by what the device manages and how big the element is. */
+  #auto(): number {
+    const el = this.o.parent;
+    const scale = SCALES[this.quality?.picture ?? 0];
+    return el ? keepSharp(scale, el.clientWidth, el.clientHeight) : scale;
+  }
+
   #tick(ms: number) {
     this.quality?.frame(ms);
+    // the element has another size (a phone was turned): what a slow device keeps is another scale
+    if (this.#changed && this.o.scale === 'auto' && this.#auto() !== this.scale)
+      this.setScale(this.#auto());
     this.#skipped += ms;
     if (this.quality?.skip()) return;
     const dt = Math.min(0.1, this.#skipped / 1000);
