@@ -279,14 +279,18 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
     drawSettings();
   };
   if (mode === 'tilt') {
+    // the wheel and its "hold straight" only once the sensors answer
+    const wheelBox = h('div.kt-wheel-box.hidden', wheelIcon, calib);
     wheel = new Wheel((s) => {
-      askBtn.classList.toggle('hidden', s !== 'ask');
+      // a PC is steered by its keys: a browser there that offers to ask for sensors has none
+      askBtn.classList.toggle('hidden', s !== 'ask' || fine);
+      wheelBox.classList.toggle('hidden', s !== 'ok');
       if (s === 'none' && !fine) {
         say(t('kart.hud.noSensor'));
         useTouch();
       }
     });
-    clear(left).append(brakeBtn, h('div.kt-wheel-box', wheelIcon, calib));
+    clear(left).append(brakeBtn, wheelBox);
     calib.addEventListener('click', () => wheel?.calibrate());
     askBtn.addEventListener('click', () => wheel?.ask());
     drawSettings();

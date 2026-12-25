@@ -19,7 +19,8 @@ map of the track. Up to eight pictures; bots drive along in them and only get pi
     ahead; "Hold straight & tap here" makes the current angle straight. iPhones ask once for the
     motion sensors. A phone without sensors switches to the touch stick on its own.
   - **Touch**: a thumb stick on the left (pull it down to brake).
-  - Keyboard on a computer: ←/→ steer, ↓ brake, space drift, E item.
+  - Keyboard on a computer: ←/→ steer, ↓ brake, space drift, E item. A computer is never asked for
+    sensors, and shows the wheel only if it has some.
 - **⚙ on the phone** sets up your own controls, also in the middle of a race: size of the stick and
   the buttons, left-handed (stick and buttons swap sides) and, with the touch stick, each axis
   inverted: steering, and gas / brake (push up to brake). The phone remembers it.
