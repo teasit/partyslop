@@ -5,6 +5,7 @@ import {
   COUNTDOWN_MS,
   EMOTE_CD,
   FINISH_GRACE_MS,
+  FINISH_SHOW_MS,
   ITEM_USES,
   Laps,
   MAX_PLAYERS,
@@ -257,7 +258,9 @@ class KartGame extends RoundGame<KartTypes, KartSettings> {
     const racing = [...this.racers.values()].filter(
       (r) => r.time == null && this.ctx.isOnline(r.pid),
     );
-    const allHome = racing.length === 0;
+    // (the last one home is seen for a moment: crying, like the first one cheers)
+    const lastHome = Math.max(...[...this.racers.values()].map((r) => r.time ?? -Infinity));
+    const allHome = racing.length === 0 && this.now() >= lastHome + FINISH_SHOW_MS;
     const grace = this.firstHomeAt && now > this.firstHomeAt + FINISH_GRACE_MS;
     const cap = now > this.goAt + this.s.laps * LAP_CAP_S * 1000;
     if (allHome || grace || cap) this.endRace();

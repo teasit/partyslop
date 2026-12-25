@@ -48,13 +48,6 @@
   box-sizing: border-box;
   padding: var(--top, 0) 0 0 var(--left, 0);
 }
-.sn-views .pp-views {
-  position: absolute;
-  left: var(--left, 0);
-  top: var(--top, 0);
-  image-rendering: pixelated;
-  image-rendering: crisp-edges;
-}
 .sn-field .sn-side {
   flex: 0 0 21vw;
 }

@@ -163,6 +163,15 @@ export const fixtures: Fixtures<KartTypes> = {
     view: (ctx) => raceView(ctx, 'vulkan', -40_000),
     events: (ctx) => [tick(ctx, 'vulkan', -40_000, 5, 470)],
   },
+  home: {
+    title: 'Everybody is home: the first cheers, the last one cries (Palmenbucht)',
+    players: 4,
+    view: (ctx) => raceView(ctx, 'palmen', -90_000),
+    events: (ctx) => {
+      const e = tick(ctx, 'palmen', -90_000, 7, 20);
+      return [{ ...e, st: ctx.players.map((_, i) => [3, i + 1, 1]) } as KartEvent];
+    },
+  },
   teamresults: {
     title: 'After a team race',
     players: 6,
@@ -240,6 +249,20 @@ export const phone: PhoneFixtures<KartTypes> = {
     title: 'The race, with an afterburner to fire (E)',
     view: phoneRace('touch', 'looping', -20_000),
     events: (ctx) => [tick(ctx, 'looping', -20_000, 0), { e: 'item', item: 'jet', uses: 1 }],
+  },
+  home: {
+    title: 'Home as the last one: in tears, the others cheer and look cool',
+    players: 4,
+    view: phoneRace('touch', 'sonnenring', -90_000),
+    events: (ctx) => {
+      const e = tick(ctx, 'sonnenring', -90_000, 5, 12);
+      const last = ctx.players.length;
+      return [
+        // (the phone's own kart is the first of the order: it came in last)
+        { ...e, st: ctx.players.map((_, i) => [3, i ? i : last, 1]) } as KartEvent,
+        { e: 'fin', pid: ctx.players[0].id, place: last, time: 93_400 },
+      ];
+    },
   },
   tilt: {
     title: 'The countdown, the phone as the wheel',

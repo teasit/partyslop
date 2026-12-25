@@ -7,12 +7,10 @@
 }
 
 /* ---------------------------------------------------------------- the 3D view */
-.kt-tv,
 .kt-3d {
   position: absolute;
   inset: 0;
 }
-.kt-tv canvas,
 .kt-3d canvas {
   display: block;
   width: 100%;
@@ -26,13 +24,70 @@
   height: 100%;
   overflow: hidden;
 }
+/* the split screen: a picture from behind every player's kart, the cells lie over the one canvas */
+.kt-tv {
+  position: absolute;
+  top: 1.5vh;
+  left: 1.2vw;
+  right: 24.4vw;
+  bottom: 1.5vh;
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 2), var(--cw, 30vw));
+  grid-auto-rows: var(--ch, 17vw);
+  gap: var(--gy, 6px) var(--gx, 6px);
+  place-content: start;
+  box-sizing: border-box;
+  padding: var(--top, 0) 0 0 var(--left, 0);
+}
+.kt-cell {
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 0 0 0.35vh var(--c, #fff);
+}
+.kt-cell-tag {
+  position: absolute;
+  left: 0.8vh;
+  top: 0.8vh;
+  display: flex;
+  align-items: center;
+  gap: 0.7vh;
+  max-width: calc(100% - 9vh);
+  padding: 0.3vh 0.9vh 0.3vh 0.3vh;
+  background: rgba(20, 12, 28, 0.78);
+  border-left: 0.5vh solid var(--c, #fff);
+  font-size: 2.1vh;
+}
+.kt-cell-lap {
+  flex: none;
+  font-size: 1.8vh;
+  color: #c9bfe8;
+}
+.kt-cell-place {
+  position: absolute;
+  right: 1vh;
+  top: 0.2vh;
+  font-size: 5.4vh;
+  color: #fff;
+  text-shadow:
+    0 0.35vh 0 #140c1c,
+    0 0 1.6vh rgba(0, 0, 0, 0.5);
+}
+.kt-cell.lead .kt-cell-place,
+.kt-cell.home .kt-cell-lap {
+  color: var(--kt-gold);
+}
+.kt-cell.home {
+  box-shadow:
+    0 0 0 0.35vh var(--c, #fff),
+    inset 0 0 0 0.4vh var(--kt-gold);
+}
 .kt-side {
   position: absolute;
   /* below the host's buttons */
   top: 9vh;
   right: 1.2vw;
   bottom: 1.5vh;
-  width: 26vw;
+  width: 22vw;
   display: flex;
   flex-direction: column;
   gap: 0.8vh;
@@ -64,10 +119,6 @@
   background: rgba(20, 12, 28, 0.72);
   border-left: 0.6vh solid var(--c, #fff);
 }
-.kt-row.focus {
-  background: rgba(20, 12, 28, 0.9);
-  box-shadow: inset 0 0 0 0.3vh var(--kt-gold);
-}
 .kt-row.home .kt-laps {
   color: var(--kt-gold);
 }
@@ -85,6 +136,8 @@
 }
 .kt-feed {
   margin-top: auto;
+  min-height: 0;
+  overflow: hidden;
   display: flex;
   flex-direction: column;
   gap: 0.4vh;
@@ -104,12 +157,11 @@
   }
 }
 .kt-mapbox {
-  position: absolute;
-  left: 1.2vw;
-  bottom: 1.5vh;
+  position: relative;
+  flex: none;
+  align-self: flex-end;
   width: 26vh;
   height: 20vh;
-  z-index: 2;
   background: rgba(20, 12, 28, 0.45);
 }
 .kt-map {

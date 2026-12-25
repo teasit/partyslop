@@ -40,6 +40,8 @@ export const SEND_MS = 50;
 export const COUNTDOWN_MS = 5000;
 /** after the first kart is home, the others have this long */
 export const FINISH_GRACE_MS = 25_000;
+/** once everybody is home the race stays on for this long: the last one's face is seen, too */
+export const FINISH_SHOW_MS = 3000;
 /** the item box is back after */
 export const BOX_RESPAWN_MS = 4000;
 export const MAX_PLAYERS = 8;
@@ -260,6 +262,19 @@ export interface KartBack {
 
 /** Per kart in the order of the race: [lap, place, finished (0/1)] */
 export type Standing = [number, number, number];
+
+/** How a driver feels who is home: an emotion of the avatars (shared/items.ts). */
+export type FinishMood = 'happy' | 'proud' | 'sad';
+/** … and what pops up over their head */
+export const FINISH_EMOJI: Record<FinishMood, string> = { happy: '🥳', proud: '😎', sad: '😭' };
+/**
+ * While the others are still on the road: the first one home cheers, the last one of all cries,
+ * everybody between them looks cool. (Alone on the track: the first.)
+ */
+export function finishMood(place: number, karts: number): FinishMood {
+  if (place <= 1) return 'happy';
+  return place >= karts ? 'sad' : 'proud';
+}
 
 interface RaceBase {
   key: string;

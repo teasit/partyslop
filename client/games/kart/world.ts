@@ -1,7 +1,8 @@
 /**
  * Vollgas – the static world as meshes: the road ribbon with kerbs, grass and barriers, the shortcuts
- * with their signs and ramps, the start line, the boost pads and the landscape (firs, a beach, a
- * volcano).
+ * with their signs and ramps, the start line, the boost pads and the landscape: the ground, water
+ * and lava, a volcano, and what shared/games/kart/decor.ts puts around the track (the models of
+ * shared/models/).
  */
 import { Geo, rgbOf, shade, type Geometry3D, type RGB } from '/js/common/3d/index.js';
 import { faceted, type Shape } from './lowpoly.js';
@@ -15,6 +16,15 @@ import {
   type Frame,
   type Track,
 } from '/shared/games/kart/track.js';
+import {
+  bigRoom,
+  cutPool,
+  decorOf,
+  GROUND_UNDER,
+  MOUND_SLOPE,
+  SHORE,
+} from '/shared/games/kart/decor.js';
+import { mergePlaced } from '/shared/models/model.js';
 import { rng } from '/shared/rng.js';
 
 /** chevrons of a boost pad: the light runs along them */
@@ -343,10 +353,11 @@ const PIECE = 80;
 
 /**
  * Everything that stands still, for the LowPolyMaterial, in a few pieces: the road first, so that the
- * ground under it is not painted for nothing.
+ * ground under it is not painted for nothing. `lean`: for a slow device – what would move around
+ * the track stands still with the rest (but for what flies), and its extras are left out.
  */
-export function worldGeometry(t: Track, plate: Geo): Geometry3D[] {
-  return [[...trackShapes(t), { mesh: plate, glow: true }], landShapes(t)].flatMap((shapes) =>
+export function worldGeometry(t: Track, plate: Geo, lean = false): Geometry3D[] {
+  return [[...trackShapes(t), { mesh: plate, glow: true }], landShapes(t, lean)].flatMap((shapes) =>
     faceted(shapes, (x, z, size) =>
       size > PIECE ? 'wide' : `${Math.floor(x / PIECE)}|${Math.floor(z / PIECE)}`,
     ),
@@ -355,43 +366,21 @@ export function worldGeometry(t: Track, plate: Geo): Geometry3D[] {
 
 // ------------------------------------------------------------------ the landscape
 
-/** The area between the track and a shortcut (as rows of points across it), and is a point in it? */
-function between(t: Track, c: Cut) {
-  const f = newFrame();
-  const N = 40;
-  const rows: [number[], number[]][] = [];
-  for (let i = 1; i < N; i++) {
-    const a = t.frame(c.s0 + (c.span * i) / N, f);
-    const A = [a.x, a.z];
-    const b = t.frame(CUT * (c.i + 1) + (c.len * i) / N, f);
-    rows.push([A, [b.x, b.z]]);
+/** The area between the track and a shortcut, filled with stripes of two colours (water, lava). */
+function fillPool(g: Geo, rows: [number[], number[]][], y: number, c: RGB, c2: RGB) {
+  for (let i = 0; i + 1 < rows.length; i++) {
+    const [a, b] = rows[i],
+      [d, e] = rows[i + 1];
+    g.poly(
+      [
+        [a[0], y, a[1]],
+        [b[0], y, b[1]],
+        [e[0], y, e[1]],
+        [d[0], y, d[1]],
+      ],
+      i % 2 ? c : c2,
+    );
   }
-  const ring = [...rows.map((r) => r[0]), ...rows.map((r) => r[1]).reverse()];
-  const has = (x: number, z: number) => {
-    let inside = false;
-    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
-      const [ax, az] = ring[i],
-        [bx, bz] = ring[j];
-      if (az > z !== bz > z && x < ((bx - ax) * (z - az)) / (bz - az) + ax) inside = !inside;
-    }
-    return inside;
-  };
-  const fill = (g: Geo, y: number, c: RGB, c2: RGB) => {
-    for (let i = 0; i + 1 < rows.length; i++) {
-      const [a, b] = rows[i],
-        [d, e] = rows[i + 1];
-      g.poly(
-        [
-          [a[0], y, a[1]],
-          [b[0], y, b[1]],
-          [e[0], y, e[1]],
-          [d[0], y, d[1]],
-        ],
-        i % 2 ? c : c2,
-      );
-    }
-  };
-  return { has, fill };
 }
 
 function palm(g: Geo, x: number, y: number, z: number, s: number, rnd: () => number) {
@@ -457,15 +446,19 @@ function parasol(g: Geo, x: number, y: number, z: number, rnd: () => number) {
   g.box(x + 0.6, y, z - 1, x + 1.6, y + 0.12, z + 1.2, c);
 }
 
+/** the ground reaches this far beyond the track (m): to where the haze hides its edge */
+const LAND = 260;
+
 /** Ground, plants, rocks, water and lava around the track; what glows goes into `glow`. */
-function landShapes(t: Track): Shape[] {
+function landShapes(t: Track, lean: boolean): Shape[] {
   const g = new Geo(),
     glow = new Geo();
   const th = t.def.theme;
-  const land = th.land ?? 'firs';
+  const land = th.land ?? 'meadow';
+  const decor = decorOf(t);
   const b = t.box;
-  const M = 160;
-  const y = t.minY - 0.4;
+  const M = LAND;
+  const y = t.minY - GROUND_UNDER;
   const plane = (x0: number, z0: number, x1: number, z1: number, h: number, c: RGB, to = g) =>
     to.poly(
       [
@@ -488,9 +481,9 @@ function landShapes(t: Track): Shape[] {
       }
     return true;
   };
-  const pools = t.cuts.map((c) => between(t, c));
+  const pools = t.cuts.map((c) => cutPool(t, c));
   /** things already there, that nothing may grow into */
-  const taken: { x: number; z: number; r: number }[] = [];
+  const taken = decor.keep.map((o) => ({ ...o, r: o.r + 1.5 }));
   const free = (x: number, z: number, r: number) =>
     far(x, z, r) &&
     !pools.some((p) => p.has(x, z)) &&
@@ -511,8 +504,8 @@ function landShapes(t: Track): Shape[] {
       foam = rgbOf(0xf4fbff),
       wet = rgbOf(0xd9bd7c);
     // the bay between the road and the sandy track, and the sea along one side of the beach
-    for (const p of pools) p.fill(g, y + 0.06, shallow, rgbOf(0x56c8dc));
-    const shore = b.z1 + t.wall + 16;
+    for (const p of pools) fillPool(g, p.rows, y + 0.06, shallow, rgbOf(0x56c8dc));
+    const shore = b.z1 + t.wall + SHORE;
     const W = 8;
     for (let x = b.x0 - M; x < b.x1 + M; x += W) {
       // a wavy waterline: wet sand, foam, shallow and deep water
@@ -545,22 +538,9 @@ function landShapes(t: Track): Shape[] {
     const lava = rgbOf(0xff7a1c),
       hot = rgbOf(0xffb020),
       crust = rgbOf(0x5a2320);
-    for (const p of pools) p.fill(glow, y + 0.08, lava, rgbOf(0xff6410));
+    for (const p of pools) fillPool(glow, p.rows, y + 0.08, lava, rgbOf(0xff6410));
     // the volcano: where the most room is
-    let best = { x: b.x0 - 50, z: b.z0 - 50, r: 34 };
-    const room = (x: number, z: number) => {
-      let q = Infinity;
-      for (let i = 0; i < t.n; i += 4) q = Math.min(q, (t.px[i] - x) ** 2 + (t.pz[i] - z) ** 2);
-      return Math.sqrt(q) - t.wall - 4;
-    };
-    let most = 24;
-    for (let x = b.x0; x <= b.x1; x += 6)
-      for (let z = b.z0; z <= b.z1; z += 6) {
-        const r = pools.some((p) => p.has(x, z)) ? 0 : Math.min(48, room(x, z));
-        if (r > most) best = { x, z, r: (most = r) };
-      }
-    const { x, z, r } = best;
-    taken.push({ x, z, r: r + 2 });
+    const { x, z, r } = bigRoom(t);
     const h = r * 0.85,
       top = r * 0.24;
     const N = 14;
@@ -632,25 +612,44 @@ function landShapes(t: Track): Shape[] {
       disc(s + 0.5, 0.05, crust, g);
       disc(s, 0.1, lava, glow);
     });
-  } else {
-    const leaf = th.night
-      ? [rgbOf(0x3a2f8a), rgbOf(0x6a2f8a), rgbOf(0x1f5f8a)]
-      : [rgbOf(0x3f9e2c), rgbOf(0x6fdc4a), rgbOf(0x1fa39a)];
-    scatter(170, 5, (x, z, k) => {
+  } else if (land === 'neon') {
+    // trees of light between the towers
+    const leaf = [rgbOf(0x3a2f8a), rgbOf(0x6a2f8a), rgbOf(0x1f5f8a)];
+    scatter(110, 5, (x, z, k) => {
       const s = 0.8 + rnd() * 0.9;
-      if (rnd() < 0.8) {
-        g.box(
-          x - 0.25 * s,
-          y,
-          z - 0.25 * s,
-          x + 0.25 * s,
-          y + 1.2 * s,
-          z + 0.25 * s,
-          rgbOf(0x8a5a2c),
-        );
-        g.cone(x, y + 1 * s, z, 1.6 * s, 0, 3.6 * s, 6, leaf[k % 3], rnd() * 3);
-      } else g.cone(x, y, z, 1.4 * s, 0.4 * s, 1.1 * s, 5, rgbOf(0x8a7cc0), rnd() * 3);
+      g.box(
+        x - 0.25 * s,
+        y,
+        z - 0.25 * s,
+        x + 0.25 * s,
+        y + 1.2 * s,
+        z + 0.25 * s,
+        rgbOf(0x8a5a2c),
+      );
+      g.cone(x, y + 1 * s, z, 1.6 * s, 0, 3.6 * s, 6, leaf[k % 3], rnd() * 3);
     });
   }
-  return [{ mesh: g }, { mesh: glow, glow: true }];
+  // what stands beside a road above the ground: on a hill of earth
+  const earth = shade(rgbOf(th.ground), 0.86);
+  for (const m of decor.mounds) {
+    const h = m.y - y;
+    g.cone(m.x, y, m.z, m.r + h * MOUND_SLOPE, m.r, h, 7, earth, m.x);
+    g.poly(
+      Array.from({ length: 7 }, (_, i) => {
+        const a = m.x - (i / 7) * Math.PI * 2;
+        return [m.x + Math.cos(a) * m.r, m.y, m.z + Math.sin(a) * m.r];
+      }),
+      rgbOf(th.ground),
+    );
+  }
+  const models = mergePlaced([
+    ...decor.still,
+    ...(lean ? decor.moving.filter((m) => !m.orbit) : decor.extras),
+  ]);
+  return [
+    { mesh: g },
+    { mesh: glow, glow: true },
+    { mesh: models.solid },
+    { mesh: models.glow, glow: true },
+  ];
 }

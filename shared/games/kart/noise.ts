@@ -37,11 +37,27 @@ export function rush(k: Kart): { hz: number; q: number; vol: number } {
   if (k.fallT > 0) return { hz: 700, q: 0.7, vol: 0 };
   // the afterburner: a deep roar over everything
   if (jetPhase(k) === 2) return { hz: 330, q: 0.4, vol: 1.5 };
-  if (!k.air && (k.drift || k.spinT > 0))
-    return { hz: 1500 + k.driftLvl * 260, q: 5, vol: 0.32 + 0.2 * v };
+  // sliding tyres squeal (`squeal`): under the tone only a little of the rubber scrubbing
+  if (!k.air && (k.drift || k.spinT > 0)) return { hz: 2400, q: 1.2, vol: 0.05 + 0.04 * v };
   if (!k.air && k.offroad) return { hz: 260, q: 0.9, vol: 0.75 * v };
   if (k.boostT > 0 || k.rainbowT > 0) return { hz: 1000, q: 0.6, vol: 0.3 };
   return { hz: 650 + 900 * k.tow, q: 0.7, vol: 0.09 * v * v + 0.22 * k.tow };
+}
+
+/** the squeal of a tyre that slides at walking pace (Hz) */
+export const SQUEAL_HZ = 880;
+
+/**
+ * Sliding tyres squeal: a tone (Hz) and its level (0 … 1; 0: they hold). It climbs with the speed
+ * and, step by step, with the charge of the mini turbo; a kart that spins screeches lower, on all
+ * four tyres.
+ */
+export function squeal(k: Kart): { hz: number; vol: number } {
+  const slides = !k.air && k.fallT <= 0 && jetPhase(k) !== 2 && (k.drift !== 0 || k.spinT > 0);
+  if (!slides) return { hz: SQUEAL_HZ, vol: 0 };
+  if (!k.drift) return { hz: SQUEAL_HZ * 0.84, vol: 1 };
+  const v = Math.min(1.2, Math.abs(k.vx) / 27);
+  return { hz: SQUEAL_HZ * (1 + 0.28 * v) * (1 + 0.07 * k.driftLvl), vol: 0.5 + 0.4 * v };
 }
 
 /** The afterburner: 0 off, 1 unfolds, 2 burns, 3 folds away. */

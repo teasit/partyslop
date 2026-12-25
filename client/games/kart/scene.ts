@@ -1,8 +1,10 @@
 /**
- * Vollgas – the 3D scene, shared by the phones (chase camera behind the own kart) and the TV
- * (chase camera on the leader): the static world (world.ts), item boxes, rockets, oil, skid marks
- * (skid.ts) and the karts (model.ts) with their drivers: the players' pixel avatars, who sit at the
- * wheel and turn round to the camera for an emote.
+ * Vollgas – the 3D scene, shared by the phones (chase camera behind the own kart) and the TV (a
+ * split screen: a chase camera behind every player, `views`): the static world (world.ts) under a
+ * sky, what stands and moves around the track (shared/games/kart/decor.ts), item boxes, rockets,
+ * oil, skid marks (skid.ts) and the karts (model.ts) with their drivers: the players' pixel avatars,
+ * who sit at the wheel, turn round to the camera for an emote, and show how their race went once
+ * they are home.
  *
  * The world and the karts share one material with cheap light (lowpoly.ts); the world is a few meshes,
  * of which only those in the picture are drawn. A frame uploads and draws only what there is: no
@@ -16,7 +18,12 @@ import {
   FlatMaterial,
   Geo,
   Mesh3D,
+  ModelKit,
+  MOODS,
+  MultiView,
   PhongMaterial,
+  rotate,
+  Sky3D,
   SphereGeometry,
   Stage3D,
   pixelDot,
@@ -25,6 +32,7 @@ import {
   softDot,
   type Geometry3D,
   type ShaderBit,
+  type StageOptions,
 } from '/js/common/3d/index.js';
 import type { Look } from '/js/common/pixel.js';
 import { HeadEmotes } from '/js/common/head-emotes.js';
@@ -39,13 +47,22 @@ import {
 } from './model.js';
 import { JetModel, jetShapes, type JetShapes } from './jet.js';
 import { SkidMarks, type Skid } from './skid.js';
-import { LowPolyMaterial } from './lowpoly.js';
+import { faceted, LowPolyMaterial } from './lowpoly.js';
 import { CHEVRONS, padShapes, worldGeometry } from './world.js';
+import { decorOf, type Mover } from '/shared/games/kart/decor.js';
+import type { Mesh } from '/shared/models/mesh.js';
 import { newFrame, type Track } from '/shared/games/kart/track.js';
 import { newPose, poseOf, type Kart } from '/shared/games/kart/physics.js';
 import { BAZOOKA_S } from '/shared/games/kart/bazooka.js';
 import { JET_FIRE, JET_S, jetAt, type Jet } from '/shared/games/kart/jet.js';
-import { hazardAt, ROCKET_LOAD_MS, type Hazard, type RaceTeam } from '/shared/games/kart.js';
+import {
+  FINISH_EMOJI,
+  hazardAt,
+  ROCKET_LOAD_MS,
+  type FinishMood,
+  type Hazard,
+  type RaceTeam,
+} from '/shared/games/kart.js';
 import { turnAt } from '/shared/avatar/rig.js';
 import type { Emote } from '/shared/protocol.js';
 
@@ -68,6 +85,13 @@ const DUST_DIST = 45;
 const LOOK_S = 2;
 /** … and shows over the driver up to this far away (m) */
 const EMOTE_DIST = 60;
+/** home: the driver has turned round after this long (s), and the emoji comes again this often */
+const MOOD_TURN_S = 0.4;
+const MOOD_EVERY_S = 3.4;
+/** the name over a kart shows up to this far away (m) */
+const NAME_DIST = 70;
+/** the haze: from here on (m), and nothing is seen behind it */
+const FOG = { near: 70, far: 210 };
 /** a rocket needs this long (s) from the muzzle to its way along the road */
 const MUZZLE_S = 0.3;
 /** a puff of rocket smoke every … m */
@@ -148,6 +172,80 @@ interface KartNode {
   /** the emote the driver acts out, and for how long already (s) */
   emote: Emote | null;
   emoteT: number;
+  /**
+   * home: how the race went, for how long already (s), where the emoji goes (a layer of the page)
+   * and when it comes next (scene time, s)
+   */
+  mood: FinishMood | null;
+  moodT: number;
+  moodLayer: HTMLElement | null;
+  moodNext: number;
+  /** in the pictures right now (false: fallen, blinking, or behind every camera) */
+  shown: boolean;
+  /** the afterburner is on: never out of the picture */
+  jetOn: boolean;
+  /** the driver in the seat: where, how they lean and look (see `face`) */
+  seat: Seat;
+  /** split screen: the head in the driver's own picture (% of it; null: not in it) */
+  headAt: [number, number] | null;
+}
+
+interface Seat {
+  x: number;
+  y: number;
+  z: number;
+  fwd: P3;
+  up: P3;
+  lean: number;
+  look: number;
+  act: Emote['emotion'] | null;
+}
+
+/** something of the decor that goes round in a circle */
+interface Orbit {
+  node: Container3D;
+  m: Mover;
+  /** where on its circle (rad) */
+  a: number;
+}
+
+/** a camera: l its left; e, f: from where and which way the picture is taken */
+const newCam = () => ({
+  x: 0,
+  y: 0,
+  z: 0,
+  ux: 0,
+  uy: 1,
+  uz: 0,
+  lx: 1,
+  ly: 0,
+  lz: 0,
+  slip: 0,
+  ex: 0,
+  ey: 0,
+  ez: 0,
+  fx: 0,
+  fy: 0,
+  fz: 1,
+  fov: 0,
+  init: false,
+});
+type Cam = ReturnType<typeof newCam>;
+
+/** The models of the kit in the look of this scene: one material for what is lit and what glows. */
+class LowPolyKit extends ModelKit {
+  constructor(parent: Container3D, mat: LowPolyMaterial) {
+    super(parent);
+    this.solid = this.glow = mat;
+  }
+
+  override geometry(m: Mesh): Geometry3D | null {
+    return m.idx.length ? faceted([{ mesh: m }])[0] : null;
+  }
+
+  override glowGeometry(m: Mesh): Geometry3D | null {
+    return m.idx.length ? faceted([{ mesh: m, glow: true }])[0] : null;
+  }
 }
 
 interface P3 {
@@ -242,6 +340,10 @@ function quatOf(
 const SPARK = { baseColor: 0xffffff, fog: false };
 const SHIELD = { baseColor: 0x3ee0d0, alphaMode: 'blend', alpha: 0.3, fog: false } as const;
 
+/** Is a place more than BEHIND metres behind a camera? */
+const behind = (c: Cam, x: number, y: number, z: number) =>
+  (x - c.ex) * c.fx + (y - c.ey) * c.fy + (z - c.ez) * c.fz < -BEHIND;
+
 /** a new colour goes to the graphics chip, the same one need not */
 function paint(m: FlatMaterial, color: number) {
   if (m.baseColor !== color) m.baseColor = color;
@@ -278,7 +380,8 @@ function oilGeometry(): Geometry3D {
 }
 
 export interface SceneOptions {
-  parent: HTMLElement;
+  /** where the canvas goes (not with `views`: mount `scene.multi`) */
+  parent?: HTMLElement;
   track: Track;
   drivers: Driver3D[];
   /** the phone's own kart (no name tag, never hidden) */
@@ -286,10 +389,19 @@ export interface SceneOptions {
   /** item boxes on the track */
   items?: boolean;
   scale?: number | 'auto';
+  /**
+   * The TV's split screen: a picture from behind each of these drivers, all on one canvas (the
+   * kit's MultiView: `scene.multi`); draw them with `look`.
+   */
+  views?: string[];
+  /** … and the pixels of one of them */
+  viewSize?: { width: number; height: number };
 }
 
 export class KartScene {
   stage: Stage3D;
+  /** the split screen (`views`) */
+  multi: MultiView | null = null;
   ready: Promise<void>;
   track: Track;
   karts = new Map<string, KartNode>();
@@ -310,42 +422,33 @@ export class KartScene {
   private jetShapes!: JetShapes;
   /** made before the race, for the first kart that gets one */
   private spareJet: JetModel | null = null;
-  /** camera state (l: its left; e, f: from where and which way the picture is taken) */
-  cam = {
-    x: 0,
-    y: 0,
-    z: 0,
-    ux: 0,
-    uy: 1,
-    uz: 0,
-    lx: 1,
-    ly: 0,
-    lz: 0,
-    slip: 0,
-    ex: 0,
-    ey: 0,
-    ez: 0,
-    fx: 0,
-    fy: 0,
-    fz: 1,
-    init: false,
-  };
+  /** the cameras: one, or one per picture of the split screen */
+  cams: Cam[];
+  /** … and the one whose picture is taken right now */
+  cam: Cam;
+  /** split screen: emotes over a head are this much smaller than on a whole screen */
+  headZoom = 1;
   o: SceneOptions;
   t = 0;
   private pose = newPose();
   private boxTurn = 0;
   private warm: Container3D | null = null;
+  private sky: Sky3D | null = null;
+  private decor: LowPolyKit | null = null;
+  private orbits: Orbit[] = [];
+  /** moods that came before the karts were built */
+  private early = new Map<string, { layer: HTMLElement; mood: FinishMood | null }>();
 
   constructor(o: SceneOptions) {
     this.o = o;
     this.track = o.track;
     const th = o.track.def.theme;
     const b = o.track.box;
-    this.stage = new Stage3D({
-      parent: o.parent,
-      scale: o.scale ?? 'auto',
-      background: th.sky,
-      fog: { color: th.sky, near: 70, far: 210 },
+    // the haze has the colour of the sky's horizon
+    const haze = MOODS[th.mood ?? 'day'].fog.color;
+    const stage: StageOptions = {
+      background: haze,
+      fog: { color: haze, ...FOG },
       sky: th.night ? 0xc8c2ff : 0xffffff,
       groundLight: th.night ? 0x5a4f9a : 0x6a5a7a,
       sun: {
@@ -357,7 +460,17 @@ export class KartScene {
       fov: 62,
       near: 0.3,
       far: 260,
-    });
+    };
+    if (o.views) {
+      this.multi = new MultiView(
+        { ...stage, ...o.viewSize, back: 0x140c1c },
+        o.views.length,
+        'kart-tv',
+      );
+      this.stage = this.multi.stage;
+    } else this.stage = new Stage3D({ parent: o.parent, scale: o.scale ?? 'auto', ...stage });
+    this.cams = Array.from({ length: o.views?.length ?? 1 }, newCam);
+    this.cam = this.cams[0];
     this.ready = this.stage.ready.then(() => {
       if (this.stage.destroyed) return;
       this.build();
@@ -375,9 +488,19 @@ export class KartScene {
     });
     this.mat = mat;
     this.flat = new FlatMaterial({ baseColor: 0xffffff, vertexColors: true, doubleSided: true });
+    this.sky = new Sky3D(this.stage.view, this.track.def.theme.mood ?? 'day');
     const pads = padShapes(this.track);
-    for (const geometry of worldGeometry(this.track, pads.plate))
+    // what moves around the track: on a slow device only what flies, the rest stands still
+    const lean = this.lean;
+    for (const geometry of worldGeometry(this.track, pads.plate, lean))
       root.addChild(new Mesh3D({ geometry, material: mat }));
+    this.decor = new LowPolyKit(root, mat);
+    for (const m of decorOf(this.track).moving) {
+      if (lean && !m.orbit) continue;
+      const { node } = this.decor.add(m.model, m);
+      if (m.orbit) this.orbits.push({ node, m, a: this.orbits.length * 2.1 });
+    }
+    this.fly(0);
     this.skids = new SkidMarks(root, this.track);
     this.buildPads(root, pads);
     this.fx = new Effects(root);
@@ -539,9 +662,29 @@ export class KartScene {
         dist: 0,
         emote: null,
         emoteT: 0,
+        mood: null,
+        moodT: 0,
+        moodLayer: null,
+        moodNext: 0,
+        shown: false,
+        jetOn: false,
+        seat: {
+          x: 0,
+          y: 0,
+          z: 0,
+          fwd: { x: 0, y: 0, z: 1 },
+          up: { x: 0, y: 1, z: 0 },
+          lean: 0,
+          look: 0,
+          act: null,
+        },
+        headAt: null,
       });
-      if (d.pid !== this.o.me) this.stage.tags.add(d.pid, d.name, { color: d.color });
+      if (d.pid !== this.o.me)
+        this.stage.tags.add(d.pid, d.name, { color: d.color, ...(this.multi ? { size: 14 } : {}) });
     }
+    for (const [pid, m] of this.early) this.mood(m.layer, pid, m.mood);
+    this.early.clear();
   }
 
   private buildPads(root: Container3D, g: ReturnType<typeof padShapes>) {
@@ -559,6 +702,35 @@ export class KartScene {
     this.pads = { chevrons, curtain };
   }
 
+  /** A slow device: leave out what nobody misses. */
+  private get lean(): boolean {
+    return !!(this.multi?.quality ?? this.stage.quality)?.lean;
+  }
+
+  /** What goes round in circles over the track (an airship, gulls, a dragon), nose first. */
+  private fly(dt: number) {
+    for (const o of this.orbits) {
+      const { r, speed } = o.m.orbit!;
+      o.a += speed * dt;
+      const [c, s] = [Math.cos(o.a), Math.sin(o.a)];
+      o.node.position.set(o.m.x + c * r, o.m.y ?? 0, o.m.z + s * r);
+      const way = Math.sign(speed) || 1;
+      rotate(o.node, 0, Math.atan2(-s * way, c * way), 0);
+    }
+  }
+
+  /** Is this place in the picture of a camera (not behind all of them)? */
+  private ahead(x: number, y: number, z: number): boolean {
+    return this.cams.some((c) => !c.init || !behind(c, x, y, z));
+  }
+
+  /** Metres from here to the nearest camera. */
+  private near(x: number, y: number, z: number): number {
+    let q = Infinity;
+    for (const c of this.cams) q = Math.min(q, (c.x - x) ** 2 + (c.y - y) ** 2 + (c.z - z) ** 2);
+    return Math.sqrt(q);
+  }
+
   /** The light runs along the arrows, the curtain breathes. */
   private glowPads() {
     if (!this.pads) return;
@@ -572,7 +744,7 @@ export class KartScene {
     if (!n) return;
     const hidden = !k || k.fallT > 0 || (k.ghostT > 0 && Math.floor(this.t * 12) % 2 === 0);
     if (!k || hidden) {
-      n.node.visible = false;
+      n.node.visible = n.shown = false;
       this.tracks(n, k ?? null, 0);
       n.driver.set(null);
       this.stage.tags.place(pid, null);
@@ -608,14 +780,10 @@ export class KartScene {
     const x = p.x + ux * hop,
       y = p.y + uy * hop,
       z = p.z + uz * hop;
-    const c = this.cam;
     // (one with the afterburner has a tail of fire and smoke in front of it, seen from there)
-    if (
-      c.init &&
-      k.jetT <= 0 &&
-      (x - c.ex) * c.fx + (y - c.ey) * c.fy + (z - c.ez) * c.fz < -BEHIND
-    ) {
-      n.node.visible = false;
+    n.jetOn = k.jetT > 0;
+    if (!n.jetOn && !this.ahead(x, y, z)) {
+      n.node.visible = n.shown = false;
       n.driver.set(null);
       this.stage.tags.place(pid, null);
       n.wasAir = k.air;
@@ -624,7 +792,7 @@ export class KartScene {
       this.tracks(n, k, around);
       return;
     }
-    n.node.visible = true;
+    n.node.visible = n.shown = true;
     n.node.position.set(x, y, z);
     const q = quatOf(lx, ly, lz, ux, uy, uz, fx, fy, fz);
     n.node.quaternion.set(q[0], q[1], q[2], q[3]);
@@ -668,8 +836,8 @@ export class KartScene {
       const alpha = k.rainbowT > 0 ? 0.42 : 0.3;
       if (n.shieldMat.alpha !== alpha) n.shieldMat.alpha = alpha;
     }
-    const far = Math.hypot(this.cam.x - x, this.cam.y - y, this.cam.z - z);
-    if (far < DUST_DIST) this.dust(n, k, dt, { x, y, z }, [lx, ly, lz], [fx, fy, fz], [ux, uy, uz]);
+    if (this.near(x, y, z) < DUST_DIST)
+      this.dust(n, k, dt, { x, y, z }, [lx, ly, lz], [fx, fy, fz], [ux, uy, uz]);
     n.wasAir = k.air;
     this.tracks(n, k, around);
     // the bazooka: fires with a cloud
@@ -684,33 +852,62 @@ export class KartScene {
       this.smoke.spawn(14, { position: n.muzzle });
     }
     // the driver sits in the seat and tilts with it (upside down in a loop); for an emote they turn
-    // round and rise a little
+    // round and rise a little – and stay turned round once they are home
     if (n.emote && (n.emoteT += dt) > LOOK_S) n.emote = null;
-    const look = n.emote ? turnAt(n.emoteT, LOOK_S) : 0;
+    if (n.mood) n.moodT += dt;
+    const emoting = n.emote ? turnAt(n.emoteT, LOOK_S) : 0;
+    const look = Math.max(emoting, n.mood ? Math.min(1, n.moodT / MOOD_TURN_S) : 0);
     const high = 0.32 + look * 0.16;
+    const seat = n.seat;
+    seat.x = x + ux * high - fx * 0.2;
+    seat.y = y + uy * high - fy * 0.2;
+    seat.z = z + uz * high - fz * 0.2;
+    seat.fwd.x = fx;
+    seat.fwd.y = fy;
+    seat.fwd.z = fz;
+    seat.up.x = ux;
+    seat.up.y = uy;
+    seat.up.z = uz;
+    seat.lean = Math.max(-1, Math.min(1, k.drift ? beta * 2 : k.r * 1.1));
+    seat.look = look;
+    seat.act = look > 0.45 ? (emoting > 0.45 ? n.emote!.emotion : n.mood) : null;
+    // (on a split screen every picture shows them from its own side: see `look`)
+    if (!this.multi) n.dist = this.face(pid, n, pid === this.o.me);
+  }
+
+  /**
+   * The driver and the name of a kart as the camera of this picture sees them (`own`: its own
+   * kart, without a name); returns the metres between them.
+   */
+  private face(pid: string, n: KartNode, own: boolean): number {
+    const s = n.seat;
     const cam = this.stage.view.camera.position;
     n.driver.set({
-      x: x + ux * high - fx * 0.2,
-      y: y + uy * high - fy * 0.2,
-      z: z + uz * high - fz * 0.2,
-      yaw: { fwd: { x: fx, y: fy, z: fz }, up: { x: ux, y: uy, z: uz } },
+      x: s.x,
+      y: s.y,
+      z: s.z,
+      yaw: { fwd: s.fwd, up: s.up },
       eye: cam,
-      dt,
       clip: 'sit',
-      clipT: Math.max(-1, Math.min(1, k.drift ? beta * 2 : k.r * 1.1)),
-      look,
-      emote: look > 0.45 ? n.emote?.emotion : null,
+      clipT: s.lean,
+      look: s.look,
+      emote: s.act,
     });
-    const dist = (n.dist = Math.hypot(cam.x - x, cam.y - y, cam.z - z));
-    const above = pid === this.o.me ? 1.5 : 2;
-    n.head.x = x + ux * above;
-    n.head.y = y + uy * above;
-    n.head.z = z + uz * above;
+    const { x, y, z } = n.node.position;
+    const { x: ux, y: uy, z: uz } = s.up;
+    const dist = Math.hypot(cam.x - x, cam.y - y, cam.z - z);
+    if (own || !this.multi) {
+      const above = own ? 1.5 : 2;
+      n.head.x = x + ux * above;
+      n.head.y = y + uy * above;
+      n.head.z = z + uz * above;
+    }
     this.stage.tags.place(
       pid,
-      dist < 70 ? { x: x + ux * 1.6, y: y + uy * 1.6, z: z + uz * 1.6 } : null,
+      !own && dist < NAME_DIST ? { x: x + ux * 1.6, y: y + uy * 1.6, z: z + uz * 1.6 } : null,
       dist,
     );
+    return dist;
   }
 
   /** The afterburner on a kart: its parts, its fire and its trail of smoke. */
@@ -762,7 +959,7 @@ export class KartScene {
       m.visible = this.o.items !== false && (boxes[id] ?? -Infinity) <= now;
       if (!m.visible) continue;
       const { x, y, z } = m.position;
-      if (Math.hypot(x - this.cam.x, y - this.cam.y, z - this.cam.z) > BOX_TURN_DIST) continue;
+      if (this.near(x, y, z) > BOX_TURN_DIST) continue;
       m.rotation.set(Math.sin(this.t * 1.3 + id) * 0.3, this.boxTurn, 0);
     }
   }
@@ -915,7 +1112,8 @@ export class KartScene {
 
   /**
    * An emote over the driver, who turns round to the camera and acts it out. false: the kart isn't
-   * in the picture.
+   * in the picture. `layer`: over the picture – on a split screen over the driver's own one, where
+   * alone it shows.
    */
   emote(layer: HTMLElement, pid: string, emote: Emote): boolean {
     const n = this.karts.get(pid);
@@ -923,10 +1121,46 @@ export class KartScene {
     n.emote = emote;
     // (already looking round: just hold it a bit longer)
     n.emoteT = n.emoteT > 0.3 && n.emoteT < LOOK_S - 0.3 ? 0.3 : 0;
-    if (!n.node.visible || n.dist > EMOTE_DIST || !this.stage.view.worldToScreen(n.head))
-      return false;
+    return this.overHead(layer, pid, n, emote);
+  }
+
+  private overHead(layer: HTMLElement, pid: string, n: KartNode, emote: Emote): boolean {
+    const there = this.multi
+      ? n.shown && !!n.headAt
+      : n.node.visible && n.dist <= EMOTE_DIST && !!this.stage.view.worldToScreen(n.head);
+    if (!there) return false;
     this.heads.show(layer, pid, emote);
     return true;
+  }
+
+  /**
+   * A driver who is home shows how the race went until it is over: turned round to the camera,
+   * cheering, cool or in tears, the emoji over the head (`layer`: as for `emote`). null: no more.
+   */
+  mood(layer: HTMLElement, pid: string, mood: FinishMood | null) {
+    const n = this.karts.get(pid);
+    if (!n) this.early.set(pid, { layer, mood });
+    if (!n || n.mood === mood) return;
+    n.mood = mood;
+    n.moodT = 0;
+    n.moodNext = 0;
+    n.moodLayer = mood ? layer : null;
+  }
+
+  /** The emoji of those who are home comes again and again, as long as nothing else is said. */
+  private moods() {
+    for (const [pid, n] of this.karts) {
+      // (turned round first; not in the picture: as soon as it is)
+      if (!n.mood || !n.moodLayer || n.emote || n.moodT < MOOD_TURN_S || this.t < n.moodNext)
+        continue;
+      const emote = {
+        id: `kart-${n.mood}`,
+        type: 'emoji' as const,
+        value: FINISH_EMOJI[n.mood],
+        emotion: n.mood,
+      };
+      if (this.overHead(n.moodLayer, pid, n, emote)) n.moodNext = this.t + MOOD_EVERY_S;
+    }
   }
 
   private placeHeads() {
@@ -934,14 +1168,19 @@ export class KartScene {
     this.heads.update((pid, el) => {
       const n = this.karts.get(pid);
       if (!n) return null;
-      const p =
-        n.node.visible && n.dist < EMOTE_DIST ? this.stage.view.worldToScreen(n.head) : null;
-      if (!p) return 'hidden';
+      let at = n.headAt;
+      if (!this.multi) {
+        const p =
+          n.node.visible && n.dist < EMOTE_DIST ? this.stage.view.worldToScreen(n.head) : null;
+        at = p && [(p.x / width) * 100, (p.y / height) * 100];
+      }
+      if (!at || !n.shown) return 'hidden';
       // smaller with the distance, in steps: every new size is a new layout of the page
-      const size = `${Math.round(Math.max(4, Math.min(14, 75 / n.dist)) * 2) / 2}vh`;
+      const vh = Math.max(4, Math.min(14, 75 / n.dist)) * this.headZoom;
+      const size = `${Math.round(vh * 2) / 2}vh`;
       if (el.style.getPropertyValue('--head-emote') !== size)
         el.style.setProperty('--head-emote', size);
-      return [(p.x / width) * 100, (p.y / height) * 100];
+      return at;
     });
   }
 
@@ -1012,13 +1251,57 @@ export class KartScene {
 
   /** … and a place in the world. */
   hearAt(p: { x: number; y: number; z: number }): Heard {
-    const c = this.cam;
-    const dx = p.x - c.x,
-      dy = p.y - c.y,
-      dz = p.z - c.z;
-    const dist = Math.hypot(dx, dy, dz);
-    const left = dx * c.lx + dy * c.ly + dz * c.lz;
+    // (a split screen: from the camera that is closest)
+    let c = this.cams[0],
+      dist = Infinity;
+    for (const cam of this.cams) {
+      const q = Math.hypot(p.x - cam.x, p.y - cam.y, p.z - cam.z);
+      if (q < dist) [c, dist] = [cam, q];
+    }
+    const left = (p.x - c.x) * c.lx + (p.y - c.y) * c.ly + (p.z - c.z) * c.lz;
     return { dist, pan: Math.max(-0.85, Math.min(0.85, -left / (dist + 4))) };
+  }
+
+  /**
+   * Split screen: takes picture `i` from behind this kart (null: not there yet – the grid from
+   * behind), with every kart, driver and name as that camera sees them. For MultiView's `view`.
+   */
+  look(i: number, k: Kart | null, dt: number, o: Parameters<KartScene['chase']>[2] = {}) {
+    const c = (this.cam = this.cams[i]);
+    if (k) this.chase(k, dt, o);
+    else this.grid();
+    const viewer = this.o.views?.[i];
+    const view = this.stage.view;
+    for (const [pid, n] of this.karts) {
+      if (!n.shown) continue;
+      const at = n.node.position;
+      const own = pid === viewer;
+      n.node.visible = own || n.jetOn || !c.init || !behind(c, at.x, at.y, at.z);
+      if (!n.node.visible) {
+        n.driver.set(null);
+        this.stage.tags.place(pid, null);
+        continue;
+      }
+      const dist = this.face(pid, n, own);
+      if (!own) continue;
+      n.dist = dist;
+      const p = view.worldToScreen(n.head);
+      n.headAt = p && [
+        ((p.x - view.position.x) / view.width) * 100,
+        ((p.y - view.position.y) / view.height) * 100,
+      ];
+    }
+  }
+
+  /** The camera over the starting grid, before the first news of the karts. */
+  private grid() {
+    const f = newFrame();
+    const g = this.track.grid(0);
+    const p = this.track.toWorld(g.s - 14, 0, 6, f);
+    const cam = this.stage.view.camera;
+    cam.position.set(p.x, p.y, p.z);
+    cam.lookAt(this.track.toWorld(g.s + 6, 0, 0, f));
+    this.sky?.update(0);
   }
 
   /**
@@ -1122,7 +1405,13 @@ export class KartScene {
     c.fz = (at.z - eye.z) / l;
     this.warm?.position.set(c.ex + c.fx * 3, c.ey + c.fy * 3, c.ez + c.fz * 3);
     shakeCamera(cam, this.shake.update(dt), 0.5);
-    if (o.fov) cam.fov += (o.fov - cam.fov) * Math.min(1, dt * 3);
+    if (o.fov) {
+      c.fov ||= cam.fov;
+      c.fov += (o.fov - c.fov) * Math.min(1, dt * 3);
+      cam.fov = c.fov;
+    }
+    // the sky goes along with the camera
+    this.sky?.update(0);
   }
 
   /** Called every frame (the caller's onFrame). */
@@ -1140,6 +1429,10 @@ export class KartScene {
     this.fx.update(dt);
     this.glowPads();
     this.skids.update(dt);
+    this.sky?.update(dt);
+    if (!this.lean) this.decor?.update(dt);
+    this.fly(dt);
+    this.moods();
     this.placeHeads();
   }
 
@@ -1150,6 +1443,7 @@ export class KartScene {
     this.smoke?.destroy();
     this.jetSmoke?.destroy();
     this.heads.clear();
-    this.stage.destroy();
+    if (this.multi) this.multi.destroy();
+    else this.stage.destroy();
   }
 }

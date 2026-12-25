@@ -4,9 +4,9 @@
  * to them. The TV hears the karts it shows from its camera, a phone the own kart and the ones
  * around it.
  *
- * Cheap on purpose (old TV boxes): a kart is one oscillator with the engine's waveform and one
- * filter on a noise that all karts share; the values change 20 times a second; no nodes at all
- * while the sound effects are off. What happens is read off the karts themselves (`Marks`), so
+ * Cheap on purpose (old TV boxes): a kart is one oscillator with the engine's waveform, one for the
+ * squeal of its tyres and one filter on a noise that all karts share; the values change 20 times a
+ * second; no nodes at all while the sound effects are off. What happens is read off the karts themselves (`Marks`), so
  * it works the same for the own kart and for one that comes over the network.
  */
 import type { Chip } from '/js/common/audio.js';
@@ -19,6 +19,8 @@ import {
   loudness,
   marksOf,
   rush,
+  squeal,
+  SQUEAL_HZ,
   type Happening,
   type Marks,
 } from '/shared/games/kart/noise.js';
@@ -30,10 +32,22 @@ const STEP_S = 0.05;
 /** strength of the harmonics of the engine's wave, from the half order up: a small two-stroke */
 const ENGINE_WAVE = [0.5, 1, 0.5, 0.75, 0.34, 0.5, 0.24, 0.34, 0.16, 0.24, 0.12, 0.16, 0.08, 0.1];
 
+/**
+ * … and of a squealing tyre, from the fundamental up: rubber that sticks and slips is a bright,
+ * nasal tone, not a hiss
+ */
+const SQUEAL_WAVE = [1, 0.5, 0.62, 0.24, 0.3, 0.1, 0.12, 0.05];
+/** the squeal at its loudest */
+const SQUEAL_VOL = 0.07;
+/** … and how much its pitch and its level flutter from step to step (the tyre sticks and slips) */
+const SQUEAL_FLUTTER = 0.06;
+
 /** The sounding nodes of one kart. */
 interface Voice {
   engine: OscillatorNode;
   engineVol: GainNode;
+  tyres: OscillatorNode;
+  tyresVol: GainNode;
   band: BiquadFilterNode;
   bandVol: GainNode;
   /** distance; the short sounds of the kart go in here too */
@@ -66,6 +80,7 @@ export class KartSound {
   private dists = new Map<string, number>();
   private noise: AudioBufferSourceNode | null = null;
   private wave: PeriodicWave | null = null;
+  private tyreWave: PeriodicWave | null = null;
   private ctx: AudioContext | null = null;
   private wait = 0;
   private rainbowWait = 0;
@@ -134,17 +149,21 @@ export class KartSound {
     if (have) return have;
     const a = this.audio;
     const c = a.ctx!;
-    if (this.ctx !== c || !this.noise || !this.wave) {
+    if (this.ctx !== c || !this.noise || !this.wave || !this.tyreWave) {
       this.ctx = c;
-      const n = ENGINE_WAVE.length + 1;
-      const re = new Float32Array(n),
-        im = new Float32Array(n);
-      ENGINE_WAVE.forEach((x, i) => {
-        // spread phases: no sharp peak in the wave
-        re[i + 1] = x * Math.cos(i * i * 0.7);
-        im[i + 1] = x * Math.sin(i * i * 0.7);
-      });
-      this.wave = c.createPeriodicWave(re, im);
+      const wave = (harmonics: number[]) => {
+        const n = harmonics.length + 1;
+        const re = new Float32Array(n),
+          im = new Float32Array(n);
+        harmonics.forEach((x, i) => {
+          // spread phases: no sharp peak in the wave
+          re[i + 1] = x * Math.cos(i * i * 0.7);
+          im[i + 1] = x * Math.sin(i * i * 0.7);
+        });
+        return c.createPeriodicWave(re, im);
+      };
+      this.wave = wave(ENGINE_WAVE);
+      this.tyreWave = wave(SQUEAL_WAVE);
       this.noise = c.createBufferSource();
       this.noise.buffer = a.noiseBuf;
       this.noise.loop = true;
@@ -158,21 +177,28 @@ export class KartSound {
     const engine = c.createOscillator();
     engine.setPeriodicWave(this.wave);
     engine.frequency.value = IDLE_HZ / 2;
+    const tyres = c.createOscillator();
+    tyres.setPeriodicWave(this.tyreWave);
+    tyres.frequency.value = SQUEAL_HZ;
     const band = c.createBiquadFilter();
     band.type = 'bandpass';
     const v: Voice = {
       engine,
       engineVol: gain(),
+      tyres,
+      tyresVol: gain(),
       band,
       bandVol: gain(),
       mix: gain(),
       pan: typeof c.createStereoPanner === 'function' ? c.createStereoPanner() : null,
     };
     engine.connect(v.engineVol).connect(v.mix);
+    tyres.connect(v.tyresVol).connect(v.mix);
     this.noise.connect(band).connect(v.bandVol).connect(v.mix);
     if (v.pan) v.mix.connect(v.pan).connect(a.sfxBus);
     else v.mix.connect(a.sfxBus);
     engine.start();
+    tyres.start();
     this.voices.set(pid, v);
     return v;
   }
@@ -193,6 +219,11 @@ export class KartSound {
     // half: the wave starts at the half order
     to(v.engine.frequency, hz / 2, 0.04);
     to(v.engineVol.gain, k.fallT > 0 ? 0 : boost ? 0.13 : 0.1);
+    // the tyres stick and slip: the squeal is never a steady whistle
+    const q = squeal(k);
+    const flutter = () => 1 + (Math.random() - 0.5) * 2 * SQUEAL_FLUTTER;
+    to(v.tyres.frequency, q.hz * flutter(), 0.025);
+    to(v.tyresVol.gain, q.vol * SQUEAL_VOL * (q.vol ? flutter() ** 3 : 1), 0.03);
     const r = rush(k);
     to(v.band.frequency, r.hz);
     to(v.band.Q, r.q);
@@ -214,6 +245,7 @@ export class KartSound {
       (v.pan ?? v.mix).disconnect();
     };
     v.engine.stop(t + 0.25);
+    v.tyres.stop(t + 0.25);
   }
 
   /** The shared noise lets go of a voice (or it would keep its nodes alive). */
