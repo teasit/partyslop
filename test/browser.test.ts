@@ -2264,6 +2264,18 @@ test(
       // an emote from the floating bar reaches the TV
       await page.click('.emote-float .emote-btn');
       await host.wait((m) => m.t === 'emote', 5_000, 'emote');
+      // … and so do the keys of the number pad: 1 sends the first of the bar, 2 the second
+      const keyed = await page.evaluate<[string, string][]>(
+        `[...document.querySelectorAll('.emote-float .emote-btn')].slice(0, 2)
+          .map((b) => [b.dataset.emote, b.querySelector('.emote-key')?.textContent])`,
+      );
+      assert.deepEqual(
+        keyed.map((k) => k[1]),
+        ['1', '2'],
+        'the buttons show their keys',
+      );
+      await page.keyboard.press('Numpad2');
+      await host.wait((m) => m.t === 'emote' && m.id === keyed[1][0], 5_000, 'number pad 2');
       // the arcade opens from the top bar
       await page.click('.topbar .arcade-btn');
       await page.waitForSelector('.arcade', { timeout: 5_000 });

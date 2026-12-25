@@ -72,9 +72,10 @@ export function createTvView({
 }: {
   /**
    * a click or key press in the picture (the owner's lobby buttons): it counts for this page too –
-   * browsers allow sound only after one, and on a PC most of them land in the picture
+   * browsers allow sound only after one, and on a PC most of them land in the picture (a key of
+   * the number pad sends an emote from there, too)
    */
-  onInput?: () => void;
+  onInput?: (e: Event) => void;
 } = {}): TvView {
   let code: string | null = null;
   let owner = false;

@@ -1303,6 +1303,7 @@
     "move": "Verschieben – unten oder oben am Rand",
     "resize": "Größe ändern",
     "unfold": "Alle Emotes",
-    "fold": "Einklappen"
+    "fold": "Einklappen",
+    "key": "Nummernblock {key}"
   }
 }

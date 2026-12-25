@@ -2157,6 +2157,19 @@ body.pc .arcade-bg {
 .ef-grid .emote-btn {
   aspect-ratio: 1;
 }
+/* the key of the number pad that sends it (the first ten of the bar) */
+.emote-key {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  padding: 2px 3px 1px;
+  font-family: var(--title);
+  font-size: 8px;
+  line-height: 1;
+  color: var(--text);
+  background: var(--line);
+  pointer-events: none;
+}
 .ef-sub {
   margin: 6px 2px 4px;
   font-size: 12px;
