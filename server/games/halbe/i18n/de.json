@@ -1,0 +1,79 @@
+{
+  "name": "Halbe-Halbe",
+  "tagline": "Ein Schnitt, zwei Hälften. Also … ungefähr.",
+  "settings": {
+    "rounds": "Runden",
+    "cutTime": "Zeit pro Schnitt",
+    "how": "Allein, jeder gegen jeden oder in Teams zu höchstens zwei Spielern."
+  },
+  "foods": {
+    "steak": "Steak",
+    "banana": "Banane",
+    "schnitzel": "Schnitzel",
+    "pizza": "Pizza",
+    "donut": "Donut",
+    "egg": "Spiegelei",
+    "avocado": "Avocado",
+    "fish": "Fisch",
+    "cheese": "Käse",
+    "ginger": "Lebkuchenmann",
+    "melon": "Melone",
+    "croissant": "Croissant",
+    "carrot": "Möhre",
+    "sausage": "Bratwurst",
+    "toast": "Toast"
+  },
+  "intro": {
+    "same": "Alle bekommen das gleiche Stück. Teilt es mit einem geraden Schnitt genau in der Mitte!",
+    "single": "Setz zwei Punkte: mit dem Finger ziehen oder zwei Finger auflegen. Der Schnitt geht durch beide.",
+    "pair": "Zu zweit setzt jeder einen Punkt, geschnitten wird durch beide. Sprecht euch ab!",
+    "holes": "Es zählt nur, was da ist: Löcher wiegen nichts.",
+    "points": "50 : 50 bringt {full} Punkte, jedes Prozent daneben kostet {per}. Der genaueste Schnitt bekommt {closest} extra.",
+    "pointsAlone": "50 : 50 bringt {full} Punkte, jedes Prozent daneben kostet {per}.",
+    "info": "{rounds} Runden · {time} Sekunden pro Schnitt"
+  },
+  "round": "Runde {n}/{total}",
+  "aiming": "Wo ist die Mitte?",
+  "done": "fertig",
+  "missed": "Daneben!",
+  "points": "+{n}",
+  "record": "Rekord: {n}",
+  "newRecord": "Neuer Rekord: {n}!",
+  "player": {
+    "single": "Zieh die Punkte – oder nimm zwei Finger.",
+    "pair": "Zieh deinen Punkt. {name} hat den anderen.",
+    "keys": "Maus oder Pfeiltasten, 1 und 2 wechseln den Punkt, Enter schneidet.",
+    "keysPair": "Maus oder Pfeiltasten, Enter legt deinen Punkt fest.",
+    "cut": "Schneiden!",
+    "lock": "Festlegen",
+    "locked": "Festgelegt!",
+    "waitPartner": "{name} zielt noch …",
+    "waitOthers": "Die anderen zielen noch …",
+    "resting": "Diese Runde schneidet {name}.",
+    "watch": "Die Messer sind gewetzt …"
+  },
+  "stats": {
+    "played": "Halbe-Halbe gespielt",
+    "won": "Halbe-Halbe gewonnen",
+    "cuts": "Schnitte gemacht",
+    "closest": "Am genauesten geschnitten"
+  },
+  "ach": {
+    "perfect": {
+      "name": "Auf den Krümel genau",
+      "desc": "Höchstens 0,2 % neben der Mitte geschnitten."
+    },
+    "steady": {
+      "name": "Ruhige Hand",
+      "desc": "Dreimal in Folge höchstens 1 % daneben."
+    },
+    "crumb": {
+      "name": "Anstandsrest",
+      "desc": "Ein Stück unter 5 % abgeschnitten. Das war für die Ameisen."
+    },
+    "air": {
+      "name": "Luft geschnitten",
+      "desc": "Das Essen komplett verfehlt. Es lag direkt davor."
+    }
+  }
+}

@@ -90,6 +90,7 @@ Playable games count the games of the release image (`:latest`). Missing UI stri
 | <img src="public/img/games/wimmel.svg" alt="" width="24" height="24">     | Wimmelbild / Seek & Find (beta)                     | ✓     | ✓    |
 | <img src="public/img/games/stroop.svg" alt="" width="24" height="24">     | Blaumacher / Colour Clash (beta)                    | ✓     | ✓    |
 | <img src="public/img/games/ludo.svg" alt="" width="24" height="24">       | Rauswurf! / Knock Out! (beta)                       | ✓     | ✓    |
+| <img src="public/img/games/halbe.svg" alt="" width="24" height="24">      | Halbe-Halbe / Fifty-Fifty (beta)                    | ✓     | ✓    |
 | <img src="public/img/games/tanks.svg" alt="" width="24" height="24">      | Panzerschlacht / Tank Clash (beta)                  | ✓     | ✓    |
 
 ✓ needs no content · – not translated yet (greyed out in the lobby, or not enough to start)

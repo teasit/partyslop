@@ -17,7 +17,7 @@ import type { Gender, Slot } from '../shared/items.ts';
 const MOTION_STATES: MotionState[] = ['ok', 'none', 'ask', 'denied', 'insecure', 'unknown'];
 import { ContentTrack } from './tracking.ts';
 import { isUntranslated } from './content.ts';
-import { balanceTeams, shuffleTeams, TEAM_COLORS, MAX_TEAMS } from './teams.ts';
+import { balanceTeams, shuffleTeams, teamRange, TEAM_COLORS } from './teams.ts';
 import {
   actedAt,
   deadlineGrace,
@@ -682,8 +682,8 @@ export class Room {
 
   teamsInfo(): TeamsInfo {
     const def = this.gameDef(this.selectedGame);
-    const min = def?.teams?.min || 2;
-    const max = Math.min(MAX_TEAMS, def?.teams?.max || MAX_TEAMS);
+    const online = [...this.socks.keys()].filter((pid) => !this.watchers.has(pid));
+    const { min, max } = teamRange(def?.teams, def ? this.lineUp(def, online).length : 0);
     // the room keeps its team count between games; a game may allow fewer teams
     const count = Math.max(min, Math.min(max, this.teamCount));
     return {

@@ -4,9 +4,20 @@
  * when a game starts.
  */
 import { shuffled } from '../shared/kit/loot.ts';
+import type { TeamRule } from '../shared/protocol.ts';
 
 export const TEAM_COLORS = ['#ff4057', '#4a8cff', '#6fdc4a', '#ffd23f'];
 export const MAX_TEAMS = TEAM_COLORS.length;
+
+/** How few and how many teams `players` can play a game in: enough that none is over `maxPerTeam`. */
+export function teamRange(
+  rule: TeamRule | undefined,
+  players: number,
+): { min: number; max: number } {
+  const max = Math.min(MAX_TEAMS, rule?.max || MAX_TEAMS);
+  const need = rule?.maxPerTeam ? Math.ceil(players / rule.maxPerTeam) : 0;
+  return { min: Math.min(max, Math.max(rule?.min || 2, need)), max };
+}
 
 /**
  * Makes sure every player has a team in [0, count) and no team is empty (as long as there are
