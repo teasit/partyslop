@@ -17,10 +17,18 @@
  * first seconds of every round. It goes up again after a quiet while, but when that was too much, the
  * next try waits four times as long – the picture must not keep changing. Out of every second frame
  * there is no way up but a new day: how much time is left cannot be seen from there.
+ *
+ * Fewer pixels only help a device whose graphics chip is the slow part. Where the frames stay as
+ * slow with the leanest picture as with all of it (a browser that saves the battery at 30 pictures a
+ * second, a slow processor), the pixels were never the problem: it gets them all back and keeps them
+ * for the day, at its own frame rate – a coarse picture for nothing is the worst of both.
  */
 
-/** ms between two frames, on average over a second: more is too slow (45 fps) … */
-const SLOW_MS = 22;
+/**
+ * ms between two frames, on average over a second: more is too slow (under 43 fps; a 90 Hz screen
+ * that shows every second picture, 45 a second, is even and not slow) …
+ */
+const SLOW_MS = 23.5;
 /** … and less is smooth (60 fps, with a little room) */
 const SMOOTH_MS = 17.8;
 /** loading, shaders, the first pictures: the first moment doesn't count (ms) */
@@ -34,6 +42,24 @@ const FAILED_S = 8;
 /** a longer pause between two frames is a hidden tab, not a slow device (ms) */
 const PAUSE_MS = 500;
 const KEEP_MS = 24 * 3600 * 1000;
+/** frames still this slow (× those with all pixels) with the leanest picture: fewer did not help */
+const NO_HELP = 0.85;
+/** the rules the kept levels were found by: what older rules found is not trusted */
+const RULES = 2;
+/**
+ * The short side of a picture keeps this many pixels, however slow the device: fewer are mush on a
+ * phone, not pixel art (the kit's small pictures are 448 × 252; a TV never gets this low).
+ */
+export const MIN_SIDE = 252;
+
+/**
+ * The render scale (× CSS pixels) for a picture of `w` × `h` CSS pixels that a slow device would
+ * draw at `scale`: not below MIN_SIDE pixels on its short side (and never above 1 for that).
+ */
+export function keepSharp(scale: number, w: number, h: number): number {
+  const side = Math.min(w, h);
+  return side > 0 ? Math.max(scale, Math.min(1, MIN_SIDE / side)) : scale;
+}
 
 const slot = (key: string) => `pp.quality.${key}`;
 
@@ -48,6 +74,12 @@ export class Quality {
   private ms = 0;
   private warm = WARM_MS;
   private slow = 0;
+  /** the slow seconds in a row, added up (ms per frame) */
+  private slowMs = 0;
+  /** ms per frame when all pixels were too many (0: not seen by this stage) */
+  private fullMs = 0;
+  /** fewer pixels do not help this device: it keeps them all */
+  private fixed = false;
   private smooth = 0;
   private quiet = QUIET_S;
   private sinceUp = Infinity;
@@ -58,7 +90,9 @@ export class Quality {
     this.key = key;
     this.levels = levels;
     this.apply = apply;
-    this.level = Math.max(0, Math.min(levels, this.kept()));
+    const kept = this.kept();
+    this.fixed = kept < 0;
+    this.level = Math.max(0, Math.min(levels, kept));
     this.mark();
   }
 
@@ -86,8 +120,18 @@ export class Quality {
     this.n = this.ms = 0;
     this.sinceUp++;
     this.slow = avg > SLOW_MS ? this.slow + 1 : 0;
+    this.slowMs = this.slow ? this.slowMs + avg : 0;
     this.smooth = avg < SMOOTH_MS ? this.smooth + 1 : 0;
-    if (this.slow >= SLOW_S && this.level < this.levels) {
+    if (this.slow >= SLOW_S && this.level < this.levels && !this.fixed) {
+      const ms = this.slowMs / this.slow;
+      const leanest = this.levels - 1;
+      if (this.level === 0) this.fullMs = ms;
+      // the leanest picture, and as slow as with all pixels: they were never the problem
+      if (leanest > 0 && this.level === leanest && this.fullMs && ms > this.fullMs * NO_HELP) {
+        this.fixed = true;
+        this.go(0);
+        return;
+      }
       if (this.sinceUp <= FAILED_S) this.quiet *= 4;
       this.go(this.level + 1);
     } else if (this.smooth >= this.quiet && this.level > 0 && this.level < this.levels) {
@@ -106,9 +150,9 @@ export class Quality {
   private go(level: number) {
     const was = this.picture;
     this.level = level;
-    this.slow = this.smooth = 0;
+    this.slow = this.slowMs = this.smooth = 0;
     try {
-      localStorage.setItem(slot(this.key), `${level}@${Date.now()}`);
+      localStorage.setItem(slot(this.key), `${this.fixed ? -1 : level}@${Date.now()}@${RULES}`);
     } catch {
       /* private mode */
     }
@@ -121,10 +165,14 @@ export class Quality {
       document.documentElement.classList.toggle('lean', this.lean);
   }
 
+  /** The level kept for today; −1: all pixels, because fewer did not help. */
   private kept(): number {
     try {
-      const [level, at] = (localStorage.getItem(slot(this.key)) ?? '').split('@').map(Number);
-      return Date.now() - at < KEEP_MS && level > 0 ? Math.floor(level) : 0;
+      const [level, at, rules] = (localStorage.getItem(slot(this.key)) ?? '')
+        .split('@')
+        .map(Number);
+      if (rules !== RULES || !(Date.now() - at < KEEP_MS)) return 0;
+      return level > 0 ? Math.floor(level) : level === -1 ? -1 : 0;
     } catch {
       return 0;
     }

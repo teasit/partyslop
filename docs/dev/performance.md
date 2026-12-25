@@ -62,3 +62,13 @@ It is an estimate, not a Pi: memory bandwidth, heat and the video driver are not
 step by step, then every second frame – an even 30 steers better than 60 with holes. The level is
 kept for a day per stage. A game asks `stage.quality.lean` to leave out what nobody misses (half the
 particles). A stage with its own loop uses `Quality` directly.
+
+Two things keep a phone from a coarse picture for nothing:
+
+- **Fewer pixels must help.** A device whose frames are as slow with the leanest picture as with all
+  pixels (within 15 %) is not slow because of them: a browser that saves the battery at 30 pictures a
+  second, a slow processor. It gets all pixels back, keeps them for the day and is not put on every
+  second frame. A steady 45 a second – every second picture of a 90 Hz screen – does not count as
+  slow at all.
+- **A floor.** `Stage3D` never draws fewer than 252 pixels on the short side of its element
+  (`keepSharp`): 0.42 × a phone held sideways would be 384 × 173. A TV never gets that low.
