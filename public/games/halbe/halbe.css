@@ -34,9 +34,15 @@
     transform: none;
   }
 }
-/* the whole food lies on top of its pieces until the knife is through */
+/* the whole food stays until the knife is through, then its pieces take its place */
 .hh-cut .hh-whole {
   opacity: 0;
+  animation: hh-gone 0.01s var(--at) backwards;
+}
+@keyframes hh-gone {
+  from {
+    opacity: 1;
+  }
 }
 .hh-piece .hh-pic {
   animation: hh-there 0.01s var(--at) backwards;
