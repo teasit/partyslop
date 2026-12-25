@@ -1,12 +1,14 @@
 /**
- * Emote buttons for a player: a click sends the emote, big emotes (M / L) cool down, a long press
- * makes one a favorite (favorites come first, remembered on this device). Used by the phone's
+ * Emote buttons for a player: a tap sends the emote – also while another finger steers (`onTap`) –,
+ * big emotes (M / L) cool down, a long press makes one a favorite (favorites come first, remembered
+ * on this device). Used by the phone's
  * emote bar and panel (player page) and by the desk on a PC (/tv/<CODE>?play). A keyboard's number
  * pad sends the first emotes of the bar (`numpadEmote`, `press`).
  */
 import { h, toast } from './dom.js';
 import { t } from './i18n.js';
 import { emoteImg, reactAvatars } from './pixel.js';
+import { onTap } from './tap.js';
 import { numpadDigit } from '../ui/keys.js';
 import type { Emote } from '/shared/protocol.js';
 
@@ -142,10 +144,6 @@ export function createEmoteButtons(o: {
         'data-size': size,
         'data-emote': e.id,
         style: left > 0 ? { '--cd': `${left}ms` } : undefined,
-        onclick: (ev) => {
-          if (held || Date.now() < swallowUntil) return void (held = false);
-          send(e, ev.currentTarget as HTMLElement);
-        },
         onpointerdown: (ev) => {
           if (ev.button !== 0) return;
           held = false;
@@ -170,6 +168,10 @@ export function createEmoteButtons(o: {
       size !== 'S' ? h('span.emote-size', size) : null,
       h('span.emote-fav', { 'aria-hidden': 'true' }, '★'),
     );
+    onTap(btn, () => {
+      if (held || Date.now() < swallowUntil) return void (held = false);
+      send(e, btn);
+    });
     for (const k of ['pointerup', 'pointercancel', 'pointerleave'] as const)
       btn.addEventListener(k, () => {
         clearTimeout(holdTimer);

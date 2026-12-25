@@ -36,6 +36,7 @@ import {
 } from '../common/controller/index.js';
 import { landscapeOnly } from '../common/landscape.js';
 import { wheelScrollsX } from '../common/dom.js';
+import { onTap } from '../common/tap.js';
 import { Emoji, IconText, useMount } from './components.js';
 import { isPc } from '../common/device.js';
 import type { PlayerApi } from '../common/api.js';
@@ -104,14 +105,27 @@ export function useListener(el: EventTarget, type: string, fn: (e: Event) => voi
   }, [el, type]);
 }
 
-function EmoteBtn({ cls, node, onClick }: { cls: string; node: HTMLElement; onClick: () => void }) {
+function EmoteBtn({
+  cls,
+  node,
+  onTap: tap,
+}: {
+  cls: string;
+  node: HTMLElement;
+  onTap: () => void;
+}) {
   const [el] = useState(node);
-  return <button class={cls} onClick={onClick} ref={useMount<HTMLButtonElement>(el)} />;
+  const btn = useMount<HTMLButtonElement>(el);
+  const latest = useRef(tap);
+  latest.current = tap;
+  // not onClick: the other thumb is on the stick, and a second finger makes no click
+  useEffect(() => onTap(btn.current!, () => latest.current()), []);
+  return <button class={cls} type="button" ref={btn} />;
 }
 
 /**
  * The server's emotes on a pad (shown over the player on the TV). After one, all wait out
- * `cooldown` – the game's emoteCooldown. `prefix`: the game's classes (bl → .bl-emotes,
+ * `cooldown` – the game's emoteCooldown. A tap counts while the other thumb steers (`onTap`). `prefix`: the game's classes (bl → .bl-emotes,
  * .bl-emote-btn); `scroll`: the mouse wheel scrolls the strip sideways. A PC shows none: its
  * emotes float above every screen (createEmoteFloat on the player page).
  */
@@ -151,7 +165,7 @@ export function EmoteStrip({
         <EmoteBtn
           cls={`${prefix}-emote-btn`}
           node={api.emoteImg(e, size)}
-          onClick={() => {
+          onTap={() => {
             const now = Date.now();
             if (now < until.current) return;
             until.current = now + cooldown;
