@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.20.0](https://github.com/teasit/partyslop/compare/v0.19.0...v0.20.0) (2026-12-25)
+
+
+### Features
+
+* **halbe:** Halbe-Halbe, cut the food exactly in half (beta) ([#329](https://github.com/teasit/partyslop/issues/329)) ([888faa4](https://github.com/teasit/partyslop/commit/888faa4cc7d8a75413bc1d5132371e22fce8ff87))
+* **pause:** the arena games can be paused, with a 3-2-1 before they go on ([#327](https://github.com/teasit/partyslop/issues/327)) ([2e01834](https://github.com/teasit/partyslop/commit/2e01834f7336218c2c79628e10ad4e5087dc4640))
+
 ## [0.19.0](https://github.com/teasit/partyslop/compare/v0.18.0...v0.19.0) (2026-12-24)
 
 
