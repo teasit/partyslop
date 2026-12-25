@@ -11,7 +11,14 @@ const sonnenring: TrackDef = {
   id: 'sonnenring',
   road: 6,
   wall: 8,
-  theme: { sky: 0x8fd3ff, ground: 0x5cae48, grass: 0x6cc24f, wall: [0xff4057, 0xf4f0ff] },
+  theme: {
+    sky: 0x8fd3ff,
+    ground: 0x5cae48,
+    grass: 0x6cc24f,
+    wall: [0xff4057, 0xf4f0ff],
+    land: 'meadow',
+    mood: 'day',
+  },
   segs: [
     { len: 70, adjust: true },
     { len: 50, turn: 90, bank: 8 },
@@ -38,7 +45,14 @@ const loopingAllee: TrackDef = {
   id: 'looping',
   road: 5.5,
   wall: 7,
-  theme: { sky: 0xffc89a, ground: 0xc9a36a, grass: 0xd8b878, wall: [0x4a8cff, 0xf4f0ff] },
+  theme: {
+    sky: 0xffc89a,
+    ground: 0xc9a36a,
+    grass: 0xd8b878,
+    wall: [0x4a8cff, 0xf4f0ff],
+    land: 'desert',
+    mood: 'sunset',
+  },
   segs: [
     { len: 60, adjust: true },
     { len: 50, turn: 90, bank: 8 },
@@ -72,6 +86,8 @@ const neonAcht: TrackDef = {
     grass: 0x2b2a6a,
     wall: [0xff4f9a, 0x3ef2ff],
     night: true,
+    land: 'neon',
+    mood: 'synthwave',
   },
   segs: [
     { len: 100, adjust: true, boost: -3 },
@@ -109,6 +125,7 @@ const palmenbucht: TrackDef = {
     grass: 0xe6c67c,
     wall: [0x1fa39a, 0xf4f0ff],
     land: 'beach',
+    mood: 'day',
   },
   segs: [
     { len: 60, adjust: true },
@@ -153,6 +170,7 @@ const vulkan: TrackDef = {
     wall: [0xff7a1c, 0xffd23f],
     night: true,
     land: 'volcano',
+    mood: 'volcano',
   },
   segs: [
     { len: 70, adjust: true },

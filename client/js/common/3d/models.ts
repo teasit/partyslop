@@ -78,14 +78,14 @@ export function modelGeometry(m: Mesh): Geometry3D {
 export class ModelKit {
   parent: Container3D;
   /** the lit parts; swap it for another look (all models of this kit change) */
-  solid = new PhongMaterial({
+  solid: Mesh3D['material'] = new PhongMaterial({
     baseColor: 0xffffff,
     vertexColors: true,
     shininess: 4,
     specularStrength: 0.05,
   });
   /** what glows: the same by day and by night, with or without fog in the view */
-  glow = new FlatMaterial({ baseColor: 0xffffff, extraBits: [asWritten] });
+  glow: Mesh3D['material'] = new FlatMaterial({ baseColor: 0xffffff, extraBits: [asWritten] });
   private cache = new Map<string, Built>();
   private pale: boolean;
   private nodes = new Set<ModelNode>();

@@ -23,8 +23,18 @@ import {
 import { Driver } from '../shared/games/kart/driver.ts';
 import { HIT_HURT, HIT_TOW, Racer } from '../shared/games/kart/racer.ts';
 import { cleanRow, coast, packKart, unpackKart } from '../shared/games/kart/remote.ts';
-import { hazardHits, Laps, rollItem, SECTORS, type Hazard } from '../shared/games/kart.ts';
-import { engineHz, happened, loudness, marksOf } from '../shared/games/kart/noise.ts';
+import {
+  FINISH_SHOW_MS,
+  finishMood,
+  hazardHits,
+  Laps,
+  rollItem,
+  SECTORS,
+  type Hazard,
+} from '../shared/games/kart.ts';
+import { engineHz, happened, loudness, marksOf, rush, squeal } from '../shared/games/kart/noise.ts';
+import { decorOf, GROUND_UNDER, MOUND_SLOPE } from '../shared/games/kart/decor.ts';
+import { buildModel, mergePlaced } from '../shared/models/model.ts';
 import { createBotBrain, type BotMsg } from '../server/botbrain.ts';
 import { startServer, setupTable, sleep, type Msg, type TestServer } from './helpers.ts';
 
@@ -459,7 +469,7 @@ describe('kart over the network', () => {
     phones.forEach((p, i) =>
       p.ws.ws.on('message', (d) => brains[i].onMessage(JSON.parse(String(d)))),
     );
-    const seen = { ticks: 0, bytes: 0, laps: 0, fin: 0, boxes: 0 };
+    const seen = { ticks: 0, bytes: 0, laps: 0, fin: 0, boxes: 0, lastFin: 0 };
     host.ws.on('message', (d) => {
       const s = String(d);
       const m = JSON.parse(s);
@@ -467,8 +477,10 @@ describe('kart over the network', () => {
       if (m.data.e === 'tick') {
         seen.ticks++;
         seen.bytes += s.length;
-      } else if (m.data.e === 'fin') seen.fin++;
-      else if (m.data.e === 'box') seen.boxes++;
+      } else if (m.data.e === 'fin') {
+        seen.fin++;
+        seen.lastFin = Date.now();
+      } else if (m.data.e === 'box') seen.boxes++;
     });
     host.send({
       t: 'start',
@@ -492,6 +504,11 @@ describe('kart over the network', () => {
     const home = res.results.filter((r: Msg) => r.time != null);
     assert.ok(home.length >= 1, 'somebody finished');
     assert.ok(home[0].time > 20_000 && home[0].time < 90_000, `a lap in time (${home[0].time})`);
+    // everybody home: the race stays on for a moment, so that the last one is seen crying
+    if (home.length === 4) {
+      const shown = Date.now() - seen.lastFin;
+      assert.ok(shown > FINISH_SHOW_MS - 600, `the last one home is seen (${shown} ms)`);
+    }
     assert.deepEqual(
       res.results.map((r: Msg) => r.place),
       [1, 2, 3, 4],
@@ -612,4 +629,101 @@ test('kart: the sound follows the driving', () => {
   assert.deepEqual(happened(up, marksOf(k)), ['land']);
   k.fallT = 1;
   assert.deepEqual(happened(up, marksOf(k)), ['fall'], 'only the fall');
+});
+
+test('kart: sliding tyres squeal, they do not hiss', () => {
+  const k = new Kart();
+  k.vx = 22;
+  assert.equal(squeal(k).vol, 0, 'tyres that hold are quiet');
+  const wind = rush(k).vol;
+  k.drift = 1;
+  const slide = squeal(k);
+  assert.ok(slide.vol > 0.5, 'a drift squeals');
+  assert.ok(slide.hz > 600 && slide.hz < 1400, `a tone of rubber (${slide.hz.toFixed(0)} Hz)`);
+  assert.ok(rush(k).vol < 0.12, 'and the noise under it is only a whisper');
+  assert.ok(rush(k).vol < slide.vol / 4 && wind < slide.vol, 'the tone leads');
+  // faster and more charged: higher
+  k.vx = 27;
+  assert.ok(squeal(k).hz > slide.hz, 'faster is higher');
+  const fast = squeal(k).hz;
+  k.driftLvl = 2;
+  assert.ok(squeal(k).hz > fast, 'a charged mini turbo is higher');
+  // spun out by oil: all four tyres, lower
+  k.drift = 0;
+  k.driftLvl = 0;
+  k.spinT = 1;
+  assert.equal(squeal(k).vol, 1);
+  assert.ok(squeal(k).hz < slide.hz);
+  // in the air and falling nothing touches the road
+  k.spinT = 0;
+  k.drift = 1;
+  k.air = true;
+  assert.equal(squeal(k).vol, 0, 'no squeal in the air');
+  k.air = false;
+  k.fallT = 1;
+  assert.equal(squeal(k).vol, 0, 'no squeal while falling');
+});
+
+test('kart: home – the first cheers, the last one cries, those between look cool', () => {
+  assert.equal(finishMood(1, 4), 'happy');
+  assert.equal(finishMood(2, 4), 'proud');
+  assert.equal(finishMood(3, 4), 'proud');
+  assert.equal(finishMood(4, 4), 'sad');
+  assert.equal(finishMood(2, 2), 'sad', 'of two the second is the last');
+  assert.equal(finishMood(1, 1), 'happy', 'alone on the track: first, not last');
+  assert.ok(FINISH_SHOW_MS >= 2000, 'long enough to see the last one');
+});
+
+test('kart: what stands around a track is off the road, and not too much of it', () => {
+  for (const id of TRACK_IDS) {
+    const t = getTrack(id);
+    const d = decorOf(t);
+    assert.equal(decorOf(getTrack(id)), d, 'made once');
+    /** metres from a place to the middle of the nearest road (the lap and its shortcuts) */
+    const toRoad = (x: number, z: number, lower = Infinity) => {
+      let q = Infinity;
+      const roads = [[0, t.n], ...t.cuts.map((c) => [c.base, c.base + c.n])];
+      for (const [i0, i1] of roads)
+        for (let i = i0; i < i1; i++)
+          if (t.py[i] < lower) q = Math.min(q, (t.px[i] - x) ** 2 + (t.pz[i] - z) ** 2);
+      return Math.sqrt(q);
+    };
+    const standing = [...d.still, ...d.extras, ...d.moving.filter((m) => !m.orbit)];
+    for (const p of standing)
+      assert.ok(
+        toRoad(p.x, p.z) > t.wall + 0.3,
+        `${id}: ${p.model.id} at ${p.x.toFixed(0)}, ${p.z.toFixed(0)} is behind the barrier`,
+      );
+    // a hill under a model never lies on a road that runs lower (1 m: the planner's steps)
+    const ground = t.minY - GROUND_UNDER;
+    for (const m of d.mounds) {
+      const foot = m.r + (m.y - ground) * MOUND_SLOPE;
+      assert.ok(m.y > ground, `${id}: a hill is higher than the ground`);
+      assert.ok(
+        toRoad(m.x, m.z, m.y) > t.wall + foot - 1,
+        `${id}: the hill at ${m.x.toFixed(0)}, ${m.z.toFixed(0)} keeps off the road below`,
+      );
+    }
+    // every track has its race day: stands at the start, arrows round the bends
+    const count = (model: string) =>
+      [...d.still, ...d.moving].filter((p) => p.model.id === model).length;
+    assert.ok(count('grandstand') >= 2, `${id}: grandstands (${count('grandstand')})`);
+    assert.ok(count('corner-sign') >= 8, `${id}: arrows (${count('corner-sign')})`);
+    assert.ok(
+      d.moving.some((m) => m.orbit),
+      `${id}: something flies over it`,
+    );
+    // triangles: what a Raspberry Pi 4 still draws (the extras are left out there)
+    const tris = (m: { idx: ArrayLike<number> }) => m.idx.length / 3;
+    const all = mergePlaced([...d.still, ...d.extras]);
+    const lean = mergePlaced(d.still);
+    const moving = d.moving.reduce((n, p) => {
+      const b = buildModel(p.model, p);
+      return n + [b, ...b.parts].reduce((k, q) => k + tris(q.solid) + tris(q.glow), 0);
+    }, 0);
+    const [a, l] = [tris(all.solid) + tris(all.glow), tris(lean.solid) + tris(lean.glow)];
+    assert.ok(a + moving < 60_000, `${id}: ${a} + ${moving} triangles`);
+    assert.ok(l + moving < 48_000, `${id}: ${l} + ${moving} triangles on a slow device`);
+    assert.ok(d.moving.length <= 24, `${id}: ${d.moving.length} models move`);
+  }
 });

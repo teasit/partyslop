@@ -100,8 +100,10 @@ export interface TrackDef {
     wall: [number, number];
     /** dark: dim light, the barriers and kerbs glow */
     night?: boolean;
-    /** what grows there (default: firs) */
-    land?: 'firs' | 'beach' | 'volcano';
+    /** what grows and stands there (decor.ts; default: a meadow with trees) */
+    land?: 'meadow' | 'desert' | 'neon' | 'beach' | 'volcano';
+    /** the sky over it: a mood of shared/scenery/moods.ts (default: day) */
+    mood?: 'day' | 'sunset' | 'synthwave' | 'volcano';
   };
 }
 

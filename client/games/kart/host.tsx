@@ -6,6 +6,8 @@ import { ItemLegend } from './items.js';
 import { driversOf, KartScene } from './scene.js';
 import { KartSound } from './sound.js';
 import {
+  FINISH_EMOJI,
+  finishMood,
   ITEM_ICON,
   steerRocket,
   type Hazard,
@@ -29,11 +31,14 @@ type V<S extends View['screen']> = Extract<View, { screen: S }>;
 useCss('/games/kart/kart.css');
 
 const FEED_MAX = 4;
-/**
- * the TV camera stays on a kart at least this long – unless somebody fires the afterburner: then
- * straight to them, for as long as it lasts
- */
-const FOCUS_MIN_MS = 4000;
+/** so many pictures on the split screen at most … */
+const VIEWS_MAX = 8;
+/** … and of bots, when nobody else drives */
+const BOT_VIEWS = 4;
+/** the camera of a picture: a little further back and higher than on the phone (m, degrees) */
+const CAMERA = { back: 6, high: 2.2, fov: 64 };
+/** between two pictures (CSS pixels) */
+const GAP = 6;
 /** the dots on the map move this often (s): they crawl, every frame would be the same picture */
 const MAP_STEP_S = 0.05;
 /** karts heard at the same time */
@@ -53,9 +58,9 @@ function silent(api: Api): boolean {
 }
 
 /**
- * TV of Vollgas: the race seen from behind the leading kart (the players look at their phones –
- * the TV is for everybody else and for a glance), the live order on the right, the track map
- * bottom left; between the races the results.
+ * TV of Vollgas: the race as a split screen, a picture from behind every player's kart (the bots'
+ * only when nobody else drives), the live order and the track map on the right; between the races
+ * the results.
  */
 export function mount(root: HTMLElement, api: Api) {
   return screenRouter<View, Api, KartEvent>(
@@ -93,6 +98,14 @@ const fmtTime = (ms: number) => {
   const s = ms / 1000;
   return `${Math.floor(s / 60)}:${(s % 60).toFixed(2).padStart(5, '0')}`;
 };
+
+/** The pixels of one picture of the split screen: fewer of them for many pictures. */
+const viewSize = (n: number) =>
+  n <= 2
+    ? { width: 640, height: 360 }
+    : n <= 4
+      ? { width: 512, height: 288 }
+      : { width: 400, height: 225 };
 
 /** The track from above, scaled into a canvas. */
 function drawMap(c: HTMLCanvasElement, t: Track) {
@@ -148,7 +161,31 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
   audio.playMusic('tension');
   audio.setIntensity(CALM);
   const track = getTrack(d.track);
-  const stageBox = h('div.kt-tv');
+  const teamOf = (pid: string) => d.teams.find((tm) => tm.members.includes(pid));
+  // a picture for everybody at a phone; the bots drive along in them
+  const bots = new Set(
+    api
+      .players()
+      .filter((p) => p.bot)
+      .map((p) => p.id),
+  );
+  const people = d.order.filter((pid) => !bots.has(pid));
+  const views = people.length ? people.slice(0, VIEWS_MAX) : d.order.slice(0, BOT_VIEWS);
+  const cells = new Map(
+    views.map((pid) => {
+      const p = api.player(pid);
+      const place = h('span.kt-cell-place');
+      const lap = h('span.kt-cell-lap');
+      const el = h(
+        'div.kt-cell',
+        { style: { '--c': teamOf(pid)?.color ?? p.color } },
+        h('div.kt-cell-tag', faceEl(p, 22), h('span.kt-name', p.name), lap),
+        place,
+      );
+      return [pid, { el, place, lap }];
+    }),
+  );
+  const stageBox = h('div.kt-tv', ...[...cells.values()].map((c) => c.el));
   const big = h('div.kt-big');
   const board = h('div.kt-board');
   const teamBar = h('div.kt-teams');
@@ -162,15 +199,27 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
       'div.kt-play',
       stageBox,
       big,
-      h('div.kt-mapbox', mapC, dots),
-      h('div.kt-side', h('div.kt-top', raceChip, trackChip), teamBar, board, feed),
+      h(
+        'div.kt-side',
+        h('div.kt-top', raceChip, trackChip),
+        teamBar,
+        board,
+        feed,
+        h('div.kt-mapbox', mapC, dots),
+      ),
     ),
   );
   const at = drawMap(mapC, track);
   const dg = dots.getContext('2d')!;
 
   const drivers = driversOf(d.order, d.teams, (pid) => api.player(pid));
-  const scene = new KartScene({ parent: stageBox, track, drivers, items: d.items, scale: 'auto' });
+  const scene = new KartScene({
+    track,
+    drivers,
+    items: d.items,
+    views,
+    viewSize: viewSize(views.length),
+  });
   const sound = new KartSound({
     audio,
     hear: (k) => scene.hear(k),
@@ -181,14 +230,11 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
   const boxes: Record<number, number> = { ...d.boxes };
   const hazards = new Map<number, Hazard>(d.hazards.map((x) => [x.id, { ...x }]));
   let standings: Standing[] = [];
-  let focus = d.order[0];
-  let focusAt = 0;
   /** who has the afterburner on */
   const jets = new Set<string>();
   // (after a pause the clock stands still until the countdown is over)
   const now = () => Math.max(api.serverNow() - d.goAt, d.at);
 
-  const teamOf = (pid: string) => d.teams.find((tm) => tm.members.includes(pid));
   /** The teams: the points so far and what the places right now would add. */
   const drawTeams = () => {
     if (!d.teams.length) return;
@@ -208,13 +254,32 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
       ),
     );
   };
+  const lapText = (st: Standing | undefined) =>
+    st?.[2]
+      ? '🏁'
+      : t('kart.board.lapOf', { n: Math.min(d.laps, (st?.[0] ?? 0) + 1), total: d.laps });
+  /** The place and the lap in every picture; who is home shows how it went. */
+  const drawCells = () => {
+    d.order.forEach((pid, i) => {
+      const st = standings[i];
+      const mood = st?.[2] ? finishMood(st[1], d.order.length) : null;
+      const c = cells.get(pid);
+      scene.mood(c?.el ?? stageBox, pid, mood);
+      if (!c) return;
+      c.place.textContent = st ? `${st[1]}.` : '';
+      c.lap.textContent = mood ? `${FINISH_EMOJI[mood]} ${lapText(st)}` : lapText(st);
+      c.el.classList.toggle('home', !!mood);
+      c.el.classList.toggle('lead', st?.[1] === 1);
+    });
+  };
   let shownBoard = '';
   /** (called with every row of standings: draws only what is new) */
   const drawBoard = () => {
-    const key = JSON.stringify([standings, focus, d.order.map((pid) => api.player(pid))]);
+    const key = JSON.stringify([standings, d.order.map((pid) => api.player(pid))]);
     if (key === shownBoard) return;
     shownBoard = key;
     drawTeams();
+    drawCells();
     const rows = d.order
       .map((pid, i) => ({ pid, st: standings[i] }))
       .sort((a, b) => (a.st?.[1] ?? 99) - (b.st?.[1] ?? 99));
@@ -222,17 +287,12 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
       ...rows.map(({ pid, st }, i) => {
         const p = api.player(pid);
         return h(
-          `div.kt-row${st?.[2] ? '.home' : ''}${pid === focus ? '.focus' : ''}`,
+          `div.kt-row${st?.[2] ? '.home' : ''}`,
           { style: { '--c': teamOf(pid)?.color ?? p.color } },
           h('span.kt-rank', `${i + 1}.`),
           faceEl(p, 24),
           h('span.kt-name', p.name),
-          h(
-            'span.kt-laps',
-            st?.[2]
-              ? '🏁'
-              : t('kart.board.lapOf', { n: Math.min(d.laps, (st?.[0] ?? 0) + 1), total: d.laps }),
-          ),
+          h('span.kt-laps', lapText(st)),
         );
       }),
     );
@@ -271,7 +331,7 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
       const p = k.air ? { x: k.p[0], z: k.p[2] } : track.toWorld(k.s, k.d, 0, f);
       const [x, y] = at(p.x, p.z);
       dg.beginPath();
-      dg.arc(x, y, pid === focus ? 7 : 5, 0, Math.PI * 2);
+      dg.arc(x, y, cells.has(pid) ? 6 : 4.5, 0, Math.PI * 2);
       dg.fillStyle = api.player(pid).color || '#fff';
       dg.fill();
       dg.stroke();
@@ -283,74 +343,82 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
   let goShown = d.at > 0;
   let counted = 4;
   let shownSec = '';
+  /** Once per frame: the karts, the boxes, rockets and oil, the sound, the countdown, the map. */
+  const frame = (dt: number) => {
+    const n = now();
+    scene.tick(dt);
+    for (const [pid, r] of karts) {
+      if (n > d.at) r.update(dt);
+      const k = r.has ? r.shown : null;
+      heard.set(pid, k);
+      scene.setKart(pid, k, dt);
+      const on = !!k && k.jetT > 0;
+      if (on && !jets.has(pid)) {
+        jets.add(pid);
+        addFeed(`${ITEM_ICON.jet} ${t('kart.board.jet', { name: api.player(pid).name })}`);
+      } else if (!on) jets.delete(pid);
+    }
+    scene.setBoxes(boxes, n, dt);
+    for (const x of hazards.values()) {
+      if (n - x.t0 > x.life) hazards.delete(x.id);
+      const to = x.to ? karts.get(x.to) : null;
+      if (n > d.at) steerRocket(track, x, n, dt, to?.has ? to.shown : null);
+    }
+    scene.setHazards(hazards.values(), n);
+    sound.frame(dt, heard);
+    // countdown
+    if (n < 0) {
+      const sec = Math.ceil(-n / 1000);
+      if (sec < counted) sound.count((counted = sec));
+      const text = n > -3000 ? String(sec) : '';
+      if (text !== shownSec) {
+        big.textContent = shownSec = text;
+        big.className = 'kt-big count';
+      }
+    } else if (!goShown) {
+      goShown = true;
+      big.textContent = t('kart.hud.go');
+      big.className = 'kt-big go';
+      setTimeout(() => (big.textContent = ''), 1000);
+      if (n < 500) sound.count(0);
+    }
+    if ((mapWait -= dt) <= 0) {
+      mapWait = MAP_STEP_S;
+      drawDots();
+    }
+  };
+
+  // the grid: as big as the pictures fit (16:9 each), the cells exactly over their parts of the canvas
+  const mv = scene.multi!;
+  mv.mount(stageBox);
+  mv.onGrid = (g) => {
+    const px = {
+      cw: g.w,
+      ch: g.h,
+      gx: g.gapX,
+      gy: g.gapY,
+      left: Math.max(0, Math.floor((stageBox.clientWidth - g.width) / 2)),
+      top: Math.max(0, Math.floor((stageBox.clientHeight - g.height) / 2)),
+    };
+    stageBox.style.setProperty('--cols', String(g.cols));
+    for (const [k, v] of Object.entries(px)) stageBox.style.setProperty(`--${k}`, `${v}px`);
+    scene.headZoom = g.h / Math.max(1, window.innerHeight);
+  };
+  const fit = () => mv.fit(stageBox.clientWidth, stageBox.clientHeight, GAP);
+  fit();
+  const sized = new ResizeObserver(fit);
+  // (the grid changes the padding: only the size outside counts, or it would call itself)
+  sized.observe(stageBox, { box: 'border-box' });
   let alive = true;
   scene.ready.then(() => {
     if (!alive) return;
-    scene.stage.onFrame((dt) => {
-      const n = now();
-      scene.tick(dt);
-      for (const [pid, r] of karts) {
-        if (n > d.at) r.update(dt);
-        const k = r.has ? r.shown : null;
-        heard.set(pid, k);
-        scene.setKart(pid, k, dt);
-      }
-      scene.setBoxes(boxes, n, dt);
-      for (const x of hazards.values()) {
-        if (n - x.t0 > x.life) hazards.delete(x.id);
-        const to = x.to ? karts.get(x.to) : null;
-        if (n > d.at) steerRocket(track, x, n, dt, to?.has ? to.shown : null);
-      }
-      scene.setHazards(hazards.values(), n);
-      // follow the leader (not too nervously)
-      const lead = d.order[standings.findIndex((s) => s[1] === 1)] ?? focus;
-      const look = (pid: string) => {
-        focus = pid;
-        focusAt = performance.now();
-        drawBoard();
-      };
-      for (const [pid, r] of karts) {
-        const on = r.has && r.shown.jetT > 0;
-        if (on && !jets.has(pid)) {
-          jets.add(pid);
-          addFeed(`${ITEM_ICON.jet} ${t('kart.board.jet', { name: api.player(pid).name })}`);
-          if (!jets.has(focus)) look(pid);
-        } else if (!on) jets.delete(pid);
-      }
-      if (lead !== focus && !jets.has(focus) && performance.now() - focusAt > FOCUS_MIN_MS)
-        look(lead);
-      const fk = karts.get(focus);
-      if (fk?.has) scene.chase(fk.shown, dt, { back: 7, high: 2.6, fov: 64 });
-      else {
-        // before the first rows: the grid from behind
-        const g = track.grid(0);
-        const p = track.toWorld(g.s - 14, 0, 6, f);
-        const cam = scene.stage.view.camera;
-        cam.position.set(p.x, p.y, p.z);
-        const q = track.toWorld(g.s + 6, 0, 0, f);
-        cam.lookAt(q);
-      }
-      sound.frame(dt, heard);
-      // countdown
-      if (n < 0) {
-        const sec = Math.ceil(-n / 1000);
-        if (sec < counted) sound.count((counted = sec));
-        const text = n > -3000 ? String(sec) : '';
-        if (text !== shownSec) {
-          big.textContent = shownSec = text;
-          big.className = 'kt-big count';
-        }
-      } else if (!goShown) {
-        goShown = true;
-        big.textContent = t('kart.hud.go');
-        big.className = 'kt-big go';
-        setTimeout(() => (big.textContent = ''), 1000);
-        if (n < 500) sound.count(0);
-      }
-      if ((mapWait -= dt) <= 0) {
-        mapWait = MAP_STEP_S;
-        drawDots();
-      }
+    mv.start({
+      frame,
+      // from behind the kart (before the first news of it: the grid from behind)
+      view(i, dt) {
+        const r = karts.get(views[i]);
+        scene.look(i, r?.has ? r.shown : null, dt, CAMERA);
+      },
     });
   });
 
@@ -388,10 +456,14 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
         if (e.place === 1) audio.win();
       }
     },
-    // over the driver, when the kart is in the picture
-    onEmote: (pid: string, emote: Emote) => scene.emote(stageBox, pid, emote),
+    // over the driver, in their own picture
+    onEmote: (pid: string, emote: Emote) => {
+      const c = cells.get(pid);
+      return !!c && scene.emote(c.el, pid, emote);
+    },
     destroy() {
       alive = false;
+      sized.disconnect();
       sound.destroy();
       scene.destroy();
     },

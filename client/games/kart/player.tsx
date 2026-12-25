@@ -24,6 +24,7 @@ import { KartSound } from './sound.js';
 import { Wheel } from './wheel.js';
 import {
   EMOTE_CD,
+  finishMood,
   ITEM_ICON,
   ITEMS,
   ITEM_USES,
@@ -585,8 +586,13 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
     onEvent(e: KartPlayerEvent) {
       const n = now();
       racer.onEvent(e, n);
-      if (e.e === 'tick' && e.st) standing = e.st[myIdx] ?? standing;
-      else if (e.e === 'item') {
+      if (e.e === 'tick' && e.st) {
+        standing = e.st[myIdx] ?? standing;
+        // who is home shows how it went: the first cheers, the last one cries
+        e.st.forEach((st, i) =>
+          scene.mood(view, d.order[i], st[2] ? finishMood(st[1], d.order.length) : null),
+        );
+      } else if (e.e === 'item') {
         drawItem();
         if (e.item) {
           sound.item();

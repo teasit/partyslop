@@ -9,7 +9,10 @@
 ## How to play
 
 Everybody drives their own kart **on their own phone** (held sideways): the phone shows your kart
-from behind in 3D. The TV shows the race behind the leader, the live order and a map of the track.
+from behind in 3D. The TV shows **everybody's view at once** as a split screen – a picture from
+behind every player's kart, with the name, the place and the lap –, next to it the live order and a
+map of the track. Up to eight pictures; bots drive along in them and only get pictures of their own
+(four at most) when nobody else drives.
 
 - **Steering** – the lobby host picks one for everybody:
   - **Tilt**: hold the phone in both hands and turn it like a steering wheel. Level is straight
@@ -62,8 +65,8 @@ kart rides along the middle of the road as if on rails, at four times its own to
 by itself, takes no shortcut, drives through no item box, and nothing hurts it. Then the engine folds
 away and you drive on. That makes up about 500 m on the leader – less than a lap, so nobody is shot
 past the first from a lap behind. Whoever is in its way is thrown into the air (a shield or a
-rainbow takes it): when you hear it roar up behind you, leave the middle of the road. The TV cuts
-to the kart for as long as it burns.
+rainbow takes it): when you hear it roar up behind you, leave the middle of the road. The TV says
+who fired it.
 
 **A rocket is after you?** The edges of your phone blink red, a sign shows how far it still is, and
 it beeps faster and faster. A shield, a rainbow or an afterburner takes it; so does a hard swerve at the last
@@ -74,8 +77,10 @@ Sliding wheels leave **skid marks** on the road that fade after a while, a rainb
 
 Barriers and other karts bounce you off; the grass beside the road slows you down.
 
-After the finish line your kart drives a lap of honour by itself. Players who join during a race
-watch and drive from the next race on.
+After the finish line your kart drives a lap of honour by itself, and your driver turns round to
+the camera and shows how it went until everybody is home: the **first cheers** 🥳, the **last one
+cries** 😭, and everybody in between looks **cool** 😎 – on the phones and on the TV, with the emoji
+over the kart. Players who join during a race watch and drive from the next race on.
 
 ## Tracks
 
@@ -87,11 +92,21 @@ watch and drive from the next race on.
 | Palmenbucht   | a beach: the road swings round a bay, a muddy track goes straight across |
 | Vulkan        | at night round a volcano: a ramp jumps straight over the lava lake       |
 
+Every track has its own sky and its own land: grandstands with a bobbing crowd and a score board
+at the start, arrow boards round the outside of every bend, billboards along the straights – and
+then a farm with cattle, wind turbines and an airship (Sonnenring), a roadside stop, cactus and
+rock arches at dusk (Looping-Allee), towers, neon and a saucer under a retro sun (Neon-Acht), huts,
+deck chairs, sailing boats, a lighthouse and gulls (Palmenbucht), crystals, geysers, ruins and a
+dragon round the mountain (Vulkan). A slow device leaves out what stands far from the road, and
+what would move stands still.
+
 ## Sound
 
-- **TV**: the karts near its camera – engines with their gears, squealing tyres, grass, boosts,
-  jumps – each from where it is in the picture, plus the countdown, rockets and explosions. The
+- **TV**: the karts near its cameras – engines with their gears, squealing tyres, grass, boosts,
+  jumps – each from the picture it is closest in, plus the countdown, rockets and explosions. The
   music gets more tense with every lap of the leader.
+- **Tyres**: a sliding tyre squeals – a tone that climbs with the speed and with every step of the
+  mini turbo, never a hiss; a kart that spins out screeches lower.
 - **Phone**: the race from your own kart, with the two karts nearest to you. Like every phone sound
   it is off at first: tap 🔊 at the top right of the race.
 - **Without a TV** the owner's phone plays the race; while its owner drives, it is their own kart's
@@ -116,7 +131,8 @@ the team's points count.
   charges faster. The teams take turns on the grid.
 
 Once the first kart is home, the others have 25 seconds; whoever isn't home by then is placed by
-how far they got. From the second race on, the leaders in points start at the back of the grid.
+how far they got. When everybody is home the race stays on for 3 more seconds (the last one is
+seen, too), then come the results. From the second race on, the leaders in points start at the back of the grid.
 
 ## Achievements
 
@@ -173,7 +189,8 @@ The game is built for real party Wi-Fi with high and jittery ping:
 - **Bots** are virtual phones on the server: the same `Racer` (`shared/games/kart/racer.ts`) with
   a driver (`shared/games/kart/driver.ts`) instead of a thumb.
 - **Sound** (`client/games/kart/sound.ts`, what a kart sounds like: `shared/games/kart/noise.ts`):
-  made live, one oscillator and one filter per kart. What happens to a kart is read off its state
+  made live, per kart one oscillator for the engine, one for the squeal of its tyres (`squeal()`)
+  and one filter on a shared noise. What happens to a kart is read off its state
   from frame to frame, so nothing extra goes over the network.
 - **Rockets** (`steerRocket`, `pickTarget` in `shared/games/kart.ts`): the server picks the target
   and sets the launch 550 ms after the button; the bazooka's movement is `bazookaAt()`. The victim's
@@ -187,3 +204,15 @@ The game is built for real party Wi-Fi with high and jittery ping:
 - **The picture** (`client/games/kart/`): `world.ts` (road, shortcuts, landscape), `model.ts` (kart,
   bazooka, rocket, barrel), `jet.ts` (the afterburner), `skid.ts` (one ring of quads for all skid marks), `scene.ts`. Look at it without a race with
   `node scripts/build-web.ts --dev && node scripts/scene3d.ts kart [pose …]`.
+- **Around the track** (`shared/games/kart/decor.ts`): a list of the models of `shared/models/`
+  and where they stand, made from the track alone (its bends, straights and free land), so it is
+  the same on every screen and a test can count it. `world.ts` merges what stands still into the
+  world's meshes, on hills of earth where the road runs above the ground; what moves (a crowd, a
+  rotor, a dragon in its circle) gets nodes of the kit's `ModelKit` in the scene's own material. The
+  sky is the kit's `Sky3D` in the track's mood (`theme.mood`).
+- **The TV's split screen**: `KartScene` with `views` runs on the kit's `MultiView` (one canvas, one
+  WebGL context): the karts move once per frame (`setKart`), then `look(i, kart)` takes every
+  picture – its camera, which karts are in front of it, the drivers and names as it sees them.
+- **Home** (`finishMood()` in `shared/games/kart.ts`): from the standings every screen knows who is
+  home and in which place; `KartScene.mood()` turns the driver round. The server keeps the race on
+  for `FINISH_SHOW_MS` after the last kart is home.
