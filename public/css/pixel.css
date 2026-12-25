@@ -824,6 +824,15 @@ img.emoji.inline {
   image-rendering: pixelated;
   image-rendering: crisp-edges;
 }
+/* split screen (MultiView): one canvas under all the cells of a positioned box, which passes on where
+   the grid starts (--left, --top, from onGrid) */
+.pp-views {
+  position: absolute;
+  left: var(--left, 0);
+  top: var(--top, 0);
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
 
 /* ------------------------------------------------------------------ how-to (client/js/ui/howto.tsx) */
 /* a phone in 3D held the way the game is played, the step's caption below; --howto-h: its height */

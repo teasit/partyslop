@@ -39,13 +39,6 @@
   box-sizing: border-box;
   padding: var(--top, 0) 0 0 var(--left, 0);
 }
-.kt-tv .pp-views {
-  position: absolute;
-  left: var(--left, 0);
-  top: var(--top, 0);
-  image-rendering: pixelated;
-  image-rendering: crisp-edges;
-}
 .kt-cell {
   position: relative;
   overflow: hidden;
