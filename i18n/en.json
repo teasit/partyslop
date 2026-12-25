@@ -40,6 +40,14 @@
       "text": "This game only works in portrait. If screen rotation is locked, unlock it for now.",
       "button": "Full screen & upright"
     },
+    "fullscreen": {
+      "button": "Full screen on the iPhone?",
+      "title": "Full screen on the iPhone",
+      "why": "On an iPhone the browser cannot go full screen by itself. From the home screen PARTYSLOP always runs without its bars:",
+      "share": "Tap “Share” in the browser (the square with the arrow pointing up).",
+      "add": "Choose “Add to Home Screen”.",
+      "open": "Start PARTYSLOP from there and join the room again."
+    },
     "ok": "OK",
     "cancel": "Cancel",
     "save": "Save",

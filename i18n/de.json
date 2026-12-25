@@ -40,6 +40,14 @@
       "text": "Dieses Spiel geht nur im Hochformat. Ist die Bildschirmdrehung gesperrt, entsperre sie kurz.",
       "button": "Vollbild & hochkant"
     },
+    "fullscreen": {
+      "button": "Vollbild auf dem iPhone?",
+      "title": "Vollbild auf dem iPhone",
+      "why": "Auf dem iPhone kann der Browser nicht selbst ins Vollbild schalten. Vom Home-Bildschirm aus läuft PARTYSLOP immer ohne seine Leisten:",
+      "share": "Im Browser auf „Teilen“ tippen (das Quadrat mit dem Pfeil nach oben).",
+      "add": "„Zum Home-Bildschirm“ wählen.",
+      "open": "PARTYSLOP von dort starten und dem Raum wieder beitreten."
+    },
     "ok": "OK",
     "cancel": "Abbrechen",
     "save": "Speichern",

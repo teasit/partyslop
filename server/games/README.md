@@ -539,7 +539,9 @@ A phone screen made for landscape (a game pad, or the same board as on the TV) c
 `landscapeOnly(root)` ([`client/js/common/landscape.ts`](../../client/js/common/landscape.ts)) and
 calls the function it returns in `destroy()`. A touch device held upright then sees nothing of the
 game but a full-screen "turn your phone" gate (with a "full screen & sideways" button where the
-browser can lock the orientation) – **don't build a portrait layout for such a screen**. Desktop
+browser can lock the orientation; an iPhone's browser cannot go full screen from a page, there the
+gate and the intro say how to start the game from the home screen instead) – **don't build a
+portrait layout for such a screen**. Desktop
 browsers never see the gate. While it is active the player shell drops its width limit, slims the
 header and moves the emote bar to the right. Use `<PlayerIntro landscape …>` so the intro tells the players
 beforehand; `usePadSession(ref)` (`/js/ui/pad.js`) calls `landscapeOnly` for a game pad. Used by Pärchenjagd (board),

@@ -860,6 +860,66 @@ test(
 );
 
 test(
+  'browser: an iPhone in its browser is told how to get full screen, nobody else is',
+  { skip },
+  async () => {
+    const upright = { width: 390, height: 664 };
+    const sideways = { width: 750, height: 340 };
+    const phone = { viewport: upright, hasTouch: true, isMobile: true };
+    const userAgent =
+      'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.5 Mobile/15E148 Safari/604.1';
+    // Safari on an iPhone: no full screen for a page, no orientation lock
+    const SAFARI = `delete Element.prototype.requestFullscreen; delete ScreenOrientation.prototype.lock;`;
+    const iphone = await b.browser.newContext({ ...phone, userAgent });
+    await iphone.addInitScript(SAFARI);
+    const app = await b.browser.newContext({ ...phone, userAgent });
+    await app.addInitScript(
+      `${SAFARI} Object.defineProperty(navigator, 'standalone', { get: () => true });`,
+    );
+    const android = await b.browser.newContext(phone);
+    const gate = '.pp-gate-landscape:visible';
+    try {
+      const { page, errors } = await b.openIn(iphone, '/preview.html?game=memory&phone=myTurn');
+      await page.waitForSelector(gate, { timeout: 30_000 });
+      // the gate: no button that could not do it, but one that says how it goes
+      assert.equal(await page.locator(`${gate} .btn.yellow`).count(), 0, 'nothing to lock');
+      await page.locator(`${gate} .pp-fs-help`).tap();
+      const sheet = page.locator('.pp-fs-sheet');
+      assert.equal(await sheet.locator('li').count(), 3, 'three steps');
+      // it can be read and closed upright and sideways
+      for (const viewport of [upright, sideways]) {
+        await page.setViewportSize(viewport);
+        const ok = sheet.locator('button');
+        await ok.scrollIntoViewIfNeeded();
+        const box = (await ok.boundingBox())!;
+        assert.ok(
+          box.y >= 0 && box.y + box.height <= viewport.height,
+          `OK is on ${viewport.width}`,
+        );
+      }
+      await sheet.locator('button').tap();
+      assert.equal(await sheet.count(), 0, 'closed');
+      assert.deepEqual(errors, []);
+      await page.close();
+      // the intro says it beforehand
+      const intro = '/preview.html?game=memory&phone=intro';
+      const told = async (ctx: typeof iphone) => {
+        const { page } = await b.openIn(ctx, intro);
+        await page.waitForSelector('.pp-landscape-hint', { state: 'attached', timeout: 30_000 });
+        const n = await page.locator('.pp-fs-help').count();
+        await page.close();
+        return n;
+      };
+      assert.equal(await told(iphone), 1, 'under the hint of the intro');
+      assert.equal(await told(app), 0, 'started from the home screen: nothing to tell');
+      assert.equal(await told(android), 0, 'a phone that can go full screen: the button does it');
+    } finally {
+      await Promise.all([iphone.close(), app.close(), android.close()]);
+    }
+  },
+);
+
+test(
   'browser: the preview shows a sideways-only phone screen in a 915×412 frame',
   { skip },
   async () => {

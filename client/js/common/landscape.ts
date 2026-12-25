@@ -19,6 +19,41 @@ const canLock = () =>
   !!orientation()?.lock &&
   matchMedia('(pointer: coarse)').matches;
 
+/**
+ * Safari on an iPhone (and every other browser there: they are all WebKit) cannot go full screen
+ * from a page – its Fullscreen API is for videos only – and hides its bars when it likes. The one
+ * full screen an iPhone has is the home screen app (manifest.webmanifest, `display: standalone`).
+ * True where that would help: an iPhone, not started from the home screen.
+ */
+const needsHomeScreen = () =>
+  /iPhone|iPod/.test(navigator.userAgent) &&
+  !(navigator as { standalone?: boolean }).standalone &&
+  !matchMedia('(display-mode: standalone)').matches;
+
+/**
+ * "Full screen on the iPhone?" – a button that says how (a sheet over everything, also over the
+ * gate), where a button cannot do it itself; null on every other device.
+ */
+function homeScreenHelp(): HTMLElement | null {
+  if (!needsHomeScreen()) return null;
+  const open = () => {
+    const sheet = h(
+      'div.pp-fs-sheet',
+      h('div.pp-landscape-title', t('common.fullscreen.title')),
+      h('div.pp-landscape-text', t('common.fullscreen.why')),
+      h(
+        'ol.pp-fs-steps',
+        h('li', t('common.fullscreen.share')),
+        h('li', t('common.fullscreen.add')),
+        h('li', t('common.fullscreen.open')),
+      ),
+      h('button.btn.yellow', { onclick: () => sheet.remove() }, t('common.ok')),
+    );
+    document.body.append(sheet);
+  };
+  return h('button.btn.small.ghost.pp-fs-help', { onclick: open }, t('common.fullscreen.button'));
+}
+
 function giveBack() {
   if (locked) orientation()?.unlock?.();
   locked = null;
@@ -81,7 +116,8 @@ export function lockOrientation(
  * - a touch device held upright sees nothing of the game but a full-screen "turn your phone"
  *   gate – there is deliberately no portrait layout to play with;
  * - a tap – also the gate's button – goes full screen and locks landscape where the browser can
- *   (lockOrientation);
+ *   (lockOrientation); an iPhone's browser cannot, there the gate and the intro (landscapeHint)
+ *   say how to start the game from the home screen, without the browser's bars;
  * - `body.pp-landscape` lets the player shell use the whole width (player.css).
  *
  * Desktop browsers (`pointer: fine`) never see the gate, whatever their window shape.
@@ -141,6 +177,7 @@ function orientationOnly(
     canLock()
       ? h('button.btn.yellow', { onclick: () => void enter(want) }, t(`common.${want}.button`))
       : null,
+    want === 'landscape' ? homeScreenHelp() : null,
   );
   // without `busy`: inside its screen; with it: for the whole game, over every one of its
   // screens (a screenRouter empties `root` on each change)
@@ -180,7 +217,12 @@ function orientationOnly(
   };
 }
 
-/** For the intro of a game whose play screen is landscapeOnly: "played with the phone sideways". */
+/**
+ * For the intro of a game whose play screen is landscapeOnly: "played with the phone sideways" –
+ * and, on an iPhone in its browser, how to get rid of the browser's bars (homeScreenHelp).
+ */
 export function landscapeHint(): HTMLElement {
-  return h('div.chip.pp-landscape-hint', emojiImg('📱', 18), t('common.landscape.soon'));
+  const chip = h('div.chip.pp-landscape-hint', emojiImg('📱', 18), t('common.landscape.soon'));
+  const help = homeScreenHelp();
+  return help ? h('div.pp-landscape-soon', chip, help) : chip;
 }
