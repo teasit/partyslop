@@ -67,6 +67,11 @@ const ESC_SLIP = 0.08;
 const ESC_ALIGN = 40;
 const CRR = 0.015;
 const CRR_GRASS = 0.35;
+/**
+ * … and a kart that slides sideways through grass or sand digs in: more than one that rolls over
+ * it (a drift has no tyres that scrub, and more thrust: it would hardly slow down at all)
+ */
+const CRR_GRASS_DRIFT = 0.6;
 const MU_GRASS = 0.8;
 /** air drag (N per (m/s)²) */
 const CD = 0.85;
@@ -392,7 +397,9 @@ function stepRoad(t: Track, k: Kart, steer: number, gas: number, brake: boolean,
   /** steering into the slide (+1) or out of it (−1) */
   const into = k.drift ? clamp(-steer * k.drift, -1, 1) : 0;
   if (k.drift) {
-    if (Math.abs(beta) > 0.06 || Math.abs(k.r) > 0.3) k.driftT += DT * (1 + 0.3 * into);
+    // beside the road the mini turbo does not charge: a drift through the sand is no short cut
+    if (grass === 1 && (Math.abs(beta) > 0.06 || Math.abs(k.r) > 0.3))
+      k.driftT += DT * (1 + 0.3 * into);
     const lvl =
       k.driftT >= MT_CHARGE[2]
         ? 3
@@ -429,7 +436,7 @@ function stepRoad(t: Track, k: Kart, steer: number, gas: number, brake: boolean,
   // traction: the rear wheels drive, all four brake
   const fxMax = mu * (Fx > 0 ? N / 2 : N);
   Fx = clamp(Fx, -fxMax, fxMax);
-  const crr = k.offroad && !boosting ? CRR_GRASS : CRR;
+  const crr = grass === 1 ? CRR : k.drift ? CRR_GRASS_DRIFT : CRR_GRASS;
   let Fres = -CD * (1 - TOW_DRAG * k.tow) * k.vx * Math.abs(k.vx);
   if (vabs > 0.05) Fres -= Math.sign(k.vx) * crr * N;
 
