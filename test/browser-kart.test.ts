@@ -132,3 +132,60 @@ test('browser: the phone hears the race once its sound is turned on', { skip }, 
     await ctx.close();
   }
 });
+
+test(
+  'browser: tilt steering asks an iPhone for its sensors, a PC is left alone',
+  { skip },
+  async () => {
+    // a browser that offers to ask for the motion sensors (Safari, also some on a PC) and sends nothing
+    const open = async (options: Parameters<typeof b.browser.newContext>[0]) => {
+      const ctx = await b.browser.newContext(options);
+      await ctx.addInitScript(() => {
+        (
+          window.DeviceMotionEvent as unknown as { requestPermission: () => Promise<string> }
+        ).requestPermission = () => Promise.resolve('granted');
+      });
+      const { page, errors } = await b.openIn(ctx, '/preview.html?game=kart&phone=tilt&nosettle');
+      await page.locator('.kt-brake').waitFor({ timeout: 15_000 });
+      return { ctx, page, errors };
+    };
+    const gravity = (page: (typeof pc)['page']) =>
+      page.evaluate(() => {
+        const e = new Event('devicemotion') as Event & { accelerationIncludingGravity: object };
+        e.accelerationIncludingGravity = { x: 3, y: 9, z: 1 };
+        window.dispatchEvent(e);
+      });
+    const phone = await open({
+      viewport: { width: 844, height: 390 },
+      hasTouch: true,
+      isMobile: true,
+    });
+    const pc = await open({ viewport: { width: 1280, height: 720 } });
+    try {
+      // the phone asks, and shows the wheel once the sensors answer
+      await phone.page.locator('.kt-ask').waitFor({ timeout: 10_000 });
+      assert.equal(await phone.page.locator('.kt-wheel-box').isVisible(), false, 'no wheel yet');
+      await gravity(phone.page);
+      await phone.page.locator('.kt-wheel-box').waitFor({ timeout: 3000 });
+      assert.equal(await phone.page.locator('.kt-ask').isVisible(), false, 'asked and answered');
+
+      // the PC: by the time the phone asked, it would have too – its keys steer, nothing is in the way
+      await pc.page.locator('.kt-keys').waitFor({ timeout: 10_000 });
+      await pc.page.waitForTimeout(2500);
+      assert.equal(await pc.page.locator('.kt-ask').isVisible(), false, 'no sensor button on a PC');
+      assert.equal(
+        await pc.page.locator('.kt-wheel-box').isVisible(),
+        false,
+        'no wheel to hold straight',
+      );
+      assert.equal(await pc.page.locator('.kt-brake').isVisible(), true, 'the brake stays');
+      // a laptop that does have sensors gets its wheel
+      await gravity(pc.page);
+      await pc.page.locator('.kt-wheel-box').waitFor({ timeout: 3000 });
+      assert.deepEqual([...phone.errors, ...pc.errors], []);
+    } finally {
+      await phone.ctx.close();
+      await pc.ctx.close();
+    }
+  },
+);
