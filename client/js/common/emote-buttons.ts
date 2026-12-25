@@ -1,20 +1,40 @@
 /**
  * Emote buttons for a player: a click sends the emote, big emotes (M / L) cool down, a long press
  * makes one a favorite (favorites come first, remembered on this device). Used by the phone's
- * emote bar and panel (player page) and by the desk on a PC (/tv/<CODE>?play).
+ * emote bar and panel (player page) and by the desk on a PC (/tv/<CODE>?play). A keyboard's number
+ * pad sends the first emotes of the bar (`numpadEmote`, `press`).
  */
 import { h, toast } from './dom.js';
 import { t } from './i18n.js';
 import { emoteImg, reactAvatars } from './pixel.js';
+import { numpadDigit } from '../ui/keys.js';
 import type { Emote } from '/shared/protocol.js';
 
 const FAV_KEY = 'pp_emote_favs';
 /** how long an emote is held until it becomes (or stops being) a favorite */
 const FAV_HOLD = 450;
 
+/** the number pad's keys for the first emotes of the bar: 1 … 9, then 0 */
+export const NUMPAD_EMOTES = 10;
+
+/**
+ * Which emote of the bar a key of the number pad sends (0: the first), or null for any other key.
+ * Never the digits above the letters – those are the games' (useKeys).
+ */
+export function numpadEmote(e: KeyboardEvent): number | null {
+  const d = numpadDigit(e);
+  return d === null ? null : (d + NUMPAD_EMOTES - 1) % NUMPAD_EMOTES;
+}
+
+/** The key of the number pad for the emote at a place of the bar ('1' for the first; '': none). */
+export const numpadKey = (i: number) =>
+  i >= 0 && i < NUMPAD_EMOTES ? String((i + 1) % NUMPAD_EMOTES) : '';
+
 export interface EmoteButtons {
   /** A button for one emote (cooling down if its size still does). */
   button(e: Emote): HTMLElement;
+  /** Sends an emote as a click on its button would (a key of the number pad). */
+  press(e: Emote): void;
   /** Favorites first (in the given order), then the rest. */
   split(list: Emote[]): { favs: Emote[]; others: Emote[] };
   /** A click in the next `ms` is no send (after a gesture that started on a button). */
@@ -86,13 +106,18 @@ export function createEmoteButtons(o: {
     rerenderTimer = window.setTimeout(o.onFavChange, 300);
   }
 
-  function send(e: Emote, b: HTMLElement) {
+  /** `b`: the button it was sent with (none: a key – it flies up from a button that shows, if any) */
+  function send(e: Emote, b: HTMLElement | undefined) {
     const size = e.size ?? 'S';
     if ((coolUntil[size] ?? 0) > Date.now()) return void o.vibrate(30);
     o.send(e.id);
     o.vibrate(8);
     if (e.cooldown) coolDown(size, e.cooldown);
     if (e.emotion) reactAvatars(o.me(), e.emotion, o.root);
+    b ??= [...document.querySelectorAll<HTMLElement>('.emote-btn')].find(
+      (x) => x.dataset.emote === e.id && x.getClientRects().length > 0,
+    );
+    if (!b) return;
     const r = b.getBoundingClientRect();
     const fly = h(
       'div.emote-local',
@@ -115,6 +140,7 @@ export function createEmoteButtons(o: {
       {
         type: 'button',
         'data-size': size,
+        'data-emote': e.id,
         style: left > 0 ? { '--cd': `${left}ms` } : undefined,
         onclick: (ev) => {
           if (held || Date.now() < swallowUntil) return void (held = false);
@@ -154,6 +180,7 @@ export function createEmoteButtons(o: {
 
   return {
     button,
+    press: (e) => send(e, undefined),
     split: (list) => ({
       favs: list.filter((e) => favs.has(e.id)),
       others: list.filter((e) => !favs.has(e.id)),

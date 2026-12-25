@@ -1,5 +1,6 @@
 import { clear, h, wheelScrollsX } from './dom.js';
 import { t } from './i18n.js';
+import { numpadKey } from './emote-buttons.js';
 import type { Emote } from '/shared/protocol.js';
 
 /**
@@ -12,6 +13,9 @@ import type { Emote } from '/shared/protocol.js';
  *   folded it is one row (the wheel scrolls it sideways).
  * - Unfolded it is resizable: its right side sets the width, its free edge (the top at the bottom
  *   of the screen, the bottom at the top) the height, the corner both.
+ *
+ * - The first emotes show the key of the number pad that sends them (1 … 9, 0): the favorites come
+ *   first, so they have the keys (the page listens, see numpadEmote).
  *
  * Position, size and folding are remembered on this device; it never gets bigger than the window.
  * The buttons come from createEmoteButtons (cooldown, favorites).
@@ -188,14 +192,24 @@ export function createEmoteFloat({ button }: { button: (e: Emote) => HTMLElement
       clear(body);
       const all = [...favs, ...others];
       el.classList.toggle('empty', !all.length);
+      /** a button with its key of the number pad (the place in the bar: favorites first) */
+      const keyed = (e: Emote) => {
+        const b = button(e);
+        const key = numpadKey(all.indexOf(e));
+        if (key) {
+          b.append(h('kbd.emote-key', { 'aria-hidden': 'true' }, key));
+          b.title = t('emoteFloat.key', { key });
+        }
+        return b;
+      };
       if (favs.length && others.length) {
         body.append(
           h('h3.ef-sub', t('player.emotePanel.favs')),
-          h('div.ef-grid', ...favs.map(button)),
+          h('div.ef-grid', ...favs.map(keyed)),
           h('h3.ef-sub', t('player.emotePanel.all')),
-          h('div.ef-grid', ...others.map(button)),
+          h('div.ef-grid', ...others.map(keyed)),
         );
-      } else body.append(h('div.ef-grid', ...all.map(button)));
+      } else body.append(h('div.ef-grid', ...all.map(keyed)));
       body.scrollTop = scroll;
     },
     show(on) {

@@ -114,7 +114,9 @@ never squeezes the page, and games don't draw emotes of their own on a PC. ⠿ d
 bottom or the top edge, anywhere from left to right (default: bottom left); ▲ unfolds it into a
 panel with every emote (★ favorites first) that scrolls with the wheel; unfolded, its right side,
 its free edge and the corner between them resize it. Position and size are remembered on the
-device.
+device. The keys of the **number pad** send the first emotes of the bar – 1 to 9, then 0, as the
+buttons show. Favorites come first, so mark your favorites (hold an emote) and they have the keys.
+The digits above the letters stay the games' own.
 
 ## 8-bit everything
 

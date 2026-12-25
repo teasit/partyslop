@@ -3,7 +3,7 @@ import { createElement, type ComponentChildren } from 'preact';
 import { claimLayout, hasLayout, onLayoutChange } from '../common/page-layout.js';
 import { achievementToast } from '../common/achievement-toast.js';
 import { pairPanel, phoneReady } from '../common/phone-pair.js';
-import { createEmoteButtons } from '../common/emote-buttons.js';
+import { createEmoteButtons, numpadEmote } from '../common/emote-buttons.js';
 import { createEmoteFloat } from '../common/emote-float.js';
 import { createEmotePops } from '../common/emote-pop.js';
 import { h, clear, toast, wheelScrollsX, type Child, sleep } from '../common/dom.js';
@@ -34,6 +34,7 @@ import { keepScreenOn } from '../common/wakelock.js';
 import { playAsVip } from '../common/hosting.js';
 import { isPc, isPhone, PC_QUERY } from '../common/device.js';
 import { createTvView } from '../common/tvview.js';
+import { typing } from '../ui/keys.js';
 import { trackAppHeight } from '../common/app-height.js';
 import { createAttention } from '../common/attention.js';
 import { attentionBuzz } from '../common/attention-fallback.js';
@@ -139,7 +140,12 @@ function showAchievement(ach: AchievementInfo) {
 const header = h('header.p-header');
 /** the TV picture: next to the controls on wide screens, behind 📺 in the owner's remote on phones */
 // (a click in it unlocks this page's sound: the picture plays on this page's engine)
-const tvView = createTvView({ onInput: () => unlockSound() });
+const tvView = createTvView({
+  onInput: (e) => {
+    unlockSound();
+    if (e.type === 'keydown') emoteKey(e as KeyboardEvent);
+  },
+});
 const main = h('main.p-main');
 /**
  * "Bereit!" on a game's intro: under the screen – over the TV picture when a PC shows nothing else
@@ -2408,6 +2414,20 @@ new MutationObserver(() => {
 document.addEventListener('keydown', (ev) => {
   if (ev.key === 'Escape' && emotePanelOpen()) closeEmotePanel();
 });
+/**
+ * A keyboard's number pad sends the emotes of the bar: 1 for the first … 9, then 0. The favorites
+ * come first, so they have the keys. Only while emotes can be sent, and never while typing.
+ */
+function emoteKey(ev: KeyboardEvent) {
+  const i = numpadEmote(ev);
+  if (i === null || typing(ev) || emoteBar.classList.contains('hidden')) return;
+  const e = [...favEmotes(), ...otherEmotes()][i];
+  if (!e) return;
+  // (with Num Lock off the keys would scroll the page)
+  ev.preventDefault();
+  if (!ev.repeat) emoteBtns.press(e);
+}
+window.addEventListener('keydown', emoteKey);
 
 /** A drag that starts on `el` and goes past PULL px in direction `dir` (more along it than across)
  *  calls `fire`. The moves are followed on the window: a mouse leaves the slim bar quickly (no

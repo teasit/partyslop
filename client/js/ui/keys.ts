@@ -1,6 +1,7 @@
 // One key map for every game played with a keyboard (a PC): Enter/Space = the main action,
 // 1–9 = the choices, arrows/WASD = move or aim, Esc = back. A game passes what it does with them;
-// keys it doesn't use do nothing. Typing in a text field is never taken.
+// keys it doesn't use do nothing. Typing in a text field is never taken, and neither are the digits
+// of the number pad: they send the player's emotes (numpadDigit, /js/common/emote-buttons.js).
 import { useEffect, useRef } from 'preact/hooks';
 
 export interface KeyMap {
@@ -28,7 +29,7 @@ const MOVES: Record<string, [number, number]> = {
 };
 
 /** Whether a key press is for a text field (or the like) rather than the game. */
-function typing(e: KeyboardEvent): boolean {
+export function typing(e: KeyboardEvent): boolean {
   const el = e.target as HTMLElement | null;
   return (
     !!el &&
@@ -38,9 +39,23 @@ function typing(e: KeyboardEvent): boolean {
   );
 }
 
+/**
+ * The digit of a key of the number pad, or null for any other key (and for a shortcut). By the key's
+ * place (`code`), so it is the same with Num Lock on and off; never the digits above the letters.
+ */
+export function numpadDigit(
+  e: Pick<KeyboardEvent, 'code' | 'ctrlKey' | 'metaKey' | 'altKey'>,
+): number | null {
+  if (e.ctrlKey || e.metaKey || e.altKey) return null;
+  const m = /^Numpad(\d)$/.exec(e.code ?? '');
+  return m ? Number(m[1]) : null;
+}
+
 /** What a key press does with a map: the action to run, or null. */
 export function keyAction(map: KeyMap, e: KeyboardEvent): (() => void) | null {
   if (e.ctrlKey || e.metaKey || e.altKey || typing(e)) return null;
+  // (with Num Lock off they are arrows, Home, End …: not the game's either)
+  if (numpadDigit(e) !== null) return null;
   const k = e.key.toLowerCase();
   const more = map.more?.[k];
   if (more) return more;

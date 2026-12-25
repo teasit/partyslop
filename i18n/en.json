@@ -1370,6 +1370,7 @@
     "move": "Move – along the bottom or top edge",
     "resize": "Resize",
     "unfold": "All emotes",
-    "fold": "Fold"
+    "fold": "Fold",
+    "key": "Number pad {key}"
   }
 }
