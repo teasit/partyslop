@@ -6,7 +6,7 @@ import { KartScene } from './scene.js';
 import { getTrack } from '/shared/games/kart/tracks.js';
 import type { Hazard } from '/shared/games/kart.js';
 import { JET_S } from '/shared/games/kart/jet.js';
-import { Kart, placeKart, ride } from '/shared/games/kart/physics.js';
+import { Kart, placeKart, ride, zap } from '/shared/games/kart/physics.js';
 
 const COLORS = ['#ff4f9a', '#3ef2ff', '#ffd23f', '#6fdc4a'];
 
@@ -31,6 +31,8 @@ interface Pose {
   jet?: number;
   /** the first kart sends out a shockwave: its age at the end (s) */
   wave?: number;
+  /** an orbital strike on the first kart: its age at the end (s) */
+  strike?: number;
   /** the look back */
   rear?: boolean;
 }
@@ -42,6 +44,8 @@ const drift = (lvl: number) => (k: Kart) => {
   k.vy = -8;
   k.r = 0.7;
 };
+
+const zapped = (k: Kart) => void zap(k);
 
 const POSES: Record<string, Pose> = {
   kart: { track: 'sonnenring', s: 30, back: 3, high: 1.3 },
@@ -71,6 +75,14 @@ const POSES: Record<string, Pose> = {
   rear: { track: 'sonnenring', s: 48, rear: true, drive: 60 },
   rearloop: { track: 'looping', s: 255, rear: true, drive: 60 },
   rearjet: { track: 'sonnenring', s: 20, jet: 2, rear: true },
+  strike1: { track: 'sonnenring', s: 30, strike: 1.2 },
+  strike2: { track: 'neon', s: 236, strike: 3.8 },
+  strikecharge: { track: 'sonnenring', s: 30, strike: 5.8 },
+  strikebeam: { track: 'sonnenring', s: 30, strike: 6.25 },
+  strikefar: { track: 'neon', s: 236, back: 40, high: 12, strike: 6.25 },
+  strikeend: { track: 'sonnenring', s: 30, strike: 6.7 },
+  bones: { track: 'sonnenring', s: 30, back: 3, high: 1.4, around: 2.5, set: zapped, drive: 100 },
+  bonesback: { track: 'sonnenring', s: 30, set: zapped, drive: 100 },
   shock1: { track: 'sonnenring', s: 30, wave: 0.12, drive: 60 },
   shock2: { track: 'sonnenring', s: 30, back: 9, high: 6, wave: 0.28, drive: 60 },
   shocknight: { track: 'neon', s: 236, wave: 0.2, drive: 60 },
@@ -145,6 +157,7 @@ export async function setup(parent: HTMLElement) {
         return k;
       });
       scene.cam.init = false;
+      scene.strike(null, 0);
       const hazards: Hazard[] = [];
       const base = { owner: 'p0', d: karts[0].d };
       const end = (frames * 1000) / 60;
@@ -188,6 +201,7 @@ export async function setup(parent: HTMLElement) {
         if (f === waveAt) scene.wave('p0');
         karts.forEach((k, i) => {
           if (k.jetT > 0) ride(t, k, dt);
+          else if (k.zap) k.vx = 0;
           else if (p.drive || p.jet) k.s = t.wrap(k.s + 22 * dt);
           scene.setKart(`p${i}`, k, dt);
         });
@@ -196,6 +210,8 @@ export async function setup(parent: HTMLElement) {
           p.oil === undefined ? hazards.filter((h) => now > h.t0 - 550) : hazards,
           now,
         );
+        // (the end of it, whatever the pose drove)
+        if (p.strike) scene.strike(karts[0], p.strike - (frames - 1 - f) / 60);
         scene.chase(karts[0], dt, { back: p.back, high: p.high, around: p.around, rear: p.rear });
       }
       scene.tick(0);

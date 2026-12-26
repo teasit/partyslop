@@ -69,6 +69,11 @@
       "desc": "Throws every kart around you aside and blows up incoming rockets.",
       "got": "Shockwave – throws karts aside, blows up rockets"
     },
+    "orbital": {
+      "name": "Orbital strike",
+      "desc": "Three lasers circle in on the leader, then a beam from space burns them to the bones.",
+      "got": "Orbital strike – burns the leader"
+    },
     "rainbow": {
       "name": "Rainbow",
       "desc": "Super fast and untouchable for a moment. Karts you ram spin.",
@@ -117,6 +122,9 @@
     "wrongWay": "Wrong way!",
     "hurtShock": "Shockwave from {name}!",
     "blasted": "Rocket blown up!",
+    "hurtOrbital": "Vaporised by {name}!",
+    "strikeOnMe": "{name} calls an orbital strike on you!",
+    "strikeOn": "Orbital strike on {name}!",
     "hurtRainbow": "{name} is riding the rainbow!",
     "aimed": "Rocket after {name}!",
     "noTarget": "No kart in sight ahead",
@@ -125,7 +133,8 @@
     "got": {
       "rocket": "Hit {name}!",
       "oil": "{name} slipped on your oil!",
-      "shock": "{name} thrown aside!"
+      "shock": "{name} thrown aside!",
+      "orbital": "{name} is just a skeleton now!"
     },
     "jet": "Hold on tight!",
     "hurtJet": "{name} thunders through with the afterburner!"
@@ -138,7 +147,9 @@
     "rocket": "{by} hits {name}",
     "oil": "{name} slips on {by}'s oil",
     "jet": "{name} fires the afterburner!",
-    "shock": "{by} throws {name} aside"
+    "shock": "{by} throws {name} aside",
+    "strike": "{by} calls an orbital strike on {name}",
+    "zapped": "{name} is just a skeleton now"
   },
   "results": {
     "title": "Race {n} results",

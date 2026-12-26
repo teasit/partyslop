@@ -10,6 +10,7 @@
  * the sound effects are off. What happens is read off the karts themselves (`Marks`), so
  * it works the same for the own kart and for one that comes over the network.
  */
+import { AIM_R, type OrbitalLook } from '/shared/games/kart/orbital.js';
 import type { Chip } from '/js/common/audio.js';
 import type { Kart } from '/shared/games/kart/physics.js';
 import {
@@ -437,6 +438,42 @@ export class KartSound {
       a.tone({ freq: 190, slide: 32, dur: 0.5, wave: 'sine', vol: 0.7, bus });
       a.noise({ dur: 0.45, vol: 0.6, lp: 1100, bus });
     });
+  }
+
+  /** an orbital strike: which one it is, how far it was, and the wait for the next beep (s) */
+  private strike = { t0: NaN, charge: false, beam: false, wait: 0 };
+
+  /**
+   * An orbital strike that began at `t0`, `o` how far it is (once per frame): the lasers beep faster
+   * and higher the closer they are, it charges with a whine, the beam roars.
+   */
+  orbital(t0: number, o: OrbitalLook, at: Heard, dt: number) {
+    const a = this.audio;
+    if (this.strike.t0 !== t0) this.strike = { t0, charge: false, beam: false, wait: 0 };
+    const x = this.strike;
+    if (o.beam !== null) {
+      if (x.beam) return;
+      x.beam = true;
+      this.at(at, (bus) => {
+        a.tone({ freq: 90, slide: 28, dur: 1.4, wave: 'sine', vol: 0.9, bus });
+        a.tone({ freq: 1500, slide: 90, dur: 0.8, wave: 'sawtooth', vol: 0.16, bus });
+        a.noise({ dur: 1.3, vol: 0.8, lp: 2400, bus });
+      });
+    } else if (o.charge > 0) {
+      if (x.charge) return;
+      x.charge = true;
+      this.at(at, (bus) =>
+        a.tone({ freq: 160, slide: 1900, dur: 1, wave: 'sawtooth', vol: 0.16, bus }),
+      );
+    } else {
+      x.wait -= dt;
+      if (x.wait > 0) return;
+      const near = 1 - o.r / AIM_R;
+      x.wait = 0.55 - 0.43 * near;
+      this.at(at, (bus) =>
+        a.tone({ freq: 620 + 700 * near, dur: 0.06, wave: 'square', vol: 0.12, bus }),
+      );
+    }
   }
 
   /** A bazooka unfolds. */

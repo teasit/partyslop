@@ -44,6 +44,7 @@ function raceView(ctx: PreviewCtx, track: string, goIn: number, teams: RaceTeam[
     items: true,
     boxes: {},
     hazards: [],
+    strike: null,
     scores: {},
     teamScores: Object.fromEntries(teams.map((tm, i) => [tm.id, 13 + i])),
   };
@@ -141,6 +142,18 @@ export const fixtures: Fixtures<KartTypes> = {
     players: 6,
     view: (ctx) => raceView(ctx, 'sonnenring', -40_000),
     events: (ctx) => [jetTick(ctx, 'sonnenring', -40_000, JET_S - 0.3)],
+  },
+  strike: {
+    title: 'An orbital strike on the first one (Neon-Acht)',
+    players: 4,
+    view: (ctx) => raceView(ctx, 'neon', -40_000),
+    events: (ctx) => [
+      tick(ctx, 'neon', -40_000, 9, 210),
+      {
+        e: 'strike',
+        strike: { by: ctx.players[3].id, to: ctx.players[0].id, t0: 40_500 },
+      },
+    ],
   },
   night: {
     title: 'Racing at night (Neon-Acht)',
@@ -257,6 +270,18 @@ export const phone: PhoneFixtures<KartTypes> = {
     title: 'The race, touch stick',
     view: phoneRace('touch', 'palmen', -500),
     events: (ctx) => [tick(ctx, 'palmen', -500, 0)],
+  },
+  strike: {
+    title: 'An orbital strike comes down on me',
+    players: 4,
+    view: phoneRace('touch', 'sonnenring', -20_000),
+    events: (ctx) => [
+      tick(ctx, 'sonnenring', -20_000, 0),
+      {
+        e: 'strike',
+        strike: { by: ctx.players[1].id, to: ctx.players[0].id, t0: 20_500 },
+      },
+    ],
   },
   jet: {
     title: 'The race, with an afterburner to fire (E)',

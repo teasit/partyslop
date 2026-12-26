@@ -571,7 +571,7 @@ export const PLAY: Record<string, string[]> = {
   }),
 
   // a kart's items: the homing rocket, the rainbow (fast, nothing hurts), the oil barrel, the
-  // afterburner (a huge rocket engine)
+  // afterburner (a huge rocket engine), the orbital strike (a satellite with its laser)
   rocket: ROWS(
     '................',
     '..........rrrr..',
@@ -627,6 +627,25 @@ export const PLAY: Record<string, string[]> = {
     '..DDDDDDDDDDDD..',
     '...DDDuDDcDDD...',
     '................',
+  ),
+
+  satellite: ROWS(
+    '................',
+    '.bbbbb....bbbbb.',
+    '.bBbBb.ww.bBbBb.',
+    '.bbbbbwwmmbbbbb.',
+    '.bBbBbmwmmbBbBb.',
+    '.bbbbb.mm.bbbbb.',
+    '......DDDD......',
+    '.......rr.......',
+    '.......rr.......',
+    '.......wr.......',
+    '.......wr.......',
+    '.......wr.......',
+    '.......wr.......',
+    '....r..wr..r....',
+    '...rrrrwwrrrr...',
+    '.....rrrrrr.....',
   ),
 
   afterburner: ROWS(

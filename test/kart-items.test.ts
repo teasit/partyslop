@@ -1,4 +1,5 @@
 // Vollgas: the shortcuts, the homing rocket and its bazooka, oil, and team races.
+import { AIM_R, AIM_S, BLAST_MS, orbitalAt, STRIKE_MS } from '../shared/games/kart/orbital.ts';
 import { test, describe, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { getTrack, TRACK_IDS } from '../shared/games/kart/tracks.ts';
@@ -14,6 +15,7 @@ import {
   placeKart,
   startJet,
   step,
+  ZAP_T,
 } from '../shared/games/kart/physics.ts';
 import { Driver } from '../shared/games/kart/driver.ts';
 import { HIT_BLOCKED, HIT_HURT, Racer } from '../shared/games/kart/racer.ts';
@@ -24,6 +26,7 @@ import { BAZOOKA_S, bazookaAt } from '../shared/games/kart/bazooka.ts';
 import { mixGrid, teamPlacePts, teamRace } from '../shared/games/kart/teams.ts';
 import {
   hazardAt,
+  itemOdds,
   Laps,
   pickTarget,
   rollItem,
@@ -352,6 +355,8 @@ function referee(places: Record<string, number>) {
       playerEvent: (_: string, e: Record<string, unknown>) => events.push(e),
       stat: (pid: string) => stats.push(pid),
       unlock: () => {},
+      moderate: () => {},
+      profile: () => null,
       isOnline: () => true,
     },
   });
@@ -467,6 +472,89 @@ test('kart: a quick double tap uses two items, also before the server has answer
   r.useItem(300);
   say({ item: 'oil', used: 2 }, 5000);
   assert.deepEqual([...has(), r.used], ['oil', 1, null, 2]);
+});
+
+// ------------------------------------------------------------------ the orbital strike
+
+test('kart orbital strike: it burns its target after 6 s, then the kart is back on the road', () => {
+  const run = (set: (r: Racer) => void = () => {}, to = 'a') => {
+    const { r, go } = victim(rocket({ owner: 'x', s: 400, t0: 1e6 }));
+    const sent: KartMsg[] = [];
+    r.send = (m) => sent.push(m);
+    go(0, 40);
+    r.onEvent({ e: 'strike', strike: { by: 'b', to, t0: 40 } }, 40);
+    set(r);
+    const early = go(40, 40 + BLAST_MS - 60);
+    assert.ok(!(early & HIT_HURT), 'not before the beam');
+    const ev = go(40 + BLAST_MS - 60, 40 + BLAST_MS + 60);
+    return { r, go, ev, msg: sent.filter((m) => m.a === 'zapped') };
+  };
+  const { r, go, ev, msg } = run((x) => (x.k.shieldT = 60));
+  assert.deepEqual(msg, [{ a: 'zapped', ok: true }], 'said once, and no shield helps');
+  assert.ok(ev & HIT_HURT && r.lastHit?.kind === 'orbital');
+  assert.ok(r.k.zap && r.k.vx === 0, 'bones in a kart that stands still');
+  // the others see it, too – and neither a fallen nor a blinking kart is taken for it
+  const seen = (k: Kart) => unpackKart(cleanRow(packKart(k, 0))!, new Kart());
+  assert.ok(seen(r.k).zap && seen(r.k).fallT > 0 && seen(r.k).ghostT === 0);
+  const fallen = Object.assign(new Kart(), { fallT: 1, ghostT: 1 });
+  assert.ok(!seen(fallen).zap && seen(fallen).fallT > 0);
+  assert.ok(!seen(Object.assign(new Kart(), { ghostT: 1 })).zap);
+  go(40 + BLAST_MS + 60, 40 + BLAST_MS + 60 + ZAP_T * 1000);
+  assert.ok(!r.k.zap && r.k.fallT <= 0 && r.k.ghostT > 0, 'respawned');
+  assert.equal(r.strike, null, 'over');
+  // a rainbow takes it
+  const safe = run((x) => (x.k.rainbowT = 60));
+  assert.deepEqual(safe.msg, [{ a: 'zapped', ok: false }]);
+  assert.ok(!safe.r.k.zap);
+  // somebody else's
+  const other = run(undefined, 'c');
+  assert.ok(!other.msg.length && !other.r.k.zap);
+});
+
+test('kart orbital strike: the lasers end on the kart, and everything has its time', () => {
+  assert.equal(orbitalAt(-0.1), null);
+  assert.ok(Math.abs(orbitalAt(0)!.r - AIM_R) < 1e-9);
+  assert.ok(orbitalAt(2)!.r > orbitalAt(4)!.r);
+  const locked = orbitalAt(AIM_S)!;
+  assert.ok(locked.r < 1e-9 && locked.charge === 0 && locked.beam === null);
+  assert.equal(orbitalAt(BLAST_MS / 1000)!.beam, 0);
+  assert.equal(orbitalAt(STRIKE_MS / 1000), null);
+});
+
+test('kart orbital strike: the server aims at the first rival and believes only its target', () => {
+  const { g, at, events, stats, racer, say } = referee({ a: 0, b: 100, c: 300, d: 200 });
+  for (const pid of 'abcd') racer(pid).row = packKart(new Kart(), 0);
+  const of = (e: string) => events.filter((x) => x.e === e);
+  const odds = (pid: string) =>
+    itemOdds(g.rollFor(racer(pid))).find(([it]) => it === 'orbital')![1];
+  assert.ok(odds('a') > 0 && odds('c') === 0, 'for those behind, not for the first');
+  const use = (pid: string) => say(pid, { a: 'use', s: 0, d: 0, v: 20, at: at.now });
+  Object.assign(racer('a'), { item: 'orbital', uses: 1 });
+  assert.equal(odds('b'), 0, 'somebody has one already');
+  use('a');
+  assert.deepEqual(of('strike'), [{ e: 'strike', strike: { by: 'a', to: 'c', t0: at.now } }]);
+  assert.equal(odds('b'), 0, 'one is on');
+  at.now += 2000;
+  say('c', { a: 'zapped', ok: true });
+  assert.equal(of('zapped').length, 0, 'too early');
+  at.now += BLAST_MS - 2000 + 50;
+  say('b', { a: 'zapped', ok: true });
+  assert.equal(of('zapped').length, 0, 'not the target');
+  say('c', { a: 'zapped', ok: true });
+  say('c', { a: 'zapped', ok: true });
+  assert.deepEqual(of('zapped'), [{ e: 'zapped', victim: 'c', by: 'a', ok: true }]);
+  assert.deepEqual(stats, ['a']);
+  // the teammate in front is spared
+  g.teams = [{ id: 0, name: 'A', color: '#f00', members: ['a', 'c'] }];
+  Object.assign(racer('a'), { item: 'orbital', uses: 1 });
+  use('a');
+  assert.equal(g.strike?.to, 'd');
+  // nobody left: it stays in the kart
+  g.strike = null;
+  for (const pid of 'bcd') racer(pid).time = 1;
+  Object.assign(racer('a'), { item: 'orbital', uses: 1 });
+  use('a');
+  assert.ok(g.strike === null && racer('a').item === 'orbital');
 });
 
 // ------------------------------------------------------------------ the afterburner

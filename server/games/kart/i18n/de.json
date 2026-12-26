@@ -69,6 +69,11 @@
       "desc": "Schleudert alle Karts ringsum zur Seite und sprengt anfliegende Raketen.",
       "got": "Druckwelle – wirft Karts zur Seite, sprengt Raketen"
     },
+    "orbital": {
+      "name": "Orbitalschlag",
+      "desc": "Drei Laser kreisen den Führenden ein, dann verbrennt ihn ein Strahl aus dem All.",
+      "got": "Orbitalschlag – verbrennt den Führenden"
+    },
     "rainbow": {
       "name": "Regenbogen",
       "desc": "Kurz superschnell und unverwundbar. Wen du rammst, der dreht sich.",
@@ -117,6 +122,9 @@
     "wrongWay": "Falsche Richtung!",
     "hurtShock": "Druckwelle von {name}!",
     "blasted": "Rakete gesprengt!",
+    "hurtOrbital": "Verdampft von {name}!",
+    "strikeOnMe": "{name} ruft einen Orbitalschlag auf dich!",
+    "strikeOn": "Orbitalschlag auf {name}!",
     "hurtRainbow": "{name} fährt auf dem Regenbogen!",
     "aimed": "Rakete auf {name}!",
     "noTarget": "Kein Kart vor dir in Sicht",
@@ -125,7 +133,8 @@
     "got": {
       "rocket": "{name} getroffen!",
       "oil": "{name} ist auf deinem Öl ausgerutscht!",
-      "shock": "{name} zur Seite geschleudert!"
+      "shock": "{name} zur Seite geschleudert!",
+      "orbital": "{name} ist nur noch ein Skelett!"
     },
     "jet": "Festhalten!",
     "hurtJet": "{name} donnert mit dem Nachbrenner durch!"
@@ -138,7 +147,9 @@
     "rocket": "{by} trifft {name}",
     "oil": "{name} rutscht auf dem Öl von {by} aus",
     "jet": "{name} zündet den Nachbrenner!",
-    "shock": "{by} schleudert {name} zur Seite"
+    "shock": "{by} schleudert {name} zur Seite",
+    "strike": "{by} ruft einen Orbitalschlag auf {name}",
+    "zapped": "{name} ist nur noch ein Skelett"
   },
   "results": {
     "title": "Ergebnis Rennen {n}",

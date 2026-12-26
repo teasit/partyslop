@@ -53,8 +53,9 @@ export function flagsOf(k: Kart): number {
   if (k.spinT > 0) f |= K_SPIN;
   if (k.tumbleT > 0) f |= K_TUMBLE;
   if (k.shieldT > 0) f |= K_SHIELD;
-  if (k.fallT > 0) f |= K_FALL;
-  if (k.ghostT > 0) f |= K_GHOST;
+  // (both at once: hit by an orbital strike)
+  if (k.fallT > 0) f |= k.zap ? K_FALL | K_GHOST : K_FALL;
+  else if (k.ghostT > 0) f |= K_GHOST;
   if (k.offroad) f |= K_OFF;
   if (k.trick) f |= K_TRICK;
   if (k.rainbowT > 0) f |= K_RAINBOW;
@@ -123,7 +124,8 @@ export function unpackKart(row: KartRow, k: Kart): Kart {
   k.tumbleT = f & K_TUMBLE ? 1 : 0;
   k.shieldT = f & K_SHIELD ? 1 : 0;
   k.fallT = f & K_FALL ? 1 : 0;
-  k.ghostT = f & K_GHOST ? 1 : 0;
+  k.zap = (f & K_FALL) !== 0 && (f & K_GHOST) !== 0;
+  k.ghostT = f & K_GHOST && !k.zap ? 1 : 0;
   k.offroad = (f & K_OFF) !== 0;
   k.trick = (f & K_TRICK) !== 0;
   k.rainbowT = f & K_RAINBOW ? 1 : 0;

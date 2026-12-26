@@ -47,6 +47,7 @@ import {
   wheelGeometry,
 } from './model.js';
 import { JetModel, jetShapes, type JetShapes } from './jet.js';
+import { OrbitalView, skeletonGeometry } from './orbital.js';
 import { SkidMarks, type Skid } from './skid.js';
 import { faceted, LowPolyMaterial } from './lowpoly.js';
 import { CHEVRONS, padShapes, worldGeometry } from './world.js';
@@ -55,6 +56,7 @@ import type { Mesh } from '/shared/models/mesh.js';
 import { newFrame, type Track } from '/shared/games/kart/track.js';
 import { newPose, poseOf, type Kart } from '/shared/games/kart/physics.js';
 import { BAZOOKA_S } from '/shared/games/kart/bazooka.js';
+import { orbitalAt } from '/shared/games/kart/orbital.js';
 import { JET_FIRE, JET_S, jetAt, type Jet } from '/shared/games/kart/jet.js';
 import {
   FINISH_EMOJI,
@@ -158,6 +160,9 @@ interface KartNode {
   waveMat: FlatMaterial;
   waveT: number;
   driver: Billboard;
+  /** what an orbital strike leaves of the driver */
+  bones: Mesh3D;
+  zapped: boolean;
   /** the trick: seconds since the button */
   trickT: number;
   /** a drift looks a bit more sideways than it is (rad, + = left) */
@@ -428,6 +433,7 @@ export class KartScene {
   sparks!: BurstParticles;
   smoke!: BurstParticles;
   private skids!: SkidMarks;
+  private orbital!: OrbitalView;
   private heads = new HeadEmotes();
   private pads: { chevrons: FlatMaterial; curtain: FlatMaterial } | null = null;
   private shake = new Shake();
@@ -604,6 +610,7 @@ export class KartScene {
     const shieldG = new SphereGeometry({ radius: 1.3, widthSegments: 14, heightSegments: 10 });
     const waveG = waveGeometry();
     const waveMaterial = () => new FlatMaterial({ ...WAVE, vertexColors: true, doubleSided: true });
+    const bonesG = skeletonGeometry();
     const flameMat = new FlatMaterial({
       baseColor: 0xffffff,
       vertexColors: true,
@@ -645,6 +652,11 @@ export class KartScene {
       ...brakes.map((b) => new Mesh3D(b)),
       new Mesh3D({ geometry: waveG, material: waveMaterial() }),
     );
+    this.orbital = new OrbitalView();
+    root.addChild(this.orbital.node);
+    const warmStrike = new OrbitalView();
+    warmStrike.set(orbitalAt(5.5));
+    this.warm.addChild(warmStrike.node);
     this.jetShapes = jetShapes(mat);
     this.spareJet = new JetModel(this.jetShapes);
     this.spareJet.set(jetAt(JET_FIRE + 0.2), 0);
@@ -674,7 +686,11 @@ export class KartScene {
       const waveMat = waveMaterial();
       const wave = new Mesh3D({ geometry: waveG, material: waveMat });
       wave.visible = false;
-      node.addChild(model.node, ...sparks, shield, wave);
+      const bones = new Mesh3D({ geometry: bonesG, material: mat });
+      bones.position.set(0, 0.42, -0.16);
+      bones.scale.set(1.15);
+      bones.visible = false;
+      node.addChild(model.node, ...sparks, shield, wave, bones);
       root.addChild(node);
       const driver = new Billboard(d.look, 0.95);
       root.addChild(driver.node);
@@ -691,6 +707,8 @@ export class KartScene {
         waveMat,
         waveT: WAVE_S,
         driver,
+        bones,
+        zapped: false,
         trickT: 0,
         yaw: 0,
         dust: 0,
@@ -783,8 +801,13 @@ export class KartScene {
   setKart(pid: string, k: Kart | null, dt: number) {
     const n = this.karts.get(pid);
     if (!n) return;
-    const hidden = !k || k.fallT > 0 || (k.ghostT > 0 && Math.floor(this.t * 12) % 2 === 0);
+    const hidden =
+      !k || (k.fallT > 0 && !k.zap) || (k.ghostT > 0 && Math.floor(this.t * 12) % 2 === 0);
+    // from one moment to the next there are only bones left (and a cloud)
+    const zapped = !!k && k.zap;
+    n.bones.visible = zapped;
     if (!k || hidden) {
+      n.zapped = false;
       n.node.visible = n.shown = false;
       this.tracks(n, k ?? null, 0);
       n.driver.set(null);
@@ -861,6 +884,9 @@ export class KartScene {
           : Math.sin(this.t * 47 + n.i * BUMP_PHASE) * (k.offroad ? 0.025 : 0.005),
     });
     n.model.brake(k.brake);
+    if (zapped && !n.zapped && this.near(x, y, z) < DUST_DIST)
+      this.smoke.spawn(30, { position: { x, y: y + 0.7, z } });
+    n.zapped = zapped;
     for (const m of n.flames) {
       m.visible = boost;
       if (boost) m.scale.set(1.1, 1.1, 0.8 + Math.random() * 0.7);
@@ -925,17 +951,19 @@ export class KartScene {
   private face(pid: string, n: KartNode, own: boolean): number {
     const s = n.seat;
     const cam = this.stage.view.camera.position;
-    n.driver.set({
-      x: s.x,
-      y: s.y,
-      z: s.z,
-      yaw: { fwd: s.fwd, up: s.up },
-      eye: cam,
-      clip: 'sit',
-      clipT: s.lean,
-      look: s.look,
-      emote: s.act,
-    });
+    if (n.zapped) n.driver.set(null);
+    else
+      n.driver.set({
+        x: s.x,
+        y: s.y,
+        z: s.z,
+        yaw: { fwd: s.fwd, up: s.up },
+        eye: cam,
+        clip: 'sit',
+        clipT: s.lean,
+        look: s.look,
+        emote: s.act,
+      });
     const { x, y, z } = n.node.position;
     const { x: ux, y: uy, z: uz } = s.up;
     const dist = Math.hypot(cam.x - x, cam.y - y, cam.z - z);
@@ -1060,6 +1088,22 @@ export class KartScene {
     n.wave.scale.set(r, 1.7 - k, r);
     n.waveMat.alpha = WAVE.alpha * (1 - k ** 3);
     n.waveT += dt;
+  }
+
+  /**
+   * The orbital strike, `age` seconds after the button, on kart `k` (null: none, or it is nowhere).
+   * Returns where it is heard.
+   */
+  strike(k: Kart | null, age: number): Heard | null {
+    if (!this.fx) return null;
+    const look = k && orbitalAt(age);
+    if (!look) {
+      this.orbital.set(null);
+      return null;
+    }
+    const p = poseOf(this.track, k, this.pose);
+    this.orbital.set(look, p.x, p.y, p.z);
+    return this.hearAt(p);
   }
 
   /** Rockets and oil; `now`: server ms since the start signal. */
