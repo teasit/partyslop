@@ -333,7 +333,7 @@ test('music: fifteen smooth thinking tracks for the puzzle games – jazz, lofi 
   const list = playlists.puzzle.tracks;
   assert.equal(list.length, 15);
   assert.equal(new Set(list).size, 15, 'no track twice');
-  for (const game of ['muehle', 'memory', 'draw']) {
+  for (const game of ['muehle', 'memory', 'draw', 'halbe']) {
     const src = fs.readFileSync(
       new URL(`../client/games/${game}/host.tsx`, import.meta.url),
       'utf8',

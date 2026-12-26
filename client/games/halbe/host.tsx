@@ -49,7 +49,7 @@ function Intro({ data: d, api }: Props<'intro'>) {
       <HostIntro
         game="halbe"
         endsAt={d.endsAt}
-        music="sunny"
+        music="puzzle"
         rules={introRules(d)}
         aside={<Example />}
         info={t('halbe.intro.info', { rounds: d.rounds, time: d.cutTime })}
@@ -78,7 +78,7 @@ function Head({ d, api }: { d: V<'aim'> | V<'result'>; api: Api }) {
 
 function Aim({ data: d, api }: Props<'aim'>) {
   const { t, audio } = api;
-  useMusic('sunny', { intensity: 0.2 });
+  useMusic('puzzle');
   useOnce(() => audio.flip());
   useGameEvent<Ev>(() => audio.submit());
   return (
@@ -103,7 +103,7 @@ function Aim({ data: d, api }: Props<'aim'>) {
 
 function Result({ data: d, api }: Props<'result'>) {
   const { t, audio } = api;
-  useMusic('sunny', { intensity: 0.5 });
+  useMusic('puzzle');
   useOnce(() => {
     const timers: number[] = [];
     const at = (ms: number, fn: () => void) => timers.push(window.setTimeout(fn, ms));
