@@ -18,6 +18,8 @@ import {
   TICK_MS,
   pickTarget,
   rollItem,
+  SHOCK_R,
+  SHOCK_REPORT_MS,
   type RollFor,
   type Hazard,
   type Item,
@@ -65,6 +67,9 @@ interface Racer {
   uses: number;
   /** the afterburner is on until (server ms since the start) */
   jetUntil: number;
+  /** its last shockwave (server ms since the start), and whom it got already */
+  waveAt: number;
+  waveGot: Set<string>;
   hits: number;
   grid: number;
   /** led at every standings check so far */
@@ -180,6 +185,8 @@ class KartGame extends RoundGame<KartTypes, KartSettings> {
         item: null,
         uses: 0,
         jetUntil: -Infinity,
+        waveAt: -Infinity,
+        waveGot: new Set(),
         hits: 0,
         grid: i,
         ledAll: true,
@@ -433,6 +440,7 @@ class KartGame extends RoundGame<KartTypes, KartSettings> {
     else if (msg.a === 'box') this.onBox(r, msg.id);
     else if (msg.a === 'use') this.onUse(r, msg);
     else if (msg.a === 'hit') this.onHit(r, msg.id, msg.ok);
+    else if (msg.a === 'shoved') this.onShoved(r, msg.by, msg.ok);
   }
 
   onRow(r: Racer, raw: unknown) {
@@ -551,6 +559,13 @@ class KartGame extends RoundGame<KartTypes, KartSettings> {
     this.ctx.playerEvent(r.pid, { e: 'item', item: r.item, uses: r.uses });
     const now = this.now();
     if (it === 'jet') this.ignite(r, now);
+    if (it === 'shock') {
+      r.waveAt = now;
+      r.waveGot.clear();
+      const e = { e: 'wave' as const, pid: r.pid, s: r.s, d: (r.row?.[2] ?? 0) / 100 };
+      this.ctx.hostEvent(e);
+      this.ctx.broadcastEvent(e);
+    }
     if (it !== 'rocket' && it !== 'oil') return;
     const tr = this.track;
     const num = (v: unknown, d: number) => (Number.isFinite(Number(v)) ? Number(v) : d);
@@ -606,9 +621,28 @@ class KartGame extends RoundGame<KartTypes, KartSettings> {
     this.ctx.hostEvent(e);
     this.ctx.broadcastEvent(e);
     if (h.owner === r.pid || !ok) return;
-    this.ctx.stat(h.owner, 'hits');
-    const owner = this.racers.get(h.owner);
-    if (owner && ++owner.hits >= SNIPER_HITS) this.ctx.unlock(h.owner, 'sniper');
+    this.scoreHit(h.owner);
+  }
+
+  scoreHit(by: string) {
+    this.ctx.stat(by, 'hits');
+    const owner = this.racers.get(by);
+    if (owner && ++owner.hits >= SNIPER_HITS) this.ctx.unlock(by, 'sniper');
+  }
+
+  /** The phone of a victim says that a shockwave got it: once per wave, and only near it. */
+  onShoved(r: Racer, by: unknown, hurt: unknown) {
+    const from = typeof by === 'string' ? this.racers.get(by) : undefined;
+    if (!from || from === r || from.waveGot.has(r.pid)) return;
+    if (this.teamOf(r.pid)?.members.includes(from.pid)) return;
+    if (this.now() - from.waveAt > SHOCK_REPORT_MS) return;
+    if (Math.abs(this.track.apart(from.s, r.s)) > SHOCK_R + 30) return;
+    from.waveGot.add(r.pid);
+    const ok = hurt !== false;
+    const e = { e: 'shoved' as const, victim: r.pid, by: from.pid, ok };
+    this.ctx.hostEvent(e);
+    this.ctx.broadcastEvent(e);
+    if (ok) this.scoreHit(from.pid);
   }
 
   override onHost(msg: { a?: unknown }) {
@@ -648,7 +682,7 @@ const kart: GameDef<KartSettings, KartTypes> = {
   moderator: {
     talk: 0.35,
     about:
-      'Vollgas: ein Kart-Rennen. Jeder fährt sein eigenes Kart auf dem Handy (mit dem Daumen oder geneigt wie ein Lenkrad), der Fernseher zeigt das Rennen. Driften lädt einen Mini-Turbo, Boost-Felder geben Schub, es gibt Sprünge und einen Looping. In Itemboxen stecken Turbos, Raketen (eine Bazooka klappt aus dem Kart, die Rakete verfolgt das nächste Kart davor), Ölfässer (der Fleck dahinter bringt andere ins Schleudern), Schutzschilde und der Regenbogen (6 Sekunden schnell und unverwundbar). Wer Letzter ist und mehr als eine ganze Runde zurückliegt, bekommt den Nachbrenner: Ein riesiges Raketentriebwerk klappt aus dem Kart und schießt es 8 Sekunden lang mit 400 km/h von allein die Strecke entlang. Manche Strecken haben Abkürzungen durch Matsch oder über einen Lava-Sprung. Im Teamrennen zählen die Plätze aller zusammen, das schnellere Team bekommt einen Punkt extra. Wer dicht hinter einem anderen fährt, wird vom Windschatten gezogen; Tricks beim Springen geben Schub.',
+      'Vollgas: ein Kart-Rennen. Jeder fährt sein eigenes Kart auf dem Handy (mit dem Daumen oder geneigt wie ein Lenkrad), der Fernseher zeigt das Rennen. Driften lädt einen Mini-Turbo, Boost-Felder geben Schub, es gibt Sprünge und einen Looping. In Itemboxen stecken Turbos, Raketen (eine Bazooka klappt aus dem Kart, die Rakete verfolgt das nächste Kart davor), Ölfässer (der Fleck dahinter bringt andere ins Schleudern), Schutzschilde, Druckwellen (schleudern alle Karts ringsum zur Seite und sprengen anfliegende Raketen) und der Regenbogen (6 Sekunden schnell und unverwundbar). Wer Letzter ist und mehr als eine ganze Runde zurückliegt, bekommt den Nachbrenner: Ein riesiges Raketentriebwerk klappt aus dem Kart und schießt es 8 Sekunden lang mit 400 km/h von allein die Strecke entlang. Manche Strecken haben Abkürzungen durch Matsch oder über einen Lava-Sprung. Im Teamrennen zählen die Plätze aller zusammen, das schnellere Team bekommt einen Punkt extra. Wer dicht hinter einem anderen fährt, wird vom Windschatten gezogen; Tricks beim Springen geben Schub.',
   },
   beta: true,
   screen: 'own',

@@ -59,6 +59,11 @@
       "desc": "Schützt 8 Sekunden vor Raketen, Öl und Remplern mit dem Regenbogen.",
       "got": "Schild – schützt 8 Sekunden"
     },
+    "shock": {
+      "name": "Druckwelle",
+      "desc": "Schleudert alle Karts ringsum zur Seite und sprengt anfliegende Raketen.",
+      "got": "Druckwelle – wirft Karts zur Seite, sprengt Raketen"
+    },
     "rainbow": {
       "name": "Regenbogen",
       "desc": "Kurz superschnell und unverwundbar. Wen du rammst, der dreht sich.",
@@ -104,6 +109,8 @@
     "trick": "Trick!",
     "slipstream": "Windschatten!",
     "wrongWay": "Falsche Richtung!",
+    "hurtShock": "Druckwelle von {name}!",
+    "blasted": "Rakete gesprengt!",
     "hurtRainbow": "{name} fährt auf dem Regenbogen!",
     "aimed": "Rakete auf {name}!",
     "noTarget": "Kein Kart vor dir in Sicht",
@@ -111,7 +118,8 @@
     "missed": "{name} war geschützt!",
     "got": {
       "rocket": "{name} getroffen!",
-      "oil": "{name} ist auf deinem Öl ausgerutscht!"
+      "oil": "{name} ist auf deinem Öl ausgerutscht!",
+      "shock": "{name} zur Seite geschleudert!"
     },
     "jet": "Festhalten!",
     "hurtJet": "{name} donnert mit dem Nachbrenner durch!"
@@ -123,7 +131,8 @@
     "lapDone": "{name}: Runde {n}",
     "rocket": "{by} trifft {name}",
     "oil": "{name} rutscht auf dem Öl von {by} aus",
-    "jet": "{name} zündet den Nachbrenner!"
+    "jet": "{name} zündet den Nachbrenner!",
+    "shock": "{by} schleudert {name} zur Seite"
   },
   "results": {
     "title": "Ergebnis Rennen {n}",

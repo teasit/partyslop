@@ -557,7 +557,7 @@ test('kart: items and hazards', () => {
   // the leader gets defence, and never a rocket (even with somebody to lap in sight)
   for (let i = 0; i < 100; i++)
     for (const aim of [true, false])
-      assert.ok(['oil', 'shield', 'boost'].includes(rollItem({ gap: 0, aim }, i / 100)));
+      assert.ok(['oil', 'shield', 'boost', 'shock'].includes(rollItem({ gap: 0, aim }, i / 100)));
   // metres count, not the place: the further behind, the more speed
   const share = (gap: number, items: string[], aim = true) => {
     const odds = itemOdds({ gap, aim });
@@ -573,7 +573,9 @@ test('kart: items and hazards', () => {
   assert.equal(share(150, ['boost3']), share(500, ['boost3']), 'and no more than that');
   assert.equal(share(80, ['rocket'], false), 0, 'no rocket without a target');
   for (let i = 0; i < 100; i++)
-    assert.ok(!['oil', 'rocket'].includes(rollItem({ gap: 0, aim: false, alone: true }, i / 100)));
+    assert.ok(
+      !['oil', 'rocket', 'shock'].includes(rollItem({ gap: 0, aim: false, alone: true }, i / 100)),
+    );
   const t = getTrack('sonnenring');
   const rocket: Hazard = {
     id: 1,

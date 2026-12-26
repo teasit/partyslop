@@ -72,14 +72,24 @@ export function pedals(
 
 // ------------------------------------------------------------------ items
 
-export type Item = 'boost' | 'boost3' | 'rocket' | 'oil' | 'shield' | 'rainbow' | 'jet';
-export const ITEMS: Item[] = ['boost', 'boost3', 'rocket', 'oil', 'shield', 'rainbow', 'jet'];
+export type Item = 'boost' | 'boost3' | 'rocket' | 'oil' | 'shield' | 'shock' | 'rainbow' | 'jet';
+export const ITEMS: Item[] = [
+  'boost',
+  'boost3',
+  'rocket',
+  'oil',
+  'shield',
+  'shock',
+  'rainbow',
+  'jet',
+];
 export const ITEM_ICON: Record<Item, string> = {
   boost: '⚡',
   boost3: '⚡',
   rocket: '🚀',
   oil: '🛢️',
   shield: '🛡️',
+  shock: '💥',
   rainbow: '🌈',
   jet: '☄️',
 };
@@ -90,19 +100,25 @@ export const ITEM_USES: Record<Item, number> = {
   rocket: 1,
   oil: 1,
   shield: 1,
+  shock: 1,
   rainbow: 1,
   jet: 1,
 };
 export const SHIELD_S = 8;
+/** the shockwave throws karts aside this close (m), and blows up rockets that are this close */
+export const SHOCK_R = 13;
+export const SHOCK_ROCKET_R = 30;
+/** a kart that was thrown aside is believed for this long after the wave (ms) */
+export const SHOCK_REPORT_MS = 1500;
 
 /** this far behind the front (m) the dice help as much as they can */
 export const GAP_FAR = 150;
 
 type Odds = Partial<Record<Item, number>>;
 /** in front: defence */
-const LEAD: Odds = { oil: 40, shield: 35, boost: 25 };
+const LEAD: Odds = { oil: 34, shield: 28, boost: 20, shock: 18 };
 /** right behind the front … */
-const NEAR: Odds = { rocket: 34, boost: 26, oil: 18, shield: 12, boost3: 8, rainbow: 2 };
+const NEAR: Odds = { rocket: 32, boost: 24, oil: 16, shield: 10, shock: 9, boost3: 7, rainbow: 2 };
 /** … and GAP_FAR or more behind it: speed */
 const FAR: Odds = { boost3: 32, rocket: 28, rainbow: 22, boost: 12, shield: 6 };
 
@@ -121,7 +137,11 @@ export interface RollFor {
 export function itemOdds({ gap, aim, alone = false, behind = 0 }: RollFor): [Item, number][] {
   // more than a whole lap behind: the afterburner for sure
   if (behind > JET_BEHIND) return [['jet', 1]];
-  if (alone) return ITEMS.map((it) => [it, it === 'oil' || it === 'rocket' ? 0 : (FAR[it] ?? 0)]);
+  if (alone)
+    return ITEMS.map((it) => [
+      it,
+      it === 'oil' || it === 'rocket' || it === 'shock' ? 0 : (FAR[it] ?? 0),
+    ]);
   const far = Math.min(1, Math.max(0, gap) / GAP_FAR);
   return ITEMS.map((it) => {
     if (it === 'rocket' && !aim) return [it, 0];
@@ -397,7 +417,9 @@ export type KartMsg =
   /** used the item at this place, `at` ms since the start signal (never call a field `t`: see GameMsg) */
   | { a: 'use'; s: number; d: number; v: number; at: number }
   /** touched a hazard; `ok`: it hurt (else a shield or the rainbow took it) */
-  | { a: 'hit'; id: number; ok: boolean };
+  | { a: 'hit'; id: number; ok: boolean }
+  /** the shockwave of `by` got me; `ok`: it threw me aside */
+  | { a: 'shoved'; by: string; ok: boolean };
 
 export interface KartTick {
   /** server ms since the start signal */
@@ -414,6 +436,10 @@ export type KartEvent =
   | { e: 'shot'; h: Hazard }
   /** somebody drove into it; `ok`: it hurt */
   | { e: 'gone'; id: number; victim: string; by: string; kind: Hazard['kind']; ok: boolean }
+  /** a shockwave around this kart (where the server last saw it) */
+  | { e: 'wave'; pid: string; s: number; d: number }
+  /** … threw somebody aside (`ok`; else a shield or the rainbow took it) */
+  | { e: 'shoved'; victim: string; by: string; ok: boolean }
   | { e: 'lap'; pid: string; lap: number }
   | { e: 'fin'; pid: string; place: number; time: number };
 

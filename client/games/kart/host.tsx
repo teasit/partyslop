@@ -449,6 +449,17 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
               name: api.player(e.victim).name,
             })}`,
           );
+      } else if (e.e === 'wave') {
+        const at = scene.wave(e.pid);
+        if (at) sound.shock(at);
+      } else if (e.e === 'shoved') {
+        if (e.ok)
+          addFeed(
+            `${ITEM_ICON.shock} ${t('kart.board.shock', {
+              by: api.player(e.by).name,
+              name: api.player(e.victim).name,
+            })}`,
+          );
       } else if (e.e === 'lap')
         addFeed(t('kart.board.lapDone', { name: api.player(e.pid).name, n: e.lap + 1 }));
       else if (e.e === 'fin') {

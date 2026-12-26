@@ -59,6 +59,7 @@ map of the track. Up to eight pictures; bots drive along in them and only get pi
 | 🚀 Rocket      | a bazooka unfolds from the kart and fires: the rocket chases the next kart ahead and flips it |
 | 🛢️ Oil barrel  | tips out behind you, spins out whoever drives into it                                         |
 | 🛡️ Shield      | 8 seconds: the next rocket or oil slick does nothing                                          |
+| 💥 Shockwave   | throws every rival within 13 m aside and blows up rockets that are coming                     |
 | 🌈 Rainbow     | 6 seconds: faster, nothing hurts you, and who touches you spins out                           |
 | ☄️ Afterburner | a giant rocket engine unfolds from the kart and shoots it along the road at 400 km/h          |
 
@@ -75,7 +76,7 @@ rainbow takes it): when you hear it roar up behind you, leave the middle of the 
 who fired it.
 
 **A rocket is after you?** The edges of your phone blink red, a sign shows how far it still is, and
-it beeps faster and faster. A shield, a rainbow or an afterburner takes it; so does a hard swerve at the last
+it beeps faster and faster. A shield, a rainbow or an afterburner takes it, a shockwave blows it up; so does a hard swerve at the last
 moment, because the rocket moves across the road slower than a kart. Your phone tells you what your
 own rocket or oil did.
 
@@ -174,6 +175,7 @@ The game is built for real party Wi-Fi with high and jittery ping:
 | hit by a rocket / oil / another kart          | the victim's phone          | it knows where it really was                                                                                |
 | rocket flight                                 | everybody, from the launch  | along the road deterministic; across it everybody steers it to where they see its target: nothing to stream |
 | the afterburner's ride                        | everybody, from its start   | on rails it goes the same way on every screen; a row only says how much of it is left                       |
+| a shockwave                                   | the victims' phones         | each knows where it was; the server checks the distance and counts                                          |
 | slipstream                                    | the phone behind            | nobody else has to know                                                                                     |
 | laps, places, finish, item boxes, item dice   | server                      | one truth; checkpoints stop cheating                                                                        |
 

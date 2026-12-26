@@ -40,6 +40,7 @@ import { JET_S, jetAt } from '/shared/games/kart/jet.js';
 import {
   Racer,
   HIT_BOX,
+  HIT_BLAST,
   HIT_BLOCKED,
   HIT_HURT,
   HIT_TOW,
@@ -83,6 +84,7 @@ const HURT_TEXT = {
   oil: 'kart.hud.hurtOil',
   rainbow: 'kart.hud.hurtRainbow',
   jet: 'kart.hud.hurtJet',
+  shock: 'kart.hud.hurtShock',
 } as const;
 
 /**
@@ -399,8 +401,13 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
       sound.unfold({ dist: 0, pan: 0 });
     }
     if (it === 'jet') say(t('kart.hud.jet'), 'good');
+    if (it === 'shock') wave(d.me);
   };
   itemBtn.addEventListener('press', useItem);
+  const wave = (pid: string) => {
+    const at = scene.wave(pid);
+    if (at) sound.shock(at);
+  };
 
   let standing: Standing | null = null;
   const myIdx = d.order.indexOf(d.me);
@@ -560,6 +567,7 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
       if (kind === 'rocket') sound.boom(scene.boom(racer.k, 0.4));
       say(t(HURT_TEXT[kind], { name: api.player(by).name }), 'bad');
     }
+    if (ev & HIT_BLAST) say(t('kart.hud.blasted'), 'good');
     if (ev & HIT_BLOCKED) {
       sound.blocked();
       if (racer.k.rainbowT <= 0 && racer.k.jetT <= 0) say(t('kart.hud.blocked'), 'good');
@@ -643,6 +651,15 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
         sound.gotcha();
         vibrate([20, 40, 60]);
         say(`${ITEM_ICON[e.kind]} ${t(`kart.hud.got.${e.kind}`, { name })}`, 'good');
+      } else if (e.e === 'wave') {
+        // (the own one started with the button)
+        if (e.pid !== d.me) wave(e.pid);
+      } else if (e.e === 'shoved' && e.by === d.me) {
+        const { name } = api.player(e.victim);
+        if (!e.ok) return say(t('kart.hud.missed', { name }));
+        sound.gotcha();
+        vibrate([20, 40, 60]);
+        say(`${ITEM_ICON.shock} ${t('kart.hud.got.shock', { name })}`, 'good');
       } else if (e.e === 'fin' && e.pid === d.me) {
         if (e.place > 1) sound.finish();
         vibrate([60, 40, 60, 40, 200]);

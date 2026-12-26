@@ -59,6 +59,11 @@
       "desc": "Protects you from rockets, oil and rainbow karts for 8 seconds.",
       "got": "Shield – protects for 8 seconds"
     },
+    "shock": {
+      "name": "Shockwave",
+      "desc": "Throws every kart around you aside and blows up incoming rockets.",
+      "got": "Shockwave – throws karts aside, blows up rockets"
+    },
     "rainbow": {
       "name": "Rainbow",
       "desc": "Super fast and untouchable for a moment. Karts you ram spin.",
@@ -104,6 +109,8 @@
     "trick": "Trick!",
     "slipstream": "Slipstream!",
     "wrongWay": "Wrong way!",
+    "hurtShock": "Shockwave from {name}!",
+    "blasted": "Rocket blown up!",
     "hurtRainbow": "{name} is riding the rainbow!",
     "aimed": "Rocket after {name}!",
     "noTarget": "No kart in sight ahead",
@@ -111,7 +118,8 @@
     "missed": "{name} was protected!",
     "got": {
       "rocket": "Hit {name}!",
-      "oil": "{name} slipped on your oil!"
+      "oil": "{name} slipped on your oil!",
+      "shock": "{name} thrown aside!"
     },
     "jet": "Hold on tight!",
     "hurtJet": "{name} thunders through with the afterburner!"
@@ -123,7 +131,8 @@
     "lapDone": "{name}: lap {n}",
     "rocket": "{by} hits {name}",
     "oil": "{name} slips on {by}'s oil",
-    "jet": "{name} fires the afterburner!"
+    "jet": "{name} fires the afterburner!",
+    "shock": "{by} throws {name} aside"
   },
   "results": {
     "title": "Race {n} results",

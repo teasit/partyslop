@@ -30,6 +30,7 @@ import {
   ROCKET_LIFE,
   ROCKET_LOAD_MS,
   ROCKET_V,
+  SHOCK_R,
   steerRocket,
   type Hazard,
   type Item,
@@ -267,6 +268,107 @@ test('kart items: a hit is felt and reported, a shield takes it, teammates are s
   const own = victim({ ...oil, owner: 'a' }, ['a', 'b']);
   assert.equal(own.go(0, 1400) & HIT_HURT, 0);
   assert.ok(own.go(1400, 1700) & HIT_HURT, 'the own old oil, also in a team');
+});
+
+test('kart shockwave: throws rivals nearby aside, not the team, and a shield takes it', () => {
+  // `a` is at 60 m, 2 m left of the middle; the wave comes from `b`
+  const hitBy = (s: number, d: number, o: { mates?: string[]; shield?: boolean } = {}) => {
+    const { r, go } = victim(rocket({ owner: 'x', s: 400, t0: 1e6 }), o.mates);
+    const sent: KartMsg[] = [];
+    r.send = (m) => sent.push(m);
+    go(0, 40);
+    r.k.vx = 20;
+    if (o.shield) r.k.shieldT = 5;
+    r.onEvent({ e: 'wave', pid: 'b', s, d }, 40);
+    return { r, msg: sent.filter((m) => m.a === 'shoved') };
+  };
+  const left = hitBy(55, 0);
+  assert.deepEqual(left.msg, [{ a: 'shoved', by: 'b', ok: true }]);
+  assert.ok(left.r.k.vy > 5 && left.r.k.vx < 15, 'away from the wave, and slower');
+  assert.ok(left.r.ev & HIT_HURT && left.r.lastHit?.kind === 'shock');
+  assert.ok(hitBy(55, 4).r.k.vy < -5, 'to the other side');
+  assert.equal(hitBy(60 - SHOCK_R - 2, 2).msg.length, 0, 'too far away');
+  assert.equal(hitBy(55, 0, { mates: ['a', 'b'] }).msg.length, 0, "a teammate's");
+  const safe = hitBy(55, 0, { shield: true });
+  assert.deepEqual(safe.msg, [{ a: 'shoved', by: 'b', ok: false }]);
+  assert.ok(safe.r.k.shieldT === 0 && safe.r.k.vx === 20, 'the shield is used up');
+});
+
+test('kart shockwave: it blows up the rocket behind the kart that uses it', () => {
+  const { r, go, hits } = victim(rocket({ owner: 'b', to: 'a', s: 5, d: 2, t0: 0 }));
+  go(0, 200);
+  const blast = (now: number) => {
+    r.item = 'shock';
+    r.uses = 1;
+    r.useItem(now);
+  };
+  blast(200);
+  assert.equal(r.hazards.size, 1, 'still too far away');
+  go(200, 800);
+  blast(800);
+  assert.equal(r.hazards.size, 0);
+  assert.deepEqual(hits(), [{ a: 'hit', id: 1, ok: false }]);
+  assert.equal(go(800, 2500) & HIT_HURT, 0, 'nothing comes any more');
+});
+
+/** The referee without a room: karts at these places (m), and what it tells everybody. */
+function referee(places: Record<string, number>) {
+  const events: Record<string, unknown>[] = [];
+  const racers = new Map(
+    Object.entries(places).map(([pid, s]) => [
+      pid,
+      { pid, s, row: null, item: null, uses: 0, hits: 0, waveAt: -Infinity, waveGot: new Set() },
+    ]),
+  );
+  const at = { now: 5000 };
+  const stats: string[] = [];
+  const g: KartGame = Object.assign(Object.create(KartGame.prototype), {
+    track: getTrack('sonnenring'),
+    phase: 'race',
+    racers,
+    teams: [],
+    boxes: {},
+    hazards: [],
+    nextId: 1,
+    s: { items: true, laps: 5 },
+    now: () => at.now,
+    ctx: {
+      hostEvent: () => {},
+      broadcastEvent: (e: Record<string, unknown>) => events.push(e),
+      playerEvent: (_: string, e: Record<string, unknown>) => events.push(e),
+      stat: (pid: string) => stats.push(pid),
+      unlock: () => {},
+      isOnline: () => true,
+    },
+  });
+  type R = Parameters<KartGame['onRow']>[0];
+  const racer = (pid: string) => racers.get(pid) as unknown as R;
+  const say = (pid: string, m: unknown) => g.onPlayer(pid, m as KartMsg);
+  return { g, at, events, stats, racer, say };
+}
+
+test('kart shockwave: the server believes a victim once, near the wave and right after it', () => {
+  const { g, at, events, stats, racer, say } = referee({ a: 60, b: 66, c: 200, d: 62 });
+  g.teams = [{ id: 0, name: 'A', color: '#f00', members: ['a', 'd'] }];
+  const shoved = () => events.filter((e) => e.e === 'shoved');
+  say('b', { a: 'shoved', by: 'a', ok: true });
+  assert.equal(shoved().length, 0, 'there was no wave');
+  Object.assign(racer('a'), { item: 'shock', uses: 1 });
+  say('a', { a: 'use', s: 60, d: 0, v: 20, at: at.now });
+  assert.ok(events.some((e) => e.e === 'wave' && e.pid === 'a'));
+  at.now += 200;
+  for (const by of ['a', 'zz', 7, null]) say('a', { a: 'shoved', by, ok: true });
+  say('c', { a: 'shoved', by: 'a', ok: true });
+  say('d', { a: 'shoved', by: 'a', ok: true });
+  assert.equal(shoved().length, 0, 'oneself, nobody, too far away, a teammate');
+  say('b', { a: 'shoved', by: 'a', ok: true });
+  say('b', { a: 'shoved', by: 'a', ok: true });
+  assert.deepEqual(shoved(), [{ e: 'shoved', victim: 'b', by: 'a', ok: true }]);
+  assert.deepEqual(stats, ['a'], 'counts as a hit');
+  racer('a').waveGot.clear();
+  at.now += 5000;
+  say('b', { a: 'shoved', by: 'a', ok: true });
+  assert.equal(shoved().length, 1, 'long over');
 });
 
 // ------------------------------------------------------------------ the afterburner

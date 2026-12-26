@@ -3,7 +3,7 @@
  * kart with exactly the code a phone runs (shared/games/kart/racer.ts: physics, item boxes,
  * hits, bumps) and a driver instead of a thumb (shared/games/kart/driver.ts), stepping every
  * 50 ms. It uses its items like a quick player: a rocket when somebody is ahead, oil when somebody
- * is close behind, a boost on a straight – or in the mud of a shortcut, which it only takes with a
+ * is close behind, a shockwave when a rocket comes or somebody is beside it, a boost on a straight – or in the mud of a shortcut, which it only takes with a
  * boost in hand –, a shield, a rainbow or the afterburner at once.
  */
 import type { BotKit, GameBot } from '../../types.ts';
@@ -50,6 +50,7 @@ export function kartBot(kit: BotKit): GameBot {
       else behind = Math.min(behind, -d);
     }
     const it = r.item;
+    const danger = r.threat(now);
     const go =
       it === 'shield' ||
       it === 'rainbow' ||
@@ -57,6 +58,7 @@ export function kartBot(kit: BotKit): GameBot {
       (boost && !k.air) ||
       (it === 'rocket' && ahead < 110) ||
       (it === 'oil' && behind < 25) ||
+      (it === 'shock' && ((danger !== null && danger < 25) || Math.min(ahead, behind) < 9)) ||
       now > itemAt + 12_000;
     if (go) {
       r.useItem(now);

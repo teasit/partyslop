@@ -430,6 +430,15 @@ export class KartSound {
     setTimeout(() => this.shot('rocket', hear()), Math.max(0, h.t0 - now));
   }
 
+  /** A shockwave: a deep thud that rolls away. */
+  shock(at: Heard) {
+    this.at(at, (bus) => {
+      const a = this.audio;
+      a.tone({ freq: 190, slide: 32, dur: 0.5, wave: 'sine', vol: 0.7, bus });
+      a.noise({ dur: 0.45, vol: 0.6, lp: 1100, bus });
+    });
+  }
+
   /** A bazooka unfolds. */
   unfold(at: Heard) {
     this.at(at, (bus) => {

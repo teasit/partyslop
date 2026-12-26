@@ -60,6 +60,7 @@ import {
   FINISH_EMOJI,
   hazardAt,
   ROCKET_LOAD_MS,
+  SHOCK_R,
   type FinishMood,
   type Hazard,
   type RaceTeam,
@@ -152,6 +153,10 @@ interface KartNode {
   sparkMat: FlatMaterial;
   shield: Mesh3D;
   shieldMat: FlatMaterial;
+  /** the shockwave around the kart, and seconds since it started */
+  wave: Mesh3D;
+  waveMat: FlatMaterial;
+  waveT: number;
   driver: Billboard;
   /** the trick: seconds since the button */
   trickT: number;
@@ -339,6 +344,9 @@ function quatOf(
 }
 
 const SPARK = { baseColor: 0xffffff, fog: false };
+/** the shockwave: how long it runs (s), its colour */
+const WAVE_S = 0.6;
+const WAVE = { baseColor: 0x9af4ff, alphaMode: 'blend', alpha: 0.95, fog: false } as const;
 const SHIELD = { baseColor: 0x3ee0d0, alphaMode: 'blend', alpha: 0.3, fog: false } as const;
 
 /** Is a place more than BEHIND metres behind a camera? */
@@ -348,6 +356,21 @@ const behind = (c: Cam, x: number, y: number, z: number) =>
 /** a new colour goes to the graphics chip, the same one need not */
 function paint(m: FlatMaterial, color: number) {
   if (m.baseColor !== color) m.baseColor = color;
+}
+
+/** The shockwave: a low wall around the kart, radius 1, thinner towards the top. */
+function waveGeometry(): Geometry3D {
+  const g = new Geo();
+  const N = 40;
+  for (let i = 0; i <= N; i++) {
+    const a = (i / N) * Math.PI * 2;
+    const [x, z] = [Math.cos(a), Math.sin(a)];
+    const v = g.vert(x, 0, z, [x, 0, z], [1, 1, 1]);
+    g.vert(x * 0.94, 1, z * 0.94, [x, 0, z], [1, 1, 1]);
+    g.col[(v + 1) * 4 + 3] = 0;
+    if (i) g.idx.push(v - 2, v - 1, v, v, v - 1, v + 1);
+  }
+  return g.build();
 }
 
 /** The oil: a dark puddle with a shimmering rim, so it stands out on dark asphalt. */
@@ -577,6 +600,8 @@ export class KartScene {
     };
     const sparkG = new SphereGeometry({ radius: 0.075, widthSegments: 6, heightSegments: 4 });
     const shieldG = new SphereGeometry({ radius: 1.3, widthSegments: 14, heightSegments: 10 });
+    const waveG = waveGeometry();
+    const waveMaterial = () => new FlatMaterial({ ...WAVE, vertexColors: true, doubleSided: true });
     const flameMat = new FlatMaterial({
       baseColor: 0xffffff,
       vertexColors: true,
@@ -616,6 +641,7 @@ export class KartScene {
       new Mesh3D({ geometry: sparkG, material: new FlatMaterial(SPARK) }),
       new Mesh3D({ geometry: shieldG, material: new FlatMaterial(SHIELD) }),
       ...brakes.map((b) => new Mesh3D(b)),
+      new Mesh3D({ geometry: waveG, material: waveMaterial() }),
     );
     this.jetShapes = jetShapes(mat);
     this.spareJet = new JetModel(this.jetShapes);
@@ -643,7 +669,10 @@ export class KartScene {
       const shield = new Mesh3D({ geometry: shieldG, material: shieldMat });
       shield.position.set(0, 0.5, 0);
       shield.visible = false;
-      node.addChild(model.node, ...sparks, shield);
+      const waveMat = waveMaterial();
+      const wave = new Mesh3D({ geometry: waveG, material: waveMat });
+      wave.visible = false;
+      node.addChild(model.node, ...sparks, shield, wave);
       root.addChild(node);
       const driver = new Billboard(d.look, 0.95);
       root.addChild(driver.node);
@@ -656,6 +685,9 @@ export class KartScene {
         sparkMat,
         shield,
         shieldMat,
+        wave,
+        waveMat,
+        waveT: WAVE_S,
         driver,
         trickT: 0,
         yaw: 0,
@@ -844,6 +876,7 @@ export class KartScene {
       const alpha = k.rainbowT > 0 ? 0.42 : 0.3;
       if (n.shieldMat.alpha !== alpha) n.shieldMat.alpha = alpha;
     }
+    this.spread(n, dt);
     if (this.near(x, y, z) < DUST_DIST)
       this.dust(n, k, dt, { x, y, z }, [lx, ly, lz], [fx, fy, fz], [ux, uy, uz]);
     n.wasAir = k.air;
@@ -1006,6 +1039,27 @@ export class KartScene {
   fire(pid: string, t = 0) {
     const n = this.karts.get(pid);
     if (n && n.bazT >= BAZOOKA_S) n.bazT = t;
+  }
+
+  /** A shockwave runs out from a kart; returns where that is heard (null: not there). */
+  wave(pid: string): Heard | null {
+    const n = this.karts.get(pid);
+    if (!n?.shown) return null;
+    n.waveT = 0;
+    const { x, y, z } = n.node.position;
+    this.fx.puff(x, y, z, 16);
+    return this.hearAt({ x, y, z });
+  }
+
+  private spread(n: KartNode, dt: number) {
+    const k = n.waveT / WAVE_S;
+    n.wave.visible = k < 1;
+    if (k >= 1) return;
+    // fast at first, fading at the end
+    const r = 1 + (SHOCK_R - 1) * (1 - (1 - k) ** 2);
+    n.wave.scale.set(r, 1.7 - k, r);
+    n.waveMat.alpha = WAVE.alpha * (1 - k ** 3);
+    n.waveT += dt;
   }
 
   /** Rockets and oil; `now`: server ms since the start signal. */

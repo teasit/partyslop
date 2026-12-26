@@ -14,6 +14,8 @@ import {
   Laps,
   SEND_MS,
   SHIELD_S,
+  SHOCK_R,
+  SHOCK_ROCKET_R,
   BOX_RESPAWN_MS,
   steerRocket,
   type Hazard,
@@ -30,6 +32,7 @@ import {
   Kart,
   placeKart,
   RAINBOW_T,
+  shove,
   startJet,
   step,
   type Input,
@@ -101,7 +104,7 @@ export class Racer {
   /** collected events of the own kart (physics EV_*, plus HIT_* below) for sounds and the HUD */
   ev = 0;
   /** what hit us last */
-  lastHit: { kind: 'rocket' | 'oil' | 'rainbow' | 'jet'; by: string } | null = null;
+  lastHit: { kind: 'rocket' | 'oil' | 'rainbow' | 'jet' | 'shock'; by: string } | null = null;
   /** karts with an afterburner that are passing right now (each touches once) */
   private passing = new Set<string>();
   send: (msg: KartMsg) => void;
@@ -288,6 +291,7 @@ export class Racer {
     if (it === 'shield') k.shieldT = SHIELD_S;
     if (it === 'rainbow') k.rainbowT = RAINBOW_T;
     if (it === 'jet') startJet(this.track, k);
+    if (it === 'shock') this.blast(now);
     this.uses--;
     if (this.uses <= 0) this.item = null;
     this.ev |= HIT_USE;
@@ -298,6 +302,33 @@ export class Racer {
       v: Math.round(Math.max(0, k.vx) * 10) / 10,
       at: Math.round(now),
     });
+  }
+
+  /** The own shockwave blows up every rocket around (except those of the team, which are harmless). */
+  private blast(now: number) {
+    const s = this.k.air ? this.k.lastS : this.k.s;
+    for (const h of this.hazards.values()) {
+      if (h.kind !== 'rocket' || h.owner === this.me || this.mates.has(h.owner)) continue;
+      const at = hazardAt(this.track, h, now);
+      if (!at || Math.abs(this.track.apart(at.s, s)) > SHOCK_ROCKET_R) continue;
+      this.hazards.delete(h.id);
+      this.send({ a: 'hit', id: h.id, ok: false });
+      this.ev |= HIT_BLAST;
+    }
+  }
+
+  /** Somebody's shockwave: does it get me, where I see that kart? */
+  private wave(by: string, from: { s: number; d: number }) {
+    const { k, track } = this;
+    if (by === this.me || this.mates.has(by) || this.finished || k.air || k.fallT > 0) return;
+    const at = this.seen(by) ?? from;
+    const ds = track.apart(at.s, k.s);
+    const dd = k.d - at.d;
+    if (Math.hypot(ds, dd) > SHOCK_R) return;
+    const ok = shove(k, dd < 0 ? -1 : 1);
+    this.ev |= ok ? HIT_HURT : HIT_BLOCKED;
+    this.lastHit = { kind: 'shock', by };
+    this.send({ a: 'shoved', by, ok });
   }
 
   /** Events from the server; `now` as in frame(). */
@@ -312,6 +343,7 @@ export class Racer {
     else if (e.e === 'shot') {
       if (now - e.h.t0 < e.h.life) this.hazards.set(e.h.id, { ...e.h });
     } else if (e.e === 'gone') this.hazards.delete(e.id);
+    else if (e.e === 'wave') this.wave(e.pid, e);
     else if (e.e === 'item') {
       this.rolling = false;
       this.item = e.item;
@@ -326,3 +358,5 @@ export const HIT_HURT = 1 << 17;
 export const HIT_BLOCKED = 1 << 18;
 export const HIT_USE = 1 << 19;
 export const HIT_TOW = 1 << 20;
+/** the own shockwave blew up a rocket */
+export const HIT_BLAST = 1 << 21;
