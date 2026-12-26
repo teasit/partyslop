@@ -125,6 +125,8 @@ After the finish line your kart drives a lap of honour by itself, and your drive
 the camera and shows how it went until everybody is home: the **first cheers** 🥳, the **last one
 cries** 😭, and everybody in between looks **cool** 😎 – on the phones and on the TV, with the emoji
 over the kart. Players who join during a race watch and drive from the next race on.
+When the host presses "Next" during a race, it ends at once and the places count as they are at that
+moment (not during the countdown).
 
 ## Tracks
 

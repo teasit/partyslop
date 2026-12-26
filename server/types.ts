@@ -468,6 +468,11 @@ export interface GameDef<S = any, G = any> {
    */
   demo?: Settings;
   /**
+   * Screens of the TV on which the demo never presses "Weiter" by itself, however long they stay:
+   * there it ends what is running (a race) instead of a wait.
+   */
+  demoRuns?: string[];
+  /**
    * AI moderator (server/moderator/): `talk` multiplies how often it comments during this game
    * (1 = a lot, quizzes and drawing; 0.25 = little, board and card games), `about` explains the
    * game to it in one or two German sentences.

@@ -2,7 +2,7 @@
 // test-impact: every-game (TEST_GAMES=quiz,poker limits the per-game run to those games)
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { startServer, Client, req, openHost, type TestServer } from './helpers.ts';
+import { startServer, Client, req, openHost, sleep, type Msg, type TestServer } from './helpers.ts';
 import { DEMO_SETTINGS } from '../server/demo.ts';
 import { allGames } from '../server/games/index.ts';
 
@@ -79,6 +79,21 @@ test('every demo game starts and is played by four bots', { timeout: 120_000 }, 
     );
   } finally {
     await Promise.all(servers.map((s) => s.stop()));
+  }
+});
+
+test('the demo does not end a kart race by itself', { timeout: 40_000 }, async () => {
+  const s = await startServer();
+  try {
+    const c = demo('kart', s);
+    const race = await c.game('race', () => true, 25_000);
+    // (it presses "Weiter" on a screen that stays for 7 s)
+    await sleep(race.goAt - Date.now() + 6_000);
+    const over = c.msgs.some((m: Msg) => m.t === 'view' && m.view?.data?.screen === 'results');
+    assert.ok(!over, 'still racing');
+    c.close();
+  } finally {
+    await s.stop();
   }
 });
 

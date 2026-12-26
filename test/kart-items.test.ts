@@ -962,6 +962,50 @@ describe('kart items and teams over the network', { concurrency: true }, () => {
     },
   );
 
+  test('kart: "Weiter" ends a running race with the places as they are', async () => {
+    const { host, phones } = await setupTable(srv, ['Emil', 'Fina']);
+    host.send({
+      t: 'start',
+      gameId: 'kart',
+      settings: { races: 1, laps: 3, track: 'sonnenring', items: false },
+    });
+    await host.game('intro');
+    host.send({ t: 'next' });
+    await host.game('garage');
+    host.send({ t: 'next' });
+    const race = await host.game('race');
+    const now = () => Date.now() - race.goAt;
+    // pressed twice in the garage: the race still starts
+    host.send({ t: 'next' });
+    await sleep(Math.max(0, -now()) + 100);
+    // whoever starts further back drives ahead
+    const [slow, quick] = race.order.map((pid: string) => phones.find((p) => p.pid === pid)!);
+    const k = new Kart();
+    for (let s = 0; s <= 110; s += 11) {
+      for (const [p, at] of [
+        [quick, s],
+        [slow, s / 2],
+      ] as const) {
+        placeKart(k, at, 0);
+        p.ws.send({ t: 'game', a: 'st', k: packKart(k, now()) });
+      }
+      await sleep(50);
+    }
+    assert.ok(now() > 0, 'the race is on');
+    host.send({ t: 'next' });
+    const res = await host.game('results');
+    assert.deepEqual(
+      res.results.map((r: Msg) => [r.pid, r.place, r.time]),
+      [
+        [quick.pid, 1, null],
+        [slow.pid, 2, null],
+      ],
+    );
+    assert.ok(res.results[0].pts > res.results[1].pts, 'and points for them');
+    host.close();
+    for (const p of phones) p.ws.close();
+  });
+
   test(
     'kart: the last one gets the afterburner from a box and drives it',
     { timeout: 60_000 },
