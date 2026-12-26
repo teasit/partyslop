@@ -151,9 +151,10 @@ const palmenbucht: TrackDef = {
     { len: 60 },
     { len: 34, turn: 45, bank: 5 },
     { len: 34, turn: -45, bank: -5 },
-    { len: 40 },
+    { len: 40, items: true },
     { len: 50, turn: 90, bank: 8 },
-    { len: 24, items: true },
+    // (the grid stands here: no boxes)
+    { len: 24 },
   ],
   cuts: [{ from: [3, 8], to: [9, -8], road: 3, wall: 4.2, mud: true }],
 };

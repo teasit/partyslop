@@ -30,6 +30,7 @@ import {
   Laps,
   pedals,
   itemOdds,
+  MAX_PLAYERS,
   rollItem,
   SECTORS,
   type Hazard,
@@ -544,6 +545,15 @@ test('kart: rows survive the wire; coasting follows the curve', () => {
   coast(t, c, 0.5);
   assert.ok(Math.abs(c.d) < 1.5, `still in the lane (${c.d.toFixed(2)})`);
   assert.ok(t.delta(s0, c.s) > 8, 'moved on');
+});
+
+test('kart: no item box near the grid, on any track', () => {
+  for (const t of TRACK_IDS.map(getTrack))
+    for (let i = 0; i < MAX_PLAYERS; i++)
+      for (const b of t.boxes) {
+        const d = Math.abs(t.delta(t.grid(i).s, b.s));
+        assert.ok(d > 40, `${t.id}: a box ${d.toFixed(0)} m from place ${i + 1} on the grid`);
+      }
 });
 
 test('kart: items and hazards', () => {
