@@ -39,6 +39,7 @@ test('test impact: shared code runs every test that loads it – also through th
 test('test impact: client code runs the browser tests and its unit tests', () => {
   const browser = [
     'browser',
+    'browser-back',
     'browser-character',
     'browser-emoji',
     'browser-halbe',
@@ -58,6 +59,11 @@ test('test impact: client code runs the browser tests and its unit tests', () =>
   // public/ too: the pages, the stylesheets (with the delivery tests)
   const pub = names(pick('public/css/pixel.css'));
   for (const t of [...browser, 'e2e', 'platform', 'ui-icons']) assert.ok(pub.includes(t), t);
+});
+
+test('test impact: a changed, new or deleted test also runs this one, which lists them', () => {
+  assert.deepEqual(names(pick('test/snake.test.ts')).sort(), ['snake', 'test-impact']);
+  assert.deepEqual(names(pick('test/no-longer-there.test.ts')), ['test-impact']);
 });
 
 test('test impact: content folders belong to the games that read them', () => {
