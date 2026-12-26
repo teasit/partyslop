@@ -9,7 +9,8 @@
  *   zoom.wrap.addEventListener('click', (e) => { if (!zoom.dragged) tapAt(e) });
  *
  * A tap stays a tap (`dragged` is false after it); a pinch or a pan sets `dragged` until the next
- * touch. Used by Besiedeln (the island), Panzerschlacht (the battlefield map) and Pärchenjagd (the
+ * touch. A picture that is drawn on (`drawPad`) keeps one finger for itself: `pan: false` leaves the
+ * pinch (which moves the picture too) and the wheel. Used by Besiedeln (the island), Panzerschlacht (the battlefield map) and Pärchenjagd (the
  * card grid, with `wrap` and `controls`: Preact renders the grid, the buttons stand beside it).
  */
 export interface ZoomOptions {
@@ -24,6 +25,14 @@ export interface ZoomOptions {
   wrap?: HTMLElement;
   /** where the + − ⟲ buttons go instead of the wrapper's corner: a column of their own beside it */
   controls?: HTMLElement;
+  /** false: no + − ⟲ buttons (default true) */
+  buttons?: boolean;
+  /** false: one finger never moves the picture, it belongs to what is under it (default true) */
+  pan?: boolean;
+  /** a second finger came down: what the first one began is no tap and no stroke */
+  onPinch?: () => void;
+  /** the picture was zoomed or moved */
+  onZoom?: (s: number) => void;
 }
 
 export class ZoomView {
@@ -36,13 +45,27 @@ export class ZoomView {
   /** the last touch moved (a pinch or a pan): not a tap */
   dragged = false;
   private readonly max: number;
+  private readonly onZoom?: (s: number) => void;
   private pointers = new Map<number, { x: number; y: number }>();
   private pinch: { d: number; s: number; mx: number; my: number; x: number; y: number } | null =
     null;
 
-  constructor(el: HTMLElement, { max = 4, cls = '', wrap: given, controls }: ZoomOptions = {}) {
+  constructor(
+    el: HTMLElement,
+    {
+      max = 4,
+      cls = '',
+      wrap: given,
+      controls,
+      buttons = true,
+      pan = true,
+      onPinch,
+      onZoom,
+    }: ZoomOptions = {},
+  ) {
     this.el = el;
     this.max = max;
+    this.onZoom = onZoom;
     const wrap = given ?? document.createElement('div');
     wrap.classList.add('zoomwrap', ...cls.split(' ').filter(Boolean));
     this.wrap = wrap;
@@ -69,7 +92,7 @@ export class ZoomView {
       btn('⟲', 'Reset', () => this.reset()),
     );
     if (!given) wrap.append(el);
-    (controls ?? wrap).append(ctl);
+    if (buttons) (controls ?? wrap).append(ctl);
 
     const local = (e: PointerEvent | WheelEvent) => {
       const r = wrap.getBoundingClientRect();
@@ -78,6 +101,11 @@ export class ZoomView {
     let downAt: { x: number; y: number } | null = null;
     wrap.addEventListener('pointerdown', (e) => {
       if ((e.target as HTMLElement).closest('.zoom-ctl')) return;
+      // the first finger: any other still in the list was lifted without telling us
+      if (e.isPrimary) {
+        this.pointers.clear();
+        this.pinch = null;
+      }
       if (this.pointers.size === 0) {
         this.dragged = false;
         downAt = local(e);
@@ -96,6 +124,7 @@ export class ZoomView {
           x: this.x,
           y: this.y,
         };
+        onPinch?.();
       }
     });
     wrap.addEventListener('pointermove', (e) => {
@@ -104,7 +133,7 @@ export class ZoomView {
       const p = local(e);
       this.pointers.set(e.pointerId, p);
       // a drag of more than a few pixels is not a tap
-      if (downAt && !this.dragged && Math.hypot(p.x - downAt.x, p.y - downAt.y) > 8) {
+      if (pan && downAt && !this.dragged && Math.hypot(p.x - downAt.x, p.y - downAt.y) > 8) {
         this.dragged = true;
         wrap.setPointerCapture?.(e.pointerId);
       }
@@ -121,7 +150,7 @@ export class ZoomView {
         this.y = my - (this.pinch.my - this.pinch.y) * k;
         this.dragged = true;
         this.apply();
-      } else if (this.pointers.size === 1 && this.s > 1) {
+      } else if (pan && this.pointers.size === 1 && this.s > 1) {
         this.x += p.x - prev.x;
         this.y += p.y - prev.y;
         this.apply();
@@ -170,5 +199,6 @@ export class ZoomView {
     this.el.style.transform =
       this.s === 1 ? '' : `translate(${this.x}px, ${this.y}px) scale(${this.s})`;
     this.wrap.classList.toggle('zoomed', this.s > 1);
+    this.onZoom?.(this.s);
   }
 }

@@ -9,7 +9,9 @@
 ## How to play
 
 1. The drawer picks one of _Wörter zur Auswahl_ words (or gets one) and draws it on their phone.
-   The picture appears **live on the TV and on every phone**.
+   The picture appears **live on the TV and on every phone**. One finger draws, **two fingers zoom**
+   and move the picture (a PC: the mouse wheel), 🔍 zooms in and back out; 🧽 is the eraser. Only
+   the drawer's own view zooms.
 2. Everybody else types guesses. Letters of the word are revealed over time (_Buchstaben-Hinweise_,
    never all of them). The picture stays in view above the phone's keyboard. A guess that is almost right shows "knapp daneben!" – only to the guesser.
 3. The turn ends when the time is up or everybody guessed it. Everyone draws once per round.

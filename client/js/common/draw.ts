@@ -11,6 +11,7 @@ import {
   type LineOp,
   type PaintOp,
 } from '/shared/draw-core.js';
+import { ZoomView } from './zoom.js';
 import type { emojiImg as EmojiImg } from './pixel.js';
 
 export { DRAW_W, DRAW_H, PALETTE };
@@ -88,8 +89,15 @@ export class DrawBoard {
   }
 }
 
+/** the eraser paints in the colour of the paper: a line like any other, no op of its own */
+const PAPER = 0;
+/** a second finger this soon after the first means a pinch: the stroke begun is taken back (ms) */
+const PINCH_MS = 300;
+
 /**
- * Drawing pad for phones: board + palette, brush sizes, fill bucket, undo, redo and clear.
+ * Drawing pad for phones: board + palette, brush sizes, fill bucket, eraser (with a size of its
+ * own), undo, redo, clear and zoom. One finger draws, two fingers zoom and move the picture
+ * (ZoomView; a PC: the mouse wheel), the 🔍 button zooms in and back to the whole picture.
  * Every change is reported with onOp(op); strokes are streamed in chunks every ~60 ms.
  * Keys (a PC): Ctrl+Z undoes, Ctrl+Y and Ctrl+Shift+Z redo (Cmd on a Mac) – not in a text field,
  * not while the pad is disabled or off the page, not in the middle of a stroke.
@@ -122,11 +130,24 @@ export function drawPad({
   const cv = board.canvas;
   let color = 1;
   let size = 2;
-  let tool: 'pen' | 'fill' = 'pen';
+  let eraserSize = 8;
+  let tool: 'pen' | 'fill' | 'eraser' = 'pen';
   let group = 0;
   let enabled = true;
   /** the stroke being drawn: its points and how many of them were sent already */
-  let stroke: { g: number; pts: number[]; sent: number } | null = null;
+  let stroke: {
+    id: number;
+    at: number;
+    c: number;
+    s: number;
+    g: number;
+    pts: number[];
+    sent: number;
+    /** what redo had before it, for a stroke that is taken back */
+    redo: PaintOp[][];
+  } | null = null;
+  /** the fill bucket fills when the finger lifts: until then it may become a pinch */
+  let fillAt: { id: number; x: number; y: number } | null = null;
   let flushTimer: ReturnType<typeof setInterval> | undefined;
   /** the groups undo took away, newest last: their ops, for redo */
   let redoStack: PaintOp[][] = [];
@@ -180,10 +201,9 @@ export function drawPad({
 
   const pos = (e: PointerEvent): [number, number] => {
     const r = cv.getBoundingClientRect();
-    return [
-      Math.floor(((e.clientX - r.left) / r.width) * DRAW_W),
-      Math.floor(((e.clientY - r.top) / r.height) * DRAW_H),
-    ];
+    // a finger may leave the picture, but only as far as the server accepts (sanitizeOp)
+    const at = (f: number, max: number) => Math.max(-16, Math.min(max + 16, Math.floor(f * max)));
+    return [at((e.clientX - r.left) / r.width, DRAW_W), at((e.clientY - r.top) / r.height, DRAW_H)];
   };
 
   function flushStroke(final = false) {
@@ -194,7 +214,7 @@ export function drawPad({
     if (pts.length - from >= 2 && (pts.length > stroke.sent || final)) {
       const p = pts.slice(from);
       if (p.length >= 2 && (stroke.sent === 0 || p.length > 2)) {
-        const op: LineOp = { t: 'l', c: color, s: size, g: stroke.g, p };
+        const op: LineOp = { t: 'l', c: stroke.c, s: stroke.s, g: stroke.g, p };
         pushLocal(op);
         onOp(op);
       }
@@ -206,23 +226,32 @@ export function drawPad({
   cv.addEventListener('pointerdown', (e) => {
     if (!enabled) return;
     e.preventDefault();
+    // a second finger: ZoomView takes over (pinched)
+    if (!e.isPrimary || stroke || fillAt) return;
     cv.setPointerCapture(e.pointerId);
     const [x, y] = pos(e);
-    group++;
-    forgetRedo();
     if (tool === 'fill') {
-      if (x >= 0 && y >= 0 && x < DRAW_W && y < DRAW_H) {
-        vibrate(8);
-        emit({ t: 'f', c: color, x, y, g: group });
-      }
+      if (x >= 0 && y >= 0 && x < DRAW_W && y < DRAW_H) fillAt = { id: e.pointerId, x, y };
       return;
     }
-    stroke = { g: group, pts: [x, y], sent: 0 };
+    const redo = redoStack;
+    group++;
+    forgetRedo();
+    stroke = {
+      id: e.pointerId,
+      at: e.timeStamp,
+      c: tool === 'eraser' ? PAPER : color,
+      s: tool === 'eraser' ? eraserSize : size,
+      g: group,
+      pts: [x, y],
+      sent: 0,
+      redo,
+    };
     flushStroke();
     flushTimer = setInterval(() => flushStroke(), 60);
   });
   cv.addEventListener('pointermove', (e) => {
-    if (!stroke) return;
+    if (stroke?.id !== e.pointerId) return;
     const events = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
     for (const ev of events.length ? events : [e]) {
       const [x, y] = pos(ev);
@@ -240,8 +269,44 @@ export function drawPad({
     stroke = null;
     updateButtons();
   };
-  cv.addEventListener('pointerup', end);
-  cv.addEventListener('pointercancel', end);
+  cv.addEventListener('pointerup', (e) => {
+    if (fillAt?.id === e.pointerId) {
+      const { x, y } = fillAt;
+      fillAt = null;
+      group++;
+      forgetRedo();
+      vibrate(8);
+      emit({ t: 'f', c: color, x, y, g: group });
+    } else if (stroke?.id === e.pointerId) end();
+  });
+  cv.addEventListener('pointercancel', (e) => {
+    if (fillAt?.id === e.pointerId) fillAt = null;
+    else if (stroke?.id === e.pointerId) end();
+  });
+
+  /** Two fingers are down: what the first one began is no drawing, unless it was at it for a while. */
+  function pinched() {
+    fillAt = null;
+    if (!stroke) return;
+    const { at, g, redo } = stroke;
+    if (performance.now() - at > PINCH_MS) return end();
+    clearInterval(flushTimer);
+    stroke = null;
+    if (board.ops.at(-1)?.g === g) emit({ t: 'u' });
+    redoStack = redo;
+    updateButtons();
+  }
+  const zoom = new ZoomView(cv, {
+    max: 6,
+    cls: 'draw-zoom',
+    buttons: false,
+    pan: false,
+    onPinch: pinched,
+    onZoom: (s) => {
+      zoomBtn.classList.toggle('on', s > 1);
+      zoomBtn.setAttribute('aria-pressed', String(s > 1));
+    },
+  });
 
   // ------------------------------------------------------------ tools
   const palette = h('div.draw-palette');
@@ -259,6 +324,20 @@ export function drawPad({
     { 'aria-label': t('drawing.redo'), title: t('drawing.redo'), onclick: redo },
     icon('↩️', '↷'),
   ) as HTMLButtonElement;
+  const zoomBtn = h(
+    'button.btn.ghost.small.draw-zoom-btn',
+    {
+      'aria-label': t('drawing.zoom'),
+      'aria-pressed': 'false',
+      title: t('drawing.zoom'),
+      onclick: () => {
+        vibrate(5);
+        if (zoom.s > 1) zoom.reset();
+        else zoom.zoomAt(2, zoom.wrap.clientWidth / 2, zoom.wrap.clientHeight / 2);
+      },
+    },
+    icon('🔍', '⌕'),
+  ) as HTMLButtonElement;
   function updateButtons() {
     undoBtn.disabled = !board.ops.length;
     redoBtn.disabled = !redoStack.length;
@@ -272,6 +351,7 @@ export function drawPad({
           'aria-label': c,
           onclick: () => {
             color = i;
+            if (tool === 'eraser') tool = 'pen';
             vibrate(5);
             drawTools();
           },
@@ -279,14 +359,19 @@ export function drawPad({
       ),
     );
     clear(sizes);
+    const erasing = tool === 'eraser';
+    const dot = erasing ? '#ffffff' : PALETTE[color];
     for (const s of SIZES) {
       sizes.append(
         h(
-          `button.btn.ghost.small${s === size && tool === 'pen' ? '.on' : ''}`,
+          `button.btn.ghost.small${tool !== 'fill' && s === (erasing ? eraserSize : size) ? '.on' : ''}`,
           {
             onclick: () => {
-              size = s;
-              tool = 'pen';
+              if (erasing) eraserSize = s;
+              else {
+                size = s;
+                tool = 'pen';
+              }
               drawTools();
             },
           },
@@ -294,7 +379,7 @@ export function drawPad({
             style: {
               width: `${s * 2 + 2}px`,
               height: `${s * 2 + 2}px`,
-              color: PALETTE[color] === '#ffffff' ? '#ddd' : PALETTE[color],
+              color: dot === '#ffffff' ? '#ddd' : dot,
             },
           }),
         ),
@@ -311,12 +396,25 @@ export function drawPad({
         },
         icon('🪣', '▣'),
       ),
+      h(
+        `button.btn.ghost.small.draw-eraser${erasing ? '.on' : ''}`,
+        {
+          'aria-label': t('drawing.eraser'),
+          title: t('drawing.eraser'),
+          onclick: () => {
+            tool = 'eraser';
+            drawTools();
+          },
+        },
+        icon('🧽', '▱'),
+      ),
     );
     clear(tools).append(
       undoBtn,
       redoBtn,
+      zoomBtn,
       h(
-        'button.btn.red.small',
+        'button.btn.red.small.draw-clear',
         {
           onclick: () => {
             if (enabled && board.ops.length) {
@@ -334,14 +432,17 @@ export function drawPad({
   drawTools();
   updateButtons();
 
-  const el = h('div.draw-pad', cv, h('div.draw-tools', palette, sizes, tools));
+  const el = h('div.draw-pad', zoom.wrap, h('div.draw-tools', palette, sizes, tools));
   return {
     el,
     board,
     ops: () => board.ops,
     setEnabled(on: boolean) {
       enabled = on;
-      if (!on) end();
+      if (!on) {
+        fillAt = null;
+        end();
+      }
       el.classList.toggle('disabled', !on);
     },
     replay: (ops: DrawOp[]) => {
