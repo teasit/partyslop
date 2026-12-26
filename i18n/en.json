@@ -1075,6 +1075,7 @@
       "wish": "To the moderator",
       "readHint": "The moderator reads your text word for word.",
       "wishHint": "The moderator works your wish in, in its own style.",
+      "anonymous": "Anonymous",
       "readPlaceholder": "Your text …",
       "wishPlaceholder": "e.g. “Roast Tom for coming last”",
       "send": "For {n} gold",

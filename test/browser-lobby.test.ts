@@ -536,6 +536,8 @@ test(
           ),
           `${who}: the panel fits`,
         );
+        // a wish is anonymous unless the tick is taken away
+        assert.ok(await sheet.locator('.say-anon input').isChecked());
         // (after its slide-in)
         await page.waitForTimeout(500);
         await shot(page, `say-${who}-wish`);

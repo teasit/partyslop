@@ -46,6 +46,8 @@ export function createSaySheet({
 }): SaySheet {
   let sheet: HTMLElement | null = null;
   let mode: SayMode = 'read';
+  /** a wish: the moderator isn't told who sent it */
+  let anonymous = true;
   let gold: number | null = null;
   let entry: TextEntryWidget | null = null;
   let answered: ((ok: boolean) => void) | null = null;
@@ -71,7 +73,7 @@ export function createSaySheet({
         answered = null;
         res(ok);
       };
-      send({ t: 'modSay', mode, text });
+      send({ t: 'modSay', mode, text, anonymous });
     });
   }
 
@@ -101,6 +103,18 @@ export function createSaySheet({
           ))}
         </div>
         <div class="muted">{t(`moderator.say.${mode}Hint`)}</div>
+        {mode === 'wish' && (
+          <label class="say-anon">
+            <input
+              type="checkbox"
+              checked={anonymous}
+              onChange={(e) => {
+                anonymous = e.currentTarget.checked;
+              }}
+            />
+            {t('moderator.say.anonymous')}
+          </label>
+        )}
         <TextEntry
           multiline
           focus={isPc()}
@@ -129,6 +143,7 @@ export function createSaySheet({
     open() {
       if (sheet || price() === null) return;
       gold = null;
+      anonymous = true;
       sheet = h(
         'div.sheet-bg.say-sheet',
         {

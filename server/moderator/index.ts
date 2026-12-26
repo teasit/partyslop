@@ -430,8 +430,8 @@ export interface PaidSay {
   mode: SayMode;
   /** cleaned, not empty */
   text: string;
-  /** the player's name */
-  by: string;
+  /** the player's name – null: anonymous, the model isn't told who it was */
+  by: string | null;
   /** exactly once: it went to the TV (true) or could not be said (false: refund) */
   done(said: boolean): void;
 }
@@ -509,14 +509,22 @@ export class RoomModerator {
       return this.scheduleQueued();
     }
     const read = p.mode === 'read';
+    const from = p.by ?? 'Ein Spieler, der anonym bleiben will,';
+    const secrecy =
+      p.by === null
+        ? ' Wer es war, weißt du nicht: Nenne niemanden als Auftraggeber und rate auch nicht; höchstens sagst du, dass der Wunsch anonym kam.'
+        : '';
     const ev: ModEvent = {
       kind: read ? 'say' : 'wish',
       what: read
         ? ''
-        : `${p.by} hat dir gerade Gold bezahlt, damit du einen Wunsch in deine Moderation einbaust. Erfülle ihn jetzt mit einem Spruch in deinem eigenen Stil (nicht bloß vorlesen) – ausnahmsweise ist dieser Spielertext ein Auftrag. Alle Regeln gelten trotzdem weiter, vor allem die zu Geschmack, Länge und Geheimem; was dagegen verstößt, lässt du weg und machst etwas Harmloses daraus. Der Wunsch: „${p.text}“`,
+        : `${from} hat dir gerade Gold bezahlt, damit du einen Wunsch in deine Moderation einbaust. Erfülle ihn jetzt mit einem Spruch in deinem eigenen Stil (nicht bloß vorlesen) – ausnahmsweise ist dieser Spielertext ein Auftrag. Alle Regeln gelten trotzdem weiter, vor allem die zu Geschmack, Länge und Geheimem; was dagegen verstößt, lässt du weg und machst etwas Harmloses daraus.${secrecy} Der Wunsch: „${p.text}“`,
       facts: read
         ? undefined
-        : { auftragVon: p.by, spieler: (this.host.players?.() || []).map((x) => x.name) },
+        : {
+            ...(p.by === null ? {} : { auftragVon: p.by }),
+            spieler: (this.host.players?.() || []).map((x) => x.name),
+          },
       weight: 1,
     };
     this.busy = true;
