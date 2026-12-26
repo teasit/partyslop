@@ -95,40 +95,47 @@ export const ITEM_USES: Record<Item, number> = {
 };
 export const SHIELD_S = 8;
 
-/**
- * The dice of an item box by place: the leaders get defence, the back gets speed.
- * `place` 1 … n, `rnd` 0 … 1. `behind`: for the last one on the road, how many laps the first is
- * ahead – more than a whole one, and it is the afterburner for sure.
- */
-export function rollItem(place: number, n: number, rnd: number, behind = 0): Item {
-  if (behind > JET_BEHIND) return 'jet';
-  const k = n <= 1 ? 0.5 : (place - 1) / (n - 1);
-  const odds: [Item, number][] =
-    k < 0.34
-      ? [
-          ['oil', 40],
-          ['shield', 30],
-          ['rocket', 15],
-          ['boost', 15],
-        ]
-      : k < 0.67
-        ? [
-            ['rocket', 35],
-            ['boost', 25],
-            ['oil', 20],
-            ['shield', 10],
-            ['boost3', 10],
-            ['rainbow', 5],
-          ]
-        : [
-            ['boost3', 30],
-            ['rocket', 30],
-            ['rainbow', 18],
-            ['boost', 14],
-            ['shield', 8],
-          ];
-  return pickWeighted(rnd, odds);
+/** this far behind the front (m) the dice help as much as they can */
+export const GAP_FAR = 150;
+
+type Odds = Partial<Record<Item, number>>;
+/** in front: defence */
+const LEAD: Odds = { oil: 40, shield: 35, boost: 25 };
+/** right behind the front … */
+const NEAR: Odds = { rocket: 34, boost: 26, oil: 18, shield: 12, boost3: 8, rainbow: 2 };
+/** … and GAP_FAR or more behind it: speed */
+const FAR: Odds = { boost3: 32, rocket: 28, rainbow: 22, boost: 12, shield: 6 };
+
+export interface RollFor {
+  /** metres to the first kart still on the road (0: this is the first) */
+  gap: number;
+  /** a rocket would find somebody */
+  aim: boolean;
+  /** nobody else is racing (any more): no place to defend, nobody to hit */
+  alone?: boolean;
+  /** for the last one on the road: how many laps the first is ahead */
+  behind?: number;
 }
+
+/** What an item box holds for this kart, and how often. */
+export function itemOdds({ gap, aim, alone = false, behind = 0 }: RollFor): [Item, number][] {
+  // more than a whole lap behind: the afterburner for sure
+  if (behind > JET_BEHIND) return [['jet', 1]];
+  if (alone) return ITEMS.map((it) => [it, it === 'oil' || it === 'rocket' ? 0 : (FAR[it] ?? 0)]);
+  const far = Math.min(1, Math.max(0, gap) / GAP_FAR);
+  return ITEMS.map((it) => {
+    if (it === 'rocket' && !aim) return [it, 0];
+    if (gap <= 0) return [it, LEAD[it] ?? 0];
+    return [it, (NEAR[it] ?? 0) * (1 - far) + (FAR[it] ?? 0) * far];
+  });
+}
+
+/** The dice of an item box, `rnd` 0 … 1: defence in front, more and more speed the further behind. */
+export const rollItem = (o: RollFor, rnd: number): Item =>
+  pickWeighted(
+    rnd,
+    itemOdds(o).filter(([, w]) => w > 0),
+  );
 
 // ------------------------------------------------------------------ hazards
 

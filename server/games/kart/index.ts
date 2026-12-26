@@ -18,6 +18,7 @@ import {
   TICK_MS,
   pickTarget,
   rollItem,
+  type RollFor,
   type Hazard,
   type Item,
   type KartMsg,
@@ -500,12 +501,25 @@ class KartGame extends RoundGame<KartTypes, KartSettings> {
       this.ctx.hostEvent(e);
       this.ctx.broadcastEvent(e);
       if (!r.item) {
-        const place = this.places().get(r.pid) ?? 1;
-        r.item = rollItem(place, this.racers.size, Math.random(), this.lapsBehind(r));
+        r.item = rollItem(this.rollFor(r), Math.random());
         r.uses = ITEM_USES[r.item];
       }
     }
     this.ctx.playerEvent(r.pid, { e: 'item', item: r.item, uses: r.uses });
+  }
+
+  /** What the dice of an item box have to know about a kart. */
+  rollFor(r: Racer): RollFor {
+    const racing = [...this.racers.values()].filter(
+      (x) => x === r || (x.time == null && this.ctx.isOnline(x.pid)),
+    );
+    const front = Math.max(...racing.map((x) => this.driven(x)));
+    return {
+      gap: front - this.driven(r),
+      aim: this.target(r, r.s) !== null,
+      alone: racing.length === 1,
+      behind: this.lapsBehind(r),
+    };
   }
 
   /** For the last one still on the road: how many laps the first is ahead (everybody else: 0). */

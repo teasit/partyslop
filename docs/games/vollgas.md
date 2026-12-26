@@ -43,8 +43,10 @@ map of the track. Up to eight pictures; bots drive along in them and only get pi
 - **The looping** only holds you with enough speed – too slow and you drop off (back on the track
   a moment later, a bit behind).
 - **Rocket start**: press DRIFT in the last half second before GO.
-- **Item boxes** (wooden supply crates with a ❓): drive through one to get an item, the dice depend on your place – the
-  leaders get defence, the back gets speed. The item button uses it. The intro on the TV and on the
+- **Item boxes** (wooden supply crates with a ❓): drive through one to get an item. The dice depend on **how far you are
+  behind** the first kart, in metres: the one in front gets defence, and up to 150 m behind the odds shift
+  more and more towards speed. A rocket only comes when it has somebody to aim at – never for the
+  leader. The item button uses it. The intro on the TV and on the
   phones explains every item with its icon.
 - **Shortcuts**: a yellow sign with an arrow shows where one leaves the road. Mud slows you down
   unless you boost through it (Turbo or rainbow); the ramp over the lava needs speed.
@@ -60,7 +62,7 @@ map of the track. Up to eight pictures; bots drive along in them and only get pi
 | 🌈 Rainbow     | 6 seconds: faster, nothing hurts you, and who touches you spins out                           |
 | ☄️ Afterburner | a giant rocket engine unfolds from the kart and shoots it along the road at 400 km/h          |
 
-The rainbow only comes to those in the middle and at the back.
+The rainbow never comes to the leader, and hardly to those right behind.
 
 **The afterburner** is for one kart only: the last one on the road, when the first is **more than a
 whole lap** ahead of it. Then the next box holds it for sure. It takes 8 seconds: the engine unfolds

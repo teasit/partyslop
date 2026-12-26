@@ -274,10 +274,10 @@ test('kart items: a hit is felt and reported, a shield takes it, teammates are s
 test('kart afterburner: only for the last one, more than a lap behind', () => {
   for (let i = 0; i < 100; i++) {
     const rnd = i / 100;
-    for (const place of [1, 4, 8])
+    for (const gap of [0, 100, 700])
       for (const behind of [0, 0.5, JET_BEHIND])
-        assert.notEqual(rollItem(place, 8, rnd, behind), 'jet', `${place}: ${behind} laps`);
-    assert.equal(rollItem(8, 8, rnd, 1.01), 'jet');
+        assert.notEqual(rollItem({ gap, aim: true, behind }, rnd), 'jet', `${behind} laps`);
+    assert.equal(rollItem({ gap: 700, aim: true, behind: 1.01 }, rnd), 'jet');
   }
 });
 
