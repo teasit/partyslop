@@ -154,14 +154,15 @@ seen, too), then come the results. From the second race on, the leaders in point
 
 ## Settings
 
-| Setting               | Default     | Range                                                                    |
-| --------------------- | ----------- | ------------------------------------------------------------------------ |
-| Steuerung             | Touch-Stick | Touch-Stick / Handy neigen                                               |
-| Automatisch Gas geben | off         | on / off                                                                 |
-| Strecke               | Zufällig    | Zufällig / Sonnenring / Looping-Allee / Neon-Acht / Palmenbucht / Vulkan |
-| Rennen                | 2           | 1–6                                                                      |
-| Runden pro Rennen     | 3           | 1–5                                                                      |
-| Items                 | on          | on / off                                                                 |
+| Setting               | Default     | Range                                                                                                 |
+| --------------------- | ----------- | ----------------------------------------------------------------------------------------------------- |
+| Steuerung             | Touch-Stick | Touch-Stick / Handy neigen                                                                            |
+| Automatisch Gas geben | off         | on / off                                                                                              |
+| Strecke               | Zufällig    | Zufällig / Sonnenring / Looping-Allee / Neon-Acht / Palmenbucht / Vulkan                              |
+| Rennen                | 2           | 1–6                                                                                                   |
+| Runden pro Rennen     | 3           | 1–5                                                                                                   |
+| Items                 | on          | on / off                                                                                              |
+| Item chaos            | normal      | normal / wild: turbo ×3, rainbow and shockwave come more often, boxes are back after 2 s instead of 4 |
 
 ## How it works (for developers)
 

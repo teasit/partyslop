@@ -10,7 +10,12 @@
     "races": "Races",
     "laps": "Laps per race",
     "items": "Items",
+    "chaos": "Item chaos",
     "how": "Everybody drives their kart on their own phone (held sideways). Tilt: the phone is the steering wheel. Touch: thumb stick on the left. Push the stick up for gas or, when tilting, hold the green button – or let the kart accelerate automatically."
+  },
+  "chaos": {
+    "normal": "Normal",
+    "wild": "Wild (strong items, more boxes)"
   },
   "steer": {
     "tilt": "Tilt the phone (wheel)",

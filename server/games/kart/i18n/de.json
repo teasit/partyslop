@@ -10,7 +10,12 @@
     "races": "Rennen",
     "laps": "Runden pro Rennen",
     "items": "Items",
+    "chaos": "Item-Chaos",
     "how": "Jeder fährt sein Kart auf dem eigenen Handy (quer halten). Neigen: das Handy ist das Lenkrad. Touch: Daumen-Stick links. Gas gibst du mit dem Stick nach oben oder, beim Neigen, mit dem grünen Knopf – oder das Kart gibt automatisch Gas."
+  },
+  "chaos": {
+    "normal": "Normal",
+    "wild": "Wild (starke Items, mehr Kisten)"
   },
   "steer": {
     "tilt": "Handy neigen (Lenkrad)",

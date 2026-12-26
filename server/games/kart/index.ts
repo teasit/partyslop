@@ -2,6 +2,7 @@ import { RoundGame, rankScores } from '../base.ts';
 import { kartBot } from './bot.ts';
 import {
   BOX_RESPAWN_MS,
+  BOX_RESPAWN_WILD_MS,
   COUNTDOWN_MS,
   EMOTE_CD,
   FINISH_GRACE_MS,
@@ -117,6 +118,10 @@ class KartGame extends RoundGame<KartTypes, KartSettings> {
   /** The teams as they are now (somebody may have joined or left), empty: no team race. */
   liveTeams() {
     return this.ctx.teams().filter((tm) => this.teamScores.has(tm.id));
+  }
+
+  get wild() {
+    return this.s.chaos === 'wild';
   }
 
   teamOf(pid: string): RaceTeam | null {
@@ -504,7 +509,7 @@ class KartGame extends RoundGame<KartTypes, KartSettings> {
     const there = (this.boxes[box.id] ?? -Infinity) <= now;
     const near = Math.abs(this.track.delta(box.s, r.s)) < 30;
     if (this.s.items && r.time == null && now >= 0 && there && near) {
-      this.boxes[box.id] = now + BOX_RESPAWN_MS;
+      this.boxes[box.id] = now + (this.wild ? BOX_RESPAWN_WILD_MS : BOX_RESPAWN_MS);
       const e = { e: 'box' as const, id: box.id, at: this.boxes[box.id] };
       this.ctx.hostEvent(e);
       this.ctx.broadcastEvent(e);
@@ -527,6 +532,7 @@ class KartGame extends RoundGame<KartTypes, KartSettings> {
       aim: this.target(r, r.s) !== null,
       alone: racing.length === 1,
       behind: this.lapsBehind(r),
+      wild: this.wild,
     };
   }
 
@@ -678,7 +684,15 @@ export { KartGame, rankScores };
 const kart: GameDef<KartSettings, KartTypes> = {
   id: 'kart',
   order: 197,
-  demo: { races: 1, laps: 1, track: 'looping', steer: 'touch', autoGas: false, items: true },
+  demo: {
+    races: 1,
+    laps: 1,
+    track: 'looping',
+    steer: 'touch',
+    autoGas: false,
+    items: true,
+    chaos: 'normal',
+  },
   moderator: {
     talk: 0.35,
     about:
@@ -723,6 +737,15 @@ const kart: GameDef<KartSettings, KartTypes> = {
       { key: 'races', type: 'number', min: 1, max: 6, step: 1, default: 2 },
       { key: 'laps', type: 'number', min: 1, max: 5, step: 1, default: 3 },
       { key: 'items', type: 'bool', default: true },
+      {
+        key: 'chaos',
+        type: 'select',
+        default: 'normal',
+        options: (['normal', 'wild'] as const).map((v) => ({
+          value: v,
+          label: t(`kart.chaos.${v}`),
+        })),
+      },
       { key: 'how', type: 'info', icon: '📱', text: t('kart.settings.how') },
     ];
   },
@@ -736,6 +759,7 @@ const kart: GameDef<KartSettings, KartTypes> = {
       autoGas: settings.autoGas === true,
       track,
       items: settings.items !== false,
+      chaos: settings.chaos === 'wild' ? 'wild' : 'normal',
     });
   },
 };

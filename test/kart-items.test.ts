@@ -317,7 +317,18 @@ function referee(places: Record<string, number>) {
   const racers = new Map(
     Object.entries(places).map(([pid, s]) => [
       pid,
-      { pid, s, row: null, item: null, uses: 0, hits: 0, waveAt: -Infinity, waveGot: new Set() },
+      {
+        pid,
+        s,
+        laps: { lap: 0, dist: () => s },
+        time: null,
+        row: null,
+        item: null,
+        uses: 0,
+        hits: 0,
+        waveAt: -Infinity,
+        waveGot: new Set(),
+      },
     ]),
   );
   const at = { now: 5000 };
@@ -369,6 +380,20 @@ test('kart shockwave: the server believes a victim once, near the wave and right
   at.now += 5000;
   say('b', { a: 'shoved', by: 'a', ok: true });
   assert.equal(shoved().length, 1, 'long over');
+});
+
+test('kart: with wild items the boxes are back sooner', () => {
+  for (const [chaos, ms] of [
+    ['normal', 4000],
+    ['wild', 2000],
+  ] as const) {
+    const { g, at, events, say } = referee({ a: 0, b: 300 });
+    Object.assign(g.s, { chaos });
+    const box = g.track.boxes[0];
+    g.racers.get('a')!.s = box.s;
+    say('a', { a: 'box', id: box.id });
+    assert.equal(events.find((e) => e.e === 'box')!.at, at.now + ms, chaos);
+  }
 });
 
 // ------------------------------------------------------------------ the afterburner
