@@ -27,7 +27,7 @@ import type { Strike } from './kart/orbital.ts';
 import type { KartRow } from './kart/remote.ts';
 import type { RaceTeam, TeamResult } from './kart/teams.ts';
 import type { Track } from './kart/track.ts';
-import { JET_BEHIND } from './kart/jet.ts';
+import { JET_FAR, JET_MAX, JET_MIN } from './kart/jet.ts';
 import { pickWeighted } from '../kit/loot.ts';
 import { LapCounter } from '../kit/objectives.ts';
 
@@ -127,7 +127,7 @@ const LEAD: Odds = { oil: 34, shield: 28, boost: 20, shock: 18 };
 /** right behind the front … */
 const NEAR: Odds = { rocket: 32, boost: 24, oil: 16, shield: 10, shock: 9, boost3: 7, rainbow: 2 };
 /** … and GAP_FAR or more behind it: speed */
-const FAR: Odds = { boost3: 32, rocket: 28, rainbow: 22, boost: 12, orbital: 8, shield: 6 };
+const FAR: Odds = { boost3: 32, rocket: 28, rainbow: 22, boost: 12, orbital: 8, shield: 6, jet: 4 };
 
 /** wild items: so much more of the strong ones, wherever the kart is */
 const WILD: Odds = { boost3: 25, shock: 20, rainbow: 20, orbital: 8 };
@@ -139,8 +139,10 @@ export interface RollFor {
   aim: boolean;
   /** nobody else is racing (any more): no place to defend, nobody to hit */
   alone?: boolean;
-  /** for the last one on the road: how many laps the first is ahead */
-  behind?: number;
+  /** the last one on the road: metres to the first, also one who is home (everybody else: 0) */
+  last?: number;
+  /** false: no afterburner (this kart has one) */
+  jet?: boolean;
   /** an orbital strike would find somebody in front, and nobody else has one */
   strike?: boolean;
   /** the lobby wants the strong ones more often */
@@ -152,15 +154,15 @@ export function itemOdds({
   gap,
   aim,
   alone = false,
-  behind = 0,
+  last = 0,
+  jet = true,
   strike = false,
   wild = false,
 }: RollFor): [Item, number][] {
-  // more than a whole lap behind: the afterburner for sure
-  if (behind > JET_BEHIND) return [['jet', 1]];
   const far = Math.min(1, Math.max(0, gap) / GAP_FAR);
   const weight = (it: Item) => {
     if (it === 'rocket' && !aim) return 0;
+    if (it === 'jet' && (!jet || gap <= 0)) return 0;
     // (never for the one in front, whom it is made for)
     if (it === 'orbital' && (!strike || alone || gap <= 0)) return 0;
     if (alone && (it === 'oil' || it === 'rocket' || it === 'shock')) return 0;
@@ -171,7 +173,12 @@ export function itemOdds({
         : (NEAR[it] ?? 0) * (1 - far) + (FAR[it] ?? 0) * far;
     return base + (wild ? (WILD[it] ?? 0) : 0);
   };
-  return ITEMS.map((it) => [it, weight(it)]);
+  const odds = ITEMS.map((it): [Item, number] => [it, weight(it)]);
+  if (!jet || last <= 0) return odds;
+  // the last one: this share of all boxes, whatever else is in them
+  const share = JET_MIN + (JET_MAX - JET_MIN) * Math.min(1, last / JET_FAR);
+  const rest = odds.reduce((sum, [it, w]) => sum + (it === 'jet' ? 0 : w), 0);
+  return odds.map(([it, w]) => [it, it === 'jet' ? (rest * share) / (1 - share) : w]);
 }
 
 /** The dice of an item box, `rnd` 0 … 1: defence in front, more and more speed the further behind. */

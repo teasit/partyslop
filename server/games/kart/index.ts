@@ -558,19 +558,20 @@ class KartGame extends RoundGame<KartTypes, KartSettings> {
         !racing.some((x) => x.item === 'orbital' || x.next === 'orbital') &&
         this.first(r) !== null,
       // (one afterburner at a time)
-      behind: r.item === 'jet' || r.next === 'jet' ? 0 : this.lapsBehind(r),
+      jet: r.item !== 'jet' && r.next !== 'jet',
+      last: this.lastBy(r),
       wild: this.wild,
     };
   }
 
-  /** For the last one still on the road: how many laps the first is ahead (everybody else: 0). */
-  lapsBehind(r: Racer): number {
+  /** For the last one still on the road: how many metres the first is ahead (everybody else: 0). */
+  lastBy(r: Racer): number {
     const all = [...this.racers.values()];
     const mine = this.driven(r);
     // (whoever has left stands somewhere at the very back: not the last one racing)
     if (all.some((x) => x.time == null && this.ctx.isOnline(x.pid) && this.driven(x) < mine))
       return 0;
-    return (Math.max(...all.map((x) => this.driven(x))) - mine) / this.track.L;
+    return Math.max(...all.map((x) => this.driven(x))) - mine;
   }
 
   /** The afterburner: from now on this kart may be that fast. */
@@ -580,7 +581,7 @@ class KartGame extends RoundGame<KartTypes, KartSettings> {
       kind: 'jet',
       weight: 0.4,
       stale: () => this.now() > r.jetUntil,
-      what: `${this.pname(r.pid)} lag über eine Runde zurück und zündet jetzt den Nachbrenner: ein riesiges Raketentriebwerk klappt aus dem Kart.`,
+      what: `${this.pname(r.pid)} liegt zurück und zündet jetzt den Nachbrenner: ein riesiges Raketentriebwerk klappt aus dem Kart.`,
     });
   }
 
@@ -760,7 +761,7 @@ const kart: GameDef<KartSettings, KartTypes> = {
   moderator: {
     talk: 0.35,
     about:
-      'Vollgas: ein Kart-Rennen. Jeder fährt sein eigenes Kart auf dem Handy (mit dem Daumen oder geneigt wie ein Lenkrad), der Fernseher zeigt das Rennen. Driften lädt einen Mini-Turbo, Boost-Felder geben Schub, es gibt Sprünge und einen Looping. Zwei Items passen ins Kart, sie werden nacheinander eingesetzt. In Itemboxen stecken Turbos, Raketen (eine Bazooka klappt aus dem Kart, die Rakete verfolgt das nächste Kart davor), Ölfässer (der Fleck dahinter bringt andere ins Schleudern), Schutzschilde, Druckwellen (schleudern alle Karts ringsum zur Seite und sprengen anfliegende Raketen), der Orbitalschlag (drei Laser aus dem All kreisen den Führenden 5 Sekunden lang ein, dann verbrennt ihn ein riesiger Strahl zum Skelett) und der Regenbogen (6 Sekunden schnell und unverwundbar). Wer Letzter ist und mehr als eine ganze Runde zurückliegt, bekommt den Nachbrenner: Ein riesiges Raketentriebwerk klappt aus dem Kart und schießt es 8 Sekunden lang mit 400 km/h von allein die Strecke entlang. Manche Strecken haben Abkürzungen durch Matsch oder über einen Lava-Sprung. Im Teamrennen zählen die Plätze aller zusammen, das schnellere Team bekommt einen Punkt extra. Wer dicht hinter einem anderen fährt, wird vom Windschatten gezogen; Tricks beim Springen geben Schub.',
+      'Vollgas: ein Kart-Rennen. Jeder fährt sein eigenes Kart auf dem Handy (mit dem Daumen oder geneigt wie ein Lenkrad), der Fernseher zeigt das Rennen. Driften lädt einen Mini-Turbo, Boost-Felder geben Schub, es gibt Sprünge und einen Looping. Zwei Items passen ins Kart, sie werden nacheinander eingesetzt. In Itemboxen stecken Turbos, Raketen (eine Bazooka klappt aus dem Kart, die Rakete verfolgt das nächste Kart davor), Ölfässer (der Fleck dahinter bringt andere ins Schleudern), Schutzschilde, Druckwellen (schleudern alle Karts ringsum zur Seite und sprengen anfliegende Raketen), der Orbitalschlag (drei Laser aus dem All kreisen den Führenden 5 Sekunden lang ein, dann verbrennt ihn ein riesiger Strahl zum Skelett) und der Regenbogen (6 Sekunden schnell und unverwundbar). Je weiter jemand zurückliegt, desto eher steckt in der Box der Nachbrenner, für den Letzten in mindestens jeder vierten: Ein riesiges Raketentriebwerk klappt aus dem Kart und schießt es 8 Sekunden lang mit 400 km/h von allein die Strecke entlang. Manche Strecken haben Abkürzungen durch Matsch oder über einen Lava-Sprung. Im Teamrennen zählen die Plätze aller zusammen, das schnellere Team bekommt einen Punkt extra. Wer dicht hinter einem anderen fährt, wird vom Windschatten gezogen; Tricks beim Springen geben Schub.',
   },
   beta: true,
   screen: 'own',

@@ -81,7 +81,7 @@
     },
     "jet": {
       "name": "Nachbrenner",
-      "desc": "Nur für den Letzten, mit über einer Runde Rückstand: Ein Riesentriebwerk klappt aus!",
+      "desc": "Ein Riesentriebwerk schießt dich nach vorn. Vor allem für den Letzten.",
       "got": "Nachbrenner – 400 km/h, fährt von selbst"
     }
   },

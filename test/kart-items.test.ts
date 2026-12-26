@@ -20,7 +20,7 @@ import {
 import { Driver } from '../shared/games/kart/driver.ts';
 import { HIT_BLOCKED, HIT_HURT, Racer } from '../shared/games/kart/racer.ts';
 import { cleanRow, packKart, RemoteKart, unpackKart } from '../shared/games/kart/remote.ts';
-import { JET_BEHIND, JET_FIRE, JET_OUT, JET_S, JET_V, jetAt } from '../shared/games/kart/jet.ts';
+import { JET_FIRE, JET_OUT, JET_S, JET_V, jetAt } from '../shared/games/kart/jet.ts';
 import { happened, marksOf } from '../shared/games/kart/noise.ts';
 import { BAZOOKA_S, bazookaAt } from '../shared/games/kart/bazooka.ts';
 import { mixGrid, teamPlacePts, teamRace } from '../shared/games/kart/teams.ts';
@@ -40,6 +40,7 @@ import {
   type KartMsg,
   type KartPlayerEvent,
   type KartRow,
+  type RollFor,
 } from '../shared/games/kart.ts';
 import { KartGame } from '../server/games/kart/index.ts';
 import { createBotBrain, type BotMsg } from '../server/botbrain.ts';
@@ -437,17 +438,24 @@ test('kart: two items, one button: the first is used up, then the second moves u
   ]);
 });
 
-test('kart: one afterburner at a time', () => {
-  const { g, at, racer, say } = referee({ a: 0, b: 300 });
-  const box = g.track.boxes[0];
-  const a = racer('a');
-  a.s = box.s;
-  g.lapsBehind = () => 2;
-  for (let i = 0; i < 2; i++) {
-    say('a', { a: 'box', id: box.id });
-    at.now += 10_000;
-  }
-  assert.ok(a.item === 'jet' && a.next && a.next !== 'jet');
+test('kart: one afterburner at a time, and the server knows who is last', () => {
+  const { g, racer } = referee({ a: 0, b: 300, c: 700 });
+  const jet = (pid: string) => {
+    const odds = itemOdds(g.rollFor(racer(pid)));
+    return odds.find(([it]) => it === 'jet')![1] / odds.reduce((n, [, w]) => n + w, 0);
+  };
+  assert.ok(Math.abs(jet('a') - 0.75) < 1e-9, 'last, 700 m behind');
+  assert.ok(jet('b') > 0 && jet('b') < 0.1, 'not the last one');
+  assert.equal(jet('c'), 0, 'the leader');
+  // it holds one already, in either slot
+  Object.assign(racer('a'), { item: 'jet', uses: 1 });
+  assert.equal(jet('a'), 0);
+  Object.assign(racer('a'), { item: 'oil', next: 'jet' });
+  assert.equal(jet('a'), 0);
+  // the others are home: still the last one
+  Object.assign(racer('a'), { item: null, next: null });
+  for (const pid of 'bc') racer(pid).time = 1;
+  assert.ok(Math.abs(jet('a') - 0.75) < 1e-9);
 });
 
 test('kart: a quick double tap uses two items, also before the server has answered', () => {
@@ -559,14 +567,25 @@ test('kart orbital strike: the server aims at the first rival and believes only 
 
 // ------------------------------------------------------------------ the afterburner
 
-test('kart afterburner: only for the last one, more than a lap behind', () => {
-  for (let i = 0; i < 100; i++) {
-    const rnd = i / 100;
-    for (const gap of [0, 100, 700])
-      for (const behind of [0, 0.5, JET_BEHIND])
-        assert.notEqual(rollItem({ gap, aim: true, behind }, rnd), 'jet', `${behind} laps`);
-    assert.equal(rollItem({ gap: 700, aim: true, behind: 1.01 }, rnd), 'jet');
+test('kart afterburner: at least every fourth box of the last one, more with the distance', () => {
+  const share = (o: Partial<RollFor>) => {
+    const odds = itemOdds({ gap: 0, aim: true, strike: true, ...o });
+    return odds.find(([it]) => it === 'jet')![1] / odds.reduce((n, [, w]) => n + w, 0);
+  };
+  for (const wild of [false, true]) {
+    let before = 0.25;
+    for (const m of [1, 50, 150, 300, 600]) {
+      const p = share({ gap: m, last: m, wild });
+      assert.ok(p > before && p <= 0.75 + 1e-9, `${m} m: ${p}`);
+      before = p;
+    }
+    assert.ok(Math.abs(share({ gap: 2000, last: 2000, wild }) - 0.75) < 1e-9, 'and no more');
+    // everybody else: a rare item for those far behind, none for the first
+    assert.equal(share({ gap: 0, wild }), 0);
+    assert.ok(share({ gap: 50, wild }) < share({ gap: 150, wild }));
+    assert.ok(share({ gap: 150, wild }) < 0.05);
   }
+  assert.equal(share({ gap: 300, last: 300, jet: false }), 0);
 });
 
 test('kart afterburner: it unfolds part by part, burns, and folds away', () => {
@@ -942,7 +961,7 @@ describe('kart items and teams over the network', { concurrency: true }, () => {
   );
 
   test(
-    'kart: more than a lap behind, the box holds the afterburner',
+    'kart: the last one gets the afterburner from a box and drives it',
     { timeout: 60_000 },
     async () => {
       const { host, phones } = await setupTable(srv, ['Cleo', 'Dana']);
@@ -985,9 +1004,28 @@ describe('kart items and teams over the network', { concurrency: true }, () => {
         row(cleo, Math.min(s, box.s));
         await sleep(50);
       }
-      const got = cleo.ws.wait((m) => m.t === 'gameEvent' && m.data.e === 'item', 5000, 'the item');
-      cleo.ws.send({ t: 'game', a: 'box', id: box.id });
-      assert.equal(((await got).data as Ev).item, 'jet');
+      // the dice until there is one (three of four boxes); everything else is used up
+      const say = async (m: Msg) => {
+        const answer = cleo.ws.wait(
+          (x) => x.t === 'gameEvent' && x.data.e === 'item',
+          5000,
+          'the item',
+        );
+        cleo.ws.send({ t: 'game', ...m });
+        return (await answer).data as Ev;
+      };
+      let held: Ev = { item: null };
+      for (let i = 0; held.item !== 'jet'; i++) {
+        assert.ok(i < 40, 'an afterburner at last');
+        row(cleo, box.s);
+        row(dana, ahead);
+        held = await say({ a: 'box', id: t.boxes[i % 4].id });
+        while (held.item && held.item !== 'jet')
+          held = await say({ a: 'use', s: box.s, d: box.d, v: 0, at: now() });
+        if (held.item !== 'jet' && i % 4 === 3) await sleep(1000);
+      }
+      // (a row with the stamp of the last one does not count)
+      await sleep(20);
       // Dana has none: whatever his phone says
       const plain = seen(dana, (x) => x.vx > 30, "Dana's row");
       row(dana, ahead, (x) => {

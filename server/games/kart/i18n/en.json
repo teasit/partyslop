@@ -81,7 +81,7 @@
     },
     "jet": {
       "name": "Afterburner",
-      "desc": "Only for the last one, more than a lap behind: a giant engine unfolds!",
+      "desc": "A giant engine shoots you forward. Mostly for the last one.",
       "got": "Afterburner – 400 km/h, drives itself"
     }
   },
