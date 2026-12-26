@@ -4,22 +4,22 @@
   "label": "{n} Punkte",
   "teamLabel": "{team} · {n} Punkte",
   "settings": {
-    "steer": "Steuerung",
-    "autoGas": "Automatisch Gas geben",
+    "classes": "Kart-Klasse",
     "track": "Strecke",
     "races": "Rennen",
     "laps": "Runden pro Rennen",
     "items": "Items",
     "chaos": "Item-Chaos",
-    "how": "Jeder fährt sein Kart auf dem eigenen Handy (quer halten). Neigen: das Handy ist das Lenkrad. Touch: Daumen-Stick links. Gas gibst du mit dem Stick nach oben oder, beim Neigen, mit dem grünen Knopf – oder das Kart gibt automatisch Gas."
+    "how": "Jeder fährt sein Kart auf dem eigenen Handy (quer halten) oder PC. Steuerung, Fahrhilfe und automatisches Gas stellt jeder vor dem Rennen in der Garage selbst ein."
+  },
+  "classes": {
+    "free": "Jeder wählt selbst",
+    "easy": "Alle gemütlich (kaum bremsen)",
+    "fast": "Alle schnell (braucht Können)"
   },
   "chaos": {
     "normal": "Normal",
     "wild": "Wild (starke Items, mehr Kisten)"
-  },
-  "steer": {
-    "tilt": "Handy neigen (Lenkrad)",
-    "touch": "Touch-Stick"
   },
   "track": {
     "random": "Zufällig",
@@ -30,14 +30,43 @@
     "vulkan": "Vulkan"
   },
   "intro": {
-    "tilt": "Handy quer halten und wie ein Lenkrad drehen. Links: grüner Knopf = Gas, roter = Bremse. Umstellen im Rennen: ⚙️",
-    "tiltAuto": "Handy quer halten und wie ein Lenkrad drehen. Gas gibt das Kart von selbst. Umstellen im Rennen: ⚙️",
-    "touch": "Daumen links lenkt: nach oben schieben = Gas, nach unten ziehen = bremsen. Umstellen im Rennen: ⚙️",
-    "touchAuto": "Daumen links lenkt (nach unten ziehen = bremsen). Gas gibt das Kart von selbst. Umstellen im Rennen: ⚙️",
-    "rule2": "DRIFT halten und dabei lenken: Das Kart rutscht – je länger, desto stärker der Mini-Turbo beim Loslassen (blau, orange, lila). In der Luft gedrückt gibt DRIFT einen Trick mit Extra-Schub.",
+    "garage": "Vor jedem Rennen richtest du auf dem Handy in der Garage dein Kart ein. Zeigt der Countdown die 2, gib Gas und bleib drauf: So klappt der Raketenstart.",
+    "rule2": "Kurze Kurven: bremsen. Lange Kurven: DRIFT halten und lenken – die Rutschpartie beginnt weit und lädt einen Mini-Turbo (blau, orange, lila). In der Luft gibt DRIFT einen Trick mit Extra-Schub.",
     "rule3": "Leuchtende Pfeile auf der Straße geben Schub, der Windschatten auch. Gelbe Schilder zeigen Abkürzungen: durch den Matsch nur mit Turbo, über die Lava nur mit Tempo!",
     "mode": "{races} Rennen · {laps} Runden",
     "teams": "Teamrennen: Jeder Platz zählt fürs Team – 1. und 4. sind so viel wert wie 2. und 3. Das im Schnitt schnellere Team bekommt einen Punkt extra. Teamkollegen treffen sich nicht, und ihr Windschatten zieht stärker."
+  },
+  "garage": {
+    "title": "Garage",
+    "tv": "Richtet auf dem Handy euer Kart ein und tippt auf „Bereit“!",
+    "cls": {
+      "title": "Kart",
+      "easy": "Gemütlich",
+      "fast": "Schnell",
+      "easyInfo": "Muss fast nie bremsen.",
+      "fastInfo": "Mehr Kraft, höheres Tempo – du musst bremsen können."
+    },
+    "steer": {
+      "title": "Steuerung",
+      "touch": "Touch-Stick",
+      "tilt": "Handy neigen",
+      "touchInfo": "Daumen links: lenken, hoch = Gas, runter = Bremse.",
+      "tiltInfo": "Das Handy ist das Lenkrad, Gas und Bremse sind Knöpfe."
+    },
+    "assist": {
+      "title": "Fahrhilfe",
+      "false": "Aus",
+      "true": "An",
+      "falseInfo": "Du fährst ganz allein.",
+      "trueInfo": "Bremst vor engen Kurven und lenkt am Straßenrand gegen."
+    },
+    "autoGas": {
+      "title": "Gas",
+      "false": "Selbst",
+      "true": "Automatisch",
+      "falseInfo": "Du gibst selbst Gas.",
+      "trueInfo": "Das Kart gibt von allein Gas."
+    }
   },
   "items": {
     "title": "Das steckt in den ❓-Boxen (zwei passen ins Kart)",
@@ -107,7 +136,7 @@
     "hurtOil": "Ins Öl von {name}!",
     "blocked": "Schild hat dich gerettet!",
     "rocketStart": "Raketenstart!",
-    "early": "Zu früh!",
+    "early": "Abgesoffen – zu früh Gas gegeben!",
     "allow": "Sensoren freigeben",
     "calibrate": "Gerade halten & hier tippen",
     "axisX": "Lenken",
@@ -137,7 +166,15 @@
       "orbital": "{name} ist nur noch ein Skelett!"
     },
     "jet": "Festhalten!",
-    "hurtJet": "{name} donnert mit dem Nachbrenner durch!"
+    "hurtJet": "{name} donnert mit dem Nachbrenner durch!",
+    "speedo": "Tacho",
+    "revHint": {
+      "touch": "Bei der 2 den Stick hochschieben!",
+      "tilt": "Bei der 2 das Gas drücken!",
+      "keys": "Bei der 2 das Gas (↑) drücken!",
+      "drift": "Bei der 2 DRIFT drücken!",
+      "space": "Bei der 2 die Leertaste drücken!"
+    }
   },
   "board": {
     "race": "Rennen {n}/{total}",

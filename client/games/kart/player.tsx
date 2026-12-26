@@ -18,7 +18,10 @@ import { landscapeOnly } from '/js/common/landscape.js';
 import { joystick, padButton, padSession, type PpJoystick } from '/js/common/controller/index.js';
 import { pingMeter } from '/js/common/ping.js';
 import { chipSound } from '/js/common/sound-panel.js';
+import { loadSpeedo, saveSpeedo } from './car.js';
+import { Garage } from './garage.js';
 import { ItemLines } from './items.js';
+import { Speedo } from './speedo.js';
 import { driversOf, KartScene } from './scene.js';
 import { KartSound } from './sound.js';
 import { Wheel } from './wheel.js';
@@ -76,6 +79,8 @@ const HEAR_OTHERS = 2;
 const WRONG_WAY_S = 1.5;
 /** still on the grid this long after the start (s): a hint where the gas is */
 const GAS_HINT_S = 2;
+/** the hint for the rocket start comes this long before it (ms) */
+const REV_HINT_MS = 4500;
 /** the pad settings (⚙) on this phone */
 const PREFS_KEY = 'kart.pad';
 /** the stick in size M (px) */
@@ -92,14 +97,14 @@ const HURT_TEXT = {
 /**
  * Phone of Vollgas: the own kart in 3D from behind, driven right here (no waiting for the
  * server), with the HUD and the controls on top – the phone as a steering wheel, or a thumb
- * stick, as the lobby host chose, who also decides whether the kart accelerates by itself.
+ * stick, as its player chose in the garage before the race (./garage.tsx).
  */
 export function mount(root: HTMLElement, api: Api) {
   probeMotion();
   return screenRouter<View, Api, KartPlayerEvent>(
     root,
     api,
-    { intro: screen(Intro), race, watch, results },
+    { intro: screen(Intro), garage: screen(Garage), race, watch, results },
     { cls: 'kart-p', landscape: true },
   );
 }
@@ -110,7 +115,7 @@ function Intro({ data: d, api }: ScreenProps<V<'intro'>, Api>) {
     <PlayerIntro
       game="kart"
       rules={[
-        t(`kart.intro.${d.steer}${d.autoGas ? 'Auto' : ''}`),
+        t('kart.intro.garage'),
         ...(d.items ? [<ItemLines api={api} />] : []),
         t('kart.intro.rule2'),
       ]}
@@ -167,6 +172,7 @@ function results(root: HTMLElement, d: V<'results'>, api: Api) {
 
 function race(root: HTMLElement, d: V<'race'>, api: Api) {
   const { t, vibrate, audio } = api;
+  const { car } = d;
   const track = getTrack(d.track);
   const fine = matchMedia('(pointer: fine)').matches;
 
@@ -180,6 +186,8 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
   const itemNext = h('div.kt-next');
   const itemSlot = h('div.kt-item', itemIcon, itemUses, itemNext);
   const speedEl = h('div.kt-speed');
+  const speedo = new Speedo(car.cls === 'fast');
+  let speedoOn = loadSpeedo();
   const ping = pingMeter(api);
   const rushEl = h('div.kt-rush');
   // the kart sounds are this phone's sound effects: one tap turns them on and off
@@ -234,7 +242,7 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
     rushEl,
     h(
       'div.kt-hud',
-      h('div.kt-hud-l', placeEl, lapEl),
+      h('div.kt-hud-l', speedo.el, placeEl, lapEl),
       h('div.kt-hud-r', h('div.kt-hud-row', speedEl, soundBtn, gear), ping.el),
     ),
     big,
@@ -247,14 +255,14 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
     settings,
     h('div.pp-pad-right.kt-right', itemBtn, driftBtn),
     askBtn,
-    fine ? h('div.kt-keys', t(d.autoGas ? 'kart.hud.keysAuto' : 'kart.hud.keys')) : null,
+    fine ? h('div.kt-keys', t(car.autoGas ? 'kart.hud.keysAuto' : 'kart.hud.keys')) : null,
   );
   root.append(pad);
   const release = padSession();
   const gateOff = landscapeOnly(pad);
 
   // ---- steering: wheel or stick
-  let mode = d.steer;
+  let mode = car.steer;
   let stick: PpJoystick | null = null;
   let wheel: Wheel | null = null;
 
@@ -274,6 +282,7 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
     pad.classList.remove('size-s', 'size-m', 'size-l', 'lefty');
     pad.classList.add(...padClass(prefs).split(' '));
     stick?.setAttribute('radius', String(stickRadius(STICK_R, prefs.size)));
+    pad.classList.toggle('speedo', speedoOn);
     render(<PadGear api={api} onClick={() => openSettings(!settingsOpen)} />, gear);
     render(
       <PadSettings
@@ -285,6 +294,16 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
         options={{
           invert: mode === 'touch',
           labels: { invertX: t('kart.hud.axisX'), invertY: t('kart.hud.axisY') },
+          more: [
+            {
+              label: t('kart.hud.speedo'),
+              on: speedoOn,
+              set: (on) => {
+                saveSpeedo((speedoOn = on));
+                drawSettings();
+              },
+            },
+          ],
         }}
       />,
       settings,
@@ -310,7 +329,7 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
         useTouch();
       }
     });
-    clear(left).append(h('div.kt-pedals', brakeBtn, d.autoGas ? null : gasBtn), wheelBox);
+    clear(left).append(h('div.kt-pedals', brakeBtn, car.autoGas ? null : gasBtn), wheelBox);
     calib.addEventListener('click', () => wheel?.calibrate());
     askBtn.addEventListener('click', () => wheel?.ask());
     drawSettings();
@@ -381,7 +400,11 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
       gas: gasHeld || keys.has('ArrowUp') || keys.has('w'),
       brake: brakeHeld || keys.has('ArrowDown') || keys.has('s'),
     };
-    return { steer, ...pedals(pedal, d.autoGas), drift: driftHeld || keys.has(' ') };
+    const drift = driftHeld || keys.has(' ');
+    // on the grid the gas is a matter of timing: a kart that does it by itself leaves that to DRIFT
+    if (now() < 0 && car.autoGas)
+      return { steer, ...pedals({ ...pedal, gas: pedal.gas || drift }, false), drift };
+    return { steer, ...pedals(pedal, car.autoGas), drift };
   };
 
   // ---- the racer and the scene
@@ -396,6 +419,8 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
     boxes: d.boxes,
     hazards: d.hazards,
     strike: d.strike,
+    fast: d.fast,
+    assist: car.assist,
     mates: d.teams.find((tm) => tm.members.includes(d.me))?.members,
     at: d.at,
     mine: d.mine,
@@ -473,7 +498,8 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
   let goShown = d.at > 0;
   let counted = 4;
   let wrongWay = 0;
-  let gasHint = !d.autoGas && d.at <= 0;
+  let gasHint = !car.autoGas && d.at <= 0;
+  let revHint = d.at <= 0;
   let rushing = 0;
   let burning = false;
   const hud = (n: number, dt: number) => {
@@ -485,6 +511,13 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
       if (text !== shownSec) {
         big.textContent = shownSec = text;
         big.className = 'kt-big count';
+      }
+      // the moment for the gas
+      if (revHint && n > -REV_HINT_MS) {
+        revHint = false;
+        say(
+          t(`kart.hud.revHint.${car.autoGas ? (fine ? 'space' : 'drift') : fine ? 'keys' : mode}`),
+        );
       }
     } else if (!goShown) {
       goShown = true;
@@ -516,6 +549,8 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
       placeEl.textContent = t('kart.hud.place', { n: (shownPlace = place) });
     const lapText = racer.finished ? '🏁' : t('kart.hud.lap', { n: lap + 1, total: d.laps });
     if (lapText !== shownLapText) lapEl.textContent = shownLapText = lapText;
+    if (speedoOn || n < 0) speedo.set(speedOf(racer.k), racer.k.clean, n < 0 ? racer.k.rev : null);
+    pad.classList.toggle('grid', n < 0);
     const speed = Math.round(speedOf(racer.k) * 3.6);
     if (speed !== shownSpeed) speedEl.textContent = `${(shownSpeed = speed)} km/h`;
     const lvl = String(racer.k.drift ? racer.k.driftLvl : -1);

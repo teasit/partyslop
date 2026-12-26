@@ -823,6 +823,7 @@ export class KartScene {
     const ux = p.ux,
       uy = p.uy,
       uz = p.uz;
+    n.model.sport(k.fast);
     n.trickT = k.trick ? n.trickT + dt : 0;
     const trick = Math.min(1, n.trickT / TRICK_S);
     n.yaw += (k.drift * 0.16 - n.yaw) * Math.min(1, dt * 9);

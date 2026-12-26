@@ -2,8 +2,9 @@
 import { test, describe, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { getTrack, TRACK_IDS } from '../shared/games/kart/tracks.ts';
-import { DS, F_LOOP, newFrame, type Track } from '../shared/games/kart/track.ts';
+import { CUT, DS, F_LOOP, newFrame, type Track } from '../shared/games/kart/track.ts';
 import {
+  bump,
   DT,
   EV_FALL,
   EV_HOP,
@@ -17,14 +18,20 @@ import {
   Kart,
   NO_INPUT,
   placeKart,
+  shove,
   speedOf,
   step,
+  topSpeed,
+  zap,
   type Input,
 } from '../shared/games/kart/physics.ts';
+import { assist } from '../shared/games/kart/assist.ts';
 import { Driver } from '../shared/games/kart/driver.ts';
 import { HIT_HURT, HIT_TOW, Racer } from '../shared/games/kart/racer.ts';
 import { cleanRow, coast, packKart, unpackKart } from '../shared/games/kart/remote.ts';
 import {
+  cleanCar,
+  DEFAULT_CAR,
   FINISH_SHOW_MS,
   finishMood,
   hazardHits,
@@ -42,6 +49,7 @@ import {
   happened,
   loudness,
   marksOf,
+  revHz,
   rush,
   screech,
 } from '../shared/games/kart/noise.ts';
@@ -127,11 +135,26 @@ async function defaults() {
   return Object.fromEntries(schema.map((f) => [f.key, 'default' in f ? f.default : undefined]));
 }
 
-test('kart: the lobby starts with the touch stick and without automatic gas', async () => {
-  const { steer, autoGas, chaos } = await defaults();
-  assert.equal(chaos, 'normal');
-  assert.equal(steer, 'touch');
-  assert.equal(autoGas, false);
+test('kart: everybody picks their own class; a car from a phone is checked field by field', async () => {
+  const d = await defaults();
+  assert.equal(d.chaos, 'normal');
+  assert.equal(d.classes, 'free');
+  assert.ok(!('steer' in d) && !('autoGas' in d), 'not the host: the garage');
+  // who never set anything up: the touch stick, the own foot on the gas, no help, the easy kart
+  for (const junk of [
+    undefined,
+    null,
+    7,
+    'x',
+    [],
+    { steer: 1, autoGas: 'yes', assist: 1, cls: {} },
+  ])
+    assert.deepEqual(cleanCar(junk, 'free'), DEFAULT_CAR);
+  const mine = { steer: 'tilt', autoGas: true, assist: true, cls: 'fast', wings: 9 };
+  const { wings: _w, ...clean } = mine;
+  assert.deepEqual(cleanCar(mine, 'free'), clean);
+  assert.equal(cleanCar(mine, 'easy').cls, 'easy', 'the lobby decides');
+  assert.equal(cleanCar(null, 'fast').cls, 'fast');
 });
 
 test('kart: the brake lights are on while it slows down, off in reverse and with a boost', () => {
@@ -267,6 +290,20 @@ test('kart: fast enough through the loop – too slow and it drops out', () => {
   assert.ok(ev2 & EV_TAKEOFF, 'too slow: it lets go');
   assert.ok(ev2 & (EV_FALL | EV_LAND), 'and falls down');
   if (ev2 & EV_RESPAWN) assert.ok(t.delta(slow.s, s0) > 0, 'put back before the loop');
+});
+
+test('kart: whoever stops right before the loop is not stuck in it for ever, with either class', () => {
+  const t = getTrack('looping');
+  const s0 = loopStart(t);
+  for (const fast of [false, true])
+    for (const back of [10, 20, 40]) {
+      const k = new Kart();
+      k.fast = fast;
+      placeKart(k, t.wrap(s0 - back), 0);
+      run(t, k, 24, GAS);
+      const at = t.delta(s0, k.air ? k.lastS : k.s);
+      assert.ok(at > 75, `${fast ? 'fast' : 'easy'} from ${back} m before it: ${at.toFixed(0)} m`);
+    }
 });
 
 test('kart: a fast kart flies over the crest and lands', () => {
@@ -721,7 +758,7 @@ describe('kart over the network', () => {
     host.send({
       t: 'start',
       gameId: 'kart',
-      settings: { races: 1, laps: 1, track: 'looping', steer: 'touch', items: true },
+      settings: { races: 1, laps: 1, track: 'looping', classes: 'fast', items: true },
     });
     await host.game('intro');
     host.send({ t: 'next' });
@@ -730,7 +767,8 @@ describe('kart over the network', () => {
     assert.equal(race.track, 'looping');
     const pv = await phones[0].ws.game('race');
     assert.equal(pv.me, phones[0].pid);
-    assert.equal(pv.steer, 'touch');
+    assert.equal(pv.car.cls, 'fast', 'the class of the lobby');
+    assert.deepEqual([...race.fast].sort(), [...race.order].sort());
     // a teleport row from a phone is not believed (the bot overwrites its own row soon anyway)
     await sleep(Math.max(0, race.goAt - Date.now()) + 600);
     phones[0].ws.send({ t: 'game', a: 'st', k: [999, 50000, 0, 0, 0, 0, 0, 0, 0, 0] });
@@ -758,6 +796,223 @@ describe('kart over the network', () => {
     host.close();
     for (const p of phones) p.ws.close();
   });
+
+  test(
+    'kart: the garage before a race waits until everybody is ready',
+    { timeout: 30_000 },
+    async () => {
+      const { host, phones } = await setupTable(srv, ['Ada', 'Ben']);
+      host.send({ t: 'start', gameId: 'kart', settings: { races: 1, laps: 1, track: 'neon' } });
+      await host.game('intro');
+      host.send({ t: 'next' });
+      const [ada, ben] = phones;
+      const v = await ada.ws.game('garage');
+      assert.equal(v.track, 'neon');
+      assert.deepEqual(v.car, DEFAULT_CAR);
+      assert.ok(v.endsAt - Date.now() < 31_000);
+      const say = (p: typeof ada, m: object) => p.ws.send({ t: 'game', ...m });
+      say(ada, {
+        a: 'car',
+        car: { steer: 'tilt', autoGas: true, assist: true, cls: 'fast', x: 1 },
+      });
+      say(ben, { a: 'car', car: 'nonsense' });
+      await host.game('garage', (g: Msg) => g.fast.length === 1 && g.fast[0] === ada.pid);
+      // ready, and not yet after all
+      say(ada, { a: 'ready', on: true });
+      await host.game('garage', (g: Msg) => g.ready.includes(ada.pid));
+      say(ada, { a: 'ready', on: false });
+      await host.game('garage', (g: Msg) => !g.ready.length);
+      say(ada, { a: 'ready', on: true });
+      say(ben, { a: 'ready', on: true });
+      const race = await host.game('race', () => true, 5000);
+      assert.deepEqual(race.fast, [ada.pid]);
+      const mine = await ada.ws.game('race');
+      assert.deepEqual(mine.car, { steer: 'tilt', autoGas: true, assist: true, cls: 'fast' });
+      assert.deepEqual((await ben.ws.game('race')).car, DEFAULT_CAR);
+      host.close();
+      for (const p of phones) p.ws.close();
+    },
+  );
+});
+
+/** Full gas on the grid from `hold` ms before the start; how the start went. */
+const startWith = (hold: number, o: { assist?: boolean } = {}) => {
+  const track = getTrack('sonnenring');
+  const r = new Racer({
+    ...{ track, me: 'a', order: ['a'], laps: 1, items: false, boxes: {}, hazards: [] },
+    ...o,
+    send: () => {},
+  });
+  let revs = 0;
+  for (let t = -3500; t < 0; t += 16) {
+    r.frame(t, 0.016, { ...GAS, gas: t >= -hold ? 1 : 0 });
+    revs = Math.max(revs, r.k.rev);
+    assert.equal(r.k.vx, 0, 'nobody rolls before the signal');
+  }
+  r.frame(1, 0.016, GAS);
+  const boost = r.k.boostT;
+  for (let t = 17; t < 1000; t += 16) r.frame(t, 0.016, GAS);
+  return { r, revs, boost, v: r.k.vx };
+};
+
+test('kart: gas at the 2 of the countdown is a rocket start, too early drowns the engine', () => {
+  const [late, good, best, early] = [300, 1200, 1850, 3000].map((ms) => startWith(ms));
+  assert.ok(late.revs > 0 && late.revs < 0.2, 'the engine runs before the start');
+  assert.equal(late.r.startTry, 'none');
+  assert.equal(good.r.startTry, 'good');
+  assert.ok(good.boost > 0.5 && best.boost > good.boost + 0.2, 'closer to the limit: longer');
+  assert.ok(
+    best.v > late.v + 1,
+    `${best.v.toFixed(1)} and ${late.v.toFixed(1)} m/s after a second`,
+  );
+  assert.equal(early.r.startTry, 'early');
+  assert.ok(early.v < late.v / 2, 'nothing comes at first');
+  // the drive assist does not let the engine drown
+  const helped = startWith(3000, { assist: true });
+  assert.equal(helped.r.startTry, 'none');
+  assert.equal(helped.v, late.v);
+  // the others hear it: the revs are in the row, and no kart spins on the grid
+  const k = new Kart();
+  k.rev = 0.7;
+  const o = unpackKart(packKart(k, -500), new Kart());
+  assert.equal(o.rev, 0.7);
+  assert.equal(o.spinA, 0);
+  assert.ok(revHz(0.7) > revHz(0.1) && revHz(0) < 70);
+});
+
+test('kart: driving without a mistake raises the top speed by up to 10 %, a mistake ends it', () => {
+  assert.ok(Math.abs(topSpeed(false, 1) / topSpeed(false) - 1.1) < 0.005);
+  assert.ok(Math.abs(topSpeed(true, 1) / topSpeed(true) - 1.1) < 0.005);
+  const t = plane();
+  const k = new Kart();
+  placeKart(k, 0, 0);
+  k.vx = 25;
+  run(t, k, 8, GAS);
+  assert.ok(k.clean > 0.2 && k.clean < 0.5, `it grows (${k.clean.toFixed(2)})`);
+  run(t, k, 40, GAS);
+  assert.equal(k.clean, 1);
+  assert.ok(Math.abs(k.vx - topSpeed(false, 1)) < 0.5, `${k.vx.toFixed(1)} m/s`);
+  const flawless = () => {
+    const o = new Kart();
+    placeKart(o, 100, 0);
+    o.vx = 20;
+    o.clean = 1;
+    return o;
+  };
+  // hit, thrown aside, bumped, beside the road, in a shortcut
+  for (const hit of [(o: Kart) => hurt(o, 'spin'), (o: Kart) => shove(o, 1), zap]) {
+    const o = flawless();
+    hit(o);
+    assert.equal(o.clean, 0);
+  }
+  const saved = flawless();
+  saved.shieldT = 1;
+  hurt(saved, 'tumble');
+  assert.equal(saved.clean, 1, 'a shield took it');
+  const other = flawless();
+  other.s += 1.5;
+  other.vx = 5;
+  const o = flawless();
+  assert.ok(bump(t, o, other));
+  assert.equal(o.clean, 0);
+  const ring = getTrack('sonnenring');
+  const grass = flawless();
+  grass.d = ring.road + 1;
+  step(ring, grass, GAS);
+  assert.equal(grass.clean, 0);
+  const bay = getTrack('palmen');
+  const cut = flawless();
+  cut.s = 10_100;
+  step(bay, cut, GAS);
+  assert.equal(cut.clean, 0, 'a shortcut is not the main road');
+  // jumping is fine
+  const fly = flawless();
+  Object.assign(fly, { air: true, p: [0, 30, 0], v: [10, 5, 0] });
+  step(ring, fly, GAS);
+  assert.equal(fly.clean, 1);
+});
+
+test('kart: the fast class is quicker – for those who brake', () => {
+  /** the second lap (s), and how often it hit a barrier */
+  const lap = (id: string, fast: boolean, flat: boolean) => {
+    const t = getTrack(id);
+    const k = new Kart();
+    k.fast = fast;
+    placeKart(k, t.grid(0).s, 0);
+    const d = new Driver({ skill: 1, line: 0, drifts: false });
+    const laps = new Laps(t.L);
+    let walls = 0,
+      time = 0,
+      first = 0;
+    while (laps.lap < 2 && time < 120) {
+      const i = d.drive(t, k, DT);
+      step(t, k, flat ? { ...i, gas: 1, brake: false } : i);
+      if (k.ev & EV_WALL) walls++;
+      k.ev = 0;
+      time += DT;
+      if (laps.see(t.progress(k.air ? k.lastS : k.s)) && laps.lap === 1) first = time;
+    }
+    return { time: time - first, walls };
+  };
+  for (const id of ['sonnenring', 'looping', 'neon']) {
+    const easy = lap(id, false, true),
+      brave = lap(id, true, true),
+      good = lap(id, true, false);
+    assert.equal(easy.walls, 0, `${id}: the easy one needs no brake`);
+    assert.ok(brave.walls > 0, `${id}: the fast one does`);
+    assert.ok(good.time < brave.time, `${id}: braking pays off`);
+    assert.ok(
+      good.time < easy.time - 1,
+      `${id}: ${good.time.toFixed(1)} < ${easy.time.toFixed(1)}`,
+    );
+  }
+});
+
+test('kart: the drive assist brakes for corners and keeps the kart on the road – no more', () => {
+  /** no hands on the wheel, full gas: seconds beside the road in 25 s */
+  const lost = (id: string, helped: boolean) => {
+    const t = getTrack(id);
+    const k = new Kart();
+    k.fast = true;
+    placeKart(k, t.grid(0).s, 0);
+    let off = 0,
+      braked = false;
+    for (let i = 0; i < 25 / DT; i++) {
+      const inp = helped ? assist(t, k, GAS) : GAS;
+      braked ||= inp.brake;
+      step(t, k, inp);
+      if (k.offroad) off += DT;
+    }
+    return { off, braked };
+  };
+  let brakes = false;
+  for (const id of TRACK_IDS) {
+    const alone = lost(id, false),
+      helped = lost(id, true);
+    assert.ok(
+      helped.off < alone.off / 2,
+      `${id}: ${helped.off.toFixed(1)} of ${alone.off.toFixed(1)} s`,
+    );
+    assert.equal(alone.braked, false);
+    brakes ||= helped.braked;
+  }
+  assert.ok(brakes, 'it brakes');
+  // in the middle of a straight it leaves the wheel alone
+  const t = plane();
+  const k = new Kart();
+  placeKart(k, 0, 0);
+  k.vx = 25;
+  const inp = { ...GAS, steer: 0.4 };
+  assert.deepEqual(assist(t, k, inp), inp);
+  // over to a shortcut: the player means it
+  const bay = getTrack('palmen');
+  const cut = bay.cuts[0];
+  const side = Math.sign(bay.across(CUT + 8, 0, 'wall')!.d);
+  placeKart(k, bay.wrap(cut.s0 + 2), side * 5);
+  k.vx = 20;
+  k.psi = side * 0.2;
+  const to = { ...GAS, steer: -side * 0.5 };
+  assert.deepEqual(assist(bay, k, to), to);
 });
 
 test('kart: with items off a phone never claims a box', () => {

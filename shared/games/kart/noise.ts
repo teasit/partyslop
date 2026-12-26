@@ -24,6 +24,9 @@ export function engineHz(v: number, boost = false): number {
   return (IDLE_HZ + (FULL_HZ - IDLE_HZ) * (from + (1 - from) * k)) * (boost ? 1.3 : 1);
 }
 
+/** … and on the grid, revved up `rev` (0 … 1). */
+export const revHz = (rev: number) => IDLE_HZ + (FULL_HZ * 1.15 - IDLE_HZ) * rev;
+
 /** How loud something `dist` metres from the camera is (0 … 1); the own kart is ~6 m away. */
 export function loudness(dist: number): number {
   if (dist >= FAR) return 0;

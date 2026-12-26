@@ -1,6 +1,7 @@
 /** Sample TV screens for /preview.html?game=kart (see client/js/preview/fixture.ts). */
 import type { Fixtures, PhoneFixtures, PreviewCtx } from '/js/preview/fixture.js';
 import {
+  DEFAULT_CAR,
   PLACE_PTS,
   type KartEvent,
   type KartHostView,
@@ -39,8 +40,7 @@ function raceView(ctx: PreviewCtx, track: string, goIn: number, teams: RaceTeam[
     at: -60_000,
     order: ctx.players.map((p) => p.id),
     teams,
-    steer: 'tilt',
-    autoGas: false,
+    fast: ctx.players.filter((_, i) => i % 3 === 0).map((p) => p.id),
     items: true,
     boxes: {},
     hazards: [],
@@ -95,6 +95,21 @@ function jetTick(ctx: PreviewCtx, track: string, goIn: number, left: number): Ka
   return e;
 }
 
+/** Before the race: some are ready. */
+const garage = (ctx: PreviewCtx) => ({
+  screen: 'garage' as const,
+  key: 'garage1',
+  race: 1,
+  races: 2,
+  track: 'sonnenring',
+  laps: 3,
+  endsAt: ctx.now + 30_000,
+  classes: 'free' as const,
+  order: ctx.players.map((p) => p.id),
+  ready: ctx.players.filter((_, i) => i % 3 === 1).map((p) => p.id),
+  teams: [],
+});
+
 export const fixtures: Fixtures<KartTypes> = {
   intro: {
     title: 'Intro',
@@ -104,8 +119,6 @@ export const fixtures: Fixtures<KartTypes> = {
       endsAt: ctx.now + 12_000,
       races: 2,
       laps: 3,
-      steer: 'tilt',
-      autoGas: false,
       items: true,
       teams: [],
     }),
@@ -119,10 +132,16 @@ export const fixtures: Fixtures<KartTypes> = {
       endsAt: ctx.now + 12_000,
       races: 2,
       laps: 3,
-      steer: 'touch',
-      autoGas: false,
       items: true,
       teams: teamsOf(ctx),
+    }),
+  },
+  garage: {
+    title: 'The garage: who is ready',
+    players: 6,
+    view: (ctx) => ({
+      ...garage(ctx),
+      fast: ctx.players.filter((_, i) => i % 2 === 0).map((p) => p.id),
     }),
   },
   grid: {
@@ -246,7 +265,7 @@ const phoneRace = (steer: 'touch' | 'tilt', track: string, goIn: number) => (ctx
   const me = ctx.players[0];
   return {
     ...race,
-    steer,
+    car: { ...DEFAULT_CAR, steer, cls: 'fast' as const },
     screen: 'race' as const,
     me: me.id,
     color: me.color || '#ff4f9a',
@@ -260,10 +279,17 @@ export const phone: PhoneFixtures<KartTypes> = {
     view: () => ({
       screen: 'intro',
       key: 'intro',
-      steer: 'touch',
-      autoGas: false,
       items: true,
       team: null,
+    }),
+  },
+  garage: {
+    title: 'The garage before a race',
+    players: 4,
+    view: (ctx) => ({
+      ...garage(ctx),
+      me: ctx.players[0].id,
+      car: { ...DEFAULT_CAR, cls: 'fast' as const },
     }),
   },
   race: {

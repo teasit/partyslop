@@ -78,12 +78,15 @@ const CRR_GRASS_DRIFT = 0.6;
 const MU_GRASS = 0.8;
 /** air drag (N per (m/s)²) */
 const CD = 0.85;
-/** engine: force limit (N) and power (W) → ~100 km/h top speed */
+/** engine of the easy class: force limit (N) and power (W) → ~94 km/h: with all of the bonus for
+ * flawless driving every corner still goes without the brake */
 export const F_MAX = 1650;
-export const P_MAX = 18500;
-/** the fast class: this much more force and power → ~120 km/h, too fast for many a corner */
+export const P_MAX = 16000;
+/** the fast class: this much more force and power → ~118 km/h, too fast for many a corner */
 const FAST_F = 1.3;
-const FAST_P = 1.8;
+const FAST_P = 1.95;
+/** … and more grip for pulling away */
+const FAST_PULL = 1.3;
 const BRAKE_F = 2600;
 const REV_F = 700;
 const REV_MAX = 7;
@@ -108,6 +111,12 @@ const DRIFT_V = 23;
 const DRIFT_SLIP = 0.32;
 const DRIFT_SLIP_STEER = 0.12;
 const DRIFT_MIN_V = 8;
+/** driving without a mistake: up to this much more top speed, all of it after this long (s) … */
+export const CLEAN_TOP = 0.1;
+const CLEAN_S = 25;
+/** … on the main road at this speed (m/s); a wheel this far beside it (m) still counts as on it */
+const CLEAN_V = 12;
+const CLEAN_EDGE = 0.3;
 /** steering at least this much starts the slide, this long after the hop (s) */
 const DRIFT_STEER = 0.2;
 const DRIFT_ARM = 0.8;
@@ -133,6 +142,8 @@ const JET_EXIT_BOOST = 0.8;
 export const SPIN_T = 1.1;
 export const TUMBLE_T = 1.4;
 export const FALL_T = 1.1;
+/** too slow for a loop, a kart can roll to and fro in there for ever: after this long (s) it drops out */
+const LOOP_S = 7;
 /** after a respawn: hits don't count for this long */
 export const GHOST_T = 1.5;
 
@@ -220,6 +231,15 @@ export class Kart {
   /** visual spin angle while spinning */
   spinA = 0;
   offroad = false;
+  /**
+   * Flawless: 0 … 1, grows on the main road (and in the air) and is gone at once with a hit, a bump,
+   * the grass or a shortcut. Raises the top speed by up to CLEAN_TOP.
+   */
+  clean = 0;
+  /** how long it has been in a loop (s) */
+  loopT = 0;
+  /** on the grid: how high the player revs the engine (0 … 1) */
+  rev = 0;
   /** slows down with the brake: its lights are on (not while it reverses, nor against a boost) */
   brake = false;
   /** normal load in g (camera shake, sounds) */
@@ -241,6 +261,15 @@ export function placeKart(k: Kart, s: number, d: number) {
   k.trick = k.brake = k.zap = false;
   k.drift = k.driftT = k.driftLvl = k.outT = 0;
   k.boostT = k.spinT = k.tumbleT = k.fallT = k.rainbowT = k.jetT = k.tow = 0;
+  k.clean = k.rev = 0;
+}
+
+/** The top speed (m/s) on a flat road, without a boost: of a class, and with what is flawless about it. */
+export function topSpeed(fast: boolean, clean = 0): number {
+  const p = P_MAX * (fast ? FAST_P : 1) * (1 + CLEAN_TOP * clean) ** 3;
+  let v = 30;
+  for (let i = 0; i < 20; i++) v = Math.cbrt((p - CRR * MASS * G * v) / CD);
+  return v;
 }
 
 /** Speed over ground (m/s). */
@@ -299,6 +328,18 @@ export function step(t: Track, k: Kart, inp: Input) {
   k.brake = brake && (k.air || (k.boostT === 0 && k.vx > -0.3));
   if (k.air) stepAir(t, k, steer, driftBtn);
   else stepRoad(t, k, steer, gas, brake, driftBtn);
+  const loop = (t.flagsAt(k.air ? k.lastS : k.s) & F_LOOP) !== 0;
+  k.loopT = loop ? k.loopT + DT : Math.max(0, k.loopT - DT * 0.5);
+  if (k.loopT > LOOP_S && k.fallT <= 0) {
+    k.fallT = FALL_T;
+    k.ev |= EV_FALL;
+  }
+  if (k.fallT > 0) k.clean = k.loopT = 0;
+  else if (!k.air) {
+    const main = !t.cutOf(k.s) && Math.abs(k.d) < t.roadAt(k.s) + CLEAN_EDGE;
+    if (!main) k.clean = 0;
+    else if (k.vx > CLEAN_V) k.clean = Math.min(1, k.clean + DT / CLEAN_S);
+  }
   k.btn = driftBtn;
 }
 
@@ -461,7 +502,9 @@ function stepRoad(t: Track, k: Kart, steer: number, gas: number, brake: boolean,
 
   // ---- longitudinal forces
   const fmax = F_MAX * (boosting ? BOOST_F : 1) * (k.fast ? FAST_F : 1);
-  const pmax = P_MAX * (boosting ? BOOST_P : 1) * (k.fast ? FAST_P : 1);
+  // (at the top speed the engine works against the air: power ∝ v³)
+  const pmax =
+    P_MAX * (boosting ? BOOST_P : 1) * (k.fast ? FAST_P : 1) * (1 + CLEAN_TOP * k.clean) ** 3;
   let Fx = 0;
   const drive = boosting ? 1 : gas;
   if (brake && k.boostT === 0) {
@@ -472,7 +515,7 @@ function stepRoad(t: Track, k: Kart, steer: number, gas: number, brake: boolean,
     else Fx = drive * Math.min(fmax, pmax / Math.max(k.vx, 0.5));
   }
   // traction: the rear wheels drive, all four brake
-  const fxMax = mu * (Fx > 0 ? N / 2 : N);
+  const fxMax = mu * (Fx > 0 ? (N / 2) * (k.fast ? FAST_PULL : 1) : N);
   Fx = clamp(Fx, -fxMax, fxMax);
   const crr = grass === 1 ? CRR : k.drift ? CRR_GRASS_DRIFT : CRR_GRASS;
   let Fres = -CD * (1 - TOW_DRAG * k.tow) * k.vx * Math.abs(k.vx);
@@ -577,7 +620,10 @@ function stepRoad(t: Track, k: Kart, steer: number, gas: number, brake: boolean,
     k.d = side * lim;
     if (ud * side > 0) {
       k.hit = Math.abs(ud);
-      if (k.hit > 1.5) k.ev |= EV_WALL;
+      if (k.hit > 1.5) {
+        k.ev |= EV_WALL;
+        k.clean = 0;
+      }
       ud = -0.3 * ud;
       // a brush costs little, a crash much: a wall is no way round a corner (in a loop it stays
       // cheap: whoever forgets to steer there would drop out)
@@ -810,7 +856,7 @@ function safe(k: Kart): boolean {
 export function hurt(k: Kart, how: 'spin' | 'tumble'): boolean {
   if (safe(k)) return false;
   k.drift = k.driftT = k.driftLvl = k.outT = 0;
-  k.boostT = k.tow = 0;
+  k.boostT = k.tow = k.clean = 0;
   if (how === 'spin') k.spinT = SPIN_T;
   else {
     k.tumbleT = TUMBLE_T;
@@ -828,7 +874,7 @@ const SHOVE_SIDE = 9;
 export function shove(k: Kart, side: number): boolean {
   if (k.air || safe(k)) return false;
   k.drift = k.driftT = k.driftLvl = k.outT = k.arm = 0;
-  k.boostT = k.tow = 0;
+  k.boostT = k.tow = k.clean = 0;
   const [c, s] = [Math.cos(k.psi), Math.sin(k.psi)];
   // (sideways on the road, whichever way the nose points)
   k.vx = k.vx * SHOVE_KEEP + side * SHOVE_SIDE * s;
@@ -851,7 +897,7 @@ export function zap(k: Kart): boolean {
   k.vx = k.vy = k.r = k.delta = 0;
   k.v = [0, 0, 0];
   k.drift = k.driftT = k.driftLvl = k.outT = k.arm = 0;
-  k.boostT = k.spinT = k.tumbleT = k.shieldT = k.ghostT = k.tow = 0;
+  k.boostT = k.spinT = k.tumbleT = k.shieldT = k.ghostT = k.tow = k.clean = 0;
   k.hop = k.hopV = k.spinA = 0;
   k.trick = k.brake = false;
   k.zap = true;
@@ -988,7 +1034,10 @@ export function bump(t: Track, me: Kart, other: Kart): boolean {
   me.vx += dus * c + dud * s;
   me.vy += -dus * s + dud * c;
   me.hit = -vn;
-  if (-vn > 1) me.ev |= EV_BUMP;
+  if (-vn > 1) {
+    me.ev |= EV_BUMP;
+    me.clean = 0;
+  }
   return true;
 }
 

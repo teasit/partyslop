@@ -20,6 +20,7 @@ import {
   IDLE_HZ,
   loudness,
   marksOf,
+  revHz,
   bite,
   rush,
   screech,
@@ -28,6 +29,7 @@ import {
   type Marks,
 } from '/shared/games/kart/noise.js';
 import type { Hazard } from '/shared/games/kart.js';
+import { REV_GOOD } from '/shared/games/kart/racer.js';
 import type { Heard } from './scene.js';
 
 /** the values of the voices change this often (s) */
@@ -226,14 +228,20 @@ export class KartSound {
     const speed = k.air ? Math.hypot(k.v[0], k.v[2]) : k.vx;
     const boost = k.boostT > 0 || k.rainbowT > 0;
     // in the air the wheels turn freely; the tone is never quite steady
-    let hz = engineHz(speed, boost) * (k.air ? 1.12 : 1) * (1 + (Math.random() - 0.5) * 0.03);
+    // (at the limit of the revs it stutters)
+    let hz =
+      (k.rev
+        ? revHz(k.rev) * (k.rev > REV_GOOD[1] ? 0.9 + Math.random() * 0.12 : 1)
+        : engineHz(speed, boost)) *
+      (k.air ? 1.12 : 1) *
+      (1 + (Math.random() - 0.5) * 0.03);
     // passing by: a bit more than the real Doppler effect
     const before = this.dists.get(pid) ?? dist;
     if (!own) hz *= 1 - Math.max(-0.16, Math.min(0.16, (dist - before) / STEP_S / 160));
     this.dists.set(pid, dist);
     // half: the wave starts at the half order
     to(v.engine.frequency, hz / 2, 0.04);
-    to(v.engineVol.gain, k.fallT > 0 ? 0 : boost ? 0.13 : 0.1);
+    to(v.engineVol.gain, k.fallT > 0 ? 0 : boost ? 0.13 : 0.1 + 0.03 * k.rev);
     // the tyres stick and slip: the screech bites, settles and never holds its pitch
     const q = screech(k);
     v.slide = q.vol ? v.slide + STEP_S : 0;

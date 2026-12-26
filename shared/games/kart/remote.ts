@@ -37,7 +37,8 @@ export const K_BRAKE = 1 << 22;
 
 /**
  * [t, s, d, ψ, vx, vy, r, flags, hop, spin] (+ in the air: p xyz, v xyz, f xyz, u xyz)
- * t: server ms since the start signal; lengths ×100, angles ×1000.
+ * t: server ms since the start signal; lengths ×100, angles ×1000. On the grid (t < 0) nobody
+ * spins: there it is how high the engine revs.
  */
 export type KartRow = number[];
 
@@ -76,7 +77,7 @@ export function packKart(k: Kart, t: number): KartRow {
     r3(k.r),
     flagsOf(k),
     r2(k.hop),
-    r2(k.spinA % (Math.PI * 2)),
+    r2(t < 0 ? k.rev : k.spinA % (Math.PI * 2)),
   ];
   if (k.air) row.push(...k.p.map(r2), ...k.v.map(r2), ...k.f.map(r3), ...k.u.map(r3));
   return row;
@@ -132,7 +133,8 @@ export function unpackKart(row: KartRow, k: Kart): Kart {
   k.brake = (f & K_BRAKE) !== 0;
   k.jetT = ((f >> K_JET_SHIFT) & 255) / JET_STEPS;
   k.hop = row[8] / 100;
-  k.spinA = row[9] / 100;
+  k.rev = row[0] < 0 ? row[9] / 100 : 0;
+  k.spinA = k.rev ? 0 : row[9] / 100;
   if (k.air) {
     for (let i = 0; i < 3; i++) {
       k.p[i] = row[10 + i] / 100;
