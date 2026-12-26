@@ -85,6 +85,8 @@ const MT_COLORS = [0xf4f0ff, 0x4a8cff, 0xff9a3c, 0xb36bff];
 const TRICK_S = 0.55;
 /** sparks, smoke and dust only for karts this close to the camera (m) */
 const DUST_DIST = 45;
+/** how much deeper a driver sits when seen from the front (m) */
+const FRONT_DEEP = 0.2;
 /** an emote: the driver looks round for this long (s) */
 const LOOK_S = 2;
 /** … and shows over the driver up to this far away (m) */
@@ -953,11 +955,17 @@ export class KartScene {
     const s = n.seat;
     const cam = this.stage.view.camera.position;
     if (n.zapped) n.driver.set(null);
-    else
+    else {
+      // the driver is a flat picture: seen from the front they sit deeper, legs behind the nose
+      const ex = cam.x - s.x,
+        ey = cam.y - s.y,
+        ez = cam.z - s.z;
+      const front = (ex * s.fwd.x + ey * s.fwd.y + ez * s.fwd.z) / (Math.hypot(ex, ey, ez) || 1);
+      const deep = FRONT_DEEP * Math.min(1, Math.max(0, front) * 1.5);
       n.driver.set({
-        x: s.x,
-        y: s.y,
-        z: s.z,
+        x: s.x - s.up.x * deep,
+        y: s.y - s.up.y * deep,
+        z: s.z - s.up.z * deep,
         yaw: { fwd: s.fwd, up: s.up },
         eye: cam,
         clip: 'sit',
@@ -965,6 +973,7 @@ export class KartScene {
         look: s.look,
         emote: s.act,
       });
+    }
     const { x, y, z } = n.node.position;
     const { x: ux, y: uy, z: uz } = s.up;
     const dist = Math.hypot(cam.x - x, cam.y - y, cam.z - z);

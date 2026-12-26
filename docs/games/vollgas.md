@@ -14,7 +14,17 @@ behind every player's kart, with the name, the place and the lap –, next to it
 map of the track. Up to eight pictures; bots drive along in them and only get pictures of their own
 (four at most) when nobody else drives.
 
-- **Steering** – the lobby host picks one for everybody:
+- **The garage** opens on every phone and PC before each race: on the left everything you can set up,
+  on the right your kart with you in it. The race starts when everybody has tapped **Ready**, after
+  30 seconds at the latest. The phone remembers your choice. The TV shows the next track and who is ready.
+  - **Kart**: **Easy** (about 94 km/h) hardly ever has to brake. **Fast** (about 118 km/h, with spoilers)
+    has much more power, and you have to brake for the corners. The lobby can also decide this for
+    everybody.
+  - **Steering**: touch stick or tilting the phone (not on a PC).
+  - **Drive assist** (default: off): brakes before tight corners and steers back at the edge of the
+    road. It leaves the shortcuts to you.
+  - **Gas** (default: by hand): by hand or automatic.
+- **Steering**:
   - **Touch** (default): a thumb stick on the left: push it up for gas, pull it down to brake.
   - **Tilt**: hold the phone in both hands and turn it like a steering wheel. Level is straight
     ahead; "Hold straight & tap here" makes the current angle straight. iPhones ask once for the
@@ -23,11 +33,17 @@ map of the track. Up to eight pictures; bots drive along in them and only get pi
     sensors, and shows the wheel only if it has some.
 - **⚙ on the phone** sets up your own controls, also in the middle of a race: size of the stick and
   the buttons, left-handed (stick and buttons swap sides) and, with the touch stick, each axis
-  inverted: steering, and gas / brake (push up to brake). The phone remembers it.
+  inverted: steering, and gas / brake (push up to brake), and the speedometer on or off. The phone
+  remembers it.
+- **Speedometer** (top left): the scale ends at your kart's top speed. The **red area** behind it is
+  your flawless bonus: it grows along the scale and outwards.
+- **Flawless driving**: without a mistake your top speed rises, up to **10 % more** after about 25
+  seconds at speed. A hit, a bump into a kart or a barrier, a wheel off the road, a shortcut or a
+  fall takes it all away. Jumps are fine.
 - **Gas**: push the stick up a little, or hold the green button (tilt mode). Who doesn't find it gets
-  a hint after the start. With **Automatisch Gas geben** in the lobby the kart accelerates by itself.
-  You can take every corner of every track on full gas if you drive a good line. The brake (stick
-  down, or the red button in tilt mode) is for mishaps, and to reverse.
+  a hint after the start. With automatic gas the kart accelerates by itself. An easy kart takes nearly
+  every corner on full gas if you drive a good line; a fast one needs the **brake** (stick down, or the
+  red button in tilt mode; standing still it reverses).
   A braking kart shows it: its **brake lights** glow red, on the bumper and on the wing.
 - **Too fast for the corner?** The kart pushes wide, it doesn't spin. It only slides while you hold
   DRIFT.
@@ -44,8 +60,11 @@ map of the track. Up to eight pictures; bots drive along in them and only get pi
   a **trick**: the kart spins round once and gets a boost when it lands.
 - **Slipstream**: stay close behind another kart for a good second and you are pulled past it.
 - **The looping** only holds you with enough speed – too slow and you drop off (back on the track
-  a moment later, a bit behind).
-- **Rocket start**: press DRIFT in the last half second before GO.
+  a moment later, a bit behind). Whoever hangs in it for 7 seconds drops off, too.
+- **Rocket start**: the engine already runs on the grid. Step on the gas when the countdown shows the
+  **2** and stay on it: with the revs in the green area of the speedometer at GO you shoot off. Too
+  early floods the engine: you stand for a moment. With automatic gas DRIFT does it (space on a
+  keyboard).
 - **Item boxes** (wooden supply crates with a ❓): drive through one to get an item. The dice depend on **how far you are
   behind** the first kart, in metres: the one in front gets defence, and up to 150 m behind the odds shift
   more and more towards speed. A rocket only comes when it has somebody to aim at – never for the
@@ -172,15 +191,14 @@ seen, too), then come the results. From the second race on, the leaders in point
 
 ## Settings
 
-| Setting               | Default     | Range                                                                                                 |
-| --------------------- | ----------- | ----------------------------------------------------------------------------------------------------- |
-| Steuerung             | Touch-Stick | Touch-Stick / Handy neigen                                                                            |
-| Automatisch Gas geben | off         | on / off                                                                                              |
-| Strecke               | Zufällig    | Zufällig / Sonnenring / Looping-Allee / Neon-Acht / Palmenbucht / Vulkan                              |
-| Rennen                | 2           | 1–6                                                                                                   |
-| Runden pro Rennen     | 3           | 1–5                                                                                                   |
-| Items                 | on          | on / off                                                                                              |
-| Item chaos            | normal      | normal / wild: turbo ×3, rainbow and shockwave come more often, boxes are back after 2 s instead of 4 |
+| Setting           | Default            | Range                                                                                                 |
+| ----------------- | ------------------ | ----------------------------------------------------------------------------------------------------- |
+| Kart-Klasse       | Jeder wählt selbst | Jeder wählt selbst / Alle gemütlich / Alle schnell                                                    |
+| Strecke           | Zufällig           | Zufällig / Sonnenring / Looping-Allee / Neon-Acht / Palmenbucht / Vulkan                              |
+| Rennen            | 2                  | 1–6                                                                                                   |
+| Runden pro Rennen | 3                  | 1–5                                                                                                   |
+| Items             | on                 | on / off                                                                                              |
+| Item chaos        | normal             | normal / wild: turbo ×3, rainbow and shockwave come more often, boxes are back after 2 s instead of 4 |
 
 ## How it works (for developers)
 
@@ -212,6 +230,13 @@ The game is built for real party Wi-Fi with high and jittery ping:
   across the road, engine with force and power limits, drag, rolling resistance, grass. The tyres
   hold much more sideways (`MU_SIDE`) than a real kart's, so that the corners fit the top speed; a
   stability control damps the yaw rate above what they carry.
+- **The garage** (`client/games/kart/garage.tsx`): a new option is a field of `Car`
+  (`shared/games/kart.ts`, checked by `cleanCar()`), one entry in `OPTIONS` and its texts in
+  `kart.garage.*`; what it changes on the kart belongs in `KartModel`, so that the race shows it, too.
+  The phone keeps the choice (`car.ts`) and sends it; the server only tells the others the class.
+- **Classes and bonus**: `topSpeed(fast, clean)` and the `FAST_*` and `CLEAN_*` numbers in `physics.ts`.
+  The drive assist is `assist.ts`, a filter between the thumb and the kart; the rocket start is in
+  `racer.ts` (`REV_*`, `START_*`).
 - **Drifting** leaves the tyre model: the kart runs on an arc (`DRIFT_G` sideways, the thumb adds
   or takes `DRIFT_G_STEER`) with a fixed slip angle, which only depends on the thumb – the same at
   every speed. It opens from `DRIFT_WIDE` within `DRIFT_OPEN` seconds, and `DRIFT_SCRUB` brakes it

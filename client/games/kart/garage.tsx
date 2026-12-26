@@ -7,12 +7,13 @@
  * `cleanCar`) and one entry in OPTIONS; what it changes on the kart belongs into `KartModel`, so the
  * race shows it, too.
  */
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { ScreenProps } from '/js/ui/screen.js';
 import { TimerBar } from '/js/ui/components.js';
 import { usePageLayout } from '/js/ui/layout.js';
 import { useWide } from '/js/ui/wide.js';
 import { isPc } from '/js/common/device.js';
+import { landscapeOnly } from '/js/common/landscape.js';
 import type { PlayerApi } from '/js/common/api.js';
 import type { Car, ClassRule, KartPlayerView, KartTypes } from '/shared/games/kart.js';
 import { Kart, placeKart } from '/shared/games/kart/physics.js';
@@ -60,7 +61,7 @@ function Showroom({ d, api, car }: { d: GarageView; api: PlayerApi<KartTypes>; c
         time += dt;
         scene.tick(dt);
         scene.setKart(d.me, k, dt);
-        scene.chase(k, dt, { back: 2.9, high: 1.25, around: CORNER + SWAY * Math.sin(time * 0.5) });
+        scene.chase(k, dt, { back: 3.3, high: 1.05, around: CORNER + SWAY * Math.sin(time * 0.5) });
       });
       box.current?.classList.add('on');
     });
@@ -76,6 +77,8 @@ export function Garage({ data: d, api }: ScreenProps<GarageView, PlayerApi<KartT
   const { t } = api;
   const wide = useWide();
   usePageLayout('whole', () => wide);
+  const root = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => landscapeOnly(root.current!), []);
   const [pc] = useState(isPc);
   // the kart of last time – the lobby's class wins
   const [car, setCar] = useState<Car>(() => {
@@ -92,7 +95,7 @@ export function Garage({ data: d, api }: ScreenProps<GarageView, PlayerApi<KartT
   };
   const ready = d.ready.includes(d.me);
   return (
-    <div class="kt-garage">
+    <div class="kt-garage" ref={root}>
       <div class="kt-gopts">
         <div class="kt-ghead">
           <b>{t('kart.garage.title')}</b>
