@@ -124,8 +124,10 @@ async function defaults() {
   return Object.fromEntries(schema.map((f) => [f.key, 'default' in f ? f.default : undefined]));
 }
 
-test('kart: the lobby starts without automatic gas', async () => {
-  assert.equal((await defaults()).autoGas, false);
+test('kart: the lobby starts with the touch stick and without automatic gas', async () => {
+  const { steer, autoGas } = await defaults();
+  assert.equal(steer, 'touch');
+  assert.equal(autoGas, false);
 });
 
 test('kart: the brake lights are on while it slows down, off in reverse and with a boost', () => {

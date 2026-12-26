@@ -15,10 +15,10 @@ map of the track. Up to eight pictures; bots drive along in them and only get pi
 (four at most) when nobody else drives.
 
 - **Steering** – the lobby host picks one for everybody:
+  - **Touch** (default): a thumb stick on the left: push it up for gas, pull it down to brake.
   - **Tilt**: hold the phone in both hands and turn it like a steering wheel. Level is straight
     ahead; "Hold straight & tap here" makes the current angle straight. iPhones ask once for the
     motion sensors. A phone without sensors switches to the touch stick on its own.
-  - **Touch**: a thumb stick on the left: push it up for gas, pull it down to brake.
   - Keyboard on a computer: ←/→ steer, ↑ gas, ↓ brake, space drift, E item. A computer is never asked for
     sensors, and shows the wheel only if it has some.
 - **⚙ on the phone** sets up your own controls, also in the middle of a race: size of the stick and
@@ -151,14 +151,14 @@ seen, too), then come the results. From the second race on, the leaders in point
 
 ## Settings
 
-| Setting               | Default      | Range                                                                    |
-| --------------------- | ------------ | ------------------------------------------------------------------------ |
-| Steuerung             | Handy neigen | Handy neigen / Touch-Stick                                               |
-| Automatisch Gas geben | off          | on / off                                                                 |
-| Strecke               | Zufällig     | Zufällig / Sonnenring / Looping-Allee / Neon-Acht / Palmenbucht / Vulkan |
-| Rennen                | 2            | 1–6                                                                      |
-| Runden pro Rennen     | 3            | 1–5                                                                      |
-| Items                 | on           | on / off                                                                 |
+| Setting               | Default     | Range                                                                    |
+| --------------------- | ----------- | ------------------------------------------------------------------------ |
+| Steuerung             | Touch-Stick | Touch-Stick / Handy neigen                                               |
+| Automatisch Gas geben | off         | on / off                                                                 |
+| Strecke               | Zufällig    | Zufällig / Sonnenring / Looping-Allee / Neon-Acht / Palmenbucht / Vulkan |
+| Rennen                | 2           | 1–6                                                                      |
+| Runden pro Rennen     | 3           | 1–5                                                                      |
+| Items                 | on          | on / off                                                                 |
 
 ## How it works (for developers)
 
