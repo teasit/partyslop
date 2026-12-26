@@ -6,6 +6,7 @@ import { DS, F_LOOP, newFrame, type Track } from '../shared/games/kart/track.ts'
 import {
   DT,
   EV_FALL,
+  EV_HOP,
   EV_LAND,
   EV_MT,
   EV_RESPAWN,
@@ -290,7 +291,8 @@ test('kart: a long drift charges a mini turbo; letting go boosts', () => {
   for (let i = 0; i < t.n && !s0; i++) if (steady(i)) s0 = i * DS;
   assert.ok(s0 > 0, 'the hairpin');
   const k = new Kart();
-  placeKart(k, s0, 0);
+  // (on the inside: a slide opens wide)
+  placeKart(k, s0, 3);
   k.vx = 22;
   // press drift and steer left (into the curve) …
   let ev = run(t, k, 0.1, { steer: -0.8, gas: 1, brake: false, drift: true });
@@ -318,6 +320,77 @@ const plane = (): Track =>
         ...{ tx: 1, ty: 0, tz: 0, ux: 0, uy: 1, uz: 0, bx: 0, by: 0, bz: 1 },
       }),
   });
+
+/** Full right on the plane: how far (m) it runs on until its way has turned by `deg`, how long that takes (s), and its speed. */
+const turn = (deg: number, v: number, how: (time: number) => Partial<Input>) => {
+  const t = plane();
+  const k = new Kart();
+  placeKart(k, 0, 0);
+  k.vx = v;
+  let time = 0,
+    far = 0;
+  while (time < 8 && Math.abs(k.psi + Math.atan2(k.vy, k.vx)) < (deg * Math.PI) / 180) {
+    step(t, k, { ...GAS, steer: 1, ...how(time) });
+    time += DT;
+    far = Math.max(far, k.s);
+  }
+  return { far, time, v: speedOf(k) };
+};
+const brakeFor =
+  (s: number) =>
+  (time: number): Partial<Input> =>
+    time < s ? { steer: 0.3, gas: 0, brake: true } : { gas: 0.6 };
+
+test('kart: short corners belong to the brakes, long ones to the drift', () => {
+  for (const v of [27, 33]) {
+    const [grip, brake, drift, tapped] = [
+      () => ({}),
+      brakeFor(v / 50),
+      () => ({ drift: true }),
+      (time: number) => ({ drift: time % 0.5 < 0.4 }),
+    ].map((how) => ({ short: turn(45, v, how), long: turn(170, v, how) }));
+    const at = `at ${v} m/s`;
+    assert.ok(brake.short.far < drift.short.far, `${at} the brake gets round a tighter corner`);
+    assert.ok(brake.short.far < grip.short.far - 5, `${at} … than without it`);
+    assert.ok(drift.long.time < brake.long.time, `${at} a long one is quicker sideways`);
+    assert.ok(drift.long.v > brake.long.v + 5, `${at} … and faster out of it`);
+    // tapping DRIFT again and again used to beat all of them
+    assert.ok(tapped.short.far > grip.short.far, `${at} tapping DRIFT turns nothing`);
+    assert.ok(tapped.long.v < grip.long.v, `${at} … and costs speed`);
+  }
+});
+
+test('kart: a drift costs speed until it is charged, and none starts while a boost is on', () => {
+  const t = plane();
+  const k = new Kart();
+  placeKart(k, 0, 0);
+  k.vx = 26;
+  const SLIDE = { ...GAS, steer: 1, drift: true };
+  run(t, k, 0.55, SLIDE);
+  assert.equal(k.driftLvl, 0);
+  const low = speedOf(k);
+  assert.ok(low < 25, `slower (${low.toFixed(1)} m/s)`);
+  run(t, k, 1.2, SLIDE);
+  assert.ok(k.driftLvl >= 1 && speedOf(k) > low, 'charged: it picks up again');
+  run(t, k, 0.05, GAS);
+  assert.ok(k.boostT > 0.4, 'boosting');
+  // the next drift, right away: not even a hop
+  const ev = run(t, k, k.boostT - 0.1, SLIDE);
+  assert.equal(k.drift, 0);
+  assert.equal(ev & EV_HOP, 0);
+  // the button was only a bit early: held, it counts when the boost is over
+  run(t, k, 0.4, SLIDE);
+  assert.equal(k.drift, -1);
+  // an item and the rainbow are boosts, too
+  for (const boost of ['boostT', 'rainbowT'] as const) {
+    const o = new Kart();
+    placeKart(o, 0, 0);
+    o.vx = 26;
+    o[boost] = 1.5;
+    run(t, o, 1, SLIDE);
+    assert.equal(o.drift, 0, boost);
+  }
+});
 
 /** slip angle in degrees: where the kart moves against where it points */
 const slipOf = (k: Kart) => Math.abs((Math.atan2(k.vy, k.vx) * 180) / Math.PI);

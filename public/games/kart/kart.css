@@ -486,6 +486,9 @@ pp-button.kt-drift {
 .kt-pad[data-lvl='3'] pp-button.kt-drift {
   --pp-btn-bg: radial-gradient(circle at 35% 30%, #e0c0ff, #b36bff 60%, #5a2a90);
 }
+pp-button.kt-drift.off {
+  opacity: 0.45;
+}
 pp-button.kt-itembtn {
   --pp-btn-size: calc(min(20vw, 26vh) * var(--k));
   --pp-btn-bg: radial-gradient(circle at 35% 30%, #fff3a0, #ffd23f 60%, #9a7210);

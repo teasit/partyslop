@@ -551,6 +551,8 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
     burning = burn > 0;
     // speed lines: a boost, and a hint of them while the slipstream charges
     const rush = k.boostT > 0 || k.rainbowT > 0 || burn > 0 ? 1 : Math.round(k.tow * 5) / 10;
+    // (no drift starts while a boost is on)
+    driftBtn.classList.toggle('off', !k.drift && !k.air && (k.boostT > 0 || k.rainbowT > 0));
     if (rush !== rushing) rushEl.style.opacity = String((rushing = rush));
     wrongWay = !k.air && k.fallT <= 0 && k.vx > 3 && Math.cos(k.psi) < -0.3 ? wrongWay + dt : 0;
     if (wrongWay > WRONG_WAY_S) {

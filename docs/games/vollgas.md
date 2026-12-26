@@ -32,9 +32,12 @@ map of the track. Up to eight pictures; bots drive along in them and only get pi
 - **Too fast for the corner?** The kart pushes wide, it doesn't spin. It only slides while you hold
   DRIFT.
 - **Drift**: press **DRIFT** – the kart hops – and steer: it slides round the corner on an arc of
-  its own. Steer into the slide to tighten the arc, away from it to widen it. A drift costs no
-  speed, so drift into the corner, don't brake for it. The longer you slide (faster when you steer
-  in), the bigger the **mini turbo** when you let go: the sparks (and the button) go white → blue →
+  its own. Steer into the slide to tighten the arc, away from it to widen it. A slide **opens
+  wide** and tightens over the first 0.8 seconds, and until its first mini turbo is charged it costs
+  speed: start it early and on the inside of a long corner. **Short corners belong to the brakes**,
+  and tapping DRIFT gains nothing. While a boost is on (mini turbo, item, pad, slipstream …) no new
+  drift starts – the button is dimmed; pressed a bit early and held, it counts when the boost ends.
+  The longer you slide (faster when you steer in), the bigger the **mini turbo** when you let go: the sparks (and the button) go white → blue →
   orange → purple. The kart then leaves the corner the way its nose points.
 - **Boost pads** (glowing arrows with a light running along them) give a short burst of speed.
 - **Jumps**: a sharp crest throws a fast kart into the air. Press DRIFT on the lip or in the air for
@@ -95,7 +98,7 @@ own rocket or oil did.
 
 Sliding wheels leave **skid marks** on the road that fade after a while, a rainbow leaves its colours.
 
-Barriers and other karts bounce you off; the grass beside the road slows you down. A drift
+Barriers and other karts bounce you off – a hard crash into a barrier costs up to half the speed; the grass beside the road slows you down. A drift
 over grass, sand or mud slows you down even more, and the mini turbo does not charge there: a slide
 through the sand is no short cut.
 
@@ -130,6 +133,8 @@ what would move stands still.
 - **Tyres**: a sliding tyre screeches – rough, like rubber on a road: neither a hiss nor a whining
   tone. It bites when the slide starts and then settles, and is a little higher at speed; a kart
   that spins out screeches lower.
+- **Boost**: a shot of nitrous: the valve cracks, gas hisses high up, the turbo whistles, the engine
+  screams, and at the end the rest blows off.
 - **Phone**: the race from your own kart, with the two karts nearest to you. Like every phone sound
   it is off at first: tap 🔊 at the top right of the race.
 - **Without a TV** the owner's phone plays the race; while its owner drives, it is their own kart's
@@ -209,7 +214,8 @@ The game is built for real party Wi-Fi with high and jittery ping:
   stability control damps the yaw rate above what they carry.
 - **Drifting** leaves the tyre model: the kart runs on an arc (`DRIFT_G` sideways, the thumb adds
   or takes `DRIFT_G_STEER`) with a fixed slip angle, which only depends on the thumb – the same at
-  every speed. When the button is let go, the way swings round to where the nose points
+  every speed. It opens from `DRIFT_WIDE` within `DRIFT_OPEN` seconds, and `DRIFT_SCRUB` brakes it
+  until the first level is charged. When a charged slide is let go, the way swings round to where the nose points
   (`DRIFT_OUT`), not the nose back to the way: the kart pulls out of the corner.
 - **Network** (`shared/games/kart/remote.ts`): a phone sends its kart ~20×/s stamped with the
   server clock; others coast it to "now" along the track and fade corrections out over 150 ms.
