@@ -756,16 +756,20 @@ export function respawn(t: Track, k: Kart) {
   k.ev |= EV_RESPAWN;
 }
 
+/** Nothing hurts this kart right now; a shield is used up by that. */
+function safe(k: Kart): boolean {
+  if (k.rainbowT > 0 || k.jetT > 0) return true;
+  if (k.shieldT <= 0 && k.ghostT <= 0 && k.fallT <= 0) return false;
+  k.shieldT = 0;
+  return true;
+}
+
 /**
  * Hit by something: spin (oil) or tumble (rocket, afterburner). An own afterburner, a rainbow, a
  * shield or a fresh respawn takes it.
  */
 export function hurt(k: Kart, how: 'spin' | 'tumble'): boolean {
-  if (k.rainbowT > 0 || k.jetT > 0) return false;
-  if (k.shieldT > 0 || k.ghostT > 0 || k.fallT > 0) {
-    k.shieldT = 0;
-    return false;
-  }
+  if (safe(k)) return false;
   k.drift = k.driftT = k.driftLvl = k.outT = 0;
   k.boostT = k.tow = 0;
   if (how === 'spin') k.spinT = SPIN_T;
@@ -774,6 +778,24 @@ export function hurt(k: Kart, how: 'spin' | 'tumble'): boolean {
     k.hopV = 4.5;
     k.hop = 0.001;
   }
+  return true;
+}
+
+/** a shockwave: this much of the speed is left, and so fast the kart flies aside (m/s) */
+const SHOVE_KEEP = 0.6;
+const SHOVE_SIDE = 9;
+
+/** A shockwave throws the kart to `side` (+1 left, −1 right of the road); false: it is protected. */
+export function shove(k: Kart, side: number): boolean {
+  if (k.air || safe(k)) return false;
+  k.drift = k.driftT = k.driftLvl = k.outT = k.arm = 0;
+  k.boostT = k.tow = 0;
+  const [c, s] = [Math.cos(k.psi), Math.sin(k.psi)];
+  // (sideways on the road, whichever way the nose points)
+  k.vx = k.vx * SHOVE_KEEP + side * SHOVE_SIDE * s;
+  k.vy = k.vy * SHOVE_KEEP + side * SHOVE_SIDE * c;
+  k.hopV = 4;
+  k.hop = Math.max(k.hop, 0.001);
   return true;
 }
 

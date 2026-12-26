@@ -224,6 +224,9 @@ export const fixtures: Fixtures<KartTypes> = {
   },
 };
 
+/** what the kart holds */
+const HELD = { e: 'item' as const, item: null, uses: 1, next: null, used: 0 };
+
 /** The race on a phone: past the start signal, or `goIn` ms before it. */
 const phoneRace = (steer: 'touch' | 'tilt', track: string, goIn: number) => (ctx: PreviewCtx) => {
   const { scores: _s, teamScores: _t, ...race } = raceView(ctx, track, goIn);
@@ -258,7 +261,15 @@ export const phone: PhoneFixtures<KartTypes> = {
   jet: {
     title: 'The race, with an afterburner to fire (E)',
     view: phoneRace('touch', 'looping', -20_000),
-    events: (ctx) => [tick(ctx, 'looping', -20_000, 0), { e: 'item', item: 'jet', uses: 1 }],
+    events: (ctx) => [tick(ctx, 'looping', -20_000, 0), { ...HELD, item: 'jet' }],
+  },
+  two: {
+    title: 'The race, two items in the kart (E, E)',
+    view: phoneRace('touch', 'sonnenring', -20_000),
+    events: (ctx) => [
+      tick(ctx, 'sonnenring', -20_000, 0),
+      { ...HELD, item: 'boost3', uses: 3, next: 'shock' },
+    ],
   },
   home: {
     title: 'Home as the last one: in tears, the others cheer and look cool',

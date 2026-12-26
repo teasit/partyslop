@@ -43,11 +43,16 @@ map of the track. Up to eight pictures; bots drive along in them and only get pi
 - **The looping** only holds you with enough speed – too slow and you drop off (back on the track
   a moment later, a bit behind).
 - **Rocket start**: press DRIFT in the last half second before GO.
-- **Item boxes** (wooden supply crates with a ❓): drive through one to get an item, the dice depend on your place – the
-  leaders get defence, the back gets speed. The item button uses it. The intro on the TV and on the
+- **Item boxes** (wooden supply crates with a ❓): drive through one to get an item. The dice depend on **how far you are
+  behind** the first kart, in metres: the one in front gets defence, and up to 150 m behind the odds shift
+  more and more towards speed. A rocket only comes when it has somebody to aim at – never for the
+  leader. The kart holds **two items**: the item button uses the first (a triple three times), then the
+  second one moves up – the small picture at the edge of the button. The intro on the TV and on the
   phones explains every item with its icon.
 - **Shortcuts**: a yellow sign with an arrow shows where one leaves the road. Mud slows you down
   unless you boost through it (Turbo or rainbow); the ramp over the lava needs speed.
+- **Look back**: hold the 👀 button at the top middle (R on a keyboard) to see who, or which
+  rocket, is behind. Steering stays as it is.
 - **Emotes**: the strip at the bottom of the phone. The emote pops up over your driver on every
   screen, and the driver turns round to the camera and acts it out.
 
@@ -57,10 +62,11 @@ map of the track. Up to eight pictures; bots drive along in them and only get pi
 | 🚀 Rocket      | a bazooka unfolds from the kart and fires: the rocket chases the next kart ahead and flips it |
 | 🛢️ Oil barrel  | tips out behind you, spins out whoever drives into it                                         |
 | 🛡️ Shield      | 8 seconds: the next rocket or oil slick does nothing                                          |
+| 💥 Shockwave   | throws every rival within 13 m aside and blows up rockets that are coming                     |
 | 🌈 Rainbow     | 6 seconds: faster, nothing hurts you, and who touches you spins out                           |
 | ☄️ Afterburner | a giant rocket engine unfolds from the kart and shoots it along the road at 400 km/h          |
 
-The rainbow only comes to those in the middle and at the back.
+The rainbow never comes to the leader, and hardly to those right behind.
 
 **The afterburner** is for one kart only: the last one on the road, when the first is **more than a
 whole lap** ahead of it. Then the next box holds it for sure. It takes 8 seconds: the engine unfolds
@@ -73,7 +79,7 @@ rainbow takes it): when you hear it roar up behind you, leave the middle of the 
 who fired it.
 
 **A rocket is after you?** The edges of your phone blink red, a sign shows how far it still is, and
-it beeps faster and faster. A shield, a rainbow or an afterburner takes it; so does a hard swerve at the last
+it beeps faster and faster. A shield, a rainbow or an afterburner takes it, a shockwave blows it up; so does a hard swerve at the last
 moment, because the rocket moves across the road slower than a kart. Your phone tells you what your
 own rocket or oil did.
 
@@ -151,14 +157,15 @@ seen, too), then come the results. From the second race on, the leaders in point
 
 ## Settings
 
-| Setting               | Default     | Range                                                                    |
-| --------------------- | ----------- | ------------------------------------------------------------------------ |
-| Steuerung             | Touch-Stick | Touch-Stick / Handy neigen                                               |
-| Automatisch Gas geben | off         | on / off                                                                 |
-| Strecke               | Zufällig    | Zufällig / Sonnenring / Looping-Allee / Neon-Acht / Palmenbucht / Vulkan |
-| Rennen                | 2           | 1–6                                                                      |
-| Runden pro Rennen     | 3           | 1–5                                                                      |
-| Items                 | on          | on / off                                                                 |
+| Setting               | Default     | Range                                                                                                 |
+| --------------------- | ----------- | ----------------------------------------------------------------------------------------------------- |
+| Steuerung             | Touch-Stick | Touch-Stick / Handy neigen                                                                            |
+| Automatisch Gas geben | off         | on / off                                                                                              |
+| Strecke               | Zufällig    | Zufällig / Sonnenring / Looping-Allee / Neon-Acht / Palmenbucht / Vulkan                              |
+| Rennen                | 2           | 1–6                                                                                                   |
+| Runden pro Rennen     | 3           | 1–5                                                                                                   |
+| Items                 | on          | on / off                                                                                              |
+| Item chaos            | normal      | normal / wild: turbo ×3, rainbow and shockwave come more often, boxes are back after 2 s instead of 4 |
 
 ## How it works (for developers)
 
@@ -172,6 +179,7 @@ The game is built for real party Wi-Fi with high and jittery ping:
 | hit by a rocket / oil / another kart          | the victim's phone          | it knows where it really was                                                                                |
 | rocket flight                                 | everybody, from the launch  | along the road deterministic; across it everybody steers it to where they see its target: nothing to stream |
 | the afterburner's ride                        | everybody, from its start   | on rails it goes the same way on every screen; a row only says how much of it is left                       |
+| a shockwave                                   | the victims' phones         | each knows where it was; the server checks the distance and counts                                          |
 | slipstream                                    | the phone behind            | nobody else has to know                                                                                     |
 | laps, places, finish, item boxes, item dice   | server                      | one truth; checkpoints stop cheating                                                                        |
 

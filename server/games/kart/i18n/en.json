@@ -10,7 +10,12 @@
     "races": "Races",
     "laps": "Laps per race",
     "items": "Items",
+    "chaos": "Item chaos",
     "how": "Everybody drives their kart on their own phone (held sideways). Tilt: the phone is the steering wheel. Touch: thumb stick on the left. Push the stick up for gas or, when tilting, hold the green button – or let the kart accelerate automatically."
+  },
+  "chaos": {
+    "normal": "Normal",
+    "wild": "Wild (strong items, more boxes)"
   },
   "steer": {
     "tilt": "Tilt the phone (wheel)",
@@ -35,7 +40,7 @@
     "teams": "Team race: every place counts for the team – 1st and 4th are worth as much as 2nd and 3rd. The team that is faster on average gets an extra point. Teammates never hit each other, and their slipstream pulls harder."
   },
   "items": {
-    "title": "In the ❓ boxes",
+    "title": "In the ❓ boxes (your kart holds two)",
     "rocket": {
       "name": "Rocket",
       "desc": "A bazooka unfolds and fires: the rocket chases the next kart ahead of you.",
@@ -58,6 +63,11 @@
       "name": "Shield",
       "desc": "Protects you from rockets, oil and rainbow karts for 8 seconds.",
       "got": "Shield – protects for 8 seconds"
+    },
+    "shock": {
+      "name": "Shockwave",
+      "desc": "Throws every kart around you aside and blows up incoming rockets.",
+      "got": "Shockwave – throws karts aside, blows up rockets"
     },
     "rainbow": {
       "name": "Rainbow",
@@ -83,6 +93,7 @@
       "tilt": "Gas: hold the green button!",
       "keys": "Gas: hold ↑!"
     },
+    "rear": "Look back",
     "steer": "Steer",
     "go": "GO!",
     "finish": "Finish! Place {place}",
@@ -97,13 +108,15 @@
     "axisX": "Steering",
     "axisY": "Gas / brake",
     "noSensor": "No motion sensors – touch steering on.",
-    "keysAuto": "Keyboard: ←/→ steer, ↓ brake, space = drift, E = item",
-    "keys": "Keyboard: ←/→ steer, ↑ gas, ↓ brake, space = drift, E = item",
+    "keysAuto": "Keyboard: ←/→ steer, ↓ brake, space = drift, E = item, R = look back",
+    "keys": "Keyboard: ←/→ steer, ↑ gas, ↓ brake, space = drift, E = item, R = look back",
     "watch": "You'll race from the next race on – watch the TV!",
     "honour": "Lap of honour …",
     "trick": "Trick!",
     "slipstream": "Slipstream!",
     "wrongWay": "Wrong way!",
+    "hurtShock": "Shockwave from {name}!",
+    "blasted": "Rocket blown up!",
     "hurtRainbow": "{name} is riding the rainbow!",
     "aimed": "Rocket after {name}!",
     "noTarget": "No kart in sight ahead",
@@ -111,7 +124,8 @@
     "missed": "{name} was protected!",
     "got": {
       "rocket": "Hit {name}!",
-      "oil": "{name} slipped on your oil!"
+      "oil": "{name} slipped on your oil!",
+      "shock": "{name} thrown aside!"
     },
     "jet": "Hold on tight!",
     "hurtJet": "{name} thunders through with the afterburner!"
@@ -123,7 +137,8 @@
     "lapDone": "{name}: lap {n}",
     "rocket": "{by} hits {name}",
     "oil": "{name} slips on {by}'s oil",
-    "jet": "{name} fires the afterburner!"
+    "jet": "{name} fires the afterburner!",
+    "shock": "{by} throws {name} aside"
   },
   "results": {
     "title": "Race {n} results",

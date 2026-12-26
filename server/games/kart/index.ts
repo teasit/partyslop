@@ -2,11 +2,11 @@ import { RoundGame, rankScores } from '../base.ts';
 import { kartBot } from './bot.ts';
 import {
   BOX_RESPAWN_MS,
+  BOX_RESPAWN_WILD_MS,
   COUNTDOWN_MS,
   EMOTE_CD,
   FINISH_GRACE_MS,
   FINISH_SHOW_MS,
-  ITEM_USES,
   Laps,
   MAX_PLAYERS,
   OIL_LIFE,
@@ -18,6 +18,11 @@ import {
   TICK_MS,
   pickTarget,
   rollItem,
+  spendItem,
+  takeItem,
+  SHOCK_R,
+  SHOCK_REPORT_MS,
+  type RollFor,
   type Hazard,
   type Item,
   type KartMsg,
@@ -62,8 +67,14 @@ interface Racer {
   place: number | null;
   item: Item | null;
   uses: number;
+  /** the item after that one, and how often the button was pressed */
+  next: Item | null;
+  used: number;
   /** the afterburner is on until (server ms since the start) */
   jetUntil: number;
+  /** its last shockwave (server ms since the start), and whom it got already */
+  waveAt: number;
+  waveGot: Set<string>;
   hits: number;
   grid: number;
   /** led at every standings check so far */
@@ -111,6 +122,10 @@ class KartGame extends RoundGame<KartTypes, KartSettings> {
   /** The teams as they are now (somebody may have joined or left), empty: no team race. */
   liveTeams() {
     return this.ctx.teams().filter((tm) => this.teamScores.has(tm.id));
+  }
+
+  get wild() {
+    return this.s.chaos === 'wild';
   }
 
   teamOf(pid: string): RaceTeam | null {
@@ -178,7 +193,11 @@ class KartGame extends RoundGame<KartTypes, KartSettings> {
         place: null,
         item: null,
         uses: 0,
+        next: null,
+        used: 0,
         jetUntil: -Infinity,
+        waveAt: -Infinity,
+        waveGot: new Set(),
         hits: 0,
         grid: i,
         ledAll: true,
@@ -411,13 +430,13 @@ class KartGame extends RoundGame<KartTypes, KartSettings> {
     this.ctx.allPlayers((pid) => {
       const r = this.racers.get(pid);
       if (!r) return { screen: 'watch', key: `watch${this.race}` };
-      const { row, laps, item, uses } = r;
+      const { row, laps, item, uses, next, used } = r;
       return {
         screen: 'race',
         ...this.base(key),
         me: pid,
         color: this.ctx.profile(pid)?.color || '#ff4f9a',
-        mine: row && { row, lap: laps.lap, sec: laps.sec, item, uses },
+        mine: row && { row, lap: laps.lap, sec: laps.sec, item, uses, next, used },
       };
     });
   }
@@ -432,6 +451,7 @@ class KartGame extends RoundGame<KartTypes, KartSettings> {
     else if (msg.a === 'box') this.onBox(r, msg.id);
     else if (msg.a === 'use') this.onUse(r, msg);
     else if (msg.a === 'hit') this.onHit(r, msg.id, msg.ok);
+    else if (msg.a === 'shoved') this.onShoved(r, msg.by, msg.ok);
   }
 
   onRow(r: Racer, raw: unknown) {
@@ -489,23 +509,43 @@ class KartGame extends RoundGame<KartTypes, KartSettings> {
 
   onBox(r: Racer, id: unknown) {
     const now = this.now();
+    let got: Item | null = null;
     const box = this.track.boxes.find((b) => b.id === id);
     if (!box) return;
     // somebody else was first, items are off, or not racing: the phone learns it got nothing new
     const there = (this.boxes[box.id] ?? -Infinity) <= now;
     const near = Math.abs(this.track.delta(box.s, r.s)) < 30;
     if (this.s.items && r.time == null && now >= 0 && there && near) {
-      this.boxes[box.id] = now + BOX_RESPAWN_MS;
+      this.boxes[box.id] = now + (this.wild ? BOX_RESPAWN_WILD_MS : BOX_RESPAWN_MS);
       const e = { e: 'box' as const, id: box.id, at: this.boxes[box.id] };
       this.ctx.hostEvent(e);
       this.ctx.broadcastEvent(e);
-      if (!r.item) {
-        const place = this.places().get(r.pid) ?? 1;
-        r.item = rollItem(place, this.racers.size, Math.random(), this.lapsBehind(r));
-        r.uses = ITEM_USES[r.item];
-      }
+      if (!r.next) takeItem(r, (got = rollItem(this.rollFor(r), Math.random())));
     }
-    this.ctx.playerEvent(r.pid, { e: 'item', item: r.item, uses: r.uses });
+    this.sayHeld(r, got);
+  }
+
+  /** Tells a phone what its kart holds; `got`: the answer to a box. */
+  sayHeld(r: Racer, got?: Item | null) {
+    const { item, uses, next, used } = r;
+    const e = { e: 'item' as const, item, uses, next, used };
+    this.ctx.playerEvent(r.pid, got === undefined ? e : { ...e, got });
+  }
+
+  /** What the dice of an item box have to know about a kart. */
+  rollFor(r: Racer): RollFor {
+    const racing = [...this.racers.values()].filter(
+      (x) => x === r || (x.time == null && this.ctx.isOnline(x.pid)),
+    );
+    const front = Math.max(...racing.map((x) => this.driven(x)));
+    return {
+      gap: front - this.driven(r),
+      aim: this.target(r, r.s) !== null,
+      alone: racing.length === 1,
+      // (one afterburner at a time)
+      behind: r.item === 'jet' || r.next === 'jet' ? 0 : this.lapsBehind(r),
+      wild: this.wild,
+    };
   }
 
   /** For the last one still on the road: how many laps the first is ahead (everybody else: 0). */
@@ -530,13 +570,19 @@ class KartGame extends RoundGame<KartTypes, KartSettings> {
   }
 
   onUse(r: Racer, msg: Extract<KartMsg, { a: 'use' }>) {
-    if (!r.item || r.uses <= 0) return;
-    const it = r.item;
-    r.uses--;
-    if (r.uses <= 0) r.item = null;
-    this.ctx.playerEvent(r.pid, { e: 'item', item: r.item, uses: r.uses });
+    const it = spendItem(r);
+    r.used++;
+    this.sayHeld(r);
+    if (!it) return;
     const now = this.now();
     if (it === 'jet') this.ignite(r, now);
+    if (it === 'shock') {
+      r.waveAt = now;
+      r.waveGot.clear();
+      const e = { e: 'wave' as const, pid: r.pid, s: r.s, d: (r.row?.[2] ?? 0) / 100 };
+      this.ctx.hostEvent(e);
+      this.ctx.broadcastEvent(e);
+    }
     if (it !== 'rocket' && it !== 'oil') return;
     const tr = this.track;
     const num = (v: unknown, d: number) => (Number.isFinite(Number(v)) ? Number(v) : d);
@@ -592,9 +638,28 @@ class KartGame extends RoundGame<KartTypes, KartSettings> {
     this.ctx.hostEvent(e);
     this.ctx.broadcastEvent(e);
     if (h.owner === r.pid || !ok) return;
-    this.ctx.stat(h.owner, 'hits');
-    const owner = this.racers.get(h.owner);
-    if (owner && ++owner.hits >= SNIPER_HITS) this.ctx.unlock(h.owner, 'sniper');
+    this.scoreHit(h.owner);
+  }
+
+  scoreHit(by: string) {
+    this.ctx.stat(by, 'hits');
+    const owner = this.racers.get(by);
+    if (owner && ++owner.hits >= SNIPER_HITS) this.ctx.unlock(by, 'sniper');
+  }
+
+  /** The phone of a victim says that a shockwave got it: once per wave, and only near it. */
+  onShoved(r: Racer, by: unknown, hurt: unknown) {
+    const from = typeof by === 'string' ? this.racers.get(by) : undefined;
+    if (!from || from === r || from.waveGot.has(r.pid)) return;
+    if (this.teamOf(r.pid)?.members.includes(from.pid)) return;
+    if (this.now() - from.waveAt > SHOCK_REPORT_MS) return;
+    if (Math.abs(this.track.apart(from.s, r.s)) > SHOCK_R + 30) return;
+    from.waveGot.add(r.pid);
+    const ok = hurt !== false;
+    const e = { e: 'shoved' as const, victim: r.pid, by: from.pid, ok };
+    this.ctx.hostEvent(e);
+    this.ctx.broadcastEvent(e);
+    if (ok) this.scoreHit(from.pid);
   }
 
   override onHost(msg: { a?: unknown }) {
@@ -630,11 +695,19 @@ export { KartGame, rankScores };
 const kart: GameDef<KartSettings, KartTypes> = {
   id: 'kart',
   order: 197,
-  demo: { races: 1, laps: 1, track: 'looping', steer: 'touch', autoGas: false, items: true },
+  demo: {
+    races: 1,
+    laps: 1,
+    track: 'looping',
+    steer: 'touch',
+    autoGas: false,
+    items: true,
+    chaos: 'normal',
+  },
   moderator: {
     talk: 0.35,
     about:
-      'Vollgas: ein Kart-Rennen. Jeder fährt sein eigenes Kart auf dem Handy (mit dem Daumen oder geneigt wie ein Lenkrad), der Fernseher zeigt das Rennen. Driften lädt einen Mini-Turbo, Boost-Felder geben Schub, es gibt Sprünge und einen Looping. In Itemboxen stecken Turbos, Raketen (eine Bazooka klappt aus dem Kart, die Rakete verfolgt das nächste Kart davor), Ölfässer (der Fleck dahinter bringt andere ins Schleudern), Schutzschilde und der Regenbogen (6 Sekunden schnell und unverwundbar). Wer Letzter ist und mehr als eine ganze Runde zurückliegt, bekommt den Nachbrenner: Ein riesiges Raketentriebwerk klappt aus dem Kart und schießt es 8 Sekunden lang mit 400 km/h von allein die Strecke entlang. Manche Strecken haben Abkürzungen durch Matsch oder über einen Lava-Sprung. Im Teamrennen zählen die Plätze aller zusammen, das schnellere Team bekommt einen Punkt extra. Wer dicht hinter einem anderen fährt, wird vom Windschatten gezogen; Tricks beim Springen geben Schub.',
+      'Vollgas: ein Kart-Rennen. Jeder fährt sein eigenes Kart auf dem Handy (mit dem Daumen oder geneigt wie ein Lenkrad), der Fernseher zeigt das Rennen. Driften lädt einen Mini-Turbo, Boost-Felder geben Schub, es gibt Sprünge und einen Looping. Zwei Items passen ins Kart, sie werden nacheinander eingesetzt. In Itemboxen stecken Turbos, Raketen (eine Bazooka klappt aus dem Kart, die Rakete verfolgt das nächste Kart davor), Ölfässer (der Fleck dahinter bringt andere ins Schleudern), Schutzschilde, Druckwellen (schleudern alle Karts ringsum zur Seite und sprengen anfliegende Raketen) und der Regenbogen (6 Sekunden schnell und unverwundbar). Wer Letzter ist und mehr als eine ganze Runde zurückliegt, bekommt den Nachbrenner: Ein riesiges Raketentriebwerk klappt aus dem Kart und schießt es 8 Sekunden lang mit 400 km/h von allein die Strecke entlang. Manche Strecken haben Abkürzungen durch Matsch oder über einen Lava-Sprung. Im Teamrennen zählen die Plätze aller zusammen, das schnellere Team bekommt einen Punkt extra. Wer dicht hinter einem anderen fährt, wird vom Windschatten gezogen; Tricks beim Springen geben Schub.',
   },
   beta: true,
   screen: 'own',
@@ -675,6 +748,15 @@ const kart: GameDef<KartSettings, KartTypes> = {
       { key: 'races', type: 'number', min: 1, max: 6, step: 1, default: 2 },
       { key: 'laps', type: 'number', min: 1, max: 5, step: 1, default: 3 },
       { key: 'items', type: 'bool', default: true },
+      {
+        key: 'chaos',
+        type: 'select',
+        default: 'normal',
+        options: (['normal', 'wild'] as const).map((v) => ({
+          value: v,
+          label: t(`kart.chaos.${v}`),
+        })),
+      },
       { key: 'how', type: 'info', icon: '📱', text: t('kart.settings.how') },
     ];
   },
@@ -688,6 +770,7 @@ const kart: GameDef<KartSettings, KartTypes> = {
       autoGas: settings.autoGas === true,
       track,
       items: settings.items !== false,
+      chaos: settings.chaos === 'wild' ? 'wild' : 'normal',
     });
   },
 };

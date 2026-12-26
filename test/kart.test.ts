@@ -29,6 +29,7 @@ import {
   hazardHits,
   Laps,
   pedals,
+  itemOdds,
   rollItem,
   SECTORS,
   type Hazard,
@@ -125,7 +126,8 @@ async function defaults() {
 }
 
 test('kart: the lobby starts with the touch stick and without automatic gas', async () => {
-  const { steer, autoGas } = await defaults();
+  const { steer, autoGas, chaos } = await defaults();
+  assert.equal(chaos, 'normal');
   assert.equal(steer, 'touch');
   assert.equal(autoGas, false);
 });
@@ -547,14 +549,44 @@ test('kart: rows survive the wire; coasting follows the curve', () => {
 test('kart: items and hazards', () => {
   const counts: Record<string, number> = {};
   for (let i = 0; i < 1000; i++) {
-    const it = rollItem(8, 8, i / 1000);
+    const it = rollItem({ gap: 400, aim: true }, i / 1000);
     counts[it] = (counts[it] || 0) + 1;
   }
-  assert.ok(!counts.oil, 'the last place gets no oil');
+  assert.ok(!counts.oil, 'far behind there is no oil');
   assert.ok(counts.boost3 > 200, 'but speed');
   assert.ok(counts.rainbow > 100, 'and rainbows');
-  assert.notEqual(rollItem(1, 8, 0.01), 'boost3', 'the leader gets defence');
-  for (let i = 0; i < 100; i++) assert.notEqual(rollItem(1, 8, i / 100), 'rainbow', 'no rainbow');
+  // the leader gets defence, and never a rocket (even with somebody to lap in sight)
+  for (let i = 0; i < 100; i++)
+    for (const aim of [true, false])
+      assert.ok(['oil', 'shield', 'boost', 'shock'].includes(rollItem({ gap: 0, aim }, i / 100)));
+  // metres count, not the place: the further behind, the more speed
+  const share = (gap: number, items: string[], aim = true) => {
+    const odds = itemOdds({ gap, aim });
+    const sum = (l: typeof odds) => l.reduce((a, [, w]) => a + w, 0);
+    return sum(odds.filter(([it]) => items.includes(it))) / sum(odds);
+  };
+  let last = 0;
+  for (const gap of [5, 40, 80, 120, 150]) {
+    const speed = share(gap, ['boost3', 'rainbow']);
+    assert.ok(speed > last, `${gap} m behind: ${speed.toFixed(2)}`);
+    last = speed;
+  }
+  assert.equal(share(150, ['boost3']), share(500, ['boost3']), 'and no more than that');
+  assert.equal(share(80, ['rocket'], false), 0, 'no rocket without a target');
+  for (let i = 0; i < 100; i++)
+    assert.ok(
+      !['oil', 'rocket', 'shock'].includes(rollItem({ gap: 0, aim: false, alone: true }, i / 100)),
+    );
+  // wild: more of the strong ones everywhere, and still no useless rocket
+  for (const gap of [0, 20, 150]) {
+    const strong = (wild: boolean) => {
+      const odds = itemOdds({ gap, aim: false, wild });
+      assert.equal(odds.find(([it]) => it === 'rocket')![1], 0);
+      const sum = (l: typeof odds) => l.reduce((a, [, w]) => a + w, 0);
+      return sum(odds.filter(([it]) => ['boost3', 'shock', 'rainbow'].includes(it))) / sum(odds);
+    };
+    assert.ok(strong(true) > strong(false) + 0.1, `wild at ${gap} m`);
+  }
   const t = getTrack('sonnenring');
   const rocket: Hazard = {
     id: 1,

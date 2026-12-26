@@ -44,6 +44,8 @@ export const FINISH_GRACE_MS = 25_000;
 export const FINISH_SHOW_MS = 3000;
 /** the item box is back after */
 export const BOX_RESPAWN_MS = 4000;
+/** … with wild items */
+export const BOX_RESPAWN_WILD_MS = 2000;
 export const MAX_PLAYERS = 8;
 /** checkpoints per lap (all in order, or the lap doesn't count) */
 export const SECTORS = 8;
@@ -72,14 +74,24 @@ export function pedals(
 
 // ------------------------------------------------------------------ items
 
-export type Item = 'boost' | 'boost3' | 'rocket' | 'oil' | 'shield' | 'rainbow' | 'jet';
-export const ITEMS: Item[] = ['boost', 'boost3', 'rocket', 'oil', 'shield', 'rainbow', 'jet'];
+export type Item = 'boost' | 'boost3' | 'rocket' | 'oil' | 'shield' | 'shock' | 'rainbow' | 'jet';
+export const ITEMS: Item[] = [
+  'boost',
+  'boost3',
+  'rocket',
+  'oil',
+  'shield',
+  'shock',
+  'rainbow',
+  'jet',
+];
 export const ITEM_ICON: Record<Item, string> = {
   boost: '⚡',
   boost3: '⚡',
   rocket: '🚀',
   oil: '🛢️',
   shield: '🛡️',
+  shock: '💥',
   rainbow: '🌈',
   jet: '☄️',
 };
@@ -90,44 +102,104 @@ export const ITEM_USES: Record<Item, number> = {
   rocket: 1,
   oil: 1,
   shield: 1,
+  shock: 1,
   rainbow: 1,
   jet: 1,
 };
 export const SHIELD_S = 8;
+/** the shockwave throws karts aside this close (m), and blows up rockets that are this close */
+export const SHOCK_R = 13;
+export const SHOCK_ROCKET_R = 30;
+/** a kart that was thrown aside is believed for this long after the wave (ms) */
+export const SHOCK_REPORT_MS = 1500;
 
-/**
- * The dice of an item box by place: the leaders get defence, the back gets speed.
- * `place` 1 … n, `rnd` 0 … 1. `behind`: for the last one on the road, how many laps the first is
- * ahead – more than a whole one, and it is the afterburner for sure.
- */
-export function rollItem(place: number, n: number, rnd: number, behind = 0): Item {
-  if (behind > JET_BEHIND) return 'jet';
-  const k = n <= 1 ? 0.5 : (place - 1) / (n - 1);
-  const odds: [Item, number][] =
-    k < 0.34
-      ? [
-          ['oil', 40],
-          ['shield', 30],
-          ['rocket', 15],
-          ['boost', 15],
-        ]
-      : k < 0.67
-        ? [
-            ['rocket', 35],
-            ['boost', 25],
-            ['oil', 20],
-            ['shield', 10],
-            ['boost3', 10],
-            ['rainbow', 5],
-          ]
-        : [
-            ['boost3', 30],
-            ['rocket', 30],
-            ['rainbow', 18],
-            ['boost', 14],
-            ['shield', 8],
-          ];
-  return pickWeighted(rnd, odds);
+/** this far behind the front (m) the dice help as much as they can */
+export const GAP_FAR = 150;
+
+type Odds = Partial<Record<Item, number>>;
+/** in front: defence */
+const LEAD: Odds = { oil: 34, shield: 28, boost: 20, shock: 18 };
+/** right behind the front … */
+const NEAR: Odds = { rocket: 32, boost: 24, oil: 16, shield: 10, shock: 9, boost3: 7, rainbow: 2 };
+/** … and GAP_FAR or more behind it: speed */
+const FAR: Odds = { boost3: 32, rocket: 28, rainbow: 22, boost: 12, shield: 6 };
+
+/** wild items: so much more of the strong ones, wherever the kart is */
+const WILD: Odds = { boost3: 25, shock: 20, rainbow: 20 };
+
+export interface RollFor {
+  /** metres to the first kart still on the road (0: this is the first) */
+  gap: number;
+  /** a rocket would find somebody */
+  aim: boolean;
+  /** nobody else is racing (any more): no place to defend, nobody to hit */
+  alone?: boolean;
+  /** for the last one on the road: how many laps the first is ahead */
+  behind?: number;
+  /** the lobby wants the strong ones more often */
+  wild?: boolean;
+}
+
+/** What an item box holds for this kart, and how often. */
+export function itemOdds({
+  gap,
+  aim,
+  alone = false,
+  behind = 0,
+  wild = false,
+}: RollFor): [Item, number][] {
+  // more than a whole lap behind: the afterburner for sure
+  if (behind > JET_BEHIND) return [['jet', 1]];
+  const far = Math.min(1, Math.max(0, gap) / GAP_FAR);
+  const weight = (it: Item) => {
+    if (it === 'rocket' && !aim) return 0;
+    if (alone && (it === 'oil' || it === 'rocket' || it === 'shock')) return 0;
+    const base = alone
+      ? (FAR[it] ?? 0)
+      : gap <= 0
+        ? (LEAD[it] ?? 0)
+        : (NEAR[it] ?? 0) * (1 - far) + (FAR[it] ?? 0) * far;
+    return base + (wild ? (WILD[it] ?? 0) : 0);
+  };
+  return ITEMS.map((it) => [it, weight(it)]);
+}
+
+/** The dice of an item box, `rnd` 0 … 1: defence in front, more and more speed the further behind. */
+export const rollItem = (o: RollFor, rnd: number): Item =>
+  pickWeighted(
+    rnd,
+    itemOdds(o).filter(([, w]) => w > 0),
+  );
+
+// ------------------------------------------------------------------ what a kart holds
+
+/** The item in hand and the one after it: the same button uses the first, then the second. */
+export interface Held {
+  item: Item | null;
+  /** uses left of `item` */
+  uses: number;
+  next: Item | null;
+}
+
+/** Puts an item into the first free slot; false: both are taken. */
+export function takeItem(h: Held, it: Item): boolean {
+  if (h.next) return false;
+  if (h.item) h.next = it;
+  else {
+    h.item = it;
+    h.uses = ITEM_USES[it];
+  }
+  return true;
+}
+
+/** Uses the item in hand once; used up, the next one moves up. Returns what was used. */
+export function spendItem(h: Held): Item | null {
+  const it = h.item;
+  if (!it || --h.uses > 0) return it;
+  h.item = h.next;
+  h.uses = h.item ? ITEM_USES[h.item] : 0;
+  h.next = null;
+  return it;
 }
 
 // ------------------------------------------------------------------ hazards
@@ -254,6 +326,8 @@ export interface KartSettings {
   /** the kart accelerates by itself */
   autoGas: boolean;
   items: boolean;
+  /** wild: strong items come more often, and the boxes are back sooner */
+  chaos: 'normal' | 'wild';
 }
 
 export interface RaceResult {
@@ -268,14 +342,14 @@ export interface RaceResult {
 }
 
 /** Where a phone goes on in a running race (after a pause, loaded again). */
-export interface KartBack {
+export interface KartBack extends Held {
   /** the last row the server took from it */
   row: KartRow;
   /** LapCounter: the laps so far and the sector it is in */
   lap: number;
   sec: number;
-  item: Item | null;
-  uses: number;
+  /** how often it has pressed the item button (as in the `item` event) */
+  used: number;
 }
 
 /** Per kart in the order of the race: [lap, place, finished (0/1)] */
@@ -390,7 +464,9 @@ export type KartMsg =
   /** used the item at this place, `at` ms since the start signal (never call a field `t`: see GameMsg) */
   | { a: 'use'; s: number; d: number; v: number; at: number }
   /** touched a hazard; `ok`: it hurt (else a shield or the rainbow took it) */
-  | { a: 'hit'; id: number; ok: boolean };
+  | { a: 'hit'; id: number; ok: boolean }
+  /** the shockwave of `by` got me; `ok`: it threw me aside */
+  | { a: 'shoved'; by: string; ok: boolean };
 
 export interface KartTick {
   /** server ms since the start signal */
@@ -407,10 +483,22 @@ export type KartEvent =
   | { e: 'shot'; h: Hazard }
   /** somebody drove into it; `ok`: it hurt */
   | { e: 'gone'; id: number; victim: string; by: string; kind: Hazard['kind']; ok: boolean }
+  /** a shockwave around this kart (where the server last saw it) */
+  | { e: 'wave'; pid: string; s: number; d: number }
+  /** … threw somebody aside (`ok`; else a shield or the rainbow took it) */
+  | { e: 'shoved'; victim: string; by: string; ok: boolean }
   | { e: 'lap'; pid: string; lap: number }
   | { e: 'fin'; pid: string; place: number; time: number };
 
-export type KartPlayerEvent = KartEvent | { e: 'item'; item: Item | null; uses: number };
+export type KartPlayerEvent =
+  | KartEvent
+  | (Held & {
+      e: 'item';
+      /** so many presses of the item button are in this (a phone may be ahead of it) */
+      used: number;
+      /** the answer to a box: what was in it (null: nothing). Not there after a use */
+      got?: Item | null;
+    });
 
 export type KartTypes = {
   host: KartHostView;

@@ -10,7 +10,12 @@
     "races": "Rennen",
     "laps": "Runden pro Rennen",
     "items": "Items",
+    "chaos": "Item-Chaos",
     "how": "Jeder fährt sein Kart auf dem eigenen Handy (quer halten). Neigen: das Handy ist das Lenkrad. Touch: Daumen-Stick links. Gas gibst du mit dem Stick nach oben oder, beim Neigen, mit dem grünen Knopf – oder das Kart gibt automatisch Gas."
+  },
+  "chaos": {
+    "normal": "Normal",
+    "wild": "Wild (starke Items, mehr Kisten)"
   },
   "steer": {
     "tilt": "Handy neigen (Lenkrad)",
@@ -35,7 +40,7 @@
     "teams": "Teamrennen: Jeder Platz zählt fürs Team – 1. und 4. sind so viel wert wie 2. und 3. Das im Schnitt schnellere Team bekommt einen Punkt extra. Teamkollegen treffen sich nicht, und ihr Windschatten zieht stärker."
   },
   "items": {
-    "title": "Das steckt in den ❓-Boxen",
+    "title": "Das steckt in den ❓-Boxen (zwei passen ins Kart)",
     "rocket": {
       "name": "Rakete",
       "desc": "Eine Bazooka klappt aus und schießt: Die Rakete verfolgt das nächste Kart vor dir.",
@@ -58,6 +63,11 @@
       "name": "Schild",
       "desc": "Schützt 8 Sekunden vor Raketen, Öl und Remplern mit dem Regenbogen.",
       "got": "Schild – schützt 8 Sekunden"
+    },
+    "shock": {
+      "name": "Druckwelle",
+      "desc": "Schleudert alle Karts ringsum zur Seite und sprengt anfliegende Raketen.",
+      "got": "Druckwelle – wirft Karts zur Seite, sprengt Raketen"
     },
     "rainbow": {
       "name": "Regenbogen",
@@ -83,6 +93,7 @@
       "tilt": "Gas: grünen Knopf halten!",
       "keys": "Gas: ↑ halten!"
     },
+    "rear": "Zurückschauen",
     "steer": "Lenken",
     "go": "LOS!",
     "finish": "Ziel! {place}. Platz",
@@ -97,13 +108,15 @@
     "axisX": "Lenken",
     "axisY": "Gas / Bremse",
     "noSensor": "Keine Bewegungssensoren – Touch-Steuerung an.",
-    "keysAuto": "Tastatur: ←/→ lenken, ↓ bremsen, Leertaste = Drift, E = Item",
-    "keys": "Tastatur: ←/→ lenken, ↑ Gas, ↓ bremsen, Leertaste = Drift, E = Item",
+    "keysAuto": "Tastatur: ←/→ lenken, ↓ bremsen, Leertaste = Drift, E = Item, R = zurückschauen",
+    "keys": "Tastatur: ←/→ lenken, ↑ Gas, ↓ bremsen, Leertaste = Drift, E = Item, R = zurückschauen",
     "watch": "Du fährst ab dem nächsten Rennen mit – schau auf den Fernseher!",
     "honour": "Ehrenrunde …",
     "trick": "Trick!",
     "slipstream": "Windschatten!",
     "wrongWay": "Falsche Richtung!",
+    "hurtShock": "Druckwelle von {name}!",
+    "blasted": "Rakete gesprengt!",
     "hurtRainbow": "{name} fährt auf dem Regenbogen!",
     "aimed": "Rakete auf {name}!",
     "noTarget": "Kein Kart vor dir in Sicht",
@@ -111,7 +124,8 @@
     "missed": "{name} war geschützt!",
     "got": {
       "rocket": "{name} getroffen!",
-      "oil": "{name} ist auf deinem Öl ausgerutscht!"
+      "oil": "{name} ist auf deinem Öl ausgerutscht!",
+      "shock": "{name} zur Seite geschleudert!"
     },
     "jet": "Festhalten!",
     "hurtJet": "{name} donnert mit dem Nachbrenner durch!"
@@ -123,7 +137,8 @@
     "lapDone": "{name}: Runde {n}",
     "rocket": "{by} trifft {name}",
     "oil": "{name} rutscht auf dem Öl von {by} aus",
-    "jet": "{name} zündet den Nachbrenner!"
+    "jet": "{name} zündet den Nachbrenner!",
+    "shock": "{by} schleudert {name} zur Seite"
   },
   "results": {
     "title": "Ergebnis Rennen {n}",

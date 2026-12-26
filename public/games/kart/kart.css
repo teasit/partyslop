@@ -534,6 +534,20 @@ pp-button.kt-brake {
   color: #fff;
   text-shadow: 0 2px 0 #140c1c;
 }
+/* the second slot: a small one at the edge of the button, only there when it holds something */
+.kt-next {
+  position: absolute;
+  left: -30px;
+  top: -26px;
+  display: flex;
+  padding: 5px;
+  border-radius: 50%;
+  background: #140c1c;
+  border: 2px solid var(--kt-gold);
+}
+.kt-next:empty {
+  display: none;
+}
 .kt-wheel-box {
   display: flex;
   flex-direction: column;
@@ -627,10 +641,24 @@ pp-button.kt-brake {
     opacity: 0.9;
   }
 }
+/* the look back: top middle, held */
+pp-button.kt-rearbtn {
+  --pp-btn-size: 48px;
+  --pp-btn-bg: rgba(20, 12, 28, 0.6);
+  position: absolute;
+  left: 50%;
+  top: max(10px, env(safe-area-inset-top));
+  transform: translateX(-50%);
+  z-index: 4;
+}
+.kt-pad.rear pp-button.kt-rearbtn {
+  --pp-btn-bg: var(--kt-gold);
+}
 .kt-warn {
   position: absolute;
   left: 50%;
-  top: max(8px, env(safe-area-inset-top));
+  /* (below the button of the look back) */
+  top: calc(max(10px, env(safe-area-inset-top)) + 58px);
   transform: translateX(-50%);
   display: none;
   align-items: center;

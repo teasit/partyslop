@@ -29,6 +29,10 @@ interface Pose {
   emote?: number;
   /** the first kart has the afterburner on: its age at the end (s) */
   jet?: number;
+  /** the first kart sends out a shockwave: its age at the end (s) */
+  wave?: number;
+  /** the look back */
+  rear?: boolean;
 }
 
 let shots = 0;
@@ -64,6 +68,12 @@ const POSES: Record<string, Pose> = {
   rocket: { track: 'sonnenring', s: 30, back: 5, high: 2, rocket: 0.45, drive: 90 },
   oil: { track: 'sonnenring', s: 30, back: 4, high: 2.4, oil: 2 },
   oilnight: { track: 'neon', s: 236, back: 4, high: 2.4, oil: 2 },
+  rear: { track: 'sonnenring', s: 48, rear: true, drive: 60 },
+  rearloop: { track: 'looping', s: 255, rear: true, drive: 60 },
+  rearjet: { track: 'sonnenring', s: 20, jet: 2, rear: true },
+  shock1: { track: 'sonnenring', s: 30, wave: 0.12, drive: 60 },
+  shock2: { track: 'sonnenring', s: 30, back: 9, high: 6, wave: 0.28, drive: 60 },
+  shocknight: { track: 'neon', s: 236, wave: 0.2, drive: 60 },
   emote: { track: 'sonnenring', s: 30, back: 3, high: 1.3, emote: 1, drive: 90 },
   emoteturn: { track: 'sonnenring', s: 30, back: 3, high: 1.3, emote: 0.2, drive: 90 },
   jetside: { track: 'sonnenring', s: 20, back: 7, high: 2, around: 1.25, jet: 0.8 },
@@ -128,7 +138,7 @@ export async function setup(parent: HTMLElement) {
       const frames = p.jet ? Math.round(p.jet * 60) : (p.drive ?? 20);
       const karts = drivers.map((_, i) => {
         const k = new Kart();
-        placeKart(k, t.wrap(p.s + i * 6), (p.d ?? 0) + (i ? ((i % 3) - 1) * 3 : 0));
+        placeKart(k, t.wrap(p.s + i * (p.rear ? -6 : 6)), (p.d ?? 0) + (i ? ((i % 3) - 1) * 3 : 0));
         k.vx = 22;
         if (i === 0) p.set?.(k);
         if (i === 0 && p.jet) k.jetT = JET_S;
@@ -163,6 +173,7 @@ export async function setup(parent: HTMLElement) {
           life: 9e4,
         });
       const emoteAt = p.emote === undefined ? -1 : frames - Math.round(p.emote * 60);
+      const waveAt = p.wave === undefined ? -1 : frames - Math.round(p.wave * 60);
       // some frames: smoke, sparks and tracks need a moment
       for (let f = 0; f < frames; f++) {
         const dt = 1 / 60;
@@ -174,6 +185,7 @@ export async function setup(parent: HTMLElement) {
             value: '😂',
             emotion: 'laughing',
           });
+        if (f === waveAt) scene.wave('p0');
         karts.forEach((k, i) => {
           if (k.jetT > 0) ride(t, k, dt);
           else if (p.drive || p.jet) k.s = t.wrap(k.s + 22 * dt);
@@ -184,7 +196,7 @@ export async function setup(parent: HTMLElement) {
           p.oil === undefined ? hazards.filter((h) => now > h.t0 - 550) : hazards,
           now,
         );
-        scene.chase(karts[0], dt, { back: p.back, high: p.high, around: p.around });
+        scene.chase(karts[0], dt, { back: p.back, high: p.high, around: p.around, rear: p.rear });
       }
       scene.tick(0);
       scene.setBoxes({}, 0, 0.016);
