@@ -9,8 +9,8 @@
  * - tyres: a Pacejka "magic formula" curve per axle (lateral force from the slip angle, peak at
  *   ~10°, less grip when sliding), a friction circle at the driven rear axle, grip ∝ normal load
  * - normal load from gravity AND the bend of the road (valleys and loops press the kart down,
- *   crests lighten it): N = m·(g·U_y + v²·κ_n). N < 0 → the kart takes off; in a loop that means
- *   too slow → it falls
+ *   crests lighten it): N = m·(g·U_y + v²·κ_n). N clearly < 0 → the kart takes off; in a loop
+ *   that means too slow → it falls
  * - gravity along the road (hills, loops) and across it (banked turns)
  * - engine with a force limit and a power limit, rolling resistance, air drag, brakes, reverse
  * - without the drift button the kart never slides: grip in reserve at the rear and a stability
@@ -113,6 +113,11 @@ export const ITEM_BOOST = 1.5;
 /** a trick, landed – after a real jump, not a skip over a bump (s in the air) */
 export const TRICK_BOOST = 0.9;
 const TRICK_AIR = 0.25;
+/**
+ * the road lets go only below this load (m/s²): just weightless over a gentle crest the kart rolls
+ * on without grip, its flight would stay within millimetres of the road
+ */
+const LIFT_OFF = 1;
 /** the rainbow: fast, and nothing hurts */
 export const RAINBOW_T = 6;
 /** in a slipstream the air drag drops by this much */
@@ -351,11 +356,11 @@ function stepRoad(t: Track, k: Kart, steer: number, gas: number, brake: boolean,
   // ---- normal load: gravity + the bend of the road
   const gN = G * f.uy + us * us * f.kn;
   k.load = gN / G;
-  if (gN < 0 || t.flagsAt(k.s) & F_GAP) {
+  if (gN < -LIFT_OFF || t.flagsAt(k.s) & F_GAP) {
     takeOff(t, k, f, us, ud);
     return;
   }
-  const N = MASS * gN;
+  const N = MASS * Math.max(0, gN);
   k.offroad = Math.abs(k.d) > t.roadAt(k.s) || !!t.cutOf(k.s)?.mud;
   /** a boost and the rainbow carry it over the grass */
   const boosting = k.boostT > 0 || k.rainbowT > 0;
@@ -664,7 +669,7 @@ function stepAir(t: Track, k: Kart, steer: number, btn: boolean) {
 /**
  * Did the step from (x0,y0,z0) to (x1,y1,z1) cross the road surface near `near`? Checks the
  * samples from 40 m behind to 60 m ahead (off a shortcut: those of the track beside it and its
- * own): the side of the surface must flip from above to below.
+ * own): the side of the surface must flip from above to below, the kart coming down onto it.
  */
 export function findLanding(
   t: Track,
@@ -687,10 +692,19 @@ export function findLanding(
     // along the road: within this sample's stretch
     const along = rx * t.tx[i] + ry * t.ty[i] + rz * t.tz[i];
     if (along < -DS * 1.5 || along > DS * 1.5) return;
-    const h1 = rx * t.ux[i] + ry * t.uy[i] + rz * t.uz[i];
+    // heights above the road, not above the sample's flat plane: that one lies above a crest
+    // (and below a dip) by kn·along²/2
+    const kn = t.kn[i];
+    const h1 = rx * t.ux[i] + ry * t.uy[i] + rz * t.uz[i] - (kn * along * along) / 2;
     if (h1 > 0.02) return;
-    const h0 = (x0 - t.px[i]) * t.ux[i] + (y0 - t.py[i]) * t.uy[i] + (z0 - t.pz[i]) * t.uz[i];
-    if (h0 < -0.6) return;
+    const qx = x0 - t.px[i],
+      qy = y0 - t.py[i],
+      qz = z0 - t.pz[i];
+    const along0 = qx * t.tx[i] + qy * t.ty[i] + qz * t.tz[i];
+    const h0 = qx * t.ux[i] + qy * t.uy[i] + qz * t.uz[i] - (kn * along0 * along0) / 2;
+    // (moving away from the road is no landing: over a crest that falls away faster than the kart
+    // drops it stays in the air instead of touching down and lifting off again every metre)
+    if (h0 < -0.6 || h1 >= h0) return;
     const d = rx * t.bx[i] + ry * t.by[i] + rz * t.bz[i];
     if (Math.abs(d) > wall) return;
     const dist = Math.abs(along);

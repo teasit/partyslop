@@ -278,6 +278,28 @@ test('kart: a fast kart flies over the crest and lands', () => {
   assert.equal(ev & EV_FALL, 0, 'never off the track');
 });
 
+test('kart: over a gentle crest a fast kart floats once, it does not rattle (#352)', () => {
+  // the bridge of Neon-Acht: a crest just round enough to lift a kart at top speed or faster
+  const t = getTrack('neon');
+  let top = 0;
+  for (let i = 1; i < t.n; i++) if (t.py[i] > 3 && !(t.py[i - 1] > 3)) top = i * DS;
+  assert.ok(top > 0, 'the bridge');
+  for (const v of [27.5, 28, 28.5, 29, 30, 33, 36]) {
+    const k = new Kart();
+    placeKart(k, top - 40, 0);
+    let ups = 0;
+    for (let i = 0; i < 4 / DT; i++) {
+      // held at that speed (a boost, a slipstream)
+      if (!k.air) k.vx = Math.max(k.vx, v);
+      step(t, k, GAS);
+      if (k.ev & EV_TAKEOFF) ups++;
+      k.ev = 0;
+    }
+    assert.ok(ups <= 2, `${v} m/s: up and down at most once per crest (${ups} take-offs)`);
+    assert.equal(k.air || k.fallT > 0, false, `${v} m/s: on the road again`);
+  }
+});
+
 test('kart: a long drift charges a mini turbo; letting go boosts', () => {
   const t = getTrack('sonnenring');
   // the long left hairpin: find a sample with a steady left curve
