@@ -357,6 +357,86 @@ for (const game of ['songs', 'zeitstrahl'] as const)
     }
   });
 
+/** An on-screen keyboard as phones have it: it covers the page, only the visual viewport shrinks. */
+const FAKE_KEYBOARD = `(() => {
+  const vv = window.visualViewport;
+  let covered = 0;
+  let pushed = 0;
+  Object.defineProperty(vv, 'height', { get: () => window.innerHeight - covered });
+  Object.defineProperty(vv, 'offsetTop', { get: () => pushed });
+  window.__keyboard = (height, top = 0) => {
+    covered = height;
+    pushed = top;
+    vv.dispatchEvent(new Event('resize'));
+  };
+})()`;
+
+test(
+  'browser: Kritzeln – picture and guess field stay in view above the phone keyboard',
+  { skip },
+  async () => {
+    for (const [width, height, keyboard] of [
+      [390, 844, 380],
+      [360, 640, 300],
+      [844, 390, 210],
+    ]) {
+      const size = { width, height };
+      const ctx = await b.browser.newContext({
+        viewport: size,
+        screen: size,
+        isMobile: true,
+        hasTouch: true,
+      });
+      const at = `${width}x${height}`;
+      try {
+        await ctx.addInitScript(FAKE_KEYBOARD);
+        const { page, errors } = await b.openIn(
+          ctx,
+          '/preview.html?game=draw&phone=guess&nosettle',
+        );
+        await page.waitForSelector('html[data-preview="ready"]', { timeout: 30_000 });
+        const fitted = () =>
+          page.evaluate<boolean>(`document.documentElement.classList.contains('kb-fit')`);
+        const inView = async (top: number) => {
+          for (const sel of ['.drp-view', '.drp-watch .input', '.drp-watch .btn']) {
+            const r = (await page.locator(sel).boundingBox())!;
+            assert.ok(
+              r.x >= 0 &&
+                r.x + r.width <= width &&
+                r.y >= top &&
+                r.y + r.height <= top + height - keyboard,
+              `${at}: ${sel} is above the keyboard: ${JSON.stringify(r)}`,
+            );
+          }
+          const pic = (await page.locator('.drp-view').boundingBox())!;
+          assert.ok(Math.abs(pic.width / pic.height - 4 / 3) < 0.05, `${at}: not distorted`);
+          assert.ok(pic.height >= 110, `${at}: big enough to see: ${pic.height}`);
+        };
+        await page.tap('.drp-watch .input');
+        await page.waitForSelector('html.kb-fit');
+        await page.evaluate(`window.__keyboard(${keyboard})`);
+        await inView(0);
+        // the browser pushed the page all the same: the screen goes along
+        await page.evaluate(`window.__keyboard(${keyboard}, 90)`);
+        await inView(90);
+        await page.evaluate(`window.__keyboard(${keyboard})`);
+        // sending keeps the field (and with it the keyboard) for the next guess
+        await page.fill('.drp-watch .input', 'Haus');
+        await page.tap('.drp-watch .btn');
+        await page.waitForFunction(`window.__previewSent.some((m) => m.a === 'guess')`);
+        await sleep(200);
+        assert.equal(await fitted(), true, `${at}: still typing after a guess`);
+        // Android's back button: the keyboard goes, the focus stays
+        await page.evaluate(`window.__keyboard(0)`);
+        assert.equal(await fitted(), false, `${at}: the whole screen again`);
+        assert.deepEqual(errors, []);
+      } finally {
+        await ctx.close();
+      }
+    }
+  },
+);
+
 test(
   'browser: the drawing pad – Ctrl+Z undoes, Ctrl+Y and the redo button redo',
   { skip },

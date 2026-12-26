@@ -16,6 +16,31 @@ body.player {
   margin: 0 auto;
 }
 
+/* typing with the on-screen keyboard up, on a screen that fits above it (useKeyboardFit,
+   client/js/common/keyboard.ts): #app is the part of the window that is still visible */
+html.kb-fit #app {
+  position: fixed;
+  top: var(--kb-top, 0px);
+  left: 0;
+  right: 0;
+  height: var(--kb-h);
+  /* no finger pushes the page about */
+  touch-action: none;
+}
+html.kb-fit .p-header,
+html.kb-fit .emote-bar {
+  display: none;
+}
+html.kb-fit .p-main {
+  padding-top: max(8px, env(safe-area-inset-top));
+  padding-bottom: 8px;
+}
+html.kb-fit .p-main > *,
+html.kb-fit .view,
+html.kb-fit .view > * {
+  min-height: 0;
+}
+
 .p-header {
   flex: none;
   display: flex;

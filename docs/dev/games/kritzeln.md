@@ -25,6 +25,10 @@ The drawer's phone sends drawing operations (`{ a: 'draw', ops }`), the server v
 `{ a: 'sync' }` and gets `{ e: 'sync', ops }` – the whole drawing – so views stay small and the
 picture is never part of a view. All screens render the same ops with `draw-core.ts`.
 
+A guesser's phone keeps the picture in view while typing: `useKeyboardFit` (`/js/ui/layout.js`)
+fits the screen above the keyboard, `.kb-fit .drp-watch` in `draw.css` gives the picture the room
+that is left (sideways: picture and field side by side).
+
 ## Flow
 
 ```
