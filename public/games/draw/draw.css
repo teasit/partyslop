@@ -320,6 +320,60 @@
   white-space: nowrap;
 }
 
+/* the keyboard is up (useKeyboardFit): the picture takes the room the rest leaves, field and
+   button share a row */
+.kb-fit .drp-watch {
+  gap: 6px;
+}
+.kb-fit .drp-watch > * {
+  flex: none;
+}
+.kb-fit .drp-watch > .drp-pic {
+  flex: 1;
+  min-height: 0;
+  container-type: size;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.kb-fit .drp-pic .drp-view {
+  width: min(100%, calc((var(--kb-h) - 170px) * 4 / 3));
+  /* (the canvas's frame is a shadow of 6px around it) */
+  width: min(100cqw, calc((100cqh - 12px) * 4 / 3));
+}
+.kb-fit .drp-watch > .drp-wait,
+.kb-fit .drp-watch > .drp-feed,
+.kb-fit .drp-watch .te-count,
+.kb-fit .drp-watch .te-err {
+  display: none;
+}
+.kb-fit .drp-watch .text-entry {
+  flex-direction: row;
+  align-items: center;
+}
+.kb-fit .drp-watch .text-entry .input {
+  flex: 1;
+  min-width: 0;
+}
+/* held sideways hardly any height is left: the picture on the left, the rest beside it */
+@media (orientation: landscape) and (max-height: 500px) {
+  .kb-fit .drp-watch {
+    display: grid;
+    grid-template: auto auto auto minmax(0, 1fr) auto / minmax(0, 1fr) minmax(0, 1fr);
+    column-gap: 14px;
+  }
+  .kb-fit .drp-watch > * {
+    grid-column: 2;
+  }
+  .kb-fit .drp-watch > .drp-pic {
+    grid-column: 1;
+    grid-row: 1 / -1;
+  }
+  .kb-fit .drp-watch > .text-entry {
+    grid-row: 5;
+  }
+}
+
 /* a PC guesser (WideFrame corner, the TV's layout): my guess field under the guesses */
 .drp-guess {
   flex: none;

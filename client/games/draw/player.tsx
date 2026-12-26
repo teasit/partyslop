@@ -1,6 +1,7 @@
-import { useEffect, useLayoutEffect, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { useCss, screenRouter } from '/js/common/ui.js';
 import { WideFrame, useWide } from '/js/ui/wide.js';
+import { useKeyboardFit } from '/js/ui/layout.js';
 import { TurnTable } from './host.js';
 import { screen, type ScreenProps, useAttention, useGameEvent, useOnce } from '/js/ui/screen.js';
 import {
@@ -218,6 +219,9 @@ function GuesserTurn({ x, api }: { x: WatcherTurn; api: Api }) {
     board.canvas.classList.toggle('dr-board', wide);
     board.canvas.classList.toggle('drp-view', !wide);
   }, [wide]);
+  // a phone: the picture stays in view while the keyboard is up
+  const box = useRef<HTMLDivElement>(null);
+  useKeyboardFit(box, wide);
   if (wide)
     return (
       <WideFrame
@@ -240,7 +244,7 @@ function GuesserTurn({ x, api }: { x: WatcherTurn; api: Api }) {
       />
     );
   return (
-    <div class="g-col drp">
+    <div class="g-col drp drp-watch" ref={box}>
       <div class="g-top">
         <span>{t('common.round', { n: x.round, total: x.rounds })}</span>
         <span>
@@ -250,8 +254,12 @@ function GuesserTurn({ x, api }: { x: WatcherTurn; api: Api }) {
         </span>
       </div>
       <TimerBar endsAt={x.endsAt} />
-      <div>{x.mask && <MiniMask mask={solved && word ? [...word] : x.mask} />}</div>
-      <Dom node={board.canvas} />
+      <div class="drp-hint">
+        {x.mask && <MiniMask mask={solved && word ? [...word] : x.mask} />}
+      </div>
+      <div class="drp-pic">
+        <Dom node={board.canvas} />
+      </div>
       <div class="p-center drp-wait">
         {choosing && (
           <>

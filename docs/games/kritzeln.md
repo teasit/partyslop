@@ -4,14 +4,14 @@
 
 | Players | Teams | Audience      | Pause |
 | ------- | ----- | ------------- | ----- |
-| 2–16    | –     | guesses along | ✔    |
+| 2–16    | –     | guesses along | ✔     |
 
 ## How to play
 
 1. The drawer picks one of _Wörter zur Auswahl_ words (or gets one) and draws it on their phone.
    The picture appears **live on the TV and on every phone**.
 2. Everybody else types guesses. Letters of the word are revealed over time (_Buchstaben-Hinweise_,
-   never all of them). A guess that is almost right shows "knapp daneben!" – only to the guesser.
+   never all of them). The picture stays in view above the phone's keyboard. A guess that is almost right shows "knapp daneben!" – only to the guesser.
 3. The turn ends when the time is up or everybody guessed it. Everyone draws once per round.
 4. Once everybody guessed it, the drawer has 5 seconds to press **Let me Paint!** and keep drawing
    for the _Weitermalen_ time before the next player draws (_Aus_ switches it off).
