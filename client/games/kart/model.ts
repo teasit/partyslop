@@ -1,7 +1,7 @@
 /**
  * Vollgas – the karts: a low-poly body (nose, side pods, seat, engine, exhausts, rear wing) in the
  * driver's colour (in a team race: the team's, with the driver's on nose, seat and wing) and round
- * wheels that roll and steer; and the bazooka that unfolds for a rocket. +z forward, +y up, +x left;
+ * wheels that roll and steer; the bazooka that unfolds for a rocket, and the item crate. +z forward, +y up, +x left;
  * ~2 m long.
  */
 import {
@@ -14,6 +14,10 @@ import {
   type Geometry3D,
   type RGB,
 } from '/js/common/3d/index.js';
+import { crate } from '/shared/models/packs/basics.js';
+import { C } from '/shared/models/palette.js';
+import { addMesh, buildModel } from '/shared/models/model.js';
+import { Sculpt } from '/shared/models/sculpt.js';
 import { faceted, type LowPolyMaterial } from './lowpoly.js';
 import { bazookaAt } from '/shared/games/kart/bazooka.js';
 
@@ -293,6 +297,29 @@ export function bazookaGeometry(): Geometry3D {
   g.box(-0.04, 0.2, 0.16, 0.04, MUZZLE.y - 0.15, 0.26, DARK);
   g.box(-0.02, MUZZLE.y + 0.18, 0.05, 0.02, MUZZLE.y + 0.3, 0.13, DARK);
   return faceted([{ mesh: g }])[0];
+}
+
+/** The item box: a wooden supply crate with a stencilled question mark, around its middle. */
+export function crateGeometry(): Geometry3D {
+  const SIZE = 1.2;
+  const mark = ['.###.', '##.##', '...##', '..##.', '..##.', '.....', '..##.'];
+  const s = new Sculpt({ ground: false });
+  s.scaled(SIZE, () => {
+    s.ring(4, 0.472, () =>
+      s.at(0, 0.2, 0, () => s.pixels(mark, 0.088, { '#': C.bone }, { d: 0.012 })),
+    );
+    s.put({ y: 0.985, z: 0.3, tilt: -Math.PI / 2 }, () =>
+      s.pixels(mark, 0.088, { '#': C.bone }, { d: 0.012 }),
+    );
+  });
+  const wood = new Geo();
+  addMesh(wood, buildModel(crate, { variant: 3 }).solid, { y: -SIZE / 2, scale: SIZE });
+  // (this light washes brown out: deeper colours, so that it looks like wood)
+  wood.col = wood.col.map((v, i) => (i % 4 === 3 ? v : v ** 1.6));
+  const paint = new Geo();
+  addMesh(paint, s, { y: -SIZE / 2 });
+  // the mark takes no light: it is seen from afar, at night too
+  return faceted([{ mesh: wood }, { mesh: paint, glow: true }])[0];
 }
 
 /** The oil barrel: blue with two bands, like its icon. Lies along x, the open end at +x. */

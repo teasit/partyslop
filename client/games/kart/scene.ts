@@ -21,7 +21,6 @@ import {
   ModelKit,
   MOODS,
   MultiView,
-  PhongMaterial,
   rotate,
   Sky3D,
   SphereGeometry,
@@ -41,6 +40,7 @@ import {
   barrelGeometry,
   bazookaGeometry,
   brakeGeometry,
+  crateGeometry,
   KartModel,
   PIPES,
   rocketGeometry,
@@ -350,15 +350,6 @@ function paint(m: FlatMaterial, color: number) {
   if (m.baseColor !== color) m.baseColor = color;
 }
 
-/** The item box: a cube with stripes. */
-function boxGeometry(): Geometry3D {
-  const g = new Geo();
-  const s = 0.55;
-  g.box(-s, -s, -s, s, s, s, rgbOf(0xffd23f), rgbOf(0xff4f9a));
-  g.box(-s * 1.02, -0.12, -s * 1.02, s * 1.02, 0.12, s * 1.02, rgbOf(0xf4f0ff));
-  return g.build();
-}
-
 /** The oil: a dark puddle with a shimmering rim, so it stands out on dark asphalt. */
 function oilGeometry(): Geometry3D {
   const g = new Geo();
@@ -550,11 +541,10 @@ export class KartScene {
       gravity: -0.8,
       drag: 1.2,
     });
-    const bg = boxGeometry();
-    const boxMat = new PhongMaterial({ baseColor: 0xffffff, vertexColors: true, shininess: 30 });
+    const bg = crateGeometry();
     const f = newFrame();
     for (const b of this.track.boxes) {
-      const m = new Mesh3D({ geometry: bg, material: boxMat });
+      const m = new Mesh3D({ geometry: bg, material: mat });
       const p = this.track.toWorld(b.s, b.d, 1, f);
       m.position.set(p.x, p.y, p.z);
       root.addChild(m);
@@ -618,7 +608,7 @@ export class KartScene {
     // not in the middle of the race
     this.warm = new Container3D();
     this.warm.scale.set(0.001);
-    for (const material of [boxMat, ...(this.pads ? [this.pads.chevrons, this.pads.curtain] : [])])
+    for (const material of this.pads ? [this.pads.chevrons, this.pads.curtain] : [])
       this.warm.addChild(new Mesh3D({ geometry: bg, material }));
     this.warm.addChild(
       new Mesh3D({ geometry: flameG, material: this.flat }),

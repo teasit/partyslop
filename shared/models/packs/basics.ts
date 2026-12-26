@@ -20,11 +20,47 @@ function boards(s: Sculpt, w: number, h: number, c: Color, frame: Color) {
       });
 }
 
+/** an army's supply crate: rough planks in a frame, steel corners with bolts, room for a stencil */
+function supplyBox(s: Sculpt) {
+  const tones = [1, 0.86, 1.08, 0.92];
+  const b = 0.13;
+  // the planks with dark gaps between them
+  s.block(0.9, 0.96, 0.9, C.woodDark, { y: 0.02 });
+  s.ring(4, 0.45, (side) => {
+    for (let i = 0; i < 4; i++)
+      s.block(0.78, 0.168, 0.03, tone(C.wood, tones[(i + side) % 4]), { y: 0.142 + i * 0.183 });
+  });
+  for (let i = 0; i < 4; i++)
+    s.block(0.168, 0.02, 0.78, tone(C.wood, tones[i]), { x: (i - 1.5) * 0.183, y: 0.97 });
+  // the frame
+  for (const y of [0, 1 - b])
+    s.ring(4, 0.5 - b / 2, () => s.block(1, b, b, C.woodLight, { y, top: tone(C.woodLight, 1.1) }));
+  s.ring(
+    4,
+    Math.SQRT2 * (0.5 - b / 2),
+    () => s.turn(Math.PI / 4, () => s.block(b, 1 - 2 * b, b, tone(C.woodLight, 0.92), { y: b })),
+    Math.PI / 4,
+  );
+  // the corners
+  for (const y of [-0.012, 0.832])
+    s.ring(
+      4,
+      Math.SQRT2 * 0.422,
+      () => s.turn(Math.PI / 4, () => s.block(0.18, 0.18, 0.18, C.slate, { y, top: C.stone })),
+      Math.PI / 4,
+    );
+  s.ring(4, 0.513, () => {
+    for (const x of [-0.42, 0.42])
+      for (const y of [0.05, 0.89]) s.block(0.06, 0.06, 0.02, C.silver, { x, y });
+  });
+}
+
 export const crate = model('crate', {
-  tags: ['box', 'wood', 'cover', 'loot'],
+  tags: ['box', 'wood', 'cover', 'loot', 'supply', 'army'],
   solid: { w: 1, d: 1, h: 1 },
-  variants: 3,
+  variants: 4,
   build(s, { variant }) {
+    if (variant === 3) return supplyBox(s);
     const [c, f] = (
       [
         [C.wood, C.woodLight],

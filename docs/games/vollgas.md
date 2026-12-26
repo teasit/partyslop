@@ -43,7 +43,7 @@ map of the track. Up to eight pictures; bots drive along in them and only get pi
 - **The looping** only holds you with enough speed – too slow and you drop off (back on the track
   a moment later, a bit behind).
 - **Rocket start**: press DRIFT in the last half second before GO.
-- **Item boxes** (❓): drive through one to get an item, the dice depend on your place – the
+- **Item boxes** (wooden supply crates with a ❓): drive through one to get an item, the dice depend on your place – the
   leaders get defence, the back gets speed. The item button uses it. The intro on the TV and on the
   phones explains every item with its icon.
 - **Shortcuts**: a yellow sign with an arrow shows where one leaves the road. Mud slows you down
