@@ -1,3 +1,4 @@
+import { closeOnBack } from '../common/back.js';
 import { h, toast } from '../common/dom.js';
 import { isPc } from '../common/device.js';
 import { fmt, t } from '../common/i18n.js';
@@ -164,6 +165,7 @@ export function createSaySheet({
         ),
       );
       document.body.append(sheet);
+      closeOnBack(sheet, close);
       document.addEventListener('keydown', onKey);
       render();
       void loadGold().then((n) => {

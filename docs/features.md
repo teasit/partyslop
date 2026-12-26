@@ -7,6 +7,13 @@
 Everyone joins by scanning the QR code on the TV (`/ABCDE`) – no app. The phone shows what
 the current game needs: a keypad, a drawing pad, cards, a joystick, a microphone …
 
+### The back gesture
+
+Swiping back on the phone – easily done by accident – always ends in the lobby or its game: it
+closes whatever is open (profile, shop, arcade, remote, the profile editor without saving) and never
+leaves the page. Before joining it leads to the start page, or into the lobby this phone is still
+in. Back twice in a row without a touch in between leaves the page.
+
 ## Profiles and pixel avatars
 
 - **Profiles** with name, color and face: a selfie designed in the **sticker editor** (oval or lasso cut-out, eraser, text, stickers, outline – shared with the emotes). Profiles

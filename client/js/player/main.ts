@@ -74,6 +74,7 @@ import { audio } from '../common/audio.js';
 import { onGesture } from '../common/audio-wake.js';
 import { soundButton } from '../common/sound-panel.js';
 import { dismissOutside } from '../common/popover.js';
+import { cameBack, closeOnBack, onBack, setAddress } from '../common/back.js';
 import { readyButton } from '../common/intro-ready.js';
 
 await Promise.all([loadI18n(), loadEmojiFont()]);
@@ -473,7 +474,8 @@ function watchScreen(...children: Node[]) {
 
 // ===================================================================== boot
 
-async function boot(code: string | null = null): Promise<void> {
+/** `back`: the back gesture led here – never to the start page while this phone's lobby is open. */
+async function boot(code: string | null = null, back = false): Promise<void> {
   // the lobby code comes from the code entry, the address (/ABCDE, e.g. from the QR code) or ?k=ABCDE
   const params = new URLSearchParams(location.search);
   const k =
@@ -485,12 +487,12 @@ async function boot(code: string | null = null): Promise<void> {
     ).toUpperCase() || null;
   // /?host: straight to the host login (a host screen whose login expired sends us here)
   if (!k && params.has('host')) {
-    history.replaceState(null, '', '/');
+    setAddress('/');
     return showHostLogin();
   }
   // /?closed: the lobby this phone was in has closed (startPlaying sends us here)
   if (!k && params.has('closed')) {
-    history.replaceState(null, '', '/');
+    setAddress('/');
     toast(t('player.lobbyClosed'));
   }
   let me = await call('GET', '/api/me');
@@ -498,20 +500,21 @@ async function boot(code: string | null = null): Promise<void> {
   let codeError: string | null = null;
   if (k && (!me.authed || me.room !== k)) {
     const r = await call('POST', '/api/auth', { code: k });
-    if (r.error === 'reserved') return showReserved(k);
+    // (waits for its host as long as it takes: boot is done)
+    if (r.error === 'reserved') return void showReserved(k);
     if (r.ok) me = await call('GET', '/api/me');
     else codeError = r.error || null;
   }
   if (!me.authed || (k && me.room !== k)) {
     // the code didn't work (wrong, lobby closed, too many tries): the code entry, not the start page
-    history.replaceState(null, '', '/');
+    setAddress('/');
     return k ? showCodeEntry(codeError, codeError === 'too_many' ? k : '') : showLanding();
   }
   // the start page offers HOST / JOIN – also to a phone that is still in a lobby
-  if (!k) return showLanding(me.room);
+  if (!k) return back && me.room ? boot(me.room) : showLanding(me.room);
   // the address bar shows the lobby
   state.code = me.room;
-  history.replaceState(null, '', `/${me.room}`);
+  setAddress(`/${me.room}`);
   state.emotes = me.emotes || [];
   state.palette = me.palette || [];
   // a PC's one-time link (📱 connect phone): this phone takes its profile
@@ -536,11 +539,11 @@ let repoUrl: string | null = null;
 function showLanding(room: string | null = null) {
   hideHeader();
   emoteBar.classList.add('hidden');
-  history.replaceState(null, '', '/');
+  setAddress('/');
   const join = () => {
     // still in an open lobby: straight back into it
     if (room) {
-      history.replaceState(null, '', `/${room}`);
+      setAddress(`/${room}`);
       return boot();
     }
     showCodeEntry();
@@ -659,7 +662,7 @@ async function showHostLogin(code?: string) {
 async function showReserved(code: string): Promise<void> {
   hideHeader();
   emoteBar.classList.add('hidden');
-  history.replaceState(null, '', `/${code}`);
+  setAddress(`/${code}`);
   screen(h('div.muted.blink.center', t('common.loading')));
   const { vips, current } = await call('GET', '/api/host/vips');
   const mine = (vips as PublicProfile[] | undefined)?.find((p) => p.id === current);
@@ -839,7 +842,7 @@ function showCodeEntry(error: string | null = null, prefill = '') {
       return;
     }
     // straight into the lobby (the address bar is "/" here – boot() without a code would show the start page)
-    history.replaceState(null, '', `/${r.room}`);
+    setAddress(`/${r.room}`);
     boot(r.room);
   };
   input.addEventListener('input', () => {
@@ -975,6 +978,7 @@ function openDemo(g: DemoGame) {
   window.addEventListener('resize', fit);
   window.addEventListener('message', onMsg);
   document.body.append(overlay);
+  closeOnBack(overlay, close);
   fit();
 }
 
@@ -1518,6 +1522,7 @@ async function openProfileSheet() {
     sheet.remove();
   }
   document.body.append(sheet);
+  closeOnBack(sheet, dismiss);
   const close = () => sheet.remove();
   // a PC: the editor opens in this panel, in place of the profile – and comes back to it
   const inPanel = { body, back: () => void showProfile() };
@@ -2377,6 +2382,7 @@ const emotePanel = h(
   ),
 );
 document.body.append(emotePanel);
+closeOnBack(emotePanel, () => closeEmotePanel());
 
 function renderEmotePanel() {
   const scroll = emotePanelList.scrollTop;
@@ -2486,7 +2492,35 @@ onPull(
 );
 emotePanelList.addEventListener('dragstart', (ev) => ev.preventDefault());
 
-boot().catch((e) => {
+/**
+ * The back gesture always ends in the lobby (or its game): what lies over it closes, the profile
+ * editor too. Without a connection to a lobby: into the one this phone is in, else the start page.
+ */
+onBack((restored) => {
+  if (state.ws) {
+    // back on this page from another one: it goes on as it was left
+    if (restored) return;
+    sound.close();
+    showPairPop(false);
+    if (state.editing) resumeView();
+    return;
+  }
+  // (a page shown again can say so twice)
+  if (starting) return;
+  state.idle = false;
+  start(true);
+});
+
+let starting = false;
+function start(back: boolean) {
+  starting = true;
+  void boot(null, back)
+    .catch(bootFailed)
+    .finally(() => (starting = false));
+}
+start(cameBack());
+
+function bootFailed(e: unknown) {
   console.error(e);
   screen(
     h(
@@ -2495,4 +2529,4 @@ boot().catch((e) => {
       h('button.btn', { onclick: () => location.reload() }, 'Reload'),
     ),
   );
-});
+}

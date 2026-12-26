@@ -1,3 +1,4 @@
+import { closeOnBack } from './back.js';
 import { h, clear, append } from './dom.js';
 import { t } from './i18n.js';
 import { EMOJI_FONT } from './emoji-font.js';
@@ -781,6 +782,7 @@ export async function stickerEditor(opts: StickerOptions): Promise<StickerResult
     ),
   );
   document.body.append(overlay);
+  closeOnBack(overlay, () => done(null));
   overlay.focus();
 
   function slider(

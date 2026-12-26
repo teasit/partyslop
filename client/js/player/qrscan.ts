@@ -7,6 +7,7 @@
  * works on a plain http LAN address too. Decoding: the browser's BarcodeDetector where it has one
  * (Chrome on Android), else jsQR, loaded only when somebody actually scans.
  */
+import { closeOnBack } from '../common/back.js';
 import { h, toast } from '../common/dom.js';
 import { t } from '../common/i18n.js';
 import { emojiImg } from '../common/pixel.js';
@@ -164,6 +165,7 @@ function openScanner(onCode: (code: string) => void) {
     ),
   );
   document.body.append(bg);
+  closeOnBack(bg, close);
   addEventListener('pagehide', close);
 
   const fail = (key: string) => {

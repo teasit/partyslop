@@ -1,3 +1,4 @@
+import { closeOnBack } from '../common/back.js';
 import { h, clear, append } from '../common/dom.js';
 import { t } from '../common/i18n.js';
 import { emojiImg, faceEl, gameIcon, iconText } from '../common/pixel.js';
@@ -175,6 +176,7 @@ export function createRemote({
     );
     sheet = bg;
     document.body.append(bg);
+    closeOnBack(bg, close);
     lastPhase = null;
     view = 'main';
     pickScroll = 0;

@@ -1,3 +1,4 @@
+import { closeOnBack } from '../common/back.js';
 import { useLayoutEffect, useRef } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import { h } from '../common/dom.js';
@@ -78,6 +79,7 @@ export function createPages({
       });
       page = { el, content, onClose };
       document.body.append(el);
+      closeOnBack(el, close);
       document.addEventListener('keydown', onKey);
       render();
     },

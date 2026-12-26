@@ -1,3 +1,4 @@
+import { closeOnBack } from './back.js';
 import { h } from './dom.js';
 import { t } from './i18n.js';
 import { isPhone } from './device.js';
@@ -85,7 +86,22 @@ export function createTvView({
   let native = false;
   let fill = false;
   let pc = false;
-  const frame = h('iframe.tv-frame', { title: t('viewer.badge') }) as HTMLIFrameElement;
+  /**
+   * Another address is another frame element: one that goes from page to page adds each of them to
+   * the browser's history, and the back gesture would go through them, unseen.
+   */
+  const newFrame = () => {
+    const f = h('iframe.tv-frame', { title: t('viewer.badge') }) as HTMLIFrameElement;
+    f.addEventListener('load', () => {
+      shareTopbar();
+      const win = f.contentWindow;
+      if (!onInput || !win) return;
+      win.addEventListener('pointerdown', onInput, true);
+      win.addEventListener('keydown', onInput, true);
+    });
+    return f;
+  };
+  let frame = newFrame();
   const pane = h('div.tv-pane.hidden', frame);
   const closeBtn = h(
     'button.btn.small.tv-close',
@@ -94,6 +110,7 @@ export function createTvView({
   );
   pane.append(closeBtn);
   document.body.append(pane);
+  closeOnBack(pane, () => setFull(false));
 
   const splitAllowed = () => !isPhone() && window.innerWidth >= SPLIT_MIN;
   const splitPref = () => {
@@ -132,14 +149,18 @@ export function createTvView({
     // the frame only runs while it is seen (a 3D game in a hidden frame would cost battery) – or
     // while it is the lobby's speaker, or a PC's host screen: hidden, it rests (js/host/rest.ts)
     const src = (shown || speaker || pc) && code ? `/tv/${code}?embed` : '';
+    const old = frame;
+    const changed = (old.getAttribute('src') ?? '') !== src;
+    if (changed) frame = newFrame();
     // its roles: the host screen follows them while it runs (a TV that joins doesn't reload it)
     frame.toggleAttribute('data-speaker', speaker);
     frame.toggleAttribute('data-control', control);
     frame.toggleAttribute('data-pc', pc);
     frame.toggleAttribute('data-hidden', !shown);
-    if (frame.getAttribute('src') !== src) {
+    if (changed) {
       if (src) frame.setAttribute('src', src);
-      else frame.removeAttribute('src');
+      old.replaceWith(frame);
+      fit();
     }
   }
 
@@ -177,13 +198,6 @@ export function createTvView({
     doc.documentElement.style.setProperty('--topbar-w', `${on ? Math.ceil(over / k) : 0}px`);
     doc.documentElement.style.setProperty('--topbar-h', `${on ? Math.ceil(below / k) : 0}px`);
   }
-  frame.addEventListener('load', () => {
-    shareTopbar();
-    const win = frame.contentWindow;
-    if (!onInput || !win) return;
-    win.addEventListener('pointerdown', onInput, true);
-    win.addEventListener('keydown', onInput, true);
-  });
   window.addEventListener('topbar', shareTopbar);
   new ResizeObserver(fit).observe(pane);
   window.addEventListener('resize', update);

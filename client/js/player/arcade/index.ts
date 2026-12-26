@@ -8,6 +8,7 @@
  * button), ◀ shows the menu with the run waiting on top of the list. Either way it goes on with
  * "Resume" – starting another minigame ends it.
  */
+import { closeOnBack } from '../../common/back.js';
 import { h, clear, toast } from '../../common/dom.js';
 import { t, fmt } from '../../common/i18n.js';
 import { emojiImg, iconText } from '../../common/pixel.js';
@@ -53,7 +54,10 @@ export function createArcade({
   let root: HTMLElement | null = null;
   /** a PC's dimmed page around the side panel: a click on it puts the arcade away */
   const backdrop = h('div.arcade-bg', { onclick: () => putAway() });
-  const show = (el: HTMLElement) => document.body.append(backdrop, el);
+  const show = (el: HTMLElement) => {
+    document.body.append(backdrop, el);
+    closeOnBack(el, putAway);
+  };
   const hide = () => {
     backdrop.remove();
     root?.remove();

@@ -28,5 +28,6 @@ export async function joinAsVip(code: string, vipId?: string): Promise<boolean> 
  */
 export async function playAsVip(code: string, vipId?: string): Promise<void> {
   await joinAsVip(code, vipId);
-  location.href = `/${code}`;
+  // in place of the page that led here: "back" must not find it, still loading
+  location.replace(`/${code}`);
 }
