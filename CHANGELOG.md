@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.22.1](https://github.com/teasit/partyslop/compare/v0.22.0...v0.22.1) (2026-12-26)
+
+
+### Bug fixes
+
+* **player:** the back gesture always ends in the lobby ([#364](https://github.com/teasit/partyslop/issues/364)) ([33a64f9](https://github.com/teasit/partyslop/commit/33a64f91863ed854a97e47daee666e46f55c1544))
+
 ## [0.22.0](https://github.com/teasit/partyslop/compare/v0.21.3...v0.22.0) (2026-12-26)
 
 
