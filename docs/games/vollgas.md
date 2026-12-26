@@ -46,7 +46,8 @@ map of the track. Up to eight pictures; bots drive along in them and only get pi
 - **Item boxes** (wooden supply crates with a ❓): drive through one to get an item. The dice depend on **how far you are
   behind** the first kart, in metres: the one in front gets defence, and up to 150 m behind the odds shift
   more and more towards speed. A rocket only comes when it has somebody to aim at – never for the
-  leader. The item button uses it. The intro on the TV and on the
+  leader. The kart holds **two items**: the item button uses the first (a triple three times), then the
+  second one moves up – the small picture at the edge of the button. The intro on the TV and on the
   phones explains every item with its icon.
 - **Shortcuts**: a yellow sign with an arrow shows where one leaves the road. Mud slows you down
   unless you boost through it (Turbo or rainbow); the ramp over the lava needs speed.

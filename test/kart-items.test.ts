@@ -35,6 +35,7 @@ import {
   type Hazard,
   type Item,
   type KartMsg,
+  type KartPlayerEvent,
   type KartRow,
 } from '../shared/games/kart.ts';
 import { KartGame } from '../server/games/kart/index.ts';
@@ -325,6 +326,8 @@ function referee(places: Record<string, number>) {
         row: null,
         item: null,
         uses: 0,
+        next: null,
+        used: 0,
         hits: 0,
         waveAt: -Infinity,
         waveGot: new Set(),
@@ -394,6 +397,76 @@ test('kart: with wild items the boxes are back sooner', () => {
     say('a', { a: 'box', id: box.id });
     assert.equal(events.find((e) => e.e === 'box')!.at, at.now + ms, chaos);
   }
+});
+
+test('kart: two items, one button: the first is used up, then the second moves up', () => {
+  const { g, at, events, racer, say } = referee({ a: 0, b: 300 });
+  const box = g.track.boxes[0];
+  const a = racer('a');
+  a.s = box.s;
+  const open = () => {
+    at.now += 10_000;
+    say('a', { a: 'box', id: box.id });
+    return events.filter((e) => e.e === 'item').at(-1)!;
+  };
+  const one = open();
+  assert.ok(one.got && one.got === one.item && one.next === null);
+  const two = open();
+  assert.ok(two.got && two.got === two.next && two.item === one.item);
+  const three = open();
+  assert.ok(three.got === null && three.next === two.next, 'no room for a third');
+  Object.assign(a, { item: 'boost3', uses: 3, next: 'shield' });
+  const seen: unknown[] = [];
+  for (let i = 0; i < 5; i++) {
+    say('a', { a: 'use', s: a.s, d: 0, v: 20, at: at.now });
+    const e = events.filter((x) => x.e === 'item').at(-1)!;
+    assert.ok(!('got' in e), 'nothing new');
+    seen.push([e.item, e.uses, e.next, e.used]);
+  }
+  assert.deepEqual(seen, [
+    ['boost3', 2, 'shield', 1],
+    ['boost3', 1, 'shield', 2],
+    ['shield', 1, null, 3],
+    [null, 0, null, 4],
+    [null, 0, null, 5],
+  ]);
+});
+
+test('kart: one afterburner at a time', () => {
+  const { g, at, racer, say } = referee({ a: 0, b: 300 });
+  const box = g.track.boxes[0];
+  const a = racer('a');
+  a.s = box.s;
+  g.lapsBehind = () => 2;
+  for (let i = 0; i < 2; i++) {
+    say('a', { a: 'box', id: box.id });
+    at.now += 10_000;
+  }
+  assert.ok(a.item === 'jet' && a.next && a.next !== 'jet');
+});
+
+test('kart: a quick double tap uses two items, also before the server has answered', () => {
+  const { r } = victim(rocket({ s: 400, t0: 1e6 }));
+  const has = () => [r.item, r.uses, r.next];
+  const say = (e: Partial<KartPlayerEvent>, now: number) =>
+    r.onEvent({ e: 'item', uses: 1, next: null, ...e } as KartPlayerEvent, now);
+  say({ item: 'shield', next: 'shock', used: 0, got: 'shock' }, 0);
+  r.useItem(100);
+  assert.deepEqual(has(), ['shock', 1, null]);
+  r.useItem(150);
+  assert.deepEqual(has(), [null, 0, null]);
+  // the answer to the first tap: the second item does not come back
+  say({ item: 'shock', used: 1 }, 180);
+  assert.deepEqual(has(), [null, 0, null]);
+  // a box that was opened before the second tap arrived
+  say({ item: 'shock', next: 'oil', used: 1, got: 'oil' }, 190);
+  assert.deepEqual(has(), ['oil', 1, null]);
+  say({ item: 'oil', used: 2 }, 230);
+  assert.deepEqual(has(), ['oil', 1, null]);
+  // a tap that never arrived: after a while the server is right
+  r.useItem(300);
+  say({ item: 'oil', used: 2 }, 5000);
+  assert.deepEqual([...has(), r.used], ['oil', 1, null, 2]);
 });
 
 // ------------------------------------------------------------------ the afterburner

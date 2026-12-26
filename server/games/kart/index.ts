@@ -7,7 +7,6 @@ import {
   EMOTE_CD,
   FINISH_GRACE_MS,
   FINISH_SHOW_MS,
-  ITEM_USES,
   Laps,
   MAX_PLAYERS,
   OIL_LIFE,
@@ -19,6 +18,8 @@ import {
   TICK_MS,
   pickTarget,
   rollItem,
+  spendItem,
+  takeItem,
   SHOCK_R,
   SHOCK_REPORT_MS,
   type RollFor,
@@ -66,6 +67,9 @@ interface Racer {
   place: number | null;
   item: Item | null;
   uses: number;
+  /** the item after that one, and how often the button was pressed */
+  next: Item | null;
+  used: number;
   /** the afterburner is on until (server ms since the start) */
   jetUntil: number;
   /** its last shockwave (server ms since the start), and whom it got already */
@@ -189,6 +193,8 @@ class KartGame extends RoundGame<KartTypes, KartSettings> {
         place: null,
         item: null,
         uses: 0,
+        next: null,
+        used: 0,
         jetUntil: -Infinity,
         waveAt: -Infinity,
         waveGot: new Set(),
@@ -424,13 +430,13 @@ class KartGame extends RoundGame<KartTypes, KartSettings> {
     this.ctx.allPlayers((pid) => {
       const r = this.racers.get(pid);
       if (!r) return { screen: 'watch', key: `watch${this.race}` };
-      const { row, laps, item, uses } = r;
+      const { row, laps, item, uses, next, used } = r;
       return {
         screen: 'race',
         ...this.base(key),
         me: pid,
         color: this.ctx.profile(pid)?.color || '#ff4f9a',
-        mine: row && { row, lap: laps.lap, sec: laps.sec, item, uses },
+        mine: row && { row, lap: laps.lap, sec: laps.sec, item, uses, next, used },
       };
     });
   }
@@ -503,6 +509,7 @@ class KartGame extends RoundGame<KartTypes, KartSettings> {
 
   onBox(r: Racer, id: unknown) {
     const now = this.now();
+    let got: Item | null = null;
     const box = this.track.boxes.find((b) => b.id === id);
     if (!box) return;
     // somebody else was first, items are off, or not racing: the phone learns it got nothing new
@@ -513,12 +520,16 @@ class KartGame extends RoundGame<KartTypes, KartSettings> {
       const e = { e: 'box' as const, id: box.id, at: this.boxes[box.id] };
       this.ctx.hostEvent(e);
       this.ctx.broadcastEvent(e);
-      if (!r.item) {
-        r.item = rollItem(this.rollFor(r), Math.random());
-        r.uses = ITEM_USES[r.item];
-      }
+      if (!r.next) takeItem(r, (got = rollItem(this.rollFor(r), Math.random())));
     }
-    this.ctx.playerEvent(r.pid, { e: 'item', item: r.item, uses: r.uses });
+    this.sayHeld(r, got);
+  }
+
+  /** Tells a phone what its kart holds; `got`: the answer to a box. */
+  sayHeld(r: Racer, got?: Item | null) {
+    const { item, uses, next, used } = r;
+    const e = { e: 'item' as const, item, uses, next, used };
+    this.ctx.playerEvent(r.pid, got === undefined ? e : { ...e, got });
   }
 
   /** What the dice of an item box have to know about a kart. */
@@ -531,7 +542,8 @@ class KartGame extends RoundGame<KartTypes, KartSettings> {
       gap: front - this.driven(r),
       aim: this.target(r, r.s) !== null,
       alone: racing.length === 1,
-      behind: this.lapsBehind(r),
+      // (one afterburner at a time)
+      behind: r.item === 'jet' || r.next === 'jet' ? 0 : this.lapsBehind(r),
       wild: this.wild,
     };
   }
@@ -558,11 +570,10 @@ class KartGame extends RoundGame<KartTypes, KartSettings> {
   }
 
   onUse(r: Racer, msg: Extract<KartMsg, { a: 'use' }>) {
-    if (!r.item || r.uses <= 0) return;
-    const it = r.item;
-    r.uses--;
-    if (r.uses <= 0) r.item = null;
-    this.ctx.playerEvent(r.pid, { e: 'item', item: r.item, uses: r.uses });
+    const it = spendItem(r);
+    r.used++;
+    this.sayHeld(r);
+    if (!it) return;
     const now = this.now();
     if (it === 'jet') this.ignite(r, now);
     if (it === 'shock') {
@@ -696,7 +707,7 @@ const kart: GameDef<KartSettings, KartTypes> = {
   moderator: {
     talk: 0.35,
     about:
-      'Vollgas: ein Kart-Rennen. Jeder fährt sein eigenes Kart auf dem Handy (mit dem Daumen oder geneigt wie ein Lenkrad), der Fernseher zeigt das Rennen. Driften lädt einen Mini-Turbo, Boost-Felder geben Schub, es gibt Sprünge und einen Looping. In Itemboxen stecken Turbos, Raketen (eine Bazooka klappt aus dem Kart, die Rakete verfolgt das nächste Kart davor), Ölfässer (der Fleck dahinter bringt andere ins Schleudern), Schutzschilde, Druckwellen (schleudern alle Karts ringsum zur Seite und sprengen anfliegende Raketen) und der Regenbogen (6 Sekunden schnell und unverwundbar). Wer Letzter ist und mehr als eine ganze Runde zurückliegt, bekommt den Nachbrenner: Ein riesiges Raketentriebwerk klappt aus dem Kart und schießt es 8 Sekunden lang mit 400 km/h von allein die Strecke entlang. Manche Strecken haben Abkürzungen durch Matsch oder über einen Lava-Sprung. Im Teamrennen zählen die Plätze aller zusammen, das schnellere Team bekommt einen Punkt extra. Wer dicht hinter einem anderen fährt, wird vom Windschatten gezogen; Tricks beim Springen geben Schub.',
+      'Vollgas: ein Kart-Rennen. Jeder fährt sein eigenes Kart auf dem Handy (mit dem Daumen oder geneigt wie ein Lenkrad), der Fernseher zeigt das Rennen. Driften lädt einen Mini-Turbo, Boost-Felder geben Schub, es gibt Sprünge und einen Looping. Zwei Items passen ins Kart, sie werden nacheinander eingesetzt. In Itemboxen stecken Turbos, Raketen (eine Bazooka klappt aus dem Kart, die Rakete verfolgt das nächste Kart davor), Ölfässer (der Fleck dahinter bringt andere ins Schleudern), Schutzschilde, Druckwellen (schleudern alle Karts ringsum zur Seite und sprengen anfliegende Raketen) und der Regenbogen (6 Sekunden schnell und unverwundbar). Wer Letzter ist und mehr als eine ganze Runde zurückliegt, bekommt den Nachbrenner: Ein riesiges Raketentriebwerk klappt aus dem Kart und schießt es 8 Sekunden lang mit 400 km/h von allein die Strecke entlang. Manche Strecken haben Abkürzungen durch Matsch oder über einen Lava-Sprung. Im Teamrennen zählen die Plätze aller zusammen, das schnellere Team bekommt einen Punkt extra. Wer dicht hinter einem anderen fährt, wird vom Windschatten gezogen; Tricks beim Springen geben Schub.',
   },
   beta: true,
   screen: 'own',

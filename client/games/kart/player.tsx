@@ -27,8 +27,8 @@ import {
   finishMood,
   ITEM_ICON,
   ITEMS,
-  ITEM_USES,
   pedals,
+  type Item,
   type KartPlayerEvent,
   type KartPlayerView,
   type KartTypes,
@@ -174,7 +174,9 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
   const lapEl = h('div.kt-lap');
   const itemIcon = h('div.kt-item-icon');
   const itemUses = h('span.kt-uses');
-  const itemSlot = h('div.kt-item', itemIcon, itemUses);
+  // the item after this one: the same button uses it next
+  const itemNext = h('div.kt-next');
+  const itemSlot = h('div.kt-item', itemIcon, itemUses, itemNext);
   const speedEl = h('div.kt-speed');
   const ping = pingMeter(api);
   const rushEl = h('div.kt-rush');
@@ -413,15 +415,19 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
   const myIdx = d.order.indexOf(d.me);
   let roll = 0;
   const drawItem = () => {
-    const it = racer.rolling ? ITEMS[Math.floor(roll) % ITEMS.length] : racer.item;
-    const want = it ? ITEM_ICON[it] : '';
-    if (itemIcon.dataset.e !== want) {
-      itemIcon.dataset.e = want;
-      clear(itemIcon).append(want ? api.emojiImg(want, 40) : '');
-    }
+    // (the dice roll in the free slot)
+    const dice = racer.rolling ? ITEMS[Math.floor(roll) % ITEMS.length] : null;
+    const show = (box: HTMLElement, it: Item | null, size: number) => {
+      const want = it ? ITEM_ICON[it] : '';
+      if (box.dataset.e === want) return;
+      box.dataset.e = want;
+      clear(box).append(want ? api.emojiImg(want, size) : '');
+    };
+    show(itemIcon, racer.item ?? dice, 40);
+    show(itemNext, racer.next ?? (racer.item && dice), 24);
     const uses = racer.item && racer.uses > 1 ? `×${racer.uses}` : '';
     if (itemUses.textContent !== uses) itemUses.textContent = uses;
-    itemSlot.classList.toggle('rolling', racer.rolling);
+    itemSlot.classList.toggle('rolling', racer.rolling && !racer.item);
     itemBtn.classList.toggle('empty', !racer.item);
   };
   drawItem();
@@ -626,11 +632,9 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
         );
       } else if (e.e === 'item') {
         drawItem();
-        if (e.item) {
+        if (e.got) {
           sound.item();
-          // (not after every use of a triple)
-          if (e.uses === ITEM_USES[e.item])
-            say(`${ITEM_ICON[e.item]} ${t(`kart.items.${e.item}.got`)}`);
+          say(`${ITEM_ICON[e.got]} ${t(`kart.items.${e.got}.got`)}`);
         }
       } else if (e.e === 'shot') {
         const own = e.h.owner === d.me;

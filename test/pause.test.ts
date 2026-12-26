@@ -189,11 +189,20 @@ test('kart: a phone that comes back drives on where its kart was', () => {
     boxes: {},
     hazards: [],
     at: 40_000,
-    mine: { row: packKart(k, 39_970), lap: 1, sec: 2, item: 'boost', uses: 1 },
+    mine: {
+      row: packKart(k, 39_970),
+      lap: 1,
+      sec: 2,
+      item: 'boost',
+      uses: 1,
+      next: 'oil',
+      used: 3,
+    },
     send: (m) => sent.push(m),
   });
   assert.ok(Math.abs(r.k.s - 120) < 0.1 && Math.abs(r.k.vx - 20) < 0.1);
   assert.deepEqual([r.laps.lap, r.item, r.uses, r.finished], [1, 'boost', 1, false]);
+  assert.deepEqual([r.next, r.used], ['oil', 3]);
   // the countdown: the clock stands still, the item can't be used yet
   r.frame(40_000, 0.05, NO_INPUT);
   r.useItem(40_000);

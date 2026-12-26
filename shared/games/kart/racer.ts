@@ -10,12 +10,12 @@
 import {
   hazardAt,
   hazardHits,
-  ITEM_USES,
   Laps,
   SEND_MS,
   SHIELD_S,
   SHOCK_R,
   SHOCK_ROCKET_R,
+  spendItem,
   BOX_RESPAWN_MS,
   steerRocket,
   type Hazard,
@@ -86,6 +86,11 @@ export class Racer {
   mates: Set<string>;
   item: Item | null = null;
   uses = 0;
+  /** the item after that one */
+  next: Item | null = null;
+  /** how often the button was used, and when the uses were that the server has not answered yet */
+  used = 0;
+  private open: { n: number; at: number }[] = [];
   /** waiting for the dice of a box (ms on the racer's clock) */
   rolling = false;
   laps: Laps;
@@ -124,11 +129,13 @@ export class Racer {
     placeKart(this.k, g.s, g.d);
     this.from = o.at ?? -Infinity;
     if (o.mine) {
-      const { row, lap, sec, item, uses } = o.mine;
+      const { row, lap, sec, item, uses, next, used } = o.mine;
       unpackKart(row, this.k);
       Object.assign(this.laps, { lap, sec });
       this.item = item;
       this.uses = uses;
+      this.next = next;
+      this.used = used;
       this.finished = lap >= o.laps;
       this.going = row[0] >= 0;
     }
@@ -263,7 +270,7 @@ export class Racer {
       if (Math.abs(t.apart(b.s, k.s)) > 1.4 || Math.abs(b.d - k.d) > 1.4) continue;
       // gone here at once; the server says what is in it (or that somebody was faster)
       this.boxes[b.id] = now + BOX_RESPAWN_MS;
-      if (!this.item && !this.rolling) this.rolling = true;
+      if (!this.next && !this.rolling) this.rolling = true;
       this.ev |= HIT_BOX;
       this.send({ a: 'box', id: b.id });
     }
@@ -292,8 +299,8 @@ export class Racer {
     if (it === 'rainbow') k.rainbowT = RAINBOW_T;
     if (it === 'jet') startJet(this.track, k);
     if (it === 'shock') this.blast(now);
-    this.uses--;
-    if (this.uses <= 0) this.item = null;
+    spendItem(this);
+    this.open.push({ n: ++this.used, at: now });
     this.ev |= HIT_USE;
     this.send({
       a: 'use',
@@ -345,12 +352,20 @@ export class Racer {
     } else if (e.e === 'gone') this.hazards.delete(e.id);
     else if (e.e === 'wave') this.wave(e.pid, e);
     else if (e.e === 'item') {
-      this.rolling = false;
+      if (e.got !== undefined) this.rolling = false;
       this.item = e.item;
-      this.uses = e.item ? Math.min(e.uses, ITEM_USES[e.item]) : 0;
+      this.uses = e.uses;
+      this.next = e.next;
+      // presses the server had not seen when it said this: they still count (a quick double tap)
+      this.open = this.open.filter((u) => u.n > e.used && now - u.at < USE_MS);
+      for (const _ of this.open) spendItem(this);
+      this.used = this.open.at(-1)?.n ?? e.used;
     }
   }
 }
+
+/** a press of the item button without an answer for this long (ms) never reached the server */
+const USE_MS = 2000;
 
 /** Racer.ev bits on top of the physics events */
 export const HIT_BOX = 1 << 16;

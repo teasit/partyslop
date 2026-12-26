@@ -171,6 +171,37 @@ export const rollItem = (o: RollFor, rnd: number): Item =>
     itemOdds(o).filter(([, w]) => w > 0),
   );
 
+// ------------------------------------------------------------------ what a kart holds
+
+/** The item in hand and the one after it: the same button uses the first, then the second. */
+export interface Held {
+  item: Item | null;
+  /** uses left of `item` */
+  uses: number;
+  next: Item | null;
+}
+
+/** Puts an item into the first free slot; false: both are taken. */
+export function takeItem(h: Held, it: Item): boolean {
+  if (h.next) return false;
+  if (h.item) h.next = it;
+  else {
+    h.item = it;
+    h.uses = ITEM_USES[it];
+  }
+  return true;
+}
+
+/** Uses the item in hand once; used up, the next one moves up. Returns what was used. */
+export function spendItem(h: Held): Item | null {
+  const it = h.item;
+  if (!it || --h.uses > 0) return it;
+  h.item = h.next;
+  h.uses = h.item ? ITEM_USES[h.item] : 0;
+  h.next = null;
+  return it;
+}
+
 // ------------------------------------------------------------------ hazards
 
 /** A rocket (flies along the road and steers towards its target) or an oil slick (lies still). */
@@ -311,14 +342,14 @@ export interface RaceResult {
 }
 
 /** Where a phone goes on in a running race (after a pause, loaded again). */
-export interface KartBack {
+export interface KartBack extends Held {
   /** the last row the server took from it */
   row: KartRow;
   /** LapCounter: the laps so far and the sector it is in */
   lap: number;
   sec: number;
-  item: Item | null;
-  uses: number;
+  /** how often it has pressed the item button (as in the `item` event) */
+  used: number;
 }
 
 /** Per kart in the order of the race: [lap, place, finished (0/1)] */
@@ -459,7 +490,15 @@ export type KartEvent =
   | { e: 'lap'; pid: string; lap: number }
   | { e: 'fin'; pid: string; place: number; time: number };
 
-export type KartPlayerEvent = KartEvent | { e: 'item'; item: Item | null; uses: number };
+export type KartPlayerEvent =
+  | KartEvent
+  | (Held & {
+      e: 'item';
+      /** so many presses of the item button are in this (a phone may be ahead of it) */
+      used: number;
+      /** the answer to a box: what was in it (null: nothing). Not there after a use */
+      got?: Item | null;
+    });
 
 export type KartTypes = {
   host: KartHostView;

@@ -52,8 +52,8 @@ export function kartBot(kit: BotKit): GameBot {
     const it = r.item;
     const danger = r.threat(now);
     const go =
-      it === 'shield' ||
-      it === 'rainbow' ||
+      (it === 'shield' && k.shieldT <= 0) ||
+      (it === 'rainbow' && k.rainbowT <= 0) ||
       it === 'jet' ||
       (boost && !k.air) ||
       (it === 'rocket' && ahead < 110) ||

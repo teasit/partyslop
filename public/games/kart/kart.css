@@ -534,6 +534,20 @@ pp-button.kt-brake {
   color: #fff;
   text-shadow: 0 2px 0 #140c1c;
 }
+/* the second slot: a small one at the edge of the button, only there when it holds something */
+.kt-next {
+  position: absolute;
+  left: -30px;
+  top: -26px;
+  display: flex;
+  padding: 5px;
+  border-radius: 50%;
+  background: #140c1c;
+  border: 2px solid var(--kt-gold);
+}
+.kt-next:empty {
+  display: none;
+}
 .kt-wheel-box {
   display: flex;
   flex-direction: column;
