@@ -776,8 +776,11 @@ class KartGame extends RoundGame<KartTypes, KartSettings> {
   }
 
   override onHost(msg: { a?: unknown }) {
-    // "Weiter" skips the intro, the garage and the results – never a running race
-    if (msg?.a === 'next' && this.phase !== 'race') this.skip();
+    if (msg?.a !== 'next') return;
+    // "Weiter" skips the intro, the garage and the results; a running race ends with the places as
+    // they are now. Not in the countdown: a second press in the garage would throw the race away.
+    if (this.phase !== 'race') this.skip();
+    else if (this.now() >= 0) this.endRace();
   }
 
   onJoin(pid: string) {
@@ -817,6 +820,8 @@ const kart: GameDef<KartSettings, KartTypes> = {
     items: true,
     chaos: 'normal',
   },
+  // ("Weiter" ends a race)
+  demoRuns: ['race'],
   moderator: {
     talk: 0.35,
     about:

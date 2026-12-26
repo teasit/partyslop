@@ -168,6 +168,7 @@ class DemoSession {
       this.since = Date.now();
       return;
     }
+    if (data?.screen && allGames.get(this.gameId)?.demoRuns?.includes(data.screen)) return;
     const limit = data?.screen === 'intro' ? INTRO_MS : IDLE_MS;
     if (Date.now() - this.since > limit) {
       this.since = Date.now();

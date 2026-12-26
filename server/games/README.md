@@ -29,7 +29,7 @@ Several games are often developed in parallel branches. Everything a game needs 
 | ----------------------------------------------------- | ---------------------------------------------------------------------------- |
 | place in the game selection                           | `order`                                                                      |
 | bot player (demo mode, lobby bots, `scripts/bots.ts`) | `bot(kit)` in `server/games/<id>/bot.ts` (see `BotKit` in `server/types.ts`) |
-| 60-second demo on the join page                       | `demo: { …short settings }`                                                  |
+| 60-second demo on the join page                       | `demo: { …short settings }`, `demoRuns` (screens it must not skip)           |
 | AI moderator: how chatty, what the game is            | `moderator: { talk, about }`                                                 |
 | TV and phone preview                                  | `client/games/<id>/fixtures.ts`                                              |
 | pixel-art icon                                        | `scripts/game-icons/<id>.ts`, then `node scripts/game-icons.ts`              |
