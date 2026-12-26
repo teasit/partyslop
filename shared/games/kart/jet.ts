@@ -6,13 +6,13 @@
  * (client/games/kart/jet.ts, scene.ts).
  */
 
-/** from the button until the engine is folded away (s) */
-export const JET_S = 8;
 /** its top speed (m/s): 400 km/h, four times what the kart's own engine can do */
 export const JET_V = 112;
 /** it fires after … s, and burns until … s */
 export const JET_FIRE = 0.85;
-export const JET_OUT = 6.7;
+export const JET_OUT = 4.95;
+/** from the button until the engine is folded away (s): makes up about half a lap on the leader */
+export const JET_S = JET_OUT + 1.3;
 /** how often a box holds it for the last one on the road: right behind the first, and JET_FAR (m) or more */
 export const JET_MIN = 0.25;
 export const JET_MAX = 0.75;
@@ -51,15 +51,15 @@ export function jetAt(t: number): Jet {
     t < c ? spring(part(t, a, b)) : 1 - smooth(part(t, c, d));
   const on = t >= JET_FIRE && t < JET_OUT;
   return {
-    drum: move(0, 0.28, 7.45, 7.95),
-    pipes: move(0.2, 0.5, 7.2, 7.55),
-    bell: move(0.42, 0.75, 6.9, 7.3),
+    drum: move(0, 0.28, JET_OUT + 0.75, JET_OUT + 1.25),
+    pipes: move(0.2, 0.5, JET_OUT + 0.5, JET_OUT + 0.85),
+    bell: move(0.42, 0.75, JET_OUT + 0.2, JET_OUT + 0.6),
     burn:
       t < JET_FIRE
         ? 0
         : part(t, JET_FIRE, JET_FIRE + 0.12) * (1 - part(t, JET_OUT - 0.1, JET_OUT + 0.2)),
     flash: t < JET_FIRE ? 0 : 1 - part(t, JET_FIRE, JET_FIRE + 0.3),
-    zoom: smooth(part(t, 0.1, 0.6)) * (1 - smooth(part(t, JET_OUT, 7.8))),
+    zoom: smooth(part(t, 0.1, 0.6)) * (1 - smooth(part(t, JET_OUT, JET_OUT + 1.1))),
     // it holds its breath, fires, and rolls out at the kart's own top speed
     v: on ? JET_V : t < JET_FIRE ? 20 : 29,
     pull: on ? 5 : t < JET_FIRE ? 1.5 : 4,

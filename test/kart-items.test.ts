@@ -596,7 +596,8 @@ test('kart afterburner: it unfolds part by part, burns, and folds away', () => {
     assert.ok(Math.abs(ready[part] - 1) < 0.01, `${part} is out before it fires`);
   assert.equal(ready.burn, 0);
   assert.ok(jetAt(JET_FIRE + 0.2).burn === 1 && jetAt(JET_OUT - 0.2).burn === 1);
-  assert.ok(jetAt(7.4).burn === 0 && jetAt(7.4).bell === 0 && jetAt(7.4).drum === 1, 'back in');
+  const folding = jetAt(JET_OUT + 0.7);
+  assert.ok(folding.burn === 0 && folding.bell === 0 && folding.drum === 1, 'back in');
   assert.deepEqual([jetAt(JET_S).drum, jetAt(JET_S).zoom], [0, 0]);
   // no jump anywhere (apart from the flash when it fires)
   for (let t = 0; t < JET_S; t += 0.01)
@@ -644,9 +645,9 @@ test('kart afterburner: on rails round every track, fast, and never past a leade
       assert.ok(Math.abs(secs - JET_S) < 0.02);
       assert.ok(top > JET_V - 1 && top <= JET_V, `${top} m/s`);
       assert.ok(Math.abs(k.d) < 0.01 && Math.abs(k.psi) < 0.01, 'in the middle of the road');
-      // the leader drives on at 27 m/s: a lap behind before, less than that made up
+      // the leader drives on at 27 m/s: about half a lap made up, not more
       const gain = way - 27 * JET_S;
-      assert.ok(gain > 400 && gain < t.L, `${id}: made up ${gain.toFixed(0)} m`);
+      assert.ok(gain > 300 && gain < t.L * 0.6, `${id}: made up ${gain.toFixed(0)} m`);
       laps.see(k.s);
       assert.ok(Math.abs(laps.dist(k.s) - d0 - way) < 1, `${id}: every metre counts`);
       // and drives on from there
@@ -765,7 +766,7 @@ test('kart afterburner: with it nothing hurts, no box is taken, and the sound fo
   const heard: string[] = [];
   let was = marksOf(r.k);
   let ev = 0;
-  for (let now = 0; now < 8100; now += 16) {
+  for (let now = 0; now < JET_S * 1000 + 100; now += 16) {
     r.frame(now, 0.016, NO_INPUT);
     ev |= r.ev;
     r.ev = 0;

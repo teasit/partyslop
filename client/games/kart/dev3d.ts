@@ -103,7 +103,7 @@ const POSES: Record<string, Pose> = {
   jetloop4: { track: 'looping', s: 315, jet: 2 },
   jettrail: { track: 'sonnenring', s: 20, back: 34, high: 9, around: 0.6, jet: 2.2 },
   jetgate: { track: 'sonnenring', s: 531, jet: 2 },
-  jetin: { track: 'sonnenring', s: 20, jet: 7.3 },
+  jetin: { track: 'sonnenring', s: 20, jet: JET_S - 0.7 },
   bay: { track: 'palmen', s: 155, back: 7, high: 3 },
   baycut: { track: 'palmen', s: 10_060, back: 7, high: 3 },
   baymerge: { track: 'palmen', s: 10_180, back: 7, high: 3 },
