@@ -436,6 +436,97 @@ test(
   },
 );
 
+test(
+  'browser: the drawing pad – two fingers zoom and draw nothing, the eraser paints paper',
+  { skip },
+  async () => {
+    const { page, errors, close } = await open('/preview.html?game=draw&phone=drawing&nosettle');
+    try {
+      await page.waitForSelector('html[data-preview="ready"]', { timeout: 30_000 });
+      // a phone: picture and tools are in view together
+      await page.setViewportSize({ width: 390, height: 844 });
+      const cv = page.locator('.draw-pad canvas');
+      await cv.waitFor({ timeout: 10_000 });
+      const cdp = await page.context().newCDPSession(page);
+      const box = async () => (await page.locator('.draw-zoom').boundingBox())!;
+      // fingers at fractions of the frame (where it is now: a click on a tool may scroll)
+      const touch = async (
+        type: 'touchStart' | 'touchMove' | 'touchEnd',
+        ...at: [number, number][]
+      ) => {
+        const f = await box();
+        const touchPoints = at.map(([x, y], id) => ({
+          id,
+          x: f.x + f.width * x,
+          y: f.y + f.height * y,
+        }));
+        await cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
+      };
+      type Op = { t: string; c?: number; s?: number; g?: number; p?: number[] };
+      /** the drawing the server has: undo takes the last group away */
+      const drawing = async () => {
+        await page.waitForTimeout(400);
+        const list = await page.evaluate<Op[]>(
+          `window.__previewSent.filter((m) => m.a === 'draw').flatMap((m) => m.ops)`,
+        );
+        const out: Op[] = [];
+        for (const op of list) {
+          if (op.t === 'u') {
+            const g = out.at(-1)?.g;
+            while (out.length && out.at(-1)!.g === g) out.pop();
+          } else out.push(op);
+        }
+        return out;
+      };
+      const pinchOut = async () => {
+        await touch('touchStart', [0.45, 0.5]);
+        await touch('touchStart', [0.45, 0.5], [0.55, 0.5]);
+        for (const d of [0.1, 0.15, 0.2]) await touch('touchMove', [0.5 - d, 0.5], [0.5 + d, 0.5]);
+        // one finger stays a moment longer: it draws nothing either
+        await touch('touchEnd', [0.3, 0.5]);
+        await touch('touchMove', [0.2, 0.3]);
+        await touch('touchEnd');
+      };
+      const width = async () => (await cv.boundingBox())!.width / (await box()).width;
+
+      await pinchOut();
+      assert.ok((await width()) > 2, 'the picture is zoomed');
+      assert.deepEqual(await drawing(), [], 'a pinch leaves no line');
+
+      // zoomed in, a stroke lands under the finger: the middle is still the middle
+      await touch('touchStart', [0.5, 0.5]);
+      await touch('touchMove', [0.55, 0.5]);
+      await touch('touchEnd');
+      const line = await drawing();
+      assert.ok(line.length > 0, 'one finger draws while zoomed in');
+      const [x, y] = line[0].p!;
+      assert.ok(Math.abs(x - 96) <= 3 && Math.abs(y - 72) <= 3, `the middle, not ${x},${y}`);
+
+      await page.locator('.draw-zoom-btn').click();
+      assert.ok(Math.abs((await width()) - 1) < 0.01, 'the button shows the whole picture again');
+
+      await page.locator('.draw-eraser').click();
+      await touch('touchStart', [0.5, 0.5]);
+      await touch('touchMove', [0.6, 0.5]);
+      await touch('touchEnd');
+      const erased = (await drawing()).slice(line.length);
+      assert.ok(erased.length > 0 && erased.every((o) => o.t === 'l' && o.c === 0 && o.s === 8));
+
+      // the fill bucket: a pinch fills nothing, a tap does
+      const n = (await drawing()).length;
+      await page.locator('.draw-row .btn', { has: page.locator('[alt="🪣"]') }).click();
+      await pinchOut();
+      assert.equal((await drawing()).length, n, 'a pinch fills nothing');
+      await touch('touchStart', [0.5, 0.2]);
+      await touch('touchEnd');
+      assert.equal((await drawing()).at(-1)?.t, 'f', 'a tap fills');
+      assert.deepEqual(errors, []);
+    } finally {
+      await close();
+    }
+  },
+);
+
 for (const [game, scene, pic] of [
   ['besiedeln', 'main', '.bsp-sea'],
   ['schrabbeln', 'turn', '.sbp-boardbox'],

@@ -829,6 +829,8 @@
   "drawing": {
     "undo": "Zurück",
     "redo": "Wiederholen",
+    "eraser": "Radiergummi",
+    "zoom": "Zoom",
     "clear": "Alles weg"
   },
   "emotions": {

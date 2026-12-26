@@ -466,6 +466,17 @@
     0 0 0 6px var(--panel3);
   margin: 6px auto;
 }
+/* the drawing pad zooms (ZoomView): the frame stays, the picture moves inside it */
+.draw-zoom {
+  margin: 6px auto;
+  box-shadow:
+    0 0 0 3px var(--line),
+    0 0 0 6px var(--panel3);
+}
+.draw-zoom .draw-canvas {
+  margin: 0;
+  box-shadow: none;
+}
 .draw-tools {
   display: flex;
   flex-direction: column;
@@ -504,6 +515,16 @@
   background: var(--yellow);
   color: var(--line);
   text-shadow: none;
+}
+/* the only one with a word: as wide as it needs */
+.draw-row .draw-clear {
+  flex: 1 0 auto;
+  padding: 8px;
+  white-space: nowrap;
+}
+/* the yellow sponge on the yellow of the chosen tool */
+.draw-eraser.on img {
+  filter: drop-shadow(1px 1px 0 var(--line)) drop-shadow(-1px -1px 0 var(--line));
 }
 /* redo: the undo arrow, mirrored */
 .draw-redo img,

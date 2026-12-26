@@ -25,6 +25,11 @@ The drawer's phone sends drawing operations (`{ a: 'draw', ops }`), the server v
 `{ a: 'sync' }` and gets `{ e: 'sync', ops }` – the whole drawing – so views stay small and the
 picture is never part of a view. All screens render the same ops with `draw-core.ts`.
 
+The eraser is a line in the paper's white, no op of its own. Zoom (`ZoomView`) is only the drawer's
+view, nothing of it is sent. A pinch begins with one finger, so its stroke may be out already: a
+second finger within 300 ms takes it back with an undo op, later the stroke stays. The fill bucket
+fills when the finger lifts.
+
 ## Flow
 
 ```
