@@ -34,7 +34,7 @@ ctx.drawImage(s.canvas, x - s.ax, y - s.ay); // (x, y): where it stands
 ```
 
 - `seed`: another copy that differs a little · `tint`: the team or player colour · `variant`: another
-  kind (crate: wood, steel, military).
+  kind (crate: wood, steel, military, supply).
 - `solid` is the room a model blocks (`{ r }` or `{ w, d }`, metres). This folder is shared code, so
   the server can use the same numbers for its collisions.
 - Metres, y up, the ground at y = 0, the front looks to **+z**. A figure is 1.8 m tall.

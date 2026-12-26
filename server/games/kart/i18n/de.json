@@ -5,11 +5,12 @@
   "teamLabel": "{team} · {n} Punkte",
   "settings": {
     "steer": "Steuerung",
+    "autoGas": "Automatisch Gas geben",
     "track": "Strecke",
     "races": "Rennen",
     "laps": "Runden pro Rennen",
     "items": "Items",
-    "how": "Jeder fährt sein Kart auf dem eigenen Handy (quer halten). Neigen: das Handy ist das Lenkrad. Touch: Daumen-Stick links. Gas gibt das Kart von selbst."
+    "how": "Jeder fährt sein Kart auf dem eigenen Handy (quer halten). Neigen: das Handy ist das Lenkrad. Touch: Daumen-Stick links. Gas gibst du mit dem Stick nach oben oder, beim Neigen, mit dem grünen Knopf – oder das Kart gibt automatisch Gas."
   },
   "steer": {
     "tilt": "Handy neigen (Lenkrad)",
@@ -24,8 +25,10 @@
     "vulkan": "Vulkan"
   },
   "intro": {
-    "tilt": "Handy quer halten und wie ein Lenkrad drehen. Gas gibt das Kart von selbst. Umstellen im Rennen: ⚙️",
-    "touch": "Daumen links lenkt (nach unten ziehen = bremsen). Gas gibt das Kart von selbst. Umstellen im Rennen: ⚙️",
+    "tilt": "Handy quer halten und wie ein Lenkrad drehen. Links: grüner Knopf = Gas, roter = Bremse. Umstellen im Rennen: ⚙️",
+    "tiltAuto": "Handy quer halten und wie ein Lenkrad drehen. Gas gibt das Kart von selbst. Umstellen im Rennen: ⚙️",
+    "touch": "Daumen links lenkt: nach oben schieben = Gas, nach unten ziehen = bremsen. Umstellen im Rennen: ⚙️",
+    "touchAuto": "Daumen links lenkt (nach unten ziehen = bremsen). Gas gibt das Kart von selbst. Umstellen im Rennen: ⚙️",
     "rule2": "DRIFT halten und dabei lenken: Das Kart rutscht – je länger, desto stärker der Mini-Turbo beim Loslassen (blau, orange, lila). In der Luft gedrückt gibt DRIFT einen Trick mit Extra-Schub.",
     "rule3": "Leuchtende Pfeile auf der Straße geben Schub, der Windschatten auch. Gelbe Schilder zeigen Abkürzungen: durch den Matsch nur mit Turbo, über die Lava nur mit Tempo!",
     "mode": "{races} Rennen · {laps} Runden",
@@ -74,6 +77,12 @@
     "drift": "DRIFT",
     "item": "Item",
     "brake": "Bremse",
+    "gas": "Gas",
+    "gasHint": {
+      "touch": "Gas: Stick nach oben schieben!",
+      "tilt": "Gas: grünen Knopf halten!",
+      "keys": "Gas: ↑ halten!"
+    },
     "steer": "Lenken",
     "go": "LOS!",
     "finish": "Ziel! {place}. Platz",
@@ -88,7 +97,8 @@
     "axisX": "Lenken",
     "axisY": "Gas / Bremse",
     "noSensor": "Keine Bewegungssensoren – Touch-Steuerung an.",
-    "keys": "Tastatur: ←/→ lenken, ↓ bremsen, Leertaste = Drift, E = Item",
+    "keysAuto": "Tastatur: ←/→ lenken, ↓ bremsen, Leertaste = Drift, E = Item",
+    "keys": "Tastatur: ←/→ lenken, ↑ Gas, ↓ bremsen, Leertaste = Drift, E = Item",
     "watch": "Du fährst ab dem nächsten Rennen mit – schau auf den Fernseher!",
     "honour": "Ehrenrunde …",
     "trick": "Trick!",

@@ -28,6 +28,7 @@ import {
   ITEM_ICON,
   ITEMS,
   ITEM_USES,
+  pedals,
   type KartPlayerEvent,
   type KartPlayerView,
   type KartTypes,
@@ -71,6 +72,8 @@ useCss('/games/kart/kart.css');
 const HEAR_OTHERS = 2;
 /** driving the wrong way for this long (s) shows a hint */
 const WRONG_WAY_S = 1.5;
+/** still on the grid this long after the start (s): a hint where the gas is */
+const GAS_HINT_S = 2;
 /** the pad settings (⚙) on this phone */
 const PREFS_KEY = 'kart.pad';
 /** the stick in size M (px) */
@@ -85,7 +88,7 @@ const HURT_TEXT = {
 /**
  * Phone of Vollgas: the own kart in 3D from behind, driven right here (no waiting for the
  * server), with the HUD and the controls on top – the phone as a steering wheel, or a thumb
- * stick, as the lobby host chose. The kart accelerates by itself.
+ * stick, as the lobby host chose, who also decides whether the kart accelerates by itself.
  */
 export function mount(root: HTMLElement, api: Api) {
   probeMotion();
@@ -103,7 +106,7 @@ function Intro({ data: d, api }: ScreenProps<V<'intro'>, Api>) {
     <PlayerIntro
       game="kart"
       rules={[
-        t(`kart.intro.${d.steer}`),
+        t(`kart.intro.${d.steer}${d.autoGas ? 'Auto' : ''}`),
         ...(d.items ? [<ItemLines api={api} />] : []),
         t('kart.intro.rule2'),
       ]}
@@ -205,6 +208,7 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
   );
   const itemBtn = padButton({ label: t('kart.hud.item'), class: 'kt-itembtn' }, itemSlot);
   const brakeBtn = padButton({ label: t('kart.hud.brake'), class: 'kt-brake' }, '◼');
+  const gasBtn = padButton({ label: t('kart.hud.gas'), class: 'kt-gas' }, '▲');
   const left = h('div.pp-pad-left.kt-left');
   const wheelIcon = h('div.kt-wheel', h('div.kt-wheel-rim', h('div.kt-wheel-dot')));
   const calib = h('button.kt-calib', { type: 'button' }, t('kart.hud.calibrate'));
@@ -227,7 +231,7 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
     settings,
     h('div.pp-pad-right.kt-right', itemBtn, driftBtn),
     askBtn,
-    fine ? h('div.kt-keys', t('kart.hud.keys')) : null,
+    fine ? h('div.kt-keys', t(d.autoGas ? 'kart.hud.keysAuto' : 'kart.hud.keys')) : null,
   );
   root.append(pad);
   const release = padSession();
@@ -290,7 +294,7 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
         useTouch();
       }
     });
-    clear(left).append(brakeBtn, wheelBox);
+    clear(left).append(h('div.kt-pedals', brakeBtn, d.autoGas ? null : gasBtn), wheelBox);
     calib.addEventListener('click', () => wheel?.calibrate());
     askBtn.addEventListener('click', () => wheel?.ask());
     drawSettings();
@@ -298,12 +302,16 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
 
   // ---- buttons and keys
   let driftHeld = false,
-    brakeHeld = false;
+    brakeHeld = false,
+    gasHeld = false;
   driftBtn.addEventListener('hold', (e) => {
     driftHeld = (e as CustomEvent<boolean>).detail;
   });
   brakeBtn.addEventListener('hold', (e) => {
     brakeHeld = (e as CustomEvent<boolean>).detail;
+  });
+  gasBtn.addEventListener('hold', (e) => {
+    gasHeld = (e as CustomEvent<boolean>).detail;
   });
   const keys = new Set<string>();
   const onKey = (e: KeyboardEvent) => {
@@ -345,8 +353,12 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
     const kl = keys.has('ArrowLeft') || keys.has('a'),
       kr = keys.has('ArrowRight') || keys.has('d');
     if (kl || kr) steer = (kr ? 1 : 0) - (kl ? 1 : 0);
-    const brake = brakeHeld || keys.has('ArrowDown') || keys.has('s') || pull > 0.55;
-    return { steer, gas: brake ? 0 : 1, brake, drift: driftHeld || keys.has(' ') };
+    const pedal = {
+      pull,
+      gas: gasHeld || keys.has('ArrowUp') || keys.has('w'),
+      brake: brakeHeld || keys.has('ArrowDown') || keys.has('s'),
+    };
+    return { steer, ...pedals(pedal, d.autoGas), drift: driftHeld || keys.has(' ') };
   };
 
   // ---- the racer and the scene
@@ -428,6 +440,7 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
   let goShown = d.at > 0;
   let counted = 4;
   let wrongWay = 0;
+  let gasHint = !d.autoGas && d.at <= 0;
   let rushing = 0;
   let burning = false;
   const hud = (n: number, dt: number) => {
@@ -448,6 +461,13 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
       if (n < 500) sound.count(0);
       if (racer.startTry === 'good') say(t('kart.hud.rocketStart'), 'good');
       else if (racer.startTry === 'early') say(t('kart.hud.early'), 'bad');
+    }
+    if (gasHint && n > 0) {
+      if (speedOf(racer.k) > 1) gasHint = false;
+      else if (n > GAS_HINT_S * 1000) {
+        gasHint = false;
+        say(t(`kart.hud.gasHint.${fine ? 'keys' : mode}`));
+      }
     }
     const lap = Math.max(0, Math.min(d.laps - 1, racer.laps.lap));
     if (lap !== shownLap) {

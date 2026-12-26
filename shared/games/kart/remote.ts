@@ -32,6 +32,8 @@ export const K_RAINBOW = 8192;
 /** the afterburner: 8 bits from here, what is left of it in 1/20 s (every screen plays it along) */
 export const K_JET_SHIFT = 14;
 const JET_STEPS = 20;
+/** the brake lights */
+export const K_BRAKE = 1 << 22;
 
 /**
  * [t, s, d, ψ, vx, vy, r, flags, hop, spin] (+ in the air: p xyz, v xyz, f xyz, u xyz)
@@ -56,6 +58,7 @@ export function flagsOf(k: Kart): number {
   if (k.offroad) f |= K_OFF;
   if (k.trick) f |= K_TRICK;
   if (k.rainbowT > 0) f |= K_RAINBOW;
+  if (k.brake) f |= K_BRAKE;
   f |= (k.driftLvl & 3) << K_LVL_SHIFT;
   f |= Math.ceil(Math.max(0, k.jetT) * JET_STEPS) << K_JET_SHIFT;
   return f;
@@ -98,7 +101,7 @@ export function cleanRow(raw: unknown, jet = false): KartRow | null {
   if (row.length === 22)
     for (let i = 13; i < 16; i++) row[i] = Math.max(-6000, Math.min(6000, row[i]));
   const left = jet ? Math.min(JET_S * JET_STEPS, (row[7] >> K_JET_SHIFT) & 255) : 0;
-  row[7] = (row[7] & ((1 << K_JET_SHIFT) - 1)) | (left << K_JET_SHIFT);
+  row[7] = (row[7] & (((1 << K_JET_SHIFT) - 1) | K_BRAKE)) | (left << K_JET_SHIFT);
   return row;
 }
 
@@ -124,6 +127,7 @@ export function unpackKart(row: KartRow, k: Kart): Kart {
   k.offroad = (f & K_OFF) !== 0;
   k.trick = (f & K_TRICK) !== 0;
   k.rainbowT = f & K_RAINBOW ? 1 : 0;
+  k.brake = (f & K_BRAKE) !== 0;
   k.jetT = ((f >> K_JET_SHIFT) & 255) / JET_STEPS;
   k.hop = row[8] / 100;
   k.spinA = row[9] / 100;

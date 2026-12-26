@@ -28,6 +28,7 @@ import {
   finishMood,
   hazardHits,
   Laps,
+  pedals,
   rollItem,
   SECTORS,
   type Hazard,
@@ -43,6 +44,7 @@ import {
 } from '../shared/games/kart/noise.ts';
 import { decorOf, GROUND_UNDER, MOUND_SLOPE } from '../shared/games/kart/decor.ts';
 import { buildModel, mergePlaced } from '../shared/models/model.ts';
+import kart from '../server/games/kart/index.ts';
 import { createBotBrain, type BotMsg } from '../server/botbrain.ts';
 import { startServer, setupTable, sleep, type Msg, type TestServer } from './helpers.ts';
 
@@ -100,6 +102,52 @@ test('kart: the engine pulls to ~100 km/h on the flat, brakes stop it', () => {
   const v0 = k2.vx;
   run(t, k2, 1, { ...NO_INPUT, brake: true });
   assert.ok(k2.vx < v0 - 9, 'brakes bite');
+});
+
+test('kart: the pedals: gas only when asked for, or by itself; the brake wins', () => {
+  const none = { pull: 0, gas: false, brake: false };
+  assert.deepEqual(pedals(none, false), { gas: 0, brake: false }, 'the kart rolls');
+  assert.deepEqual(pedals(none, true), { gas: 1, brake: false }, 'automatic');
+  assert.equal(pedals({ ...none, gas: true }, false).gas, 1, 'the button');
+  // the stick nearly all the way to the side, a little up: steering and gas with one thumb
+  assert.equal(pedals({ ...none, pull: -0.3 }, false).gas, 1);
+  assert.equal(pedals({ ...none, pull: 0.3 }, false).gas, 0);
+  for (const auto of [true, false]) {
+    assert.deepEqual(pedals({ ...none, pull: 0.8 }, auto), { gas: 0, brake: true });
+    assert.deepEqual(pedals({ ...none, gas: true, brake: true }, auto), { gas: 0, brake: true });
+  }
+});
+
+/** what the lobby starts with */
+async function defaults() {
+  const schema = await kart.settingsSchema!({ i18n: { t: (k: string) => k } } as never);
+  return Object.fromEntries(schema.map((f) => [f.key, 'default' in f ? f.default : undefined]));
+}
+
+test('kart: the lobby starts with the touch stick and without automatic gas', async () => {
+  const { steer, autoGas } = await defaults();
+  assert.equal(steer, 'touch');
+  assert.equal(autoGas, false);
+});
+
+test('kart: the brake lights are on while it slows down, off in reverse and with a boost', () => {
+  const t = getTrack('sonnenring');
+  const k = new Kart();
+  placeKart(k, 30, 0);
+  run(t, k, 2, GAS);
+  assert.equal(k.brake, false, 'full gas');
+  const BRAKE = { ...NO_INPUT, brake: true };
+  run(t, k, 0.1, BRAKE);
+  assert.equal(k.brake, true, 'braking');
+  run(t, k, 0.1, NO_INPUT);
+  assert.equal(k.brake, false, 'let go');
+  run(t, k, 4, BRAKE);
+  assert.ok(k.vx < -0.3, 'it reverses');
+  assert.equal(k.brake, false, 'reversing');
+  k.vx = 10;
+  k.boostT = 1;
+  run(t, k, 0.1, BRAKE);
+  assert.equal(k.brake, false, 'a boost is stronger than the brake');
 });
 
 test('kart: a drift beside the road brakes harder than driving there, and charges nothing', () => {
@@ -465,6 +513,7 @@ test('kart: rows survive the wire; coasting follows the curve', () => {
   k.driftLvl = 2;
   k.trick = true;
   k.rainbowT = 3;
+  k.brake = true;
   const row = packKart(k, 1234);
   assert.deepEqual(cleanRow(row), row);
   assert.equal(cleanRow([1, 2, 3]), null);
@@ -477,6 +526,8 @@ test('kart: rows survive the wire; coasting follows the curve', () => {
   assert.equal(u.drift, -1);
   assert.equal(u.driftLvl, 2);
   assert.ok(u.trick && u.rainbowT > 0, 'the trick and the rainbow');
+  assert.ok(u.brake, 'the brake lights');
+  assert.equal(unpackKart(packKart(new Kart(), 0), new Kart()).brake, false);
   // a kart in a curve coasted for half a second stays on the road
   let s0 = 0;
   for (let i = 0; i < t.n; i++)

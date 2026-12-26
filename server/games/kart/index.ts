@@ -128,6 +128,7 @@ class KartGame extends RoundGame<KartTypes, KartSettings> {
       races: this.s.races,
       laps: this.s.laps,
       steer: this.s.steer,
+      autoGas: this.s.autoGas,
       items: this.s.items,
       teams: this.teams,
     });
@@ -135,6 +136,7 @@ class KartGame extends RoundGame<KartTypes, KartSettings> {
       screen: 'intro',
       key: 'intro',
       steer: this.s.steer,
+      autoGas: this.s.autoGas,
       items: this.s.items,
       team: this.teamOf(pid),
     }));
@@ -390,6 +392,7 @@ class KartGame extends RoundGame<KartTypes, KartSettings> {
       order: this.order,
       teams: this.teams,
       steer: this.s.steer,
+      autoGas: this.s.autoGas,
       items: this.s.items,
       boxes: { ...this.boxes },
       hazards: this.hazards,
@@ -627,11 +630,11 @@ export { KartGame, rankScores };
 const kart: GameDef<KartSettings, KartTypes> = {
   id: 'kart',
   order: 197,
-  demo: { races: 1, laps: 1, track: 'looping', steer: 'touch', items: true },
+  demo: { races: 1, laps: 1, track: 'looping', steer: 'touch', autoGas: false, items: true },
   moderator: {
     talk: 0.35,
     about:
-      'Vollgas: ein Kart-Rennen. Jeder fährt sein eigenes Kart auf dem Handy (geneigt wie ein Lenkrad oder mit dem Daumen), der Fernseher zeigt das Rennen. Driften lädt einen Mini-Turbo, Boost-Felder geben Schub, es gibt Sprünge und einen Looping. In Itemboxen stecken Turbos, Raketen (eine Bazooka klappt aus dem Kart, die Rakete verfolgt das nächste Kart davor), Ölfässer (der Fleck dahinter bringt andere ins Schleudern), Schutzschilde und der Regenbogen (6 Sekunden schnell und unverwundbar). Wer Letzter ist und mehr als eine ganze Runde zurückliegt, bekommt den Nachbrenner: Ein riesiges Raketentriebwerk klappt aus dem Kart und schießt es 8 Sekunden lang mit 400 km/h von allein die Strecke entlang. Manche Strecken haben Abkürzungen durch Matsch oder über einen Lava-Sprung. Im Teamrennen zählen die Plätze aller zusammen, das schnellere Team bekommt einen Punkt extra. Wer dicht hinter einem anderen fährt, wird vom Windschatten gezogen; Tricks beim Springen geben Schub.',
+      'Vollgas: ein Kart-Rennen. Jeder fährt sein eigenes Kart auf dem Handy (mit dem Daumen oder geneigt wie ein Lenkrad), der Fernseher zeigt das Rennen. Driften lädt einen Mini-Turbo, Boost-Felder geben Schub, es gibt Sprünge und einen Looping. In Itemboxen stecken Turbos, Raketen (eine Bazooka klappt aus dem Kart, die Rakete verfolgt das nächste Kart davor), Ölfässer (der Fleck dahinter bringt andere ins Schleudern), Schutzschilde und der Regenbogen (6 Sekunden schnell und unverwundbar). Wer Letzter ist und mehr als eine ganze Runde zurückliegt, bekommt den Nachbrenner: Ein riesiges Raketentriebwerk klappt aus dem Kart und schießt es 8 Sekunden lang mit 400 km/h von allein die Strecke entlang. Manche Strecken haben Abkürzungen durch Matsch oder über einen Lava-Sprung. Im Teamrennen zählen die Plätze aller zusammen, das schnellere Team bekommt einen Punkt extra. Wer dicht hinter einem anderen fährt, wird vom Windschatten gezogen; Tricks beim Springen geben Schub.',
   },
   beta: true,
   screen: 'own',
@@ -656,12 +659,13 @@ const kart: GameDef<KartSettings, KartTypes> = {
       {
         key: 'steer',
         type: 'select',
-        default: 'tilt',
-        options: (['tilt', 'touch'] as const).map((v) => ({
+        default: 'touch',
+        options: (['touch', 'tilt'] as const).map((v) => ({
           value: v,
           label: t(`kart.steer.${v}`),
         })),
       },
+      { key: 'autoGas', type: 'bool', default: false },
       {
         key: 'track',
         type: 'select',
@@ -676,9 +680,15 @@ const kart: GameDef<KartSettings, KartTypes> = {
   },
 
   create(ctx, settings) {
-    const steer = settings.steer === 'touch' ? 'touch' : 'tilt';
+    const steer = settings.steer === 'tilt' ? 'tilt' : 'touch';
     const track = [...TRACK_IDS, 'random'].includes(settings.track) ? settings.track : 'random';
-    return new KartGame(ctx, { ...settings, steer, track, items: settings.items !== false });
+    return new KartGame(ctx, {
+      ...settings,
+      steer,
+      autoGas: settings.autoGas === true,
+      track,
+      items: settings.items !== false,
+    });
   },
 };
 export default kart;

@@ -40,6 +40,7 @@ function raceView(ctx: PreviewCtx, track: string, goIn: number, teams: RaceTeam[
     order: ctx.players.map((p) => p.id),
     teams,
     steer: 'tilt',
+    autoGas: false,
     items: true,
     boxes: {},
     hazards: [],
@@ -103,6 +104,7 @@ export const fixtures: Fixtures<KartTypes> = {
       races: 2,
       laps: 3,
       steer: 'tilt',
+      autoGas: false,
       items: true,
       teams: [],
     }),
@@ -117,6 +119,7 @@ export const fixtures: Fixtures<KartTypes> = {
       races: 2,
       laps: 3,
       steer: 'touch',
+      autoGas: false,
       items: true,
       teams: teamsOf(ctx),
     }),
@@ -238,7 +241,14 @@ const phoneRace = (steer: 'touch' | 'tilt', track: string, goIn: number) => (ctx
 export const phone: PhoneFixtures<KartTypes> = {
   intro: {
     title: 'Intro',
-    view: () => ({ screen: 'intro', key: 'intro', steer: 'touch', items: true, team: null }),
+    view: () => ({
+      screen: 'intro',
+      key: 'intro',
+      steer: 'touch',
+      autoGas: false,
+      items: true,
+      team: null,
+    }),
   },
   race: {
     title: 'The race, touch stick',

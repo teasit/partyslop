@@ -15,17 +15,20 @@ map of the track. Up to eight pictures; bots drive along in them and only get pi
 (four at most) when nobody else drives.
 
 - **Steering** – the lobby host picks one for everybody:
+  - **Touch** (default): a thumb stick on the left: push it up for gas, pull it down to brake.
   - **Tilt**: hold the phone in both hands and turn it like a steering wheel. Level is straight
     ahead; "Hold straight & tap here" makes the current angle straight. iPhones ask once for the
     motion sensors. A phone without sensors switches to the touch stick on its own.
-  - **Touch**: a thumb stick on the left (pull it down to brake).
-  - Keyboard on a computer: ←/→ steer, ↓ brake, space drift, E item. A computer is never asked for
+  - Keyboard on a computer: ←/→ steer, ↑ gas, ↓ brake, space drift, E item. A computer is never asked for
     sensors, and shows the wheel only if it has some.
 - **⚙ on the phone** sets up your own controls, also in the middle of a race: size of the stick and
   the buttons, left-handed (stick and buttons swap sides) and, with the touch stick, each axis
   inverted: steering, and gas / brake (push up to brake). The phone remembers it.
-- **The kart accelerates by itself.** You can take every corner of every track on full gas if you
-  drive a good line. The brake (button bottom left in tilt mode) is for mishaps, and to reverse.
+- **Gas**: push the stick up a little, or hold the green button (tilt mode). Who doesn't find it gets
+  a hint after the start. With **Automatisch Gas geben** in the lobby the kart accelerates by itself.
+  You can take every corner of every track on full gas if you drive a good line. The brake (stick
+  down, or the red button in tilt mode) is for mishaps, and to reverse.
+  A braking kart shows it: its **brake lights** glow red, on the bumper and on the wing.
 - **Too fast for the corner?** The kart pushes wide, it doesn't spin. It only slides while you hold
   DRIFT.
 - **Drift**: press **DRIFT** – the kart hops – and steer: it slides round the corner on an arc of
@@ -40,7 +43,7 @@ map of the track. Up to eight pictures; bots drive along in them and only get pi
 - **The looping** only holds you with enough speed – too slow and you drop off (back on the track
   a moment later, a bit behind).
 - **Rocket start**: press DRIFT in the last half second before GO.
-- **Item boxes** (❓): drive through one to get an item, the dice depend on your place – the
+- **Item boxes** (wooden supply crates with a ❓): drive through one to get an item, the dice depend on your place – the
   leaders get defence, the back gets speed. The item button uses it. The intro on the TV and on the
   phones explains every item with its icon.
 - **Shortcuts**: a yellow sign with an arrow shows where one leaves the road. Mud slows you down
@@ -148,13 +151,14 @@ seen, too), then come the results. From the second race on, the leaders in point
 
 ## Settings
 
-| Setting           | Default      | Range                                                                    |
-| ----------------- | ------------ | ------------------------------------------------------------------------ |
-| Steuerung         | Handy neigen | Handy neigen / Touch-Stick                                               |
-| Strecke           | Zufällig     | Zufällig / Sonnenring / Looping-Allee / Neon-Acht / Palmenbucht / Vulkan |
-| Rennen            | 2            | 1–6                                                                      |
-| Runden pro Rennen | 3            | 1–5                                                                      |
-| Items             | on           | on / off                                                                 |
+| Setting               | Default     | Range                                                                    |
+| --------------------- | ----------- | ------------------------------------------------------------------------ |
+| Steuerung             | Touch-Stick | Touch-Stick / Handy neigen                                               |
+| Automatisch Gas geben | off         | on / off                                                                 |
+| Strecke               | Zufällig    | Zufällig / Sonnenring / Looping-Allee / Neon-Acht / Palmenbucht / Vulkan |
+| Rennen                | 2           | 1–6                                                                      |
+| Runden pro Rennen     | 3           | 1–5                                                                      |
+| Items                 | on          | on / off                                                                 |
 
 ## How it works (for developers)
 
@@ -179,7 +183,7 @@ The game is built for real party Wi-Fi with high and jittery ping:
   places), `across()` the same point on the ribbon beside it (forks: there a kart changes over).
 - **Physics** (`shared/games/kart/physics.ts`): a dynamic single-track model with magic-formula
   tyres (stiffer and with more grip at the rear: the kart understeers at the limit, even though
-  the gas is always on), friction circle, normal load from gravity and the bend of the road (the
+  the gas stays on), friction circle, normal load from gravity and the bend of the road (the
   bottom of the loop presses with ~6 g, a crest makes the kart weightless), gravity along and
   across the road, engine with force and power limits, drag, rolling resistance, grass. The tyres
   hold much more sideways (`MU_SIDE`) than a real kart's, so that the corners fit the top speed; a

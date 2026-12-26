@@ -1,6 +1,6 @@
 /**
- * Vollgas (game id `kart`): a kart race for up to 8, steered with the phone – tilted like a
- * steering wheel, or with a touch stick (the lobby host decides for everybody). Each phone shows
+ * Vollgas (game id `kart`): a kart race for up to 8, steered with the phone – with a touch
+ * stick, or tilted like a steering wheel (the lobby host decides for everybody). Each phone shows
  * its own kart from behind in 3D; the TV shows the race.
  *
  * Who computes what (built for high ping):
@@ -53,6 +53,22 @@ export const EMOTE_CD = 1500;
 export const PLACE_PTS = [15, 12, 10, 8, 6, 4, 2, 1];
 
 export type SteerMode = 'tilt' | 'touch';
+
+/** the stick pushed up this far is the gas pedal, pulled down this far the brake */
+const STICK_GAS = 0.2;
+const STICK_BRAKE = 0.55;
+
+/**
+ * The pedals of a phone: `pull` is the stick (−1 up … 1 down), `gas` and `brake` the buttons and
+ * keys. The brake wins; with `auto` the kart accelerates whenever nobody brakes.
+ */
+export function pedals(
+  o: { pull: number; gas: boolean; brake: boolean },
+  auto: boolean,
+): { gas: number; brake: boolean } {
+  const brake = o.brake || o.pull > STICK_BRAKE;
+  return { gas: !brake && (auto || o.gas || o.pull < -STICK_GAS) ? 1 : 0, brake };
+}
 
 // ------------------------------------------------------------------ items
 
@@ -235,6 +251,8 @@ export interface KartSettings {
   laps: number;
   track: string;
   steer: SteerMode;
+  /** the kart accelerates by itself */
+  autoGas: boolean;
   items: boolean;
 }
 
@@ -291,6 +309,8 @@ interface RaceBase {
   /** a team race (else empty) */
   teams: RaceTeam[];
   steer: SteerMode;
+  /** the kart accelerates by itself */
+  autoGas: boolean;
   items: boolean;
   /** item box id → server ms (since the start) when it is back (missing: there) */
   boxes: Record<number, number>;
@@ -305,6 +325,8 @@ export type KartHostView =
       races: number;
       laps: number;
       steer: SteerMode;
+      /** the kart accelerates by itself */
+      autoGas: boolean;
       items: boolean;
       teams: RaceTeam[];
     }
@@ -333,6 +355,8 @@ export type KartPlayerView =
       screen: 'intro';
       key: string;
       steer: SteerMode;
+      /** the kart accelerates by itself */
+      autoGas: boolean;
       items: boolean;
       /** my team (null: everybody for themselves) */
       team: RaceTeam | null;
