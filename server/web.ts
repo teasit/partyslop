@@ -29,10 +29,12 @@ export const PUBLIC = path.join(ROOT, 'public');
 /** The pre-rendered music (npm run music, scripts/render-music.ts), served at MUSIC_URL. */
 export const MUSIC = path.join(PUBLIC, 'music');
 const WEB = path.join(ROOT, 'dist', 'web');
-/** The pixel fonts (bundled into the build as /assets/files/…; /fonts/<name> for older pages). */
+/** The pixel fonts (bundled into the build as /assets/files/…; /fonts/<name> for older pages) and the
+ *  emoji font (client/js/common/emoji-font.ts loads it by name). */
 const FONT_DIRS = [
   path.join(ROOT, 'node_modules/@fontsource/press-start-2p/files'),
   path.join(ROOT, 'node_modules/@fontsource/vt323/files'),
+  path.join(ROOT, 'node_modules/@fontsource/noto-color-emoji/files'),
 ];
 const MANIFEST = path.join(WEB, 'manifest.json');
 

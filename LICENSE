@@ -22,7 +22,8 @@ original project as the license requires.
 The license covers the source code and the bundled content (question sets, song
 lists, figures, content/ sets, pixel art). Third-party parts keep their own
 licenses: the fonts Press Start 2P and VT323 (SIL Open Font License 1.1, also
-embedded in docs/partyslop.svg) and the npm dependencies listed in package.json.
+embedded in docs/partyslop.svg), Noto Color Emoji (SIL Open Font License 1.1) and
+the npm dependencies listed in package.json.
 
 ================================================================================
 

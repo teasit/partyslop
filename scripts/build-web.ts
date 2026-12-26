@@ -62,6 +62,7 @@ const DEV_PARTS = ['dev3d'];
 const FONT_DIRS = [
   path.join(ROOT, 'node_modules/@fontsource/press-start-2p/files'),
   path.join(ROOT, 'node_modules/@fontsource/vt323/files'),
+  path.join(ROOT, 'node_modules/@fontsource/noto-color-emoji/files'),
 ];
 
 const pkgVersion = (name: string) =>

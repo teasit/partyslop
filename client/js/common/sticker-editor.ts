@@ -1,5 +1,6 @@
 import { h, clear, append } from './dom.js';
 import { t } from './i18n.js';
+import { EMOJI_FONT } from './emoji-font.js';
 import { emojiImg } from './pixel.js';
 import { useCss } from './ui.js';
 
@@ -26,8 +27,6 @@ const MAX_FRAMES = 150;
 const MASK_RES = 512;
 const DRAW_RES = 512;
 const UNDO = 30;
-const EMOJI_FONT =
-  '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji","Twemoji Mozilla",sans-serif';
 const COLORS = [
   '#ffffff',
   '#0d0820',

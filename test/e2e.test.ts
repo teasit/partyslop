@@ -120,6 +120,11 @@ test('static files & i18n are served', async () => {
   assert.match(admin.text, /js\/admin\/main\.js/);
   assert.match((await req('GET', `${P}/tv/ABCDE`)).text, /js\/host\/main\.js/);
   assert.equal((await req('GET', `${P}/fonts/press-start-2p-latin-400-normal.woff2`)).status, 200);
+  // loaded by name on a device without emoji (client/js/common/emoji-font.ts)
+  assert.equal(
+    (await req('GET', `${P}/fonts/noto-color-emoji-emoji-400-normal.woff2`)).status,
+    200,
+  );
   assert.equal((await req('GET', `${P}/admin.html`)).status, 404, 'admin page not on player port');
   assert.equal((await req('GET', `${P}/js/admin/main.js`)).status, 404);
   assert.equal((await req('GET', `${H}/js/admin/main.js`)).status, 200);

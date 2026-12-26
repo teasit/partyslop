@@ -1,6 +1,7 @@
 import { h, clear } from '../common/dom.js';
 import { showEmoteSpace } from '../common/emote-space.js';
 import { loadI18n, t, fmt, points } from '../common/i18n.js';
+import { loadEmojiFont } from '../common/emoji-font.js';
 import { serverNow, syncClock } from '../common/ws.js';
 import { syncOver } from '../common/clock.js';
 import { audio } from '../common/audio.js';
@@ -23,7 +24,7 @@ import { wordmark } from '../common/brand.js';
  * (server/demo.ts). It is a stripped-down host screen: no lobby, no controls – it only watches.
  * Usually shown in an iframe of the phone app, scaled to fit.
  */
-await loadI18n();
+await Promise.all([loadI18n(), loadEmojiFont()]);
 
 const gameId = new URLSearchParams(location.search).get('game') || '';
 const app = document.getElementById('app')!;
