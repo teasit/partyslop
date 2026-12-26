@@ -1,3 +1,4 @@
+import { closeOnBack } from '../common/back.js';
 import { h, toast } from '../common/dom.js';
 import { t } from '../common/i18n.js';
 import { emojiImg } from '../common/pixel.js';
@@ -122,4 +123,5 @@ export function pickSelfie(
     ),
   );
   document.body.append(bg);
+  closeOnBack(bg, close);
 }

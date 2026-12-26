@@ -1,3 +1,4 @@
+import { closeOnBack } from '../common/back.js';
 import { h, clear } from '../common/dom.js';
 import { t } from '../common/i18n.js';
 import { avatarEl, type Look } from '../common/pixel.js';
@@ -205,6 +206,7 @@ export async function alignEditor({
     ),
   );
   document.body.append(overlay);
+  closeOnBack(overlay, () => finish(null));
   overlay.focus();
 
   const layout = () => {
