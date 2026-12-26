@@ -1,6 +1,14 @@
 import { test } from 'node:test';
 import { getTrack } from '../shared/games/kart/tracks.ts';
-import { Kart, placeKart, step, DT, EV_TAKEOFF, EV_LAND, speedOf } from '../shared/games/kart/physics.ts';
+import {
+  Kart,
+  placeKart,
+  step,
+  DT,
+  EV_TAKEOFF,
+  EV_LAND,
+  speedOf,
+} from '../shared/games/kart/physics.ts';
 import { Driver } from '../shared/games/kart/driver.ts';
 
 test('sim neon', () => {
@@ -9,7 +17,15 @@ test('sim neon', () => {
   let a = -1,
     b = -1;
   for (let i = 0; i < t.n; i++) if (t.py[i] > 0.3) (a < 0 && (a = i), (b = i));
-  console.log('bridge', a * 0.5, b * 0.5, 'maxY', t.maxY, 'lens', t.lens.map((x) => x.toFixed(1)).join(','));
+  console.log(
+    'bridge',
+    a * 0.5,
+    b * 0.5,
+    'maxY',
+    t.maxY,
+    'lens',
+    t.lens.map((x) => x.toFixed(1)).join(','),
+  );
   for (let i = a - 40; i < b + 40; i += 4)
     console.log(
       (i * 0.5).toFixed(1),
@@ -44,9 +60,14 @@ test('sim neon', () => {
         takeoff = tt;
         out.push(`takeoff s=${k.lastS.toFixed(1)} v=${speedOf(k).toFixed(1)}`);
       }
-      if (k.ev & EV_LAND) out.push(`  land s=${k.s.toFixed(1)} air=${(tt - takeoff).toFixed(3)} hit=${k.hit.toFixed(2)}`);
+      if (k.ev & EV_LAND)
+        out.push(
+          `  land s=${k.s.toFixed(1)} air=${(tt - takeoff).toFixed(3)} hit=${k.hit.toFixed(2)}`,
+        );
       k.ev = 0;
     }
-    console.log(`v0=${v0} minLoad=${minLoad.toFixed(2)} vmax=${vmax.toFixed(1)}\n` + out.join('\n'));
+    console.log(
+      `v0=${v0} minLoad=${minLoad.toFixed(2)} vmax=${vmax.toFixed(1)}\n` + out.join('\n'),
+    );
   }
 });
