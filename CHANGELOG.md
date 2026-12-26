@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.21.3](https://github.com/teasit/partyslop/compare/v0.21.2...v0.21.3) (2026-12-26)
+
+
+### Bug fixes
+
+* **halbe:** the same calm music as in Kritzeln ([#346](https://github.com/teasit/partyslop/issues/346)) ([9b11dd7](https://github.com/teasit/partyslop/commit/9b11dd74249e75abf80f1ef5d91500a4728b2f00))
+* **kart:** a PC is not asked for motion sensors ([#344](https://github.com/teasit/partyslop/issues/344)) ([ee5c31f](https://github.com/teasit/partyslop/commit/ee5c31f6632d1b24daf44e0aace3d677ccd4b175))
+* **kart:** brake lights, gas by thumb, touch by default, wooden item crates ([#347](https://github.com/teasit/partyslop/issues/347)) ([7b55975](https://github.com/teasit/partyslop/commit/7b55975415fdc18d3eb5e4e9b5a7f3ec29e3ee3c))
+
 ## [0.21.2](https://github.com/teasit/partyslop/compare/v0.21.1...v0.21.2) (2026-12-25)
 
 
