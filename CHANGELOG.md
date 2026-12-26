@@ -1,5 +1,27 @@
 # Changelog
 
+## [0.22.0](https://github.com/teasit/partyslop/compare/v0.21.3...v0.22.0) (2026-12-26)
+
+
+### Features
+
+* **draw:** two fingers zoom the drawing pad, and an eraser ([#356](https://github.com/teasit/partyslop/issues/356)) ([00fda39](https://github.com/teasit/partyslop/commit/00fda3950464ca601899dc6bf9beb4b07971ace5))
+* **kart:** a garage before every race, two classes, nitrous, braking counts again ([#355](https://github.com/teasit/partyslop/issues/355)) ([eefcb5f](https://github.com/teasit/partyslop/commit/eefcb5f12085db6839b8b2abaec44b121ba3130c))
+* **kart:** an orbital strike burns the leader to the bones ([#351](https://github.com/teasit/partyslop/issues/351)) ([ed94a89](https://github.com/teasit/partyslop/commit/ed94a8900003c64ded294471a99309eb1073132f))
+* **kart:** shockwave, two items, wild items, fairer dice and a look back ([#349](https://github.com/teasit/partyslop/issues/349)) ([1ee0206](https://github.com/teasit/partyslop/commit/1ee0206c2980e7fceaaa1988cba76569d4c919dc))
+* **kart:** the afterburner goes by distance, no item boxes on the grid ([#354](https://github.com/teasit/partyslop/issues/354)) ([d0ebca6](https://github.com/teasit/partyslop/commit/d0ebca617173a768675eb53a80c34fbc2d8db418))
+* **moderator:** wishes to the moderator are anonymous unless you untick it ([#361](https://github.com/teasit/partyslop/issues/361)) ([6387444](https://github.com/teasit/partyslop/commit/6387444764d211e1695348e20cd8d374ddc552ac))
+
+
+### Bug fixes
+
+* **draw:** the picture stays in view above the phone's keyboard ([#357](https://github.com/teasit/partyslop/issues/357)) ([2572e21](https://github.com/teasit/partyslop/commit/2572e21a715263c41b52ecf982b2c1d945a1dd99))
+* **emotes:** emoji show on a device without an emoji font (Raspberry Pi OS Lite) ([#358](https://github.com/teasit/partyslop/issues/358)) ([48cceb0](https://github.com/teasit/partyslop/commit/48cceb02394778f07d0f19c1601814629112e748))
+* **kart:** "Weiter" ends a running race with the places as they are ([9da8d12](https://github.com/teasit/partyslop/commit/9da8d12829c91a6c5a957c75f88b221d91eb7715))
+* **kart:** a fast kart floats smoothly over a gentle crest instead of rattling ([4344116](https://github.com/teasit/partyslop/commit/4344116cf042fa75b8d6631e415d04c30c44bbcd)), refs [#352](https://github.com/teasit/partyslop/issues/352)
+* **kart:** a slow kart gets over the top of the loop again ([#362](https://github.com/teasit/partyslop/issues/362)) ([6f4d75e](https://github.com/teasit/partyslop/commit/6f4d75eb4452bf0d72837dfe3cf3dce5b4a5f9ea))
+* **kart:** the afterburner makes up about half a lap, not up to three quarters ([475d346](https://github.com/teasit/partyslop/commit/475d34667f552ddf153ce4f683f4ed11b4180890))
+
 ## [0.21.3](https://github.com/teasit/partyslop/compare/v0.21.2...v0.21.3) (2026-12-26)
 
 
