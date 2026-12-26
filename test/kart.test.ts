@@ -102,6 +102,26 @@ test('kart: the engine pulls to ~100 km/h on the flat, brakes stop it', () => {
   assert.ok(k2.vx < v0 - 9, 'brakes bite');
 });
 
+test('kart: the brake lights are on while it slows down, off in reverse and with a boost', () => {
+  const t = getTrack('sonnenring');
+  const k = new Kart();
+  placeKart(k, 30, 0);
+  run(t, k, 2, GAS);
+  assert.equal(k.brake, false, 'full gas');
+  const BRAKE = { ...NO_INPUT, brake: true };
+  run(t, k, 0.1, BRAKE);
+  assert.equal(k.brake, true, 'braking');
+  run(t, k, 0.1, NO_INPUT);
+  assert.equal(k.brake, false, 'let go');
+  run(t, k, 4, BRAKE);
+  assert.ok(k.vx < -0.3, 'it reverses');
+  assert.equal(k.brake, false, 'reversing');
+  k.vx = 10;
+  k.boostT = 1;
+  run(t, k, 0.1, BRAKE);
+  assert.equal(k.brake, false, 'a boost is stronger than the brake');
+});
+
 test('kart: a drift beside the road brakes harder than driving there, and charges nothing', () => {
   // a wide field without barriers, all road or all grass; the kart is held where the ribbon is
   // straight, so only the ground differs
@@ -465,6 +485,7 @@ test('kart: rows survive the wire; coasting follows the curve', () => {
   k.driftLvl = 2;
   k.trick = true;
   k.rainbowT = 3;
+  k.brake = true;
   const row = packKart(k, 1234);
   assert.deepEqual(cleanRow(row), row);
   assert.equal(cleanRow([1, 2, 3]), null);
@@ -477,6 +498,8 @@ test('kart: rows survive the wire; coasting follows the curve', () => {
   assert.equal(u.drift, -1);
   assert.equal(u.driftLvl, 2);
   assert.ok(u.trick && u.rainbowT > 0, 'the trick and the rainbow');
+  assert.ok(u.brake, 'the brake lights');
+  assert.equal(unpackKart(packKart(new Kart(), 0), new Kart()).brake, false);
   // a kart in a curve coasted for half a second stays on the road
   let s0 = 0;
   for (let i = 0; i < t.n; i++)

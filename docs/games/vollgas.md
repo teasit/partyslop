@@ -26,6 +26,7 @@ map of the track. Up to eight pictures; bots drive along in them and only get pi
   inverted: steering, and gas / brake (push up to brake). The phone remembers it.
 - **The kart accelerates by itself.** You can take every corner of every track on full gas if you
   drive a good line. The brake (button bottom left in tilt mode) is for mishaps, and to reverse.
+  A braking kart shows it: its **brake lights** glow red, on the bumper and on the wing.
 - **Too fast for the corner?** The kart pushes wide, it doesn't spin. It only slides while you hold
   DRIFT.
 - **Drift**: press **DRIFT** – the kart hops – and steer: it slides round the corner on an arc of

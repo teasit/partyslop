@@ -40,6 +40,7 @@ import { Shake } from '/js/common/shake.js';
 import {
   barrelGeometry,
   bazookaGeometry,
+  brakeGeometry,
   KartModel,
   PIPES,
   rocketGeometry,
@@ -592,7 +593,22 @@ export class KartScene {
       doubleSided: true,
       fog: false,
     });
+    const brake = brakeGeometry();
+    const lampMat = { baseColor: 0xffffff, vertexColors: true, fog: false };
+    const brakes = [
+      { geometry: brake.lamps, material: new FlatMaterial(lampMat) },
+      {
+        geometry: brake.halo,
+        material: new FlatMaterial({
+          ...lampMat,
+          alphaMode: 'blend',
+          alpha: 0.75,
+          doubleSided: true,
+        }),
+      },
+    ];
     const shapes = {
+      brakes,
       wheel: wheelGeometry(),
       bazooka: bazookaGeometry(),
       rocket: this.geos.rocket,
@@ -609,6 +625,7 @@ export class KartScene {
       new Mesh3D({ geometry: flameG, material: flameMat }),
       new Mesh3D({ geometry: sparkG, material: new FlatMaterial(SPARK) }),
       new Mesh3D({ geometry: shieldG, material: new FlatMaterial(SHIELD) }),
+      ...brakes.map((b) => new Mesh3D(b)),
     );
     this.jetShapes = jetShapes(mat);
     this.spareJet = new JetModel(this.jetShapes);
@@ -819,6 +836,7 @@ export class KartScene {
           ? 0
           : Math.sin(this.t * 47 + n.i * BUMP_PHASE) * (k.offroad ? 0.025 : 0.005),
     });
+    n.model.brake(k.brake);
     for (const m of n.flames) {
       m.visible = boost;
       if (boost) m.scale.set(1.1, 1.1, 0.8 + Math.random() * 0.7);

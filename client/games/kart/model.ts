@@ -20,6 +20,8 @@ import { bazookaAt } from '/shared/games/kart/bazooka.js';
 const DARK = rgbOf(0x241a33);
 const WHITE = rgbOf(0xf4f0ff);
 const STEEL = rgbOf(0xa9a3c4);
+/** a brake light that is off */
+const LAMP_OFF = rgbOf(0x8a1428);
 
 /** the wheels: x, z, radius, half width */
 const WHEELS = [
@@ -167,7 +169,7 @@ function bodyGeometry(color: number, accent?: number): Geometry3D {
   // rear bumper with the lights
   g.box(-0.5, 0.16, -1.0, 0.5, 0.26, -0.92, c2, c);
   for (const s of [1, -1])
-    g.box(s * 0.42 - 0.07, 0.18, -1.02, s * 0.42 + 0.07, 0.25, -0.99, rgbOf(0xff2040));
+    g.box(s * 0.405 - 0.085, LAMP.y0, LAMP.z, s * 0.405 + 0.085, LAMP.y1, -0.99, LAMP_OFF);
   // the rear wing (low: the driver stays in sight)
   for (const s of [1, -1]) g.box(s * 0.4 - 0.025, 0.4, -0.94, s * 0.4 + 0.025, 0.62, -0.86, DARK);
   hull(
@@ -181,9 +183,47 @@ function bodyGeometry(color: number, accent?: number): Geometry3D {
     ],
     c,
   );
+  g.box(-BAR.x, BAR.y0, BAR.z, BAR.x, BAR.y1, -1.03, LAMP_OFF);
   for (const s of [1, -1])
     g.box(s * 0.62 - 0.02, 0.54, -1.06, s * 0.62 + 0.02, 0.76, -0.76, own ?? WHITE);
   return faceted([{ mesh: g }])[0];
+}
+
+/** the lamps on the bumper (x ±, from – to) and the bar on the wing: they light up in a braking kart */
+const LAMP = { x0: 0.32, x1: 0.49, y0: 0.175, y1: 0.255, z: -1.02 };
+const BAR = { x: 0.17, y0: 0.672, y1: 0.715, z: -1.05 };
+
+/** The brake lights, on: the lamps and the bar shine, each with a halo (vertex alpha: 1 → 0). */
+export function brakeGeometry(): { lamps: Geometry3D; halo: Geometry3D } {
+  const lamps = new Geo();
+  const halo = new Geo();
+  const HOT = rgbOf(0xffc0a8);
+  const RED = rgbOf(0xff1830);
+  const lamp = (x0: number, x1: number, y0: number, y1: number, z: number) => {
+    lamps.box(x0, y0, z - 0.012, x1, y1, z + 0.03, RED, RED);
+    // the filament
+    const [ex, ey] = [(x1 - x0) * 0.2, (y1 - y0) * 0.28];
+    lamps.box(x0 + ex, y0 + ey, z - 0.02, x1 - ex, y1 - ey, z, HOT, HOT);
+  };
+  const glow = (x: number, y: number, z: number, rx: number, ry: number) => {
+    const N = 16;
+    const n = [0, 0, -1];
+    const mid = halo.vert(x, y, z, n, RED);
+    for (let i = 0; i <= N; i++) {
+      const a = (i / N) * Math.PI * 2;
+      const v = halo.vert(x + Math.cos(a) * rx, y + Math.sin(a) * ry, z, n, RED);
+      halo.col[v * 4 + 3] = 0;
+      if (i) halo.idx.push(mid, v, v - 1);
+    }
+  };
+  for (const s of [1, -1]) {
+    const [a, b] = [s * LAMP.x0, s * LAMP.x1];
+    lamp(Math.min(a, b), Math.max(a, b), LAMP.y0, LAMP.y1, LAMP.z);
+    glow((a + b) / 2, (LAMP.y0 + LAMP.y1) / 2, LAMP.z - 0.07, 0.42, 0.34);
+  }
+  lamp(-BAR.x, BAR.x, BAR.y0, BAR.y1, BAR.z);
+  glow(0, (BAR.y0 + BAR.y1) / 2, BAR.z - 0.05, 0.42, 0.2);
+  return { lamps: lamps.build(), halo: halo.build() };
 }
 
 /** The rocket, nose at +z: the one in the bazooka and the one that flies. */
@@ -323,15 +363,26 @@ export class KartModel {
   private arm = new Container3D();
   private loaded: Mesh3D;
   private flash: Mesh3D;
+  private brakes: Mesh3D[];
 
   /** `color`: the body, `accent`: see bodyGeometry; `g`: the shapes all karts of a scene share */
   constructor(
     { color, accent }: { color: number; accent?: number },
     material: LowPolyMaterial,
-    g: { wheel: Geometry3D; bazooka: Geometry3D; rocket: Geometry3D; flash: Geometry3D },
+    g: {
+      wheel: Geometry3D;
+      bazooka: Geometry3D;
+      rocket: Geometry3D;
+      flash: Geometry3D;
+      /** the brake lights: what shines, each with its material */
+      brakes: { geometry: Geometry3D; material: FlatMaterial }[];
+    },
   ) {
     const { wheel } = g;
     this.body.addChild(new Mesh3D({ geometry: bodyGeometry(color, accent), material }));
+    this.brakes = g.brakes.map((b) => new Mesh3D(b));
+    for (const m of this.brakes) m.visible = false;
+    this.body.addChild(...this.brakes);
     // the bazooka lies folded behind the seat, over the engine
     this.arm.position.set(-0.42, 0.42, -0.35);
     this.loaded = new Mesh3D({ geometry: g.rocket, material });
@@ -370,6 +421,11 @@ export class KartModel {
     this.flash.visible = b.flash > 0;
     if (b.flash) this.flash.scale.set(2 + b.flash * 4);
     return true;
+  }
+
+  /** The brake lights on or off. */
+  brake(on: boolean) {
+    for (const m of this.brakes) m.visible = on;
   }
 
   /**

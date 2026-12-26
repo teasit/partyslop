@@ -201,6 +201,8 @@ export class Kart {
   /** visual spin angle while spinning */
   spinA = 0;
   offroad = false;
+  /** slows down with the brake: its lights are on (not while it reverses, nor against a boost) */
+  brake = false;
   /** normal load in g (camera shake, sounds) */
   load = 1;
   /** the level of the last mini turbo (for EV_MT) */
@@ -217,7 +219,7 @@ export function placeKart(k: Kart, s: number, d: number) {
   k.lastS = s;
   k.psi = k.vx = k.vy = k.r = k.delta = 0;
   k.air = false;
-  k.trick = false;
+  k.trick = k.brake = false;
   k.drift = k.driftT = k.driftLvl = k.outT = 0;
   k.boostT = k.spinT = k.tumbleT = k.fallT = k.rainbowT = k.jetT = k.tow = 0;
 }
@@ -275,6 +277,7 @@ export function step(t: Track, k: Kart, inp: Input) {
   const gas = stunned ? 0 : clamp(inp.gas, 0, 1);
   const brake = !stunned && inp.brake;
   const driftBtn = !stunned && inp.drift;
+  k.brake = brake && (k.air || (k.boostT === 0 && k.vx > -0.3));
   if (k.air) stepAir(t, k, steer, driftBtn);
   else stepRoad(t, k, steer, gas, brake, driftBtn);
   k.btn = driftBtn;
@@ -311,7 +314,7 @@ export function startJet(t: Track, k: Kart) {
     );
     k.air = false;
   }
-  k.trick = k.offroad = false;
+  k.trick = k.offroad = k.brake = false;
   k.drift = k.driftT = k.driftLvl = k.outT = k.arm = 0;
   k.boostT = k.spinT = k.spinA = k.tumbleT = k.ghostT = k.tow = 0;
   k.vy = k.hopV = k.delta = 0;
@@ -745,7 +748,7 @@ export function respawn(t: Track, k: Kart) {
   k.vy = k.r = k.delta = 0;
   k.air = false;
   k.fallT = 0;
-  k.trick = false;
+  k.trick = k.brake = false;
   k.drift = k.driftT = k.driftLvl = k.outT = 0;
   k.boostT = k.spinT = k.tumbleT = k.jetT = k.tow = 0;
   k.spinA = 0;

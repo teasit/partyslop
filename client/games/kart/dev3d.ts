@@ -44,6 +44,8 @@ const POSES: Record<string, Pose> = {
   side: { track: 'sonnenring', s: 30, back: 2.8, high: 0.9, around: 1.3 },
   front: { track: 'sonnenring', s: 30, back: 3, high: 1.1, around: 2.6 },
   drift: { track: 'sonnenring', s: 80, set: drift(2) },
+  brake: { track: 'sonnenring', s: 30, back: 3, high: 1.3, set: (k) => (k.brake = true) },
+  brakenight: { track: 'neon', s: 236, set: (k) => (k.brake = true) },
   pad: { track: 'sonnenring', s: 216, set: (k) => (k.boostT = 1) },
   padnight: { track: 'neon', s: 246 },
   rainbow: { track: 'sonnenring', s: 30, set: (k) => (k.rainbowT = 3) },
