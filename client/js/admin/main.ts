@@ -1,5 +1,6 @@
 import { h, clear, toast } from '../common/dom.js';
 import { loadI18n, t } from '../common/i18n.js';
+import { loadEmojiFont } from '../common/emoji-font.js';
 import { faceEl, emojiImg } from '../common/pixel.js';
 import { confirmBtn } from '../common/ui.js';
 import { renderModerator } from './moderator.js';
@@ -30,7 +31,7 @@ import { wordmark } from '../common/brand.js';
  * the running version – one view per section (nav.ts), what needs the admin on top (needs.ts).
  * Polls GET /api/admin/overview every few seconds, and what else the open section shows.
  */
-await loadI18n();
+await Promise.all([loadI18n(), loadEmojiFont()]);
 
 const POLL_MS = 3000;
 /** the song list is long: while another section is open it is only asked for the menu's red number */

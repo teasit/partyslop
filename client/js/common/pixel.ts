@@ -1,4 +1,5 @@
 import { h } from './dom.js';
+import { EMOJI_FONT, emojiFontLoading } from './emoji-font.js';
 import { FACE_EMOTIONS, type Pose, type View } from '/shared/items.js';
 import { EMOTE_SCALE, type Emote } from '/shared/protocol.js';
 import { splitIcons, uiIconFor, type UiIcon } from '/shared/ui-icons.js';
@@ -448,14 +449,14 @@ export function pixelEmoji(emoji: string, px = 18): string {
   const ctx = c.getContext('2d', { willReadFrequently: true })!;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.font = `${px - 2}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji","Twemoji Mozilla",sans-serif`;
+  ctx.font = `${px - 2}px ${EMOJI_FONT}`;
   ctx.fillText(emoji, px / 2, px / 2 + 1);
   // harden alpha so it looks crisp
   const img = ctx.getImageData(0, 0, px, px);
   for (let i = 3; i < img.data.length; i += 4) img.data[i] = img.data[i] > 100 ? 255 : 0;
   ctx.putImageData(img, 0, 0);
   const url = c.toDataURL();
-  emojiCache.set(key, url);
+  if (!emojiFontLoading()) emojiCache.set(key, url);
   return url;
 }
 

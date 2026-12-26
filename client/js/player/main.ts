@@ -8,6 +8,7 @@ import { createEmoteFloat } from '../common/emote-float.js';
 import { createEmotePops } from '../common/emote-pop.js';
 import { h, clear, toast, wheelScrollsX, type Child, sleep } from '../common/dom.js';
 import { loadI18n, t, fmt, points } from '../common/i18n.js';
+import { loadEmojiFont } from '../common/emoji-font.js';
 import { connect, serverNow } from '../common/ws.js';
 import {
   avatarEl,
@@ -75,7 +76,7 @@ import { soundButton } from '../common/sound-panel.js';
 import { dismissOutside } from '../common/popover.js';
 import { readyButton } from '../common/intro-ready.js';
 
-await loadI18n();
+await Promise.all([loadI18n(), loadEmojiFont()]);
 // the phone is the controller: its screen should not go dark during a game
 keepScreenOn();
 // header, screen and emote bar exactly fill the window (100dvh alone can be too tall on load)

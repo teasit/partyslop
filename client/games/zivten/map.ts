@@ -26,6 +26,7 @@ import {
   type RoomId,
   type Wall,
 } from '/shared/games/zivten.js';
+import { EMOJI_FONT } from '/js/common/emoji-font.js';
 
 /** pixels per tile */
 export const T = 16;
@@ -357,7 +358,7 @@ export function paintMap(name: ((r: RoomId) => string) | null): HTMLCanvasElemen
   }
   g.textAlign = 'center';
   g.textBaseline = 'middle';
-  g.font = '10px "Segoe UI Emoji","Apple Color Emoji","Noto Color Emoji",sans-serif';
+  g.font = `10px ${EMOJI_FONT}`;
   for (const [id, s] of Object.entries(STATIONS)) {
     if (id.startsWith('wall')) {
       // a clean wall that asks for it

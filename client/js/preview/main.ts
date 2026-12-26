@@ -2,6 +2,7 @@ import { h, clear } from '../common/dom.js';
 import { showEmoteSpace } from '../common/emote-space.js';
 import { publishTopbar } from '../common/topbar.js';
 import { loadI18n, t, fmt, points } from '../common/i18n.js';
+import { loadEmojiFont } from '../common/emoji-font.js';
 import { serverNow } from '../common/ws.js';
 import { audio } from '../common/audio.js';
 import {
@@ -9,13 +10,13 @@ import {
   faceEl,
   emojiImg,
   rawEmojiImg,
+  emoteImg,
   iconText,
   gameIcon,
   crownEl,
   chipStack,
   itemCatalog,
   avatarsLoading,
-  emoteImg,
 } from '../common/pixel.js';
 import { tvIcon } from '../common/brand.js';
 import { isPc } from '../common/device.js';
@@ -150,9 +151,10 @@ declare global {
     __previewErrors: string[];
     /** index mode: game → fixture ids with their default and allowed player counts */
     __previewGames?: Record<string, PreviewEntry[]>;
-    /** the avatar painter, for scripts/avatars.ts (a contact sheet of shop items) */
+    /** the avatar painter, for scripts/avatars.ts (a contact sheet of shop items), and the emotes */
     __previewPixel?: {
       avatarEl: typeof avatarEl;
+      emoteImg: typeof emoteImg;
       itemCatalog: typeof itemCatalog;
       avatarsLoading: typeof avatarsLoading;
       AvatarSprite: typeof AvatarSprite;
@@ -171,6 +173,7 @@ declare global {
 window.__previewErrors = [];
 window.__previewPixel = {
   avatarEl,
+  emoteImg,
   itemCatalog,
   avatarsLoading,
   AvatarSprite,
@@ -186,7 +189,7 @@ window.addEventListener('unhandledrejection', (e) =>
   window.__previewErrors.push(String(e.reason?.stack || e.reason)),
 );
 
-await loadI18n();
+await Promise.all([loadI18n(), loadEmojiFont()]);
 
 const app = document.getElementById('app')!;
 let players: RoomPlayer[] = [];

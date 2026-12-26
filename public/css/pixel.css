@@ -42,8 +42,9 @@
   --blue: #4a8cff;
   --purple: #b36bff;
   --px: 4px;
-  --title: 'PressStart', monospace;
-  --body: 'VT323', monospace;
+  /* PartyEmojiText: only there on a device without emoji of its own (/js/common/emoji-font.js) */
+  --title: 'PressStart', monospace, 'PartyEmojiText';
+  --body: 'VT323', monospace, 'PartyEmojiText';
 }
 
 * {

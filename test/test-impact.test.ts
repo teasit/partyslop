@@ -40,6 +40,7 @@ test('test impact: client code runs the browser tests and its unit tests', () =>
   const browser = [
     'browser',
     'browser-character',
+    'browser-emoji',
     'browser-halbe',
     'browser-kanu',
     'browser-kart',

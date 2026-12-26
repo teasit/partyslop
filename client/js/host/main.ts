@@ -1,6 +1,7 @@
 import '../common/old-browsers.js';
 import { h, clear, sleep, toast } from '../common/dom.js';
 import { loadI18n, t, fmt, points } from '../common/i18n.js';
+import { loadEmojiFont } from '../common/emoji-font.js';
 import { connect, serverNow } from '../common/ws.js';
 import { audio } from '../common/audio.js';
 import { onGesture } from '../common/audio-wake.js';
@@ -92,7 +93,7 @@ const embed = new URLSearchParams(location.search).has('embed');
 // asked while the translations load: one round trip less before the lobby shows up
 let earlyRole = state.code && !embed ? fetchRole() : null;
 earlyRole?.catch(() => {});
-await untilWorks(loadI18n);
+await Promise.all([untilWorks(loadI18n), loadEmojiFont()]);
 
 // without a lobby in the address (/tv): wait for a host
 if (!state.code) await pairTv();

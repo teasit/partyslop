@@ -29,14 +29,21 @@ export interface BrowserSession {
   context: () => Promise<BrowserContext>;
 }
 
-/** A server (with `env`) and a browser for the tests of one file: set in `before`, stopped in `after`. */
-export function useBrowser(env?: Record<string, string>): BrowserSession {
+/**
+ * A server (with `env`) and a browser (with `browserEnv` on top of the environment) for the tests of
+ * one file: set in `before`, stopped in `after`.
+ */
+export function useBrowser(
+  env?: Record<string, string>,
+  browserEnv?: Record<string, string>,
+): BrowserSession {
   const s = {} as BrowserSession;
   before(async () => {
     if (skip) return;
     s.srv = await startServer({ env });
     s.browser = await chromium.launch({
       executablePath,
+      env: { ...process.env, ...browserEnv },
       args: [
         '--use-gl=swiftshader',
         '--enable-unsafe-swiftshader',
