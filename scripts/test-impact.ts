@@ -4,7 +4,7 @@
 //
 // The rules, in this order, for every changed file:
 //   1. build/test infrastructure (package.json, tsconfig, test/helpers.ts, i18n/, …) → every test
-//   2. a test file → that test
+//   2. a test file → that test, and the test of this selection (it lists the browser tests)
 //   3. a file of one game (server|client|public/games/<id>/…, shared/games/<id>.ts, its content
 //      folder) → the tests of that game: test/<id>.test.ts, tests importing the game's modules,
 //      tests naming it (gameId: '<id>'), plus the every-game tests limited to it (TEST_GAMES)
@@ -57,6 +57,9 @@ const NOTHING: RegExp[] = [
 
 /** What public/ (outside the game folders) and the social preview can break – and the browser tests. */
 const DELIVERY_TESTS = ['e2e', 'platform', 'ui-icons'];
+
+/** Knows the other tests by name: a new, renamed or deleted one can break it. */
+const SELECTION_TEST = 'test/test-impact.test.ts';
 
 const CODE = /\.(ts|tsx|js|mjs)$/;
 
@@ -285,6 +288,8 @@ export function select(changed: string[], g = new Graph()): Selection {
       continue;
     }
     if (/^test\/[\w-]+\.test\.ts$/.test(f)) {
+      add(SELECTION_TEST, f);
+      unlimited.add(SELECTION_TEST);
       if (fs.existsSync(path.join(ROOT, f))) {
         add(f, 'changed');
         unlimited.add(f);
