@@ -786,8 +786,9 @@ export function findLanding(
     const along0 = qx * t.tx[i] + qy * t.ty[i] + qz * t.tz[i];
     const h0 = qx * t.ux[i] + qy * t.uy[i] + qz * t.uz[i] - (kn * along0 * along0) / 2;
     // (moving away from the road is no landing: over a crest that falls away faster than the kart
-    // drops it stays in the air instead of touching down and lifting off again every metre)
-    if (h0 < -0.6 || h1 >= h0) return;
+    // drops it stays in the air instead of touching down and lifting off again every metre. Not in
+    // a loop: a slow kart scrapes over its top that way, else it would drop out on every try)
+    if (h0 < -0.6 || (h1 >= h0 && !(t.flags[i] & F_LOOP))) return;
     const d = rx * t.bx[i] + ry * t.by[i] + rz * t.bz[i];
     if (Math.abs(d) > wall) return;
     const dist = Math.abs(along);
