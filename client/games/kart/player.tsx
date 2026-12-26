@@ -213,6 +213,11 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
   const itemBtn = padButton({ label: t('kart.hud.item'), class: 'kt-itembtn' }, itemSlot);
   const brakeBtn = padButton({ label: t('kart.hud.brake'), class: 'kt-brake' }, '◼');
   const gasBtn = padButton({ label: t('kart.hud.gas'), class: 'kt-gas' }, '▲');
+  // held: the look back
+  const rearBtn = padButton(
+    { label: t('kart.hud.rear'), class: 'kt-rearbtn' },
+    api.emojiImg('👀', 26),
+  );
   const left = h('div.pp-pad-left.kt-left');
   const wheelIcon = h('div.kt-wheel', h('div.kt-wheel-rim', h('div.kt-wheel-dot')));
   const calib = h('button.kt-calib', { type: 'button' }, t('kart.hud.calibrate'));
@@ -229,6 +234,7 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
     ),
     big,
     toast,
+    rearBtn,
     warnEl,
     left,
     emotes,
@@ -307,7 +313,8 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
   // ---- buttons and keys
   let driftHeld = false,
     brakeHeld = false,
-    gasHeld = false;
+    gasHeld = false,
+    rearHeld = false;
   driftBtn.addEventListener('hold', (e) => {
     driftHeld = (e as CustomEvent<boolean>).detail;
   });
@@ -316,6 +323,9 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
   });
   gasBtn.addEventListener('hold', (e) => {
     gasHeld = (e as CustomEvent<boolean>).detail;
+  });
+  rearBtn.addEventListener('hold', (e) => {
+    rearHeld = (e as CustomEvent<boolean>).detail;
   });
   const keys = new Set<string>();
   const onKey = (e: KeyboardEvent) => {
@@ -332,8 +342,11 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
       ' ',
       'e',
       'f',
+      'r',
     ];
     if (!watched.includes(k)) return;
+    // (Ctrl+R still loads the page again)
+    if (k === 'r' && e.type === 'keydown' && (e.ctrlKey || e.metaKey)) return;
     e.preventDefault();
     if (e.type === 'keydown') {
       if (!e.repeat && (k === 'e' || k === 'f')) useItem();
@@ -608,7 +621,10 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
       scene.setBoxes(racer.boxes, n, dt);
       scene.setHazards(racer.hazards.values(), n);
       const v = speedOf(racer.k);
+      const rear = rearHeld || keys.has('r');
+      pad.classList.toggle('rear', rear);
       scene.chase(racer.k, dt, {
+        rear,
         fov: 60 + Math.min(14, v * 0.3) + (racer.k.boostT > 0 || racer.k.jetT > 0 ? 6 : 0),
       });
       events();

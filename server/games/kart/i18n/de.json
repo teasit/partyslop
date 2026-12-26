@@ -93,6 +93,7 @@
       "tilt": "Gas: grünen Knopf halten!",
       "keys": "Gas: ↑ halten!"
     },
+    "rear": "Zurückschauen",
     "steer": "Lenken",
     "go": "LOS!",
     "finish": "Ziel! {place}. Platz",
@@ -107,8 +108,8 @@
     "axisX": "Lenken",
     "axisY": "Gas / Bremse",
     "noSensor": "Keine Bewegungssensoren – Touch-Steuerung an.",
-    "keysAuto": "Tastatur: ←/→ lenken, ↓ bremsen, Leertaste = Drift, E = Item",
-    "keys": "Tastatur: ←/→ lenken, ↑ Gas, ↓ bremsen, Leertaste = Drift, E = Item",
+    "keysAuto": "Tastatur: ←/→ lenken, ↓ bremsen, Leertaste = Drift, E = Item, R = zurückschauen",
+    "keys": "Tastatur: ←/→ lenken, ↑ Gas, ↓ bremsen, Leertaste = Drift, E = Item, R = zurückschauen",
     "watch": "Du fährst ab dem nächsten Rennen mit – schau auf den Fernseher!",
     "honour": "Ehrenrunde …",
     "trick": "Trick!",

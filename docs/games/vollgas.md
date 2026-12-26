@@ -51,6 +51,8 @@ map of the track. Up to eight pictures; bots drive along in them and only get pi
   phones explains every item with its icon.
 - **Shortcuts**: a yellow sign with an arrow shows where one leaves the road. Mud slows you down
   unless you boost through it (Turbo or rainbow); the ramp over the lava needs speed.
+- **Look back**: hold the 👀 button at the top middle (R on a keyboard) to see who, or which
+  rocket, is behind. Steering stays as it is.
 - **Emotes**: the strip at the bottom of the phone. The emote pops up over your driver on every
   screen, and the driver turns round to the camera and acts it out.
 

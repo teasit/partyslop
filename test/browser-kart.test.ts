@@ -99,6 +99,17 @@ test('browser: the phone hears the race once its sound is turned on', { skip }, 
     ]);
     await fingers('touchEnd', []);
     await page.locator('.kt-emotes.cool').waitFor({ timeout: 3000 });
+    // the look back, with the same second finger: only while it is held
+    const back = (await page.locator('.kt-rearbtn').boundingBox())!;
+    assert.ok(Math.abs(back.x + back.width / 2 - 844 / 2) < 2 && back.y < 20, 'top middle');
+    await fingers('touchStart', [thumb]);
+    await fingers('touchStart', [
+      thumb,
+      { x: back.x + back.width / 2, y: back.y + back.height / 2, id: 2 },
+    ]);
+    await page.locator('.kt-pad.rear').waitFor({ timeout: 3000 });
+    await fingers('touchEnd', []);
+    await page.locator('.kt-pad:not(.rear)').waitFor({ timeout: 3000 });
     await page.locator('.pp-pad-gear').tap();
     await page.getByRole('button', { name: 'Rechts (Linkshänder)' }).tap();
     const rows = page.getByRole('button', { name: 'Umgekehrt' });

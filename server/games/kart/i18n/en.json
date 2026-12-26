@@ -93,6 +93,7 @@
       "tilt": "Gas: hold the green button!",
       "keys": "Gas: hold ↑!"
     },
+    "rear": "Look back",
     "steer": "Steer",
     "go": "GO!",
     "finish": "Finish! Place {place}",
@@ -107,8 +108,8 @@
     "axisX": "Steering",
     "axisY": "Gas / brake",
     "noSensor": "No motion sensors – touch steering on.",
-    "keysAuto": "Keyboard: ←/→ steer, ↓ brake, space = drift, E = item",
-    "keys": "Keyboard: ←/→ steer, ↑ gas, ↓ brake, space = drift, E = item",
+    "keysAuto": "Keyboard: ←/→ steer, ↓ brake, space = drift, E = item, R = look back",
+    "keys": "Keyboard: ←/→ steer, ↑ gas, ↓ brake, space = drift, E = item, R = look back",
     "watch": "You'll race from the next race on – watch the TV!",
     "honour": "Lap of honour …",
     "trick": "Trick!",

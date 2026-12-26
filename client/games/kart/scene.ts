@@ -235,6 +235,8 @@ const newCam = () => ({
   fz: 1,
   fov: 0,
   init: false,
+  /** it looks back */
+  rear: false,
 });
 type Cam = ReturnType<typeof newCam>;
 
@@ -1046,9 +1048,7 @@ export class KartScene {
     const n = this.karts.get(pid);
     if (!n?.shown) return null;
     n.waveT = 0;
-    const { x, y, z } = n.node.position;
-    this.fx.puff(x, y, z, 16);
-    return this.hearAt({ x, y, z });
+    return this.hearAt(n.node.position);
   }
 
   private spread(n: KartNode, dt: number) {
@@ -1370,17 +1370,21 @@ export class KartScene {
    * Third-person camera behind a kart: follows its up vector (loops!) softly, looks ahead.
    * `back`/`high` in metres; `fov` grows with speed; `around` (rad) looks at the kart from the
    * side or the front. With the afterburner on it drops far back and rides the same rail (behind
-   * the kart along the road, so it goes through a loop, too).
+   * the kart along the road, so it goes through a loop, too). `rear`: from the front over the kart
+   * at whoever is behind it; it jumps there and back, no swing through the kart.
    */
   chase(
     k: Kart,
     dt: number,
-    o: { back?: number; high?: number; fov?: number; around?: number } = {},
+    o: { back?: number; high?: number; fov?: number; around?: number; rear?: boolean } = {},
   ) {
     const p = poseOf(this.track, k, this.pose);
     const back = o.back ?? 5.2,
       high = o.high ?? 1.9;
     const c = this.cam;
+    const rear = o.rear === true;
+    if (c.rear !== rear) c.init = false;
+    c.rear = rear;
     // the camera's own up follows the kart's, a bit late (smooth in and out of a loop)
     const ku = Math.min(1, dt * 5);
     if (!c.init) {
@@ -1421,10 +1425,12 @@ export class KartScene {
         fz = k.v[2] / v;
       }
     }
+    if (rear) [fx, fy, fz] = [-fx, -fy, -fz];
     const tx = p.x - fx * back + c.ux * high,
       ty = p.y - fy * back + c.uy * high,
       tz = p.z - fz * back + c.uz * high;
-    const kp = c.init ? Math.min(1, dt * 9) : 1;
+    // (in front of the kart there is no lagging behind: it would drive through the camera)
+    const kp = c.init && !rear ? Math.min(1, dt * 9) : 1;
     c.x += (tx - c.x) * kp;
     c.y += (ty - c.y) * kp;
     c.z += (tz - c.z) * kp;
@@ -1442,7 +1448,7 @@ export class KartScene {
       z: p.z + fz * look + c.uz * 0.8,
     };
     const up = { x: c.ux, y: c.uy, z: c.uz };
-    const far = k.jetT > 0 && !o.around ? jetAt(JET_S - k.jetT).zoom : 0;
+    const far = k.jetT > 0 && !o.around && !rear ? jetAt(JET_S - k.jetT).zoom : 0;
     if (far > 0) {
       const mix = (a: P3, b: P3, w: number) => {
         for (const i of ['x', 'y', 'z'] as const) a[i] += (b[i] - a[i]) * w;
