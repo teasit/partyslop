@@ -79,7 +79,7 @@ function Intro({ data: d, api }: ScreenProps<V<'intro'>, Api>) {
       endsAt={d.endsAt}
       music="tension"
       rules={[
-        t(`kart.intro.${d.steer}`),
+        t(`kart.intro.${d.steer}${d.autoGas ? 'Auto' : ''}`),
         t('kart.intro.rule2'),
         t('kart.intro.rule3'),
         ...(d.teams.length ? [t('kart.intro.teams')] : []),

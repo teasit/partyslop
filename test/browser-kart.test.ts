@@ -53,7 +53,7 @@ test('browser: the phone hears the race once its sound is turned on', { skip }, 
     host.send({
       t: 'start',
       gameId: 'kart',
-      settings: { races: 1, laps: 1, track: 'neon', steer: 'touch', items: true },
+      settings: { races: 1, laps: 1, track: 'neon', steer: 'touch', autoGas: true, items: true },
     });
     await host.game('intro');
     host.send({ t: 'next' });
@@ -189,3 +189,32 @@ test(
     }
   },
 );
+
+test('browser: without automatic gas the kart waits for the thumb', { skip }, async () => {
+  const ctx = await b.browser.newContext({
+    viewport: { width: 844, height: 390 },
+    hasTouch: true,
+    isMobile: true,
+  });
+  try {
+    const { page, errors } = await b.openIn(ctx, '/preview.html?game=kart&phone=race&nosettle');
+    // nobody touches the stick: the kart stands, and a hint says where the gas is
+    await page.locator('.kt-toast.show', { hasText: 'Gas' }).waitFor({ timeout: 20_000 });
+    const speed = async () => parseInt((await page.locator('.kt-speed').textContent()) || '0');
+    assert.equal(await speed(), 0, 'it stands');
+    const r = (await page.locator('.kt-left pp-joystick').boundingBox())!;
+    const at = { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+    await page.mouse.move(at.x, at.y);
+    await page.mouse.down();
+    await page.mouse.move(at.x, at.y - 40);
+    await page.waitForFunction(
+      () => parseInt(document.querySelector('.kt-speed')?.textContent || '0') > 20,
+      undefined,
+      { timeout: 15_000 },
+    );
+    await page.mouse.up();
+    assert.deepEqual(errors, []);
+  } finally {
+    await ctx.close();
+  }
+});

@@ -5,11 +5,12 @@
   "teamLabel": "{team} · {n} points",
   "settings": {
     "steer": "Steering",
+    "autoGas": "Accelerate automatically",
     "track": "Track",
     "races": "Races",
     "laps": "Laps per race",
     "items": "Items",
-    "how": "Everybody drives their kart on their own phone (held sideways). Tilt: the phone is the steering wheel. Touch: thumb stick on the left. The kart accelerates by itself."
+    "how": "Everybody drives their kart on their own phone (held sideways). Tilt: the phone is the steering wheel. Touch: thumb stick on the left. Push the stick up for gas or, when tilting, hold the green button – or let the kart accelerate automatically."
   },
   "steer": {
     "tilt": "Tilt the phone (wheel)",
@@ -24,8 +25,10 @@
     "vulkan": "Volcano"
   },
   "intro": {
-    "tilt": "Hold the phone sideways and turn it like a steering wheel. The kart accelerates by itself. Change it in the race: ⚙️",
-    "touch": "Left thumb steers (pull down = brake). The kart accelerates by itself. Change it in the race: ⚙️",
+    "tilt": "Hold the phone sideways and turn it like a steering wheel. On the left: green button = gas, red = brake. Change it in the race: ⚙️",
+    "tiltAuto": "Hold the phone sideways and turn it like a steering wheel. The kart accelerates by itself. Change it in the race: ⚙️",
+    "touch": "Left thumb steers: push up = gas, pull down = brake. Change it in the race: ⚙️",
+    "touchAuto": "Left thumb steers (pull down = brake). The kart accelerates by itself. Change it in the race: ⚙️",
     "rule2": "Hold DRIFT while steering: the kart slides – the longer, the stronger the mini turbo when you let go (blue, orange, purple). DRIFT in the air is a trick with an extra boost.",
     "rule3": "Glowing arrows on the road boost you, and so does the slipstream. Yellow signs show shortcuts: through the mud only with a boost, over the lava only at speed!",
     "mode": "{races} races · {laps} laps",
@@ -74,6 +77,12 @@
     "drift": "DRIFT",
     "item": "Item",
     "brake": "Brake",
+    "gas": "Gas",
+    "gasHint": {
+      "touch": "Gas: push the stick up!",
+      "tilt": "Gas: hold the green button!",
+      "keys": "Gas: hold ↑!"
+    },
     "steer": "Steer",
     "go": "GO!",
     "finish": "Finish! Place {place}",
@@ -88,7 +97,8 @@
     "axisX": "Steering",
     "axisY": "Gas / brake",
     "noSensor": "No motion sensors – touch steering on.",
-    "keys": "Keyboard: ←/→ steer, ↓ brake, space = drift, E = item",
+    "keysAuto": "Keyboard: ←/→ steer, ↓ brake, space = drift, E = item",
+    "keys": "Keyboard: ←/→ steer, ↑ gas, ↓ brake, space = drift, E = item",
     "watch": "You'll race from the next race on – watch the TV!",
     "honour": "Lap of honour …",
     "trick": "Trick!",

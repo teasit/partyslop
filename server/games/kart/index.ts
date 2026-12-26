@@ -128,6 +128,7 @@ class KartGame extends RoundGame<KartTypes, KartSettings> {
       races: this.s.races,
       laps: this.s.laps,
       steer: this.s.steer,
+      autoGas: this.s.autoGas,
       items: this.s.items,
       teams: this.teams,
     });
@@ -135,6 +136,7 @@ class KartGame extends RoundGame<KartTypes, KartSettings> {
       screen: 'intro',
       key: 'intro',
       steer: this.s.steer,
+      autoGas: this.s.autoGas,
       items: this.s.items,
       team: this.teamOf(pid),
     }));
@@ -390,6 +392,7 @@ class KartGame extends RoundGame<KartTypes, KartSettings> {
       order: this.order,
       teams: this.teams,
       steer: this.s.steer,
+      autoGas: this.s.autoGas,
       items: this.s.items,
       boxes: { ...this.boxes },
       hazards: this.hazards,
@@ -627,7 +630,7 @@ export { KartGame, rankScores };
 const kart: GameDef<KartSettings, KartTypes> = {
   id: 'kart',
   order: 197,
-  demo: { races: 1, laps: 1, track: 'looping', steer: 'touch', items: true },
+  demo: { races: 1, laps: 1, track: 'looping', steer: 'touch', autoGas: false, items: true },
   moderator: {
     talk: 0.35,
     about:
@@ -662,6 +665,7 @@ const kart: GameDef<KartSettings, KartTypes> = {
           label: t(`kart.steer.${v}`),
         })),
       },
+      { key: 'autoGas', type: 'bool', default: false },
       {
         key: 'track',
         type: 'select',
@@ -678,7 +682,13 @@ const kart: GameDef<KartSettings, KartTypes> = {
   create(ctx, settings) {
     const steer = settings.steer === 'touch' ? 'touch' : 'tilt';
     const track = [...TRACK_IDS, 'random'].includes(settings.track) ? settings.track : 'random';
-    return new KartGame(ctx, { ...settings, steer, track, items: settings.items !== false });
+    return new KartGame(ctx, {
+      ...settings,
+      steer,
+      autoGas: settings.autoGas === true,
+      track,
+      items: settings.items !== false,
+    });
   },
 };
 export default kart;

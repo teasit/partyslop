@@ -28,6 +28,7 @@ import {
   finishMood,
   hazardHits,
   Laps,
+  pedals,
   rollItem,
   SECTORS,
   type Hazard,
@@ -43,6 +44,7 @@ import {
 } from '../shared/games/kart/noise.ts';
 import { decorOf, GROUND_UNDER, MOUND_SLOPE } from '../shared/games/kart/decor.ts';
 import { buildModel, mergePlaced } from '../shared/models/model.ts';
+import kart from '../server/games/kart/index.ts';
 import { createBotBrain, type BotMsg } from '../server/botbrain.ts';
 import { startServer, setupTable, sleep, type Msg, type TestServer } from './helpers.ts';
 
@@ -100,6 +102,30 @@ test('kart: the engine pulls to ~100 km/h on the flat, brakes stop it', () => {
   const v0 = k2.vx;
   run(t, k2, 1, { ...NO_INPUT, brake: true });
   assert.ok(k2.vx < v0 - 9, 'brakes bite');
+});
+
+test('kart: the pedals: gas only when asked for, or by itself; the brake wins', () => {
+  const none = { pull: 0, gas: false, brake: false };
+  assert.deepEqual(pedals(none, false), { gas: 0, brake: false }, 'the kart rolls');
+  assert.deepEqual(pedals(none, true), { gas: 1, brake: false }, 'automatic');
+  assert.equal(pedals({ ...none, gas: true }, false).gas, 1, 'the button');
+  // the stick nearly all the way to the side, a little up: steering and gas with one thumb
+  assert.equal(pedals({ ...none, pull: -0.3 }, false).gas, 1);
+  assert.equal(pedals({ ...none, pull: 0.3 }, false).gas, 0);
+  for (const auto of [true, false]) {
+    assert.deepEqual(pedals({ ...none, pull: 0.8 }, auto), { gas: 0, brake: true });
+    assert.deepEqual(pedals({ ...none, gas: true, brake: true }, auto), { gas: 0, brake: true });
+  }
+});
+
+/** what the lobby starts with */
+async function defaults() {
+  const schema = await kart.settingsSchema!({ i18n: { t: (k: string) => k } } as never);
+  return Object.fromEntries(schema.map((f) => [f.key, 'default' in f ? f.default : undefined]));
+}
+
+test('kart: the lobby starts without automatic gas', async () => {
+  assert.equal((await defaults()).autoGas, false);
 });
 
 test('kart: the brake lights are on while it slows down, off in reverse and with a boost', () => {

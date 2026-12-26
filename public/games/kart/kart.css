@@ -494,6 +494,18 @@ pp-button.kt-itembtn {
 pp-button.kt-itembtn.empty {
   opacity: 0.45;
 }
+/* tilt: the pedals under the left thumb, gas below the brake */
+.kt-pedals {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+pp-button.kt-gas {
+  --pp-btn-size: calc(min(18vw, 26vh) * var(--k));
+  --pp-btn-bg: radial-gradient(circle at 35% 30%, #c8ffb0, #6fdc4a 60%, #22661a);
+  font-size: 26px;
+  color: #fff;
+}
 pp-button.kt-brake {
   --pp-btn-size: calc(min(18vw, 24vh) * var(--k));
   --pp-btn-bg: radial-gradient(circle at 35% 30%, #ff9a9a, #ff4057 60%, #80101e);

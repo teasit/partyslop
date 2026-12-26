@@ -51,7 +51,7 @@ const SETTINGS: Record<string, Record<string, unknown>> = {
   snake: { rounds: 3, roundTime: 300, food: 'lots' },
   horde: { waves: 0, difficulty: 'easy' },
   blast: { ...DEMO_SETTINGS.blast, rounds: 5, roundTime: 300 },
-  kart: { races: 1, laps: 5, track: 'looping', steer: 'touch', items: true },
+  kart: { races: 1, laps: 5, track: 'looping', steer: 'touch', autoGas: true, items: true },
   tanks: { ...DEMO_SETTINGS.tanks, rounds: 3, maxTurns: 20, hp: 300 },
   snapshot: { ...DEMO_SETTINGS.snapshot, duration: 300 },
   kanu: { races: 2, length: 400, timeLimit: 300 },
