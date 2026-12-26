@@ -1,6 +1,6 @@
 /**
- * Vollgas – the afterburner: a giant rocket engine that unfolds from the kart of whoever is a whole
- * lap behind, and shoots it along the road as if on rails. Here as numbers over time: the physics
+ * Vollgas – the afterburner: a giant rocket engine that unfolds from the kart, mostly of whoever
+ * is last, and shoots it along the road as if on rails. Here as numbers over time: the physics
  * takes the speed from them (`ride` in ./physics.ts – the same on every screen, so nobody waits for
  * the network), the picture the unfolding, the flames and the camera
  * (client/games/kart/jet.ts, scene.ts).
@@ -13,8 +13,10 @@ export const JET_V = 112;
 /** it fires after … s, and burns until … s */
 export const JET_FIRE = 0.85;
 export const JET_OUT = 6.7;
-/** only for whoever is more than this many laps behind the first */
-export const JET_BEHIND = 1;
+/** how often a box holds it for the last one on the road: right behind the first, and JET_FAR (m) or more */
+export const JET_MIN = 0.25;
+export const JET_MAX = 0.75;
+export const JET_FAR = 600;
 
 export interface Jet {
   /** the drum pops up behind the seat: 0 folded away … 1 (a bit over 1 while it snaps into place) */
