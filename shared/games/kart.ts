@@ -56,6 +56,32 @@ export const EMOTE_CD = 1500;
 export const PLACE_PTS = [15, 12, 10, 8, 6, 4, 2, 1];
 
 export type SteerMode = 'tilt' | 'touch';
+/** easy: hardly ever needs the brake; fast: more power, too fast for many a corner */
+export type KartClass = 'easy' | 'fast';
+/** the lobby: one class for all, or everybody picks */
+export type ClassRule = KartClass | 'free';
+
+/** What a player sets up in the garage (the options of a kart: a new one belongs in here). */
+export interface Car {
+  steer: SteerMode;
+  /** the kart accelerates by itself */
+  autoGas: boolean;
+  /** the drive assist: brakes before corners, leans against the wheel at the edge of the road */
+  assist: boolean;
+  cls: KartClass;
+}
+export const DEFAULT_CAR: Car = { steer: 'touch', autoGas: false, assist: false, cls: 'easy' };
+
+/** A car from a phone (or its storage), every field checked; the lobby's class rules. */
+export function cleanCar(raw: unknown, rule: ClassRule): Car {
+  const c = (raw && typeof raw === 'object' ? raw : {}) as Partial<Record<keyof Car, unknown>>;
+  return {
+    steer: c.steer === 'tilt' ? 'tilt' : 'touch',
+    autoGas: c.autoGas === true,
+    assist: c.assist === true,
+    cls: rule === 'free' ? (c.cls === 'fast' ? 'fast' : 'easy') : rule,
+  };
+}
 
 /** the stick pushed up this far is the gas pedal, pulled down this far the brake */
 const STICK_GAS = 0.2;
@@ -339,9 +365,7 @@ export interface KartSettings {
   races: number;
   laps: number;
   track: string;
-  steer: SteerMode;
-  /** the kart accelerates by itself */
-  autoGas: boolean;
+  classes: ClassRule;
   items: boolean;
   /** wild: strong items come more often, and the boxes are back sooner */
   chaos: 'normal' | 'wild';
@@ -399,9 +423,8 @@ interface RaceBase {
   order: string[];
   /** a team race (else empty) */
   teams: RaceTeam[];
-  steer: SteerMode;
-  /** the kart accelerates by itself */
-  autoGas: boolean;
+  /** who drives the fast class */
+  fast: string[];
   items: boolean;
   /** item box id → server ms (since the start) when it is back (missing: there) */
   boxes: Record<number, number>;
@@ -410,16 +433,33 @@ interface RaceBase {
   strike: Strike | null;
 }
 
+/** The garage before every race: everybody sets up their kart until all are ready. */
+interface GarageBase {
+  screen: 'garage';
+  key: string;
+  race: number;
+  races: number;
+  track: string;
+  laps: number;
+  endsAt: number;
+  classes: ClassRule;
+  /** the players of this race, and who is ready */
+  order: string[];
+  ready: string[];
+  teams: RaceTeam[];
+}
+
 export type KartHostView =
+  | (GarageBase & {
+      /** who drives the fast class */
+      fast: string[];
+    })
   | {
       screen: 'intro';
       key: string;
       endsAt: number;
       races: number;
       laps: number;
-      steer: SteerMode;
-      /** the kart accelerates by itself */
-      autoGas: boolean;
       items: boolean;
       teams: RaceTeam[];
     }
@@ -447,9 +487,6 @@ export type KartPlayerView =
   | {
       screen: 'intro';
       key: string;
-      steer: SteerMode;
-      /** the kart accelerates by itself */
-      autoGas: boolean;
       items: boolean;
       /** my team (null: everybody for themselves) */
       team: RaceTeam | null;
@@ -458,9 +495,12 @@ export type KartPlayerView =
       screen: 'race';
       me: string;
       color: string;
+      /** how I set up my kart */
+      car: Car;
       /** my kart in a race that is already running (null: on the grid) */
       mine: KartBack | null;
     } & RaceBase)
+  | (GarageBase & { me: string; car: Car })
   | { screen: 'watch'; key: string }
   | {
       screen: 'results';
@@ -487,7 +527,10 @@ export type KartMsg =
   /** the shockwave of `by` got me; `ok`: it threw me aside */
   | { a: 'shoved'; by: string; ok: boolean }
   /** the beam of the orbital strike on me is here; `ok`: it got me */
-  | { a: 'zapped'; ok: boolean };
+  | { a: 'zapped'; ok: boolean }
+  /** the garage: how I want my kart, and whether I am ready */
+  | { a: 'car'; car: Car }
+  | { a: 'ready'; on: boolean };
 
 export interface KartTick {
   /** server ms since the start signal */

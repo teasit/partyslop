@@ -16,9 +16,12 @@
  * - without the drift button the kart never slides: grip in reserve at the rear and a stability
  *   control make it push wide at the limit. The tyres hold more sideways than a real kart's: the
  *   gas is always on, so a good line must do without the brakes
- * - drifting (arcade, no tyres): a hop, then the thumb picks how tight the arc is – always tighter
- *   than the tyres allow – while the nose points into it. The longer the slide, the bigger the mini
- *   turbo when you let go (3 levels); the kart then goes where its nose points
+ * - drifting (arcade, no tyres): a hop, then the thumb picks how tight the arc is, while the nose
+ *   points into it. A slide starts wide – wider than the tyres can turn – and is tighter than them
+ *   only after DRIFT_OPEN, and until the first mini turbo is charged it costs speed: a short corner
+ *   belongs to the brakes, a long one to the drift. The longer the slide, the bigger the mini turbo
+ *   when you let go (3 levels); the kart then goes where its nose points. No drift starts while a
+ *   boost is on
  * - tricks: the drift button in the air (or on the lip) – a boost on landing
  * - barriers bounce, kart against kart bounce (each side pushes itself → no server round trip)
  * - in the air: ballistic in world space until the kart meets the ribbon again
@@ -75,9 +78,15 @@ const CRR_GRASS_DRIFT = 0.6;
 const MU_GRASS = 0.8;
 /** air drag (N per (m/s)²) */
 const CD = 0.85;
-/** engine: force limit (N) and power (W) → ~100 km/h top speed */
+/** engine of the easy class: force limit (N) and power (W) → ~94 km/h: with all of the bonus for
+ * flawless driving every corner still goes without the brake */
 export const F_MAX = 1650;
-export const P_MAX = 18500;
+export const P_MAX = 16000;
+/** the fast class: this much more force and power → ~118 km/h, too fast for many a corner */
+const FAST_F = 1.3;
+const FAST_P = 1.95;
+/** … and more grip for pulling away */
+const FAST_PULL = 1.3;
 const BRAKE_F = 2600;
 const REV_F = 700;
 const REV_MAX = 7;
@@ -91,12 +100,23 @@ const BOOST_F = 1.5;
 /** drifting: how hard the arc pulls (g) – thumb straight, and ± full lock into it or out of it */
 export const DRIFT_G = 1.75;
 export const DRIFT_G_STEER = 0.95;
+/** a slide starts with an arc this wide (g) and has its own only after this long (s) */
+const DRIFT_WIDE = 0.5;
+const DRIFT_OPEN = 0.8;
+/** … and until the first mini turbo is charged the tyres scrub speed off (m/s²) */
+const DRIFT_SCRUB = 3.5;
 /** slower than this (m/s) the arc keeps its radius instead of getting tighter and tighter */
 const DRIFT_V = 23;
 /** how far the nose points into the arc (rad) – thumb straight, and ± full lock */
 const DRIFT_SLIP = 0.32;
 const DRIFT_SLIP_STEER = 0.12;
 const DRIFT_MIN_V = 8;
+/** driving without a mistake: up to this much more top speed, all of it after this long (s) … */
+export const CLEAN_TOP = 0.1;
+const CLEAN_S = 25;
+/** … on the main road at this speed (m/s); a wheel this far beside it (m) still counts as on it */
+const CLEAN_V = 12;
+const CLEAN_EDGE = 0.3;
 /** steering at least this much starts the slide, this long after the hop (s) */
 const DRIFT_STEER = 0.2;
 const DRIFT_ARM = 0.8;
@@ -127,6 +147,8 @@ const JET_EXIT_BOOST = 0.8;
 export const SPIN_T = 1.1;
 export const TUMBLE_T = 1.4;
 export const FALL_T = 1.1;
+/** too slow for a loop, a kart can roll to and fro in there for ever: after this long (s) it drops out */
+const LOOP_S = 7;
 /** after a respawn: hits don't count for this long */
 export const GHOST_T = 1.5;
 
@@ -156,6 +178,8 @@ export interface Input {
 export const NO_INPUT: Input = { steer: 0, gas: 0, brake: false, drift: false };
 
 export class Kart {
+  /** the fast class */
+  fast = false;
   // on the road (track coordinates)
   s = 0;
   d = 0;
@@ -180,8 +204,12 @@ export class Kart {
   drift = 0;
   driftT = 0;
   driftLvl = 0;
+  /** how long the slide has been going on (s): it opens wide */
+  slideT = 0;
   /** the drift button was down last step */
   btn = false;
+  /** … since a boost was on: held until that is over, it still starts a hop */
+  early = false;
   /** a hop was just made: steering now starts a drift (seconds left) */
   arm = 0;
   /** just let go of a drift (seconds left, see DRIFT_OUT) */
@@ -208,6 +236,15 @@ export class Kart {
   /** visual spin angle while spinning */
   spinA = 0;
   offroad = false;
+  /**
+   * Flawless: 0 … 1, grows on the main road (and in the air) and is gone at once with a hit, a bump,
+   * the grass or a shortcut. Raises the top speed by up to CLEAN_TOP.
+   */
+  clean = 0;
+  /** how long it has been in a loop (s) */
+  loopT = 0;
+  /** on the grid: how high the player revs the engine (0 … 1) */
+  rev = 0;
   /** slows down with the brake: its lights are on (not while it reverses, nor against a boost) */
   brake = false;
   /** normal load in g (camera shake, sounds) */
@@ -229,6 +266,15 @@ export function placeKart(k: Kart, s: number, d: number) {
   k.trick = k.brake = k.zap = false;
   k.drift = k.driftT = k.driftLvl = k.outT = 0;
   k.boostT = k.spinT = k.tumbleT = k.fallT = k.rainbowT = k.jetT = k.tow = 0;
+  k.clean = k.rev = 0;
+}
+
+/** The top speed (m/s) on a flat road, without a boost: of a class, and with what is flawless about it. */
+export function topSpeed(fast: boolean, clean = 0): number {
+  const p = P_MAX * (fast ? FAST_P : 1) * (1 + CLEAN_TOP * clean) ** 3;
+  let v = 30;
+  for (let i = 0; i < 20; i++) v = Math.cbrt((p - CRR * MASS * G * v) / CD);
+  return v;
 }
 
 /** Speed over ground (m/s). */
@@ -287,6 +333,18 @@ export function step(t: Track, k: Kart, inp: Input) {
   k.brake = brake && (k.air || (k.boostT === 0 && k.vx > -0.3));
   if (k.air) stepAir(t, k, steer, driftBtn);
   else stepRoad(t, k, steer, gas, brake, driftBtn);
+  const loop = (t.flagsAt(k.air ? k.lastS : k.s) & F_LOOP) !== 0;
+  k.loopT = loop ? k.loopT + DT : Math.max(0, k.loopT - DT * 0.5);
+  if (k.loopT > LOOP_S && k.fallT <= 0) {
+    k.fallT = FALL_T;
+    k.ev |= EV_FALL;
+  }
+  if (k.fallT > 0) k.clean = k.loopT = 0;
+  else if (!k.air) {
+    const main = !t.cutOf(k.s) && Math.abs(k.d) < t.roadAt(k.s) + CLEAN_EDGE;
+    if (!main) k.clean = 0;
+    else if (k.vx > CLEAN_V) k.clean = Math.min(1, k.clean + DT / CLEAN_S);
+  }
   k.btn = driftBtn;
 }
 
@@ -370,14 +428,26 @@ function stepRoad(t: Track, k: Kart, steer: number, gas: number, brake: boolean,
   const vabs = Math.abs(k.vx);
 
   // ---- drifting: press = hop, steer while in the hop = slide
-  if (btn && !k.btn && k.hop === 0) {
+  // (not while a boost is on; a button that was a bit too early counts when it ends)
+  if (!btn) k.early = false;
+  else if (!k.btn && boosting) k.early = true;
+  if (btn && (!k.btn || k.early) && !boosting && k.hop === 0) {
+    k.early = false;
     k.hopV = 2.6;
     k.hop = 0.001;
     k.arm = DRIFT_ARM;
     k.ev |= EV_HOP;
   }
-  if (!k.drift && btn && k.arm > 0 && Math.abs(steer) > DRIFT_STEER && k.vx > DRIFT_MIN_V) {
+  if (
+    !k.drift &&
+    btn &&
+    !boosting &&
+    k.arm > 0 &&
+    Math.abs(steer) > DRIFT_STEER &&
+    k.vx > DRIFT_MIN_V
+  ) {
     k.drift = steer > 0 ? -1 : 1;
+    k.slideT = 0;
     k.driftT = 0;
     k.driftLvl = 0;
     k.outT = 0;
@@ -392,9 +462,10 @@ function stepRoad(t: Track, k: Kart, steer: number, gas: number, brake: boolean,
         k.mtLvl = k.driftLvl;
         k.vx += MT_KICK[k.driftLvl - 1];
         k.ev |= EV_MT;
+        k.outT = DRIFT_OUT;
       }
+      // (without a charge the tyres take over where it slid to: no swing round, a tap turns nothing)
       k.drift = 0;
-      k.outT = DRIFT_OUT;
     } else if (k.vx < DRIFT_MIN_V - 2 || Math.abs(beta) > 1.25) {
       // too slow, or spun: over without a turbo
       k.drift = 0;
@@ -406,6 +477,9 @@ function stepRoad(t: Track, k: Kart, steer: number, gas: number, brake: boolean,
   }
   /** steering into the slide (+1) or out of it (−1) */
   const into = k.drift ? clamp(-steer * k.drift, -1, 1) : 0;
+  if (k.drift) k.slideT += DT;
+  /** 0 … 1: how far the slide has come round to its own arc */
+  const open = Math.min(1, k.slideT / DRIFT_OPEN) ** 2;
   if (k.drift) {
     // beside the road the mini turbo does not charge: a drift through the sand is no short cut
     if (grass === 1 && (Math.abs(beta) > 0.06 || Math.abs(k.r) > 0.3))
@@ -432,8 +506,10 @@ function stepRoad(t: Track, k: Kart, steer: number, gas: number, brake: boolean,
   const delta = k.delta;
 
   // ---- longitudinal forces
-  const fmax = F_MAX * (boosting ? BOOST_F : 1);
-  const pmax = P_MAX * (boosting ? BOOST_P : 1);
+  const fmax = F_MAX * (boosting ? BOOST_F : 1) * (k.fast ? FAST_F : 1);
+  // (at the top speed the engine works against the air: power ∝ v³)
+  const pmax =
+    P_MAX * (boosting ? BOOST_P : 1) * (k.fast ? FAST_P : 1) * (1 + CLEAN_TOP * k.clean) ** 3;
   let Fx = 0;
   const drive = boosting ? 1 : gas;
   if (brake && k.boostT === 0) {
@@ -444,11 +520,12 @@ function stepRoad(t: Track, k: Kart, steer: number, gas: number, brake: boolean,
     else Fx = drive * Math.min(fmax, pmax / Math.max(k.vx, 0.5));
   }
   // traction: the rear wheels drive, all four brake
-  const fxMax = mu * (Fx > 0 ? N / 2 : N);
+  const fxMax = mu * (Fx > 0 ? (N / 2) * (k.fast ? FAST_PULL : 1) : N);
   Fx = clamp(Fx, -fxMax, fxMax);
   const crr = grass === 1 ? CRR : k.drift ? CRR_GRASS_DRIFT : CRR_GRASS;
   let Fres = -CD * (1 - TOW_DRAG * k.tow) * k.vx * Math.abs(k.vx);
   if (vabs > 0.05) Fres -= Math.sign(k.vx) * crr * N;
+  if (k.drift && !k.driftLvl && !boosting) Fres -= DRIFT_SCRUB * MASS;
 
   // ---- lateral tyre forces
   const vxs = Math.max(vabs, 3);
@@ -476,10 +553,10 @@ function stepRoad(t: Track, k: Kart, steer: number, gas: number, brake: boolean,
     const v = Math.max(8, Math.hypot(k.vx, k.vy));
     let turn: number;
     if (k.drift) {
-      const g = DRIFT_G + DRIFT_G_STEER * into;
+      const g = DRIFT_WIDE + (DRIFT_G + DRIFT_G_STEER * into - DRIFT_WIDE) * open;
       turn =
         (k.drift * g * G * grass * clamp(gN / G, 0.4, 1.4) * Math.min(1, (v / DRIFT_V) ** 2)) / v;
-      const slip = -k.drift * (DRIFT_SLIP + DRIFT_SLIP_STEER * into);
+      const slip = -k.drift * (DRIFT_SLIP + DRIFT_SLIP_STEER * into) * (0.4 + 0.6 * open);
       rd = (turn - (slip - beta) * 6 - k.r) * 16;
     } else {
       // let go: the nose stays (the thumb steers it), the way swings round to it
@@ -548,9 +625,15 @@ function stepRoad(t: Track, k: Kart, steer: number, gas: number, brake: boolean,
     k.d = side * lim;
     if (ud * side > 0) {
       k.hit = Math.abs(ud);
-      if (k.hit > 1.5) k.ev |= EV_WALL;
+      if (k.hit > 1.5) {
+        k.ev |= EV_WALL;
+        k.clean = 0;
+      }
       ud = -0.3 * ud;
-      us *= 1 - Math.min(0.25, k.hit * 0.02);
+      // a brush costs little, a crash much: a wall is no way round a corner (in a loop it stays
+      // cheap: whoever forgets to steer there would drop out)
+      const crash = t.flagsAt(k.s) & F_LOOP ? 0 : Math.max(0, k.hit - 3) * 0.05;
+      us *= 1 - Math.min(crash ? 0.45 : 0.25, k.hit * 0.02 + crash);
       const c = Math.cos(k.psi),
         s = Math.sin(k.psi);
       k.vx = us * c + ud * s;
@@ -787,7 +870,7 @@ function safe(k: Kart): boolean {
 export function hurt(k: Kart, how: 'spin' | 'tumble'): boolean {
   if (safe(k)) return false;
   k.drift = k.driftT = k.driftLvl = k.outT = 0;
-  k.boostT = k.tow = 0;
+  k.boostT = k.tow = k.clean = 0;
   if (how === 'spin') k.spinT = SPIN_T;
   else {
     k.tumbleT = TUMBLE_T;
@@ -805,7 +888,7 @@ const SHOVE_SIDE = 9;
 export function shove(k: Kart, side: number): boolean {
   if (k.air || safe(k)) return false;
   k.drift = k.driftT = k.driftLvl = k.outT = k.arm = 0;
-  k.boostT = k.tow = 0;
+  k.boostT = k.tow = k.clean = 0;
   const [c, s] = [Math.cos(k.psi), Math.sin(k.psi)];
   // (sideways on the road, whichever way the nose points)
   k.vx = k.vx * SHOVE_KEEP + side * SHOVE_SIDE * s;
@@ -828,7 +911,7 @@ export function zap(k: Kart): boolean {
   k.vx = k.vy = k.r = k.delta = 0;
   k.v = [0, 0, 0];
   k.drift = k.driftT = k.driftLvl = k.outT = k.arm = 0;
-  k.boostT = k.spinT = k.tumbleT = k.shieldT = k.ghostT = k.tow = 0;
+  k.boostT = k.spinT = k.tumbleT = k.shieldT = k.ghostT = k.tow = k.clean = 0;
   k.hop = k.hopV = k.spinA = 0;
   k.trick = k.brake = false;
   k.zap = true;
@@ -965,7 +1048,10 @@ export function bump(t: Track, me: Kart, other: Kart): boolean {
   me.vx += dus * c + dud * s;
   me.vy += -dus * s + dud * c;
   me.hit = -vn;
-  if (-vn > 1) me.ev |= EV_BUMP;
+  if (-vn > 1) {
+    me.ev |= EV_BUMP;
+    me.clean = 0;
+  }
   return true;
 }
 

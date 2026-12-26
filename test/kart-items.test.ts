@@ -871,9 +871,11 @@ describe('kart items and teams over the network', { concurrency: true }, () => {
       host.send({
         t: 'start',
         gameId: 'kart',
-        settings: { races: 1, laps: 5, track: 'sonnenring', steer: 'touch', items: true },
+        settings: { races: 1, laps: 5, track: 'sonnenring', items: true },
       });
       await host.game('intro');
+      host.send({ t: 'next' });
+      await host.game('garage');
       host.send({ t: 'next' });
       const race = await host.game('race');
       assert.deepEqual(race.teams, []);
@@ -968,9 +970,11 @@ describe('kart items and teams over the network', { concurrency: true }, () => {
       host.send({
         t: 'start',
         gameId: 'kart',
-        settings: { races: 1, laps: 5, track: 'sonnenring', steer: 'touch', items: true },
+        settings: { races: 1, laps: 5, track: 'sonnenring', items: true },
       });
       await host.game('intro');
+      host.send({ t: 'next' });
+      await host.game('garage');
       host.send({ t: 'next' });
       const race = await host.game('race');
       const [cleo, dana] = phones;
@@ -1087,7 +1091,7 @@ describe('kart items and teams over the network', { concurrency: true }, () => {
     host.send({
       t: 'start',
       gameId: 'kart',
-      settings: { races: 1, laps: 1, track: 'palmen', steer: 'touch', items: true },
+      settings: { races: 1, laps: 1, track: 'palmen', items: true },
     });
     const intro = await host.game('intro');
     assert.equal(intro.teams.length, 2);

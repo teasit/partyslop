@@ -7,7 +7,11 @@
  * boost in hand –, a shield, a rainbow or the afterburner at once.
  */
 import type { BotKit, GameBot } from '../../types.ts';
-import type { KartPlayerEvent, KartPlayerView } from '../../../shared/games/kart.ts';
+import {
+  DEFAULT_CAR,
+  type KartPlayerEvent,
+  type KartPlayerView,
+} from '../../../shared/games/kart.ts';
 import { Driver } from '../../../shared/games/kart/driver.ts';
 import { Racer } from '../../../shared/games/kart/racer.ts';
 import { getTrack } from '../../../shared/games/kart/tracks.ts';
@@ -28,6 +32,9 @@ export function kartBot(kit: BotKit): GameBot {
     line: (Math.random() - 0.5) * 2,
     drifts: Math.random() < 0.7,
   });
+
+  /** the good ones take the fast kart, if they may */
+  const cls = driver.style.skill > 0.92 ? 'fast' : 'easy';
 
   const useItem = (now: number) => {
     const r = racer;
@@ -92,6 +99,8 @@ export function kartBot(kit: BotKit): GameBot {
     goAt = v.goAt;
     last = Date.now();
     itemAt = 0;
+    // (most of them get the rocket start right)
+    const gasAt = -900 - Math.random() * 1200;
     racer = new Racer({
       track: getTrack(v.track),
       me: v.me,
@@ -101,6 +110,7 @@ export function kartBot(kit: BotKit): GameBot {
       boxes: v.boxes,
       hazards: v.hazards,
       strike: v.strike,
+      fast: v.fast,
       mates: v.teams.find((tm) => tm.members.includes(v.me))?.members,
       send: (msg) => kit.send(msg),
     });
@@ -112,7 +122,8 @@ export function kartBot(kit: BotKit): GameBot {
       last = t;
       const now = t - goAt;
       chooseWay(mine);
-      const input = now < 0 ? NO_INPUT : driver.drive(mine.track, mine.k, dt);
+      const input =
+        now < 0 ? { ...NO_INPUT, gas: now > gasAt ? 1 : 0 } : driver.drive(mine.track, mine.k, dt);
       mine.frame(now, dt, input);
       mine.ev = 0;
       useItem(now);
@@ -122,6 +133,12 @@ export function kartBot(kit: BotKit): GameBot {
 
   return {
     view(v: KartPlayerView) {
+      if (v.screen === 'garage' && v.key !== key) {
+        key = v.key;
+        kit.send({ a: 'car', car: { ...DEFAULT_CAR, cls } });
+        // (it looks around a bit)
+        kit.later(() => kit.send({ a: 'ready', on: true }), 800, 2500);
+      }
       if (v.screen !== 'race') {
         racer = null;
         return;

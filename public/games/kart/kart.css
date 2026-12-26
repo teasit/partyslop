@@ -486,6 +486,9 @@ pp-button.kt-drift {
 .kt-pad[data-lvl='3'] pp-button.kt-drift {
   --pp-btn-bg: radial-gradient(circle at 35% 30%, #e0c0ff, #b36bff 60%, #5a2a90);
 }
+pp-button.kt-drift.off {
+  opacity: 0.45;
+}
 pp-button.kt-itembtn {
   --pp-btn-size: calc(min(20vw, 26vh) * var(--k));
   --pp-btn-bg: radial-gradient(circle at 35% 30%, #fff3a0, #ffd23f 60%, #9a7210);
@@ -725,4 +728,268 @@ pp-button.kt-rearbtn {
   display: flex;
   flex-direction: column;
   gap: 10px;
+}
+
+/* ---- the garage before a race (phone, PC): the options on the left, the kart on the right */
+.p-main:has(.kt-garage) {
+  position: relative;
+}
+.kt-garage {
+  --pp-accent: var(--kt-gold);
+  --pp-panel: #1d1338;
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+  background: #0e0820;
+}
+.kt-gopts {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: max(10px, env(safe-area-inset-top)) 12px max(10px, env(safe-area-inset-bottom))
+    max(14px, env(safe-area-inset-left));
+}
+.kt-ghead {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 13px;
+}
+.kt-ghead b {
+  font-size: 22px;
+  color: var(--kt-gold);
+}
+.kt-glist {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 8px;
+}
+.kt-gopt {
+  display: grid;
+  grid-template-columns: 74px minmax(0, 1fr);
+  align-items: center;
+  gap: 4px 10px;
+}
+.kt-glabel {
+  font-size: 15px;
+}
+.kt-gpick {
+  display: flex;
+  gap: 6px;
+}
+.kt-gpick .pp-opt {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 4px;
+  font-size: clamp(13px, 2vw, 18px);
+}
+.kt-ginfo {
+  grid-column: 2;
+  font-size: 12px;
+  line-height: 1.25;
+  color: rgba(255, 255, 255, 0.65);
+}
+.kt-gshow {
+  position: relative;
+  min-width: 0;
+  overflow: hidden;
+}
+.kt-show {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.4s;
+}
+.kt-show.on {
+  opacity: 1;
+}
+.kt-gclass {
+  position: absolute;
+  top: max(10px, env(safe-area-inset-top));
+  left: 0;
+  right: 0;
+  text-align: center;
+  font-size: 22px;
+  color: var(--kt-gold);
+  text-shadow:
+    0 2px 0 #140c1c,
+    0 0 6px rgba(0, 0, 0, 0.6);
+}
+.kt-gready {
+  position: absolute;
+  left: 12px;
+  right: max(12px, env(safe-area-inset-right));
+  bottom: max(10px, env(safe-area-inset-bottom));
+}
+/* a PC: room for bigger letters */
+@media (min-width: 1000px) and (min-height: 560px) {
+  .kt-gopts {
+    padding: 5vh 3vw;
+  }
+  .kt-ghead {
+    font-size: 18px;
+  }
+  .kt-ghead b {
+    font-size: 36px;
+  }
+  .kt-glist {
+    gap: 26px;
+    margin-top: 4vh;
+  }
+  .kt-gopt {
+    grid-template-columns: 140px minmax(0, 1fr);
+    font-size: 18px;
+  }
+  .kt-glabel {
+    font-size: 20px;
+  }
+  .kt-ginfo {
+    font-size: 16px;
+  }
+  .kt-gclass {
+    font-size: 34px;
+  }
+  .kt-gready {
+    left: 12%;
+    right: 12%;
+    bottom: 5vh;
+  }
+}
+
+/* ---- the garage on the TV: the next track, and who is ready */
+.kt-hgar {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: 0.8fr 1fr;
+  gap: 4vw;
+  align-items: center;
+  padding: 6vh 5vw;
+}
+.kt-hgar-next {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2vh;
+}
+.kt-hgar-next .kt-map {
+  position: static;
+  width: 100%;
+  height: auto;
+}
+.kt-hgar-next .tbar {
+  align-self: stretch;
+}
+.kt-hgar-track,
+.kt-hgar-title {
+  font-size: 6vh;
+  line-height: 1.1;
+  color: var(--kt-gold);
+}
+.kt-hgar-sub {
+  margin: 1vh 0 3vh;
+  font-size: 2.6vh;
+}
+.kt-hgar-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.6vh 1.2vw;
+}
+.kt-hgar-p {
+  display: flex;
+  align-items: center;
+  gap: 1vw;
+  min-width: 0;
+  padding: 1.2vh 1vw;
+  background: #1d1338;
+  border: 3px solid rgba(255, 255, 255, 0.12);
+  border-left: 8px solid var(--c);
+}
+.kt-hgar-p.done {
+  border-color: #6fdc4a;
+  border-left-color: var(--c);
+}
+.kt-hgar-who {
+  flex: 1;
+  min-width: 0;
+  font-size: 2.8vh;
+}
+.kt-hgar-cls {
+  font-size: 2vh;
+  color: rgba(255, 255, 255, 0.65);
+}
+.kt-hgar-mark {
+  font-size: 4vh;
+  color: rgba(255, 255, 255, 0.35);
+}
+.kt-hgar-p.done .kt-hgar-mark {
+  color: #6fdc4a;
+}
+
+/* ---- the speedometer, top left (⚙ turns it off; on the grid it always shows the revs) */
+.kt-speedo {
+  display: none;
+  width: clamp(78px, 25vh, 170px);
+  height: auto;
+  align-self: flex-start;
+  overflow: visible;
+  text-shadow: none;
+}
+.kt-pad.speedo .kt-speedo,
+.kt-pad.grid .kt-speedo {
+  display: block;
+}
+/* (the number is in the dial then) */
+.kt-pad.speedo .kt-speed {
+  display: none;
+}
+.kt-sp-back {
+  fill: rgba(20, 12, 28, 0.62);
+}
+.kt-sp-dial {
+  fill: rgba(255, 255, 255, 0.3);
+}
+.kt-sp-ticks {
+  stroke: #f4f0ff;
+  stroke-width: 1.6;
+}
+.kt-sp-red {
+  fill: #ff3048;
+}
+.kt-sp-good {
+  display: none;
+  fill: #6fdc4a;
+}
+.kt-speedo.grid .kt-sp-good {
+  display: block;
+}
+.kt-sp-needle {
+  fill: var(--kt-gold);
+}
+.kt-sp-hub {
+  fill: #f4f0ff;
+}
+.kt-sp-num,
+.kt-sp-bonus {
+  text-anchor: middle;
+  fill: #f4f0ff;
+  font-size: 19px;
+}
+.kt-sp-bonus {
+  font-size: 13px;
+  fill: #ff7a8a;
+}
+.kt-speedo.lost .kt-sp-back {
+  animation: kt-lost 0.7s;
+}
+@keyframes kt-lost {
+  0% {
+    fill: rgba(255, 48, 72, 0.9);
+  }
 }

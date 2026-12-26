@@ -24,6 +24,8 @@ test('browser: the phone hears the race once its sound is turned on', { skip }, 
   await ctx.addCookies([{ name, value, url: b.srv.P }]);
   // counts the tones that go on until they are stopped: the engines
   await ctx.addInitScript(() => {
+    if (!localStorage.getItem('kart.car'))
+      localStorage.setItem('kart.car', JSON.stringify({ autoGas: true }));
     const w = window as unknown as { engines: Set<OscillatorNode> };
     w.engines = new Set();
     const { start, stop } = OscillatorNode.prototype;
@@ -53,11 +55,21 @@ test('browser: the phone hears the race once its sound is turned on', { skip }, 
     host.send({
       t: 'start',
       gameId: 'kart',
-      settings: { races: 1, laps: 1, track: 'neon', steer: 'touch', autoGas: true, items: true },
+      settings: { races: 1, laps: 1, track: 'neon', items: true },
     });
     await host.game('intro');
     host.send({ t: 'next' });
-    const race = await host.game('race');
+    // the garage: the kart of last time, a choice, ready (the bot is on its own)
+    await page.locator('.kt-gopt[data-opt=steer]').waitFor({ timeout: 15_000 });
+    const pressed = (opt: string) =>
+      page.locator(`.kt-gopt[data-opt=${opt}] [aria-pressed=true]`).innerText();
+    assert.equal(await pressed('autoGas'), 'Automatisch');
+    assert.equal(await pressed('cls'), 'Gemütlich');
+    await page.locator('.kt-gopt[data-opt=cls]').getByRole('button', { name: 'Schnell' }).tap();
+    await host.game('garage', (g: Msg) => g.fast.includes(phones[0].pid));
+    await page.locator('.kt-gready button').tap();
+    const race = await host.game('race', () => true, 10_000);
+    assert.ok(race.fast.includes(phones[0].pid));
     const sound = page.locator('.kt-sound');
     await sound.waitFor({ timeout: 15_000 });
     // it drives on its own: past the start signal the speed goes up

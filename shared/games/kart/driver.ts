@@ -34,6 +34,26 @@ export interface DriverStyle {
 const FR = newFrame();
 const clamp = (v: number, lo: number, hi: number) => (v < lo ? lo : v > hi ? hi : v);
 
+/** a curve must go on for this long (s) to be worth a drift */
+const LONG_S = 1.2;
+/** what the brakes surely do (m/s²) */
+const BRAKING = 9;
+
+/**
+ * The speed (m/s) a kart may have at `s` to get round every curve it reaches soon: what the tyres
+ * hold there (`grip`: the share of it; a good line needs less than the middle of the road, so a
+ * bit over 1 works) and what the brakes can take off on the way.
+ */
+export function safeSpeed(t: Track, s: number, v: number, grip: number): number {
+  let max = Infinity;
+  for (let x = 2; x <= 12 + (v * v) / (2 * BRAKING); x += 4) {
+    const { kg } = t.frame(s + x, FR);
+    const there = (MU_SIDE * G * grip) / Math.max(Math.abs(kg), 1e-4);
+    max = Math.min(max, there + 2 * BRAKING * Math.max(0, x - 4));
+  }
+  return Math.sqrt(max);
+}
+
 export class Driver {
   style: DriverStyle;
   mode: 'idle' | 'hop' | 'slide' = 'idle';
@@ -51,8 +71,7 @@ export class Driver {
     const v = Math.max(k.vx, 4);
     // the curve ahead
     let kgNear = 0,
-      kgFar = 0,
-      worst = 0;
+      kgFar = 0;
     t.frame(k.s + 2, FR);
     kgNear = FR.kg;
     let n = 0;
@@ -60,13 +79,8 @@ export class Driver {
       t.frame(k.s + x, FR);
       kgFar += FR.kg;
       n++;
-      worst = Math.max(worst, Math.abs(FR.kg) * (1 - x / (60 + v * 3)));
     }
     kgFar /= n || 1;
-    for (let x = 20; x <= 20 + v * 2.2; x += 5) {
-      t.frame(k.s + x, FR);
-      worst = Math.max(worst, Math.abs(FR.kg));
-    }
     // the line: inside of the curve, but not on the grass
     const cut = t.cutOf(k.s);
     const room = t.roadAt(k.s) - (cut ? 0.9 : 1.2);
@@ -83,14 +97,9 @@ export class Driver {
     const delta = deltaFF + 1.6 * (psiWant - k.psi) - 0.08 * (k.r - kgNear * v);
     let steer = clamp(-delta / steerMax(k.vx), -1, 1);
 
-    // speed for the sharpest curve ahead
-    const vMax = Math.sqrt((MU_SIDE * G * 1.15 * st.skill) / Math.max(worst, 1e-4));
-    let gas = st.skill;
-    let brake = false;
-    if (k.vx > vMax + 3) {
-      gas = 0;
-      brake = true;
-    } else if (k.vx > vMax) gas = 0;
+    const vMax = safeSpeed(t, k.s, v, 1.2 * st.skill);
+    const brake = k.vx > vMax + 1.5;
+    const gas = k.vx > vMax ? 0 : st.skill;
 
     // drifting through long curves: idle → hop (button down, steer in) → slide → let go
     let drift = false;
@@ -101,7 +110,8 @@ export class Driver {
       !fork &&
       Math.abs(kgFar) > 0.018 &&
       Math.abs(FR.kg) > 0.015 &&
-      Math.sign(kgFar) === Math.sign(FR.kg);
+      Math.sign(kgFar) === Math.sign(FR.kg) &&
+      this.lasts(t, k.s, v);
     const dir = kgFar > 0 ? 1 : -1;
     if (this.mode === 'idle' && st.drifts && long && k.vx > 14 && this.timer <= 0) {
       this.mode = 'hop';
@@ -120,7 +130,9 @@ export class Driver {
     if (this.mode === 'slide') {
       const here = FR.kg;
       t.frame(k.s + v * 0.2, FR);
-      if (!k.drift || fork || FR.kg * k.drift < 0.008) {
+      // (carried out to the edge of the road: the tyres can do that better)
+      const out = -k.d * k.drift > t.roadAt(k.s) - 0.4;
+      if (!k.drift || fork || out || FR.kg * k.drift < 0.008) {
         this.mode = 'idle';
         this.timer = 0.4;
       } else {
@@ -133,6 +145,13 @@ export class Driver {
       }
     }
     return { steer, gas, brake, drift };
+  }
+
+  /** Is the curve here long enough for a drift? (a short one is over before the slide turns) */
+  private lasts(t: Track, s: number, v: number): boolean {
+    const way = Math.sign(t.frame(s + 2, FR).kg);
+    for (let x = 6; x <= v * LONG_S; x += 4) if (t.frame(s + x, FR).kg * way < 0.01) return false;
+    return true;
   }
 
   /**

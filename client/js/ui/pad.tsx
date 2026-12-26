@@ -261,6 +261,8 @@ export interface PadOptions {
   labels?: { hand?: string; invertX?: string; invertY?: string };
   /** the camera: tilt the phone or drag on the shutter (3D games with a tilt) */
   aim?: boolean;
+  /** switches of the game's own; it keeps them itself */
+  more?: { label: string; on: boolean; set: (on: boolean) => void }[];
 }
 
 /**
@@ -275,7 +277,7 @@ export function PadSettings({
   set,
   open,
   close,
-  options: { size = true, hand = true, invert = true, aim = false, labels } = {},
+  options: { size = true, hand = true, invert = true, aim = false, labels, more = [] } = {},
 }: {
   api: PlayerApi<any>;
   prefs: PadPrefs;
@@ -343,6 +345,26 @@ export function PadSettings({
           </div>
         </>
       )}
+      {more.map((m) => (
+        <>
+          <div class="pp-set-label">{m.label}</div>
+          <div class="pp-set-row">
+            {[true, false].map((on) => (
+              <button
+                key={String(on)}
+                class={m.on === on ? 'pp-opt on' : 'pp-opt'}
+                aria-pressed={m.on === on}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  m.set(on);
+                }}
+              >
+                {t(on ? 'common.pad.on' : 'common.pad.off')}
+              </button>
+            ))}
+          </div>
+        </>
+      ))}
       <button class="pp-opt pp-set-close" onClick={close}>
         {t('common.pad.done')}
       </button>

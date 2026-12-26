@@ -51,7 +51,7 @@ const SETTINGS: Record<string, Record<string, unknown>> = {
   snake: { rounds: 3, roundTime: 300, food: 'lots' },
   horde: { waves: 0, difficulty: 'easy' },
   blast: { ...DEMO_SETTINGS.blast, rounds: 5, roundTime: 300 },
-  kart: { races: 1, laps: 5, track: 'looping', steer: 'touch', autoGas: true, items: true },
+  kart: { races: 1, laps: 5, track: 'looping', classes: 'fast', items: true },
   tanks: { ...DEMO_SETTINGS.tanks, rounds: 3, maxTurns: 20, hp: 300 },
   snapshot: { ...DEMO_SETTINGS.snapshot, duration: 300 },
   kanu: { races: 2, length: 400, timeLimit: 300 },
@@ -435,6 +435,8 @@ async function run(game: string, o: Args, srv: TestServer, browser: Browser | nu
     const [k, value] = cookie.split('=');
     await ctx.addCookies([{ name: k, value, url: srv.P }]);
     await ctx.addInitScript(instrument);
+    // Vollgas: nobody touches this phone, its kart accelerates by itself
+    await ctx.addInitScript(() => localStorage.setItem('kart.car', '{"autoGas":true}'));
     const page = await ctx.newPage();
     page.on('pageerror', (e) => errors.push(`${name}: ${e.message}`));
     await page.goto(srv.P + url);

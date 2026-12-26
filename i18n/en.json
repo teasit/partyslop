@@ -18,6 +18,8 @@
       "normal": "Normal",
       "inverted": "Inverted",
       "done": "Done",
+      "on": "On",
+      "off": "Off",
       "look": "Swipe here to look around",
       "start": "Start",
       "startHint": "Hold your phone the way you want to play – tapping Start makes that straight ahead.",

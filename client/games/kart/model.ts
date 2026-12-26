@@ -193,6 +193,73 @@ function bodyGeometry(color: number, accent?: number): Geometry3D {
   return faceted([{ mesh: g }])[0];
 }
 
+/**
+ * What the fast class has on top: a splitter at the nose, an air scoop over it, wide side skirts, fins
+ * at the wing and two more pipes – low enough that the driver stays in sight.
+ */
+function sportGeometry(color: number, accent?: number): Geometry3D {
+  const g = new Geo();
+  const c = rgbOf(color);
+  const own = accent === undefined ? WHITE : rgbOf(accent);
+  const c2 = shade(c, 0.6);
+  // the splitter with its end plates
+  g.box(-0.74, 0.07, 1.02, 0.74, 0.11, 1.42, DARK, shade(STEEL, 0.8));
+  for (const s of [1, -1]) {
+    hull(
+      g,
+      s * 0.72,
+      [
+        [1.42, 0.07, 0.03],
+        [1.36, 0.36, 0.03],
+        [1.04, 0.3, 0.03],
+        [1.02, 0.07, 0.03],
+      ],
+      own,
+    );
+    // the skirts, higher towards the back, with a stripe
+    hull(
+      g,
+      s * 0.7,
+      [
+        [0.42, 0.08, 0.07],
+        [0.36, 0.2, 0.07],
+        [-0.34, 0.36, 0.07],
+        [-0.4, 0.08, 0.07],
+      ],
+      c2,
+    );
+    g.box(s * 0.775 - 0.006, 0.13, -0.32, s * 0.775 + 0.006, 0.18, 0.3, own);
+    // the fins
+    hull(
+      g,
+      s * 0.66,
+      [
+        [-0.66, 0.52, 0.025],
+        [-0.98, 1.0, 0.025],
+        [-1.16, 1.0, 0.025],
+        [-1.08, 0.52, 0.025],
+      ],
+      c,
+    );
+    g.box(s * 0.66 - 0.03, 0.96, -1.17, s * 0.66 + 0.03, 1.02, -0.95, own);
+    pipe(g, s * 0.2, 0.52, -1.02, -0.6, 0.055, STEEL);
+  }
+  // the scoop in front of the wheel
+  hull(
+    g,
+    0,
+    [
+      [0.78, 0.44, 0.13],
+      [0.72, 0.56, 0.13],
+      [0.42, 0.62, 0.15],
+      [0.36, 0.5, 0.15],
+    ],
+    c2,
+  );
+  g.box(-0.1, 0.45, 0.745, 0.1, 0.54, 0.785, DARK);
+  return faceted([{ mesh: g }])[0];
+}
+
 /** the lamps on the bumper (x ±, from – to) and the bar on the wing: they light up in a braking kart */
 const LAMP = { x0: 0.32, x1: 0.49, y0: 0.175, y1: 0.255, z: -1.02 };
 const BAR = { x: 0.17, y0: 0.672, y1: 0.715, z: -1.05 };
@@ -391,6 +458,8 @@ export class KartModel {
   private loaded: Mesh3D;
   private flash: Mesh3D;
   private brakes: Mesh3D[];
+  /** what only the fast class has */
+  private extra: Mesh3D;
 
   /** `color`: the body, `accent`: see bodyGeometry; `g`: the shapes all karts of a scene share */
   constructor(
@@ -407,6 +476,9 @@ export class KartModel {
   ) {
     const { wheel } = g;
     this.body.addChild(new Mesh3D({ geometry: bodyGeometry(color, accent), material }));
+    this.extra = new Mesh3D({ geometry: sportGeometry(color, accent), material });
+    this.extra.visible = false;
+    this.body.addChild(this.extra);
     this.brakes = g.brakes.map((b) => new Mesh3D(b));
     for (const m of this.brakes) m.visible = false;
     this.body.addChild(...this.brakes);
@@ -448,6 +520,11 @@ export class KartModel {
     this.flash.visible = b.flash > 0;
     if (b.flash) this.flash.scale.set(2 + b.flash * 4);
     return true;
+  }
+
+  /** The fast class wears its spoilers. */
+  sport(on: boolean) {
+    this.extra.visible = on;
   }
 
   /** The brake lights on or off. */

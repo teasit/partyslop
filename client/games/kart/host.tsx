@@ -2,7 +2,8 @@ import { orbitalAt, STRIKE_MS, type Strike } from '/shared/games/kart/orbital.js
 import { h, clear } from '/js/common/dom.js';
 import { useCss, screenRouter } from '/js/common/ui.js';
 import { screen, type ScreenProps } from '/js/ui/screen.js';
-import { HostIntro, TeamsBar } from '/js/ui/components.js';
+import { useLayoutEffect, useRef } from 'preact/hooks';
+import { Face, HostIntro, TeamsBar, TimerBar } from '/js/ui/components.js';
 import { ItemLegend } from './items.js';
 import { driversOf, KartScene } from './scene.js';
 import { KartSound } from './sound.js';
@@ -67,7 +68,7 @@ export function mount(root: HTMLElement, api: Api) {
   return screenRouter<View, Api, KartEvent>(
     root,
     api,
-    { intro: screen(Intro), race, results },
+    { intro: screen(Intro), garage: screen(Garage), race, results },
     { cls: 'kart', keepOut: '.kt-tv, .kt-side, .kt-map' },
   );
 }
@@ -80,7 +81,7 @@ function Intro({ data: d, api }: ScreenProps<V<'intro'>, Api>) {
       endsAt={d.endsAt}
       music="tension"
       rules={[
-        t(`kart.intro.${d.steer}${d.autoGas ? 'Auto' : ''}`),
+        t('kart.intro.garage'),
         t('kart.intro.rule2'),
         t('kart.intro.rule3'),
         ...(d.teams.length ? [t('kart.intro.teams')] : []),
@@ -92,6 +93,50 @@ function Intro({ data: d, api }: ScreenProps<V<'intro'>, Api>) {
         <TeamsBar api={api} teams={d.teams.map((tm) => ({ ...tm, score: 0 }))} />
       )}
     </HostIntro>
+  );
+}
+
+/** Between the races: the next track, and who is still in the garage. */
+function Garage({ data: d, api }: ScreenProps<V<'garage'>, Api>) {
+  const { t } = api;
+  const map = useRef<HTMLCanvasElement>(null);
+  useLayoutEffect(() => void drawMap(map.current!, getTrack(d.track)), [d.track]);
+  return (
+    <div class="kt-hgar">
+      <div class="kt-hgar-next">
+        <div class="kt-chip">{t('kart.board.race', { n: d.race, total: d.races })}</div>
+        <div class="kt-hgar-track">{t(`kart.track.${d.track}`)}</div>
+        <canvas class="kt-map" width={520} height={400} ref={map} />
+        <TimerBar endsAt={d.endsAt} label />
+      </div>
+      <div class="kt-hgar-list">
+        <div class="kt-hgar-title">{t('kart.garage.title')}</div>
+        <div class="kt-hgar-sub">{t('kart.garage.tv')}</div>
+        <div class="kt-hgar-grid">
+          {d.order.map((pid) => {
+            const p = api.player(pid);
+            const team = d.teams.find((tm) => tm.members.includes(pid));
+            const done = d.ready.includes(pid);
+            return (
+              <div
+                key={pid}
+                class={done ? 'kt-hgar-p done' : 'kt-hgar-p'}
+                style={{ '--c': team?.color ?? p.color }}
+              >
+                <Face p={p} size={44} />
+                <div class="kt-hgar-who">
+                  <div class="kt-name">{p.name}</div>
+                  <div class="kt-hgar-cls">
+                    {t(`kart.garage.cls.${d.fast.includes(pid) ? 'fast' : 'easy'}`)}
+                  </div>
+                </div>
+                <div class="kt-hgar-mark">{done ? '✔' : '…'}</div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
   );
 }
 
@@ -228,6 +273,7 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
     silent: () => silent(api),
   });
   const karts = new Map(d.order.map((pid) => [pid, new RemoteKart(track)]));
+  for (const pid of d.fast) if (karts.has(pid)) karts.get(pid)!.k.fast = true;
   const boxes: Record<number, number> = { ...d.boxes };
   const hazards = new Map<number, Hazard>(d.hazards.map((x) => [x.id, { ...x }]));
   let strike: Strike | null = d.strike;

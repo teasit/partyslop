@@ -21,8 +21,11 @@ export function engineHz(v: number, boost = false): number {
   const k = (x - lo) / (GEARS[g] - lo);
   // the first gear starts at idle, the others where the shift lands
   const from = g ? 0.42 + g * 0.07 : 0;
-  return (IDLE_HZ + (FULL_HZ - IDLE_HZ) * (from + (1 - from) * k)) * (boost ? 1.18 : 1);
+  return (IDLE_HZ + (FULL_HZ - IDLE_HZ) * (from + (1 - from) * k)) * (boost ? 1.3 : 1);
 }
+
+/** … and on the grid, revved up `rev` (0 … 1). */
+export const revHz = (rev: number) => IDLE_HZ + (FULL_HZ * 1.15 - IDLE_HZ) * rev;
 
 /** How loud something `dist` metres from the camera is (0 … 1); the own kart is ~6 m away. */
 export function loudness(dist: number): number {
@@ -40,7 +43,8 @@ export function rush(k: Kart): { hz: number; q: number; vol: number } {
   // sliding tyres screech (`screech`): under it the rubber scrubs over the road
   if (!k.air && (k.drift || k.spinT > 0)) return { hz: 1300, q: 0.75, vol: 0.036 + 0.024 * v };
   if (!k.air && k.offroad) return { hz: 260, q: 0.9, vol: 0.75 * v };
-  if (k.boostT > 0 || k.rainbowT > 0) return { hz: 1000, q: 0.6, vol: 0.3 };
+  // nitrous: gas under pressure hisses far above the engine (a band down there is a waterfall)
+  if (k.boostT > 0 || k.rainbowT > 0) return { hz: 6400, q: 1.1, vol: 0.2 };
   return { hz: 650 + 900 * k.tow, q: 0.7, vol: 0.09 * v * v + 0.22 * k.tow };
 }
 
@@ -96,6 +100,7 @@ export type Happening =
   | 'slide'
   | 'level'
   | 'boost'
+  | 'boostend'
   | 'spin'
   | 'tumble'
   | 'trick'
@@ -128,6 +133,7 @@ export function happened(a: Marks, b: Marks): Happening[] {
   if (b.drift && !a.drift) out.push('slide');
   if (b.drift && b.lvl > a.lvl) out.push('level');
   if (b.boost > a.boost + 0.2) out.push('boost');
+  if (a.boost && !b.boost && !b.spin && !b.tumble && !b.jet) out.push('boostend');
   if (b.spin && !a.spin) out.push('spin');
   if (b.tumble && !a.tumble) out.push('tumble');
   if (b.trick && !a.trick) out.push('trick');

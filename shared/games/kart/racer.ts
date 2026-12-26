@@ -39,12 +39,23 @@ import {
   step,
   type Input,
 } from './physics.ts';
+import { assist } from './assist.ts';
 import { packKart, RemoteKart, unpackKart } from './remote.ts';
 import type { Track } from './track.ts';
 
-/** a rocket start: the drift button in the last moment before the start signal */
-const ROCKET_START_MS = 450;
-const ROCKET_START_BOOST = 1.0;
+/**
+ * A rocket start: on the grid the gas revs the engine up to 1 in REV_UP seconds, without it the revs
+ * fall. Whoever has them in REV_GOOD at the start signal shoots off – the higher, the longer (s) –,
+ * whoever overdoes it drowns the engine: for STALL_S nothing comes. REV_GOOD is the gas held
+ * since the 2 of the countdown.
+ */
+const REV_UP = 2.2;
+const REV_DOWN = 0.9;
+export const REV_GOOD = [0.42, 0.88];
+const START_BOOST = [0.6, 1.3];
+/** … and the shove (m/s): from a standstill the tyres could not bring the boost to the road */
+const START_KICK = [2.5, 6];
+const STALL_S = 0.8;
 /** slipstream: this close behind a kart (m), this well in its track (m), at this speed (m/s) … */
 const TOW_NEAR = 2;
 const TOW_FAR = 13;
@@ -76,6 +87,10 @@ export interface RacerOptions {
   send(msg: KartMsg): void;
   /** an orbital strike that is already on */
   strike?: Strike | null;
+  /** who drives the fast class */
+  fast?: string[];
+  /** the drive assist helps me */
+  assist?: boolean;
 }
 
 export class Racer {
@@ -107,9 +122,11 @@ export class Racer {
   from: number;
   acc = 0;
   lastSend = -Infinity;
-  /** the drift button before the start: armed (rocket start) or too early */
+  /** how the start went: no try, a rocket start, or the engine drowned */
   startTry: 'none' | 'good' | 'early' = 'none';
-  prevBtn = false;
+  /** the engine is drowned (seconds left) */
+  stall = 0;
+  assist: boolean;
   /** collected events of the own kart (physics EV_*, plus HIT_* below) for sounds and the HUD */
   ev = 0;
   /** what hit us last */
@@ -134,6 +151,8 @@ export class Racer {
     this.strike = o.strike ?? null;
     this.laps = new Laps(o.track.L);
     this.send = o.send;
+    this.assist = !!o.assist;
+    this.k.fast = !!o.fast?.includes(o.me);
     const g = o.track.grid(Math.max(0, o.order.indexOf(o.me)));
     placeKart(this.k, g.s, g.d);
     this.from = o.at ?? -Infinity;
@@ -148,7 +167,12 @@ export class Racer {
       this.finished = lap >= o.laps;
       this.going = row[0] >= 0;
     }
-    for (const pid of o.order) if (pid !== o.me) this.others.set(pid, new RemoteKart(o.track));
+    for (const pid of o.order) {
+      if (pid === o.me) continue;
+      const r = new RemoteKart(o.track);
+      r.k.fast = !!o.fast?.includes(pid);
+      this.others.set(pid, r);
+    }
   }
 
   /**
@@ -162,19 +186,32 @@ export class Racer {
     if (now <= this.from) return;
     for (const r of this.others.values()) r.update(dt);
     if (now < 0) {
-      // on the grid: only the rocket start can be tried
-      if (input.drift && !this.prevBtn && this.startTry === 'none')
-        this.startTry = now > -ROCKET_START_MS ? 'good' : 'early';
-      this.prevBtn = input.drift;
+      // on the grid: the engine revs
+      k.rev = Math.max(0, Math.min(1, k.rev + (input.gas > 0 ? dt / REV_UP : -dt / REV_DOWN)));
       this.maybeSend(now);
       return;
     }
     if (!this.going) {
       this.going = true;
-      if (this.startTry === 'good') k.boostT = ROCKET_START_BOOST;
+      const [lo, hi] = REV_GOOD;
+      if (k.rev >= lo && k.rev <= hi) {
+        this.startTry = 'good';
+        const x = (k.rev - lo) / (hi - lo);
+        k.boostT = START_BOOST[0] + (START_BOOST[1] - START_BOOST[0]) * x;
+        k.vx = START_KICK[0] + (START_KICK[1] - START_KICK[0]) * x;
+      } else if (k.rev > hi && !this.assist) {
+        this.startTry = 'early';
+        this.stall = STALL_S;
+      }
+      k.rev = 0;
       // a button still held from the countdown must not start a hop
       k.btn = input.drift;
     }
+    if (this.stall > 0) {
+      this.stall -= dt;
+      input = { ...input, gas: 0, drift: false };
+    }
+    if (this.assist && !this.finished) input = assist(t, k, input);
     this.acc += Math.min(dt, 0.1);
     while (this.acc >= DT) {
       this.acc -= DT;

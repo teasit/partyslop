@@ -20,6 +20,7 @@ import {
   IDLE_HZ,
   loudness,
   marksOf,
+  revHz,
   bite,
   rush,
   screech,
@@ -28,6 +29,7 @@ import {
   type Marks,
 } from '/shared/games/kart/noise.js';
 import type { Hazard } from '/shared/games/kart.js';
+import { REV_GOOD } from '/shared/games/kart/racer.js';
 import type { Heard } from './scene.js';
 
 /** the values of the voices change this often (s) */
@@ -226,14 +228,20 @@ export class KartSound {
     const speed = k.air ? Math.hypot(k.v[0], k.v[2]) : k.vx;
     const boost = k.boostT > 0 || k.rainbowT > 0;
     // in the air the wheels turn freely; the tone is never quite steady
-    let hz = engineHz(speed, boost) * (k.air ? 1.12 : 1) * (1 + (Math.random() - 0.5) * 0.03);
+    // (at the limit of the revs it stutters)
+    let hz =
+      (k.rev
+        ? revHz(k.rev) * (k.rev > REV_GOOD[1] ? 0.9 + Math.random() * 0.12 : 1)
+        : engineHz(speed, boost)) *
+      (k.air ? 1.12 : 1) *
+      (1 + (Math.random() - 0.5) * 0.03);
     // passing by: a bit more than the real Doppler effect
     const before = this.dists.get(pid) ?? dist;
     if (!own) hz *= 1 - Math.max(-0.16, Math.min(0.16, (dist - before) / STEP_S / 160));
     this.dists.set(pid, dist);
     // half: the wave starts at the half order
     to(v.engine.frequency, hz / 2, 0.04);
-    to(v.engineVol.gain, k.fallT > 0 ? 0 : boost ? 0.13 : 0.1);
+    to(v.engineVol.gain, k.fallT > 0 ? 0 : boost ? 0.13 : 0.1 + 0.03 * k.rev);
     // the tyres stick and slip: the screech bites, settles and never holds its pitch
     const q = screech(k);
     v.slide = q.vol ? v.slide + STEP_S : 0;
@@ -294,8 +302,12 @@ export class KartSound {
         a.tone({ freq: 1050 + 390 * lvl, t: t + 0.05, dur: 0.09, wave: a.pulse25, vol: 0.1, bus });
         break;
       case 'boost':
-        a.noise({ t, dur: 0.55, vol: 0.4, lp: 1900, bus });
-        a.tone({ freq: 170, slide: 760, t, dur: 0.32, wave: 'sawtooth', vol: 0.13, bus });
+        this.nitrous(bus, t);
+        break;
+      case 'boostend':
+        // the valve shuts, what is left in the pipe blows off
+        a.noise({ t, dur: 0.05, vol: 0.2, hp: 2600, bus });
+        a.noise({ t: t + 0.05, dur: 0.22, vol: 0.16, hp: 5200, bus });
         break;
       case 'spin':
         a.tone({ freq: 1150, slide: 420, t, dur: 0.6, wave: 'triangle', vol: 0.2, bus });
@@ -351,6 +363,41 @@ export class KartSound {
         a.tone({ freq: 880, slide: 90, t, dur: 0.8, wave: 'triangle', vol: 0.24, bus });
         break;
     }
+  }
+
+  /**
+   * A shot of nitrous: the valve cracks open, gas under pressure hisses – high up, it climbs as the
+   * bottle opens and then thins out –, the turbo whistles up and the engine gets a shove. (Noise
+   * with its highs cut off, which this was before, is only a gust of wind.)
+   */
+  private nitrous(bus: AudioNode, t: number) {
+    const a = this.audio;
+    const c = a.ctx!;
+    const gas = c.createBufferSource();
+    gas.buffer = a.noiseBuf;
+    gas.loop = true;
+    const low = c.createBiquadFilter();
+    low.type = 'highpass';
+    low.frequency.value = 1800;
+    const jet = c.createBiquadFilter();
+    jet.type = 'peaking';
+    jet.Q.value = 2.2;
+    jet.gain.value = 14;
+    jet.frequency.setValueAtTime(2600, t);
+    jet.frequency.exponentialRampToValueAtTime(7600, t + 0.16);
+    jet.frequency.exponentialRampToValueAtTime(5200, t + 1);
+    const g = c.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.2, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.09, t + 0.3);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 1);
+    gas.connect(low).connect(jet).connect(g).connect(bus);
+    gas.start(t, Math.random() * 0.5);
+    gas.stop(t + 1.05);
+    a.tone({ freq: 2200, t, dur: 0.03, wave: 'square', vol: 0.12, bus });
+    a.tone({ freq: 1300, slide: 3600, t: t + 0.03, dur: 0.7, wave: 'sine', vol: 0.05, bus });
+    a.tone({ freq: 120, slide: 46, t, dur: 0.2, wave: 'triangle', vol: 0.5, bus });
+    a.tone({ freq: 150, slide: 430, t, dur: 0.5, wave: 'sawtooth', vol: 0.1, bus });
   }
 
   /** While somebody near has a rainbow. */

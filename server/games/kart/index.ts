@@ -3,6 +3,7 @@ import { RoundGame, rankScores } from '../base.ts';
 import { kartBot } from './bot.ts';
 import {
   BOX_RESPAWN_MS,
+  cleanCar,
   BOX_RESPAWN_WILD_MS,
   COUNTDOWN_MS,
   EMOTE_CD,
@@ -23,6 +24,7 @@ import {
   takeItem,
   SHOCK_R,
   SHOCK_REPORT_MS,
+  type Car,
   type RollFor,
   type Hazard,
   type Item,
@@ -44,8 +46,13 @@ import type { GameDef } from '../../types.ts';
 
 const INTRO_MS = 12_000;
 const RESULTS_MS = 12_000;
-/** the fastest a kart can go (m/s) without the afterburner – faster rows are not believed */
-const MAX_V = 45;
+/** the garage closes at the latest after this long … */
+const GARAGE_MS = 30_000;
+/** … or this long after the last player is ready */
+const READY_MS = 700;
+/** the fastest a kart can go (m/s) without the afterburner: the fast class, flawless, boosting downhill
+ * – faster rows are not believed */
+const MAX_V = 52;
 /** the afterburner may last this much longer than it does (ms): clocks, late rows */
 const JET_SLACK_MS = 400;
 /** a race ends at the latest after this many seconds per lap */
@@ -114,6 +121,10 @@ class KartGame extends RoundGame<KartTypes, KartSettings> {
   /** a team race: the teams with the ones in this race (everybody for themselves: empty) */
   teams: RaceTeam[] = [];
   teamScores = new Map<number, number>();
+  /** how everybody set up their kart, and who is done in the garage */
+  cars = new Map<string, Car>();
+  ready = new Set<string>();
+  garageUntil = 0;
 
   constructor(ctx: KartGame['ctx'], s: KartSettings) {
     super(ctx, s);
@@ -148,20 +159,69 @@ class KartGame extends RoundGame<KartTypes, KartSettings> {
       endsAt: Date.now() + INTRO_MS,
       races: this.s.races,
       laps: this.s.laps,
-      steer: this.s.steer,
-      autoGas: this.s.autoGas,
       items: this.s.items,
       teams: this.teams,
     });
     this.ctx.allPlayers((pid) => ({
       screen: 'intro',
       key: 'intro',
-      steer: this.s.steer,
-      autoGas: this.s.autoGas,
       items: this.s.items,
       team: this.teamOf(pid),
     }));
-    this.after(INTRO_MS, () => this.startRace());
+    this.after(INTRO_MS, () => this.garage());
+  }
+
+  carOf(pid: string): Car {
+    return cleanCar(this.cars.get(pid), this.s.classes);
+  }
+
+  /** Who drives the fast class. */
+  fast(pids: string[]): string[] {
+    return pids.filter((pid) => this.carOf(pid).cls === 'fast');
+  }
+
+  /** Before every race: everybody sets up their kart, until all are ready. */
+  garage() {
+    this.race++;
+    this.trackId = this.pickTrack();
+    this.lastTracks.push(this.trackId);
+    this.phase = 'garage';
+    this.ready.clear();
+    this.garageUntil = Date.now() + GARAGE_MS;
+    this.after(GARAGE_MS, () => this.startRace());
+    this.waitFor(
+      (pid) => this.ready.has(pid),
+      READY_MS,
+      () => this.startRace(),
+    );
+    this.sendGarage();
+  }
+
+  sendGarage() {
+    const order = this.ctx.participants().slice(0, MAX_PLAYERS);
+    const base = {
+      screen: 'garage' as const,
+      key: `garage${this.race}`,
+      race: this.race,
+      races: this.s.races,
+      track: this.trackId,
+      laps: this.s.laps,
+      endsAt: this.garageUntil,
+      classes: this.s.classes,
+      order,
+      ready: order.filter((pid) => this.ready.has(pid)),
+      teams: this.liveTeams(),
+    };
+    this.ctx.host({ ...base, fast: this.fast(order) });
+    this.ctx.allPlayers((pid) => ({ ...base, me: pid, car: this.carOf(pid) }));
+  }
+
+  onGarage(pid: string, msg: KartMsg) {
+    if (msg.a === 'car') this.cars.set(pid, cleanCar(msg.car, this.s.classes));
+    else if (msg.a !== 'ready') return;
+    else if (msg.on === true) this.ready.add(pid);
+    else this.ready.delete(pid);
+    this.sendGarage();
   }
 
   pickTrack(): string {
@@ -172,9 +232,6 @@ class KartGame extends RoundGame<KartTypes, KartSettings> {
   }
 
   startRace() {
-    this.race++;
-    this.trackId = this.pickTrack();
-    this.lastTracks.push(this.trackId);
     this.track = getTrack(this.trackId);
     const pids = this.ctx.participants().slice(0, MAX_PLAYERS);
     // first race random; then the leaders start at the back
@@ -377,7 +434,7 @@ class KartGame extends RoundGame<KartTypes, KartSettings> {
         },
       });
     if (!teams.length) this.modStandings(this.race, this.s.races);
-    this.after(RESULTS_MS, () => (next === 'end' ? this.finishGame() : this.startRace()));
+    this.after(RESULTS_MS, () => (next === 'end' ? this.finishGame() : this.garage()));
   }
 
   finishGame() {
@@ -418,8 +475,7 @@ class KartGame extends RoundGame<KartTypes, KartSettings> {
       at: this.now(),
       order: this.order,
       teams: this.teams,
-      steer: this.s.steer,
-      autoGas: this.s.autoGas,
+      fast: this.fast(this.order),
       items: this.s.items,
       boxes: { ...this.boxes },
       hazards: this.hazards,
@@ -445,6 +501,7 @@ class KartGame extends RoundGame<KartTypes, KartSettings> {
         ...this.base(key),
         me: pid,
         color: this.ctx.profile(pid)?.color || '#ff4f9a',
+        car: this.carOf(pid),
         mine: row && { row, lap: laps.lap, sec: laps.sec, item, uses, next, used },
       };
     });
@@ -453,7 +510,9 @@ class KartGame extends RoundGame<KartTypes, KartSettings> {
   // ------------------------------------------------------------------ input
 
   onPlayer(pid: string, msg: KartMsg) {
-    if (!msg || typeof msg !== 'object' || this.phase !== 'race') return;
+    if (!msg || typeof msg !== 'object') return;
+    if (this.phase === 'garage') this.onGarage(pid, msg);
+    if (this.phase !== 'race') return;
     const r = this.racers.get(pid);
     if (!r) return;
     if (msg.a === 'st') this.onRow(r, msg.k);
@@ -717,12 +776,13 @@ class KartGame extends RoundGame<KartTypes, KartSettings> {
   }
 
   override onHost(msg: { a?: unknown }) {
-    // "Weiter" skips the intro and the results – never a running race
+    // "Weiter" skips the intro, the garage and the results – never a running race
     if (msg?.a === 'next' && this.phase !== 'race') this.skip();
   }
 
   onJoin(pid: string) {
     if (!this.scores.has(pid)) this.scores.set(pid, 0);
+    if (this.phase === 'garage') this.sendGarage();
     // a running race has its grid: watch, drive in the next one
     if (this.phase === 'race') this.ctx.player(pid, { screen: 'watch', key: `watch${this.race}` });
     return true;
@@ -753,15 +813,14 @@ const kart: GameDef<KartSettings, KartTypes> = {
     races: 1,
     laps: 1,
     track: 'looping',
-    steer: 'touch',
-    autoGas: false,
+    classes: 'free',
     items: true,
     chaos: 'normal',
   },
   moderator: {
     talk: 0.35,
     about:
-      'Vollgas: ein Kart-Rennen. Jeder fährt sein eigenes Kart auf dem Handy (mit dem Daumen oder geneigt wie ein Lenkrad), der Fernseher zeigt das Rennen. Driften lädt einen Mini-Turbo, Boost-Felder geben Schub, es gibt Sprünge und einen Looping. Zwei Items passen ins Kart, sie werden nacheinander eingesetzt. In Itemboxen stecken Turbos, Raketen (eine Bazooka klappt aus dem Kart, die Rakete verfolgt das nächste Kart davor), Ölfässer (der Fleck dahinter bringt andere ins Schleudern), Schutzschilde, Druckwellen (schleudern alle Karts ringsum zur Seite und sprengen anfliegende Raketen), der Orbitalschlag (drei Laser aus dem All kreisen den Führenden 5 Sekunden lang ein, dann verbrennt ihn ein riesiger Strahl zum Skelett) und der Regenbogen (6 Sekunden schnell und unverwundbar). Je weiter jemand zurückliegt, desto eher steckt in der Box der Nachbrenner, für den Letzten in mindestens jeder vierten: Ein riesiges Raketentriebwerk klappt aus dem Kart und schießt es 8 Sekunden lang mit 400 km/h von allein die Strecke entlang. Manche Strecken haben Abkürzungen durch Matsch oder über einen Lava-Sprung. Im Teamrennen zählen die Plätze aller zusammen, das schnellere Team bekommt einen Punkt extra. Wer dicht hinter einem anderen fährt, wird vom Windschatten gezogen; Tricks beim Springen geben Schub.',
+      'Vollgas: ein Kart-Rennen. Jeder fährt sein eigenes Kart auf dem Handy (mit dem Daumen oder geneigt wie ein Lenkrad), der Fernseher zeigt das Rennen. Vor jedem Rennen richtet jeder in der Garage sein Kart ein: Steuerung, automatisches Gas, eine Fahrhilfe und (wenn die Lobby es erlaubt) die Klasse – das gemütliche Kart, das fast nie bremsen muss, oder das schnelle, das Können verlangt. Wer beim Countdown zur richtigen Zeit Gas gibt, bekommt einen Raketenstart; wer lange fehlerfrei fährt, wird bis zu 10 % schneller. Kurze Kurven bremst man an, in langen lädt Driften einen Mini-Turbo, Boost-Felder geben Schub, es gibt Sprünge und einen Looping. Zwei Items passen ins Kart, sie werden nacheinander eingesetzt. In Itemboxen stecken Turbos, Raketen (eine Bazooka klappt aus dem Kart, die Rakete verfolgt das nächste Kart davor), Ölfässer (der Fleck dahinter bringt andere ins Schleudern), Schutzschilde, Druckwellen (schleudern alle Karts ringsum zur Seite und sprengen anfliegende Raketen), der Orbitalschlag (drei Laser aus dem All kreisen den Führenden 5 Sekunden lang ein, dann verbrennt ihn ein riesiger Strahl zum Skelett) und der Regenbogen (6 Sekunden schnell und unverwundbar). Je weiter jemand zurückliegt, desto eher steckt in der Box der Nachbrenner, für den Letzten in mindestens jeder vierten: Ein riesiges Raketentriebwerk klappt aus dem Kart und schießt es 8 Sekunden lang mit 400 km/h von allein die Strecke entlang. Manche Strecken haben Abkürzungen durch Matsch oder über einen Lava-Sprung. Im Teamrennen zählen die Plätze aller zusammen, das schnellere Team bekommt einen Punkt extra. Wer dicht hinter einem anderen fährt, wird vom Windschatten gezogen; Tricks beim Springen geben Schub.',
   },
   beta: true,
   screen: 'own',
@@ -784,15 +843,14 @@ const kart: GameDef<KartSettings, KartTypes> = {
     const t = i18n.t;
     return [
       {
-        key: 'steer',
+        key: 'classes',
         type: 'select',
-        default: 'touch',
-        options: (['touch', 'tilt'] as const).map((v) => ({
+        default: 'free',
+        options: (['free', 'easy', 'fast'] as const).map((v) => ({
           value: v,
-          label: t(`kart.steer.${v}`),
+          label: t(`kart.classes.${v}`),
         })),
       },
-      { key: 'autoGas', type: 'bool', default: false },
       {
         key: 'track',
         type: 'select',
@@ -816,12 +874,11 @@ const kart: GameDef<KartSettings, KartTypes> = {
   },
 
   create(ctx, settings) {
-    const steer = settings.steer === 'tilt' ? 'tilt' : 'touch';
+    const { classes } = settings;
     const track = [...TRACK_IDS, 'random'].includes(settings.track) ? settings.track : 'random';
     return new KartGame(ctx, {
       ...settings,
-      steer,
-      autoGas: settings.autoGas === true,
+      classes: classes === 'easy' || classes === 'fast' ? classes : 'free',
       track,
       items: settings.items !== false,
       chaos: settings.chaos === 'wild' ? 'wild' : 'normal',
