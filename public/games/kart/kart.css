@@ -671,7 +671,8 @@ pp-button.kt-rearbtn {
   z-index: 4;
   pointer-events: none;
 }
-.kt-pad.danger .kt-warn {
+.kt-pad.danger:not(.doom) .kt-warn:not(.kt-doom),
+.kt-pad.doom .kt-doom {
   display: flex;
 }
 /* emotes: bottom middle; after one, all wait out the cooldown */

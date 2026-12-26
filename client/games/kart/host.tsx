@@ -1,3 +1,4 @@
+import { orbitalAt, STRIKE_MS, type Strike } from '/shared/games/kart/orbital.js';
 import { h, clear } from '/js/common/dom.js';
 import { useCss, screenRouter } from '/js/common/ui.js';
 import { screen, type ScreenProps } from '/js/ui/screen.js';
@@ -229,6 +230,7 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
   const karts = new Map(d.order.map((pid) => [pid, new RemoteKart(track)]));
   const boxes: Record<number, number> = { ...d.boxes };
   const hazards = new Map<number, Hazard>(d.hazards.map((x) => [x.id, { ...x }]));
+  let strike: Strike | null = d.strike;
   let standings: Standing[] = [];
   /** who has the afterburner on */
   const jets = new Set<string>();
@@ -365,6 +367,10 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
       if (n > d.at) steerRocket(track, x, n, dt, to?.has ? to.shown : null);
     }
     scene.setHazards(hazards.values(), n);
+    const age = strike ? (n - strike.t0) / 1000 : 0;
+    const at = scene.strike((strike && heard.get(strike.to)) || null, age);
+    if (strike && at) sound.orbital(strike.t0, orbitalAt(age)!, at, dt);
+    if (strike && age * 1000 > STRIKE_MS) strike = null;
     sound.frame(dt, heard);
     // countdown
     if (n < 0) {
@@ -460,6 +466,16 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
               name: api.player(e.victim).name,
             })}`,
           );
+      } else if (e.e === 'strike') {
+        strike = { ...e.strike };
+        addFeed(
+          `${ITEM_ICON.orbital} ${t('kart.board.strike', {
+            by: api.player(strike.by).name,
+            name: api.player(strike.to).name,
+          })}`,
+        );
+      } else if (e.e === 'zapped') {
+        if (e.ok) addFeed(`💀 ${t('kart.board.zapped', { name: api.player(e.victim).name })}`);
       } else if (e.e === 'lap')
         addFeed(t('kart.board.lapDone', { name: api.player(e.pid).name, n: e.lap + 1 }));
       else if (e.e === 'fin') {

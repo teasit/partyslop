@@ -23,6 +23,7 @@
  * The track model is ./kart/track.ts, the physics ./kart/physics.ts, the wire ./kart/remote.ts, the
  * points of a team race ./kart/teams.ts.
  */
+import type { Strike } from './kart/orbital.ts';
 import type { KartRow } from './kart/remote.ts';
 import type { RaceTeam, TeamResult } from './kart/teams.ts';
 import type { Track } from './kart/track.ts';
@@ -74,7 +75,8 @@ export function pedals(
 
 // ------------------------------------------------------------------ items
 
-export type Item = 'boost' | 'boost3' | 'rocket' | 'oil' | 'shield' | 'shock' | 'rainbow' | 'jet';
+export type Item =
+  'boost' | 'boost3' | 'rocket' | 'oil' | 'shield' | 'shock' | 'rainbow' | 'orbital' | 'jet';
 export const ITEMS: Item[] = [
   'boost',
   'boost3',
@@ -83,6 +85,7 @@ export const ITEMS: Item[] = [
   'shield',
   'shock',
   'rainbow',
+  'orbital',
   'jet',
 ];
 export const ITEM_ICON: Record<Item, string> = {
@@ -92,6 +95,7 @@ export const ITEM_ICON: Record<Item, string> = {
   oil: '🛢️',
   shield: '🛡️',
   shock: '💥',
+  orbital: '🛰️',
   rainbow: '🌈',
   jet: '☄️',
 };
@@ -103,6 +107,7 @@ export const ITEM_USES: Record<Item, number> = {
   oil: 1,
   shield: 1,
   shock: 1,
+  orbital: 1,
   rainbow: 1,
   jet: 1,
 };
@@ -122,10 +127,10 @@ const LEAD: Odds = { oil: 34, shield: 28, boost: 20, shock: 18 };
 /** right behind the front … */
 const NEAR: Odds = { rocket: 32, boost: 24, oil: 16, shield: 10, shock: 9, boost3: 7, rainbow: 2 };
 /** … and GAP_FAR or more behind it: speed */
-const FAR: Odds = { boost3: 32, rocket: 28, rainbow: 22, boost: 12, shield: 6 };
+const FAR: Odds = { boost3: 32, rocket: 28, rainbow: 22, boost: 12, orbital: 8, shield: 6 };
 
 /** wild items: so much more of the strong ones, wherever the kart is */
-const WILD: Odds = { boost3: 25, shock: 20, rainbow: 20 };
+const WILD: Odds = { boost3: 25, shock: 20, rainbow: 20, orbital: 8 };
 
 export interface RollFor {
   /** metres to the first kart still on the road (0: this is the first) */
@@ -136,6 +141,8 @@ export interface RollFor {
   alone?: boolean;
   /** for the last one on the road: how many laps the first is ahead */
   behind?: number;
+  /** an orbital strike would find somebody in front, and nobody else has one */
+  strike?: boolean;
   /** the lobby wants the strong ones more often */
   wild?: boolean;
 }
@@ -146,6 +153,7 @@ export function itemOdds({
   aim,
   alone = false,
   behind = 0,
+  strike = false,
   wild = false,
 }: RollFor): [Item, number][] {
   // more than a whole lap behind: the afterburner for sure
@@ -153,6 +161,8 @@ export function itemOdds({
   const far = Math.min(1, Math.max(0, gap) / GAP_FAR);
   const weight = (it: Item) => {
     if (it === 'rocket' && !aim) return 0;
+    // (never for the one in front, whom it is made for)
+    if (it === 'orbital' && (!strike || alone || gap <= 0)) return 0;
     if (alone && (it === 'oil' || it === 'rocket' || it === 'shock')) return 0;
     const base = alone
       ? (FAR[it] ?? 0)
@@ -389,6 +399,8 @@ interface RaceBase {
   /** item box id → server ms (since the start) when it is back (missing: there) */
   boxes: Record<number, number>;
   hazards: Hazard[];
+  /** the orbital strike that is on (one at a time) */
+  strike: Strike | null;
 }
 
 export type KartHostView =
@@ -466,7 +478,9 @@ export type KartMsg =
   /** touched a hazard; `ok`: it hurt (else a shield or the rainbow took it) */
   | { a: 'hit'; id: number; ok: boolean }
   /** the shockwave of `by` got me; `ok`: it threw me aside */
-  | { a: 'shoved'; by: string; ok: boolean };
+  | { a: 'shoved'; by: string; ok: boolean }
+  /** the beam of the orbital strike on me is here; `ok`: it got me */
+  | { a: 'zapped'; ok: boolean };
 
 export interface KartTick {
   /** server ms since the start signal */
@@ -487,6 +501,10 @@ export type KartEvent =
   | { e: 'wave'; pid: string; s: number; d: number }
   /** … threw somebody aside (`ok`; else a shield or the rainbow took it) */
   | { e: 'shoved'; victim: string; by: string; ok: boolean }
+  /** an orbital strike begins */
+  | { e: 'strike'; strike: Strike }
+  /** … and has burnt its target to the bones (`ok`; else the target was safe) */
+  | { e: 'zapped'; victim: string; by: string; ok: boolean }
   | { e: 'lap'; pid: string; lap: number }
   | { e: 'fin'; pid: string; place: number; time: number };
 

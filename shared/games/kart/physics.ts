@@ -192,6 +192,8 @@ export class Kart {
   tumbleT = 0;
   fallT = 0;
   ghostT = 0;
+  /** `fallT` is running because an orbital strike hit: bones in a kart that stands still */
+  zap = false;
   shieldT = 0;
   rainbowT = 0;
   /** the afterburner (it drives along the road by itself, nothing hurts) */
@@ -219,7 +221,7 @@ export function placeKart(k: Kart, s: number, d: number) {
   k.lastS = s;
   k.psi = k.vx = k.vy = k.r = k.delta = 0;
   k.air = false;
-  k.trick = k.brake = false;
+  k.trick = k.brake = k.zap = false;
   k.drift = k.driftT = k.driftLvl = k.outT = 0;
   k.boostT = k.spinT = k.tumbleT = k.fallT = k.rainbowT = k.jetT = k.tow = 0;
 }
@@ -748,7 +750,7 @@ export function respawn(t: Track, k: Kart) {
   k.vy = k.r = k.delta = 0;
   k.air = false;
   k.fallT = 0;
-  k.trick = k.brake = false;
+  k.trick = k.brake = k.zap = false;
   k.drift = k.driftT = k.driftLvl = k.outT = 0;
   k.boostT = k.spinT = k.tumbleT = k.jetT = k.tow = 0;
   k.spinA = 0;
@@ -796,6 +798,27 @@ export function shove(k: Kart, side: number): boolean {
   k.vy = k.vy * SHOVE_KEEP + side * SHOVE_SIDE * c;
   k.hopV = 4;
   k.hop = Math.max(k.hop, 0.001);
+  return true;
+}
+
+/** the skeleton sits there for this long (s) before the driver is back */
+export const ZAP_T = 1.9;
+
+/**
+ * The beam of an orbital strike: the kart stands still (in the air, too) with a skeleton in it, then
+ * it respawns as after a fall. No shield helps; false: a rainbow, an afterburner or already gone.
+ */
+export function zap(k: Kart): boolean {
+  if (k.rainbowT > 0 || k.jetT > 0 || k.fallT > 0) return false;
+  if (!k.air) k.lastS = k.s;
+  k.vx = k.vy = k.r = k.delta = 0;
+  k.v = [0, 0, 0];
+  k.drift = k.driftT = k.driftLvl = k.outT = k.arm = 0;
+  k.boostT = k.spinT = k.tumbleT = k.shieldT = k.ghostT = k.tow = 0;
+  k.hop = k.hopV = k.spinA = 0;
+  k.trick = k.brake = false;
+  k.zap = true;
+  k.fallT = ZAP_T;
   return true;
 }
 

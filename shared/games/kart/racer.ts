@@ -7,6 +7,7 @@
  *
  * Everything that only concerns the own kart happens here at once; the server is told afterwards.
  */
+import { BLAST_MS, STRIKE_MS, type Strike } from './orbital.ts';
 import {
   hazardAt,
   hazardHits,
@@ -33,6 +34,7 @@ import {
   placeKart,
   RAINBOW_T,
   shove,
+  zap,
   startJet,
   step,
   type Input,
@@ -72,6 +74,8 @@ export interface RacerOptions {
   at?: number;
   mine?: KartBack | null;
   send(msg: KartMsg): void;
+  /** an orbital strike that is already on */
+  strike?: Strike | null;
 }
 
 export class Racer {
@@ -109,9 +113,13 @@ export class Racer {
   /** collected events of the own kart (physics EV_*, plus HIT_* below) for sounds and the HUD */
   ev = 0;
   /** what hit us last */
-  lastHit: { kind: 'rocket' | 'oil' | 'rainbow' | 'jet' | 'shock'; by: string } | null = null;
+  lastHit: { kind: 'rocket' | 'oil' | 'rainbow' | 'jet' | 'shock' | 'orbital'; by: string } | null =
+    null;
   /** karts with an afterburner that are passing right now (each touches once) */
   private passing = new Set<string>();
+  /** the orbital strike that is on, and whether it is done with me */
+  strike: Strike | null;
+  private struck = false;
   send: (msg: KartMsg) => void;
 
   constructor(o: RacerOptions) {
@@ -123,6 +131,7 @@ export class Racer {
     this.mates = new Set(o.mates?.filter((pid) => pid !== o.me));
     this.totalLaps = o.laps;
     this.items = o.items;
+    this.strike = o.strike ?? null;
     this.laps = new Laps(o.track.L);
     this.send = o.send;
     const g = o.track.grid(Math.max(0, o.order.indexOf(o.me)));
@@ -179,6 +188,7 @@ export class Racer {
         this.rammed(pid, 'rainbow');
     }
     for (const h of this.hazards.values()) steerRocket(t, h, now, dt, this.seen(h.to));
+    this.checkStrike(now);
     this.slipstream(Math.min(dt, 0.1));
     if (!k.air && k.fallT <= 0) {
       if (this.items && k.jetT <= 0) this.checkBoxes(now);
@@ -289,6 +299,26 @@ export class Racer {
     }
   }
 
+  /** The beam of an orbital strike on me, wherever I am by then. */
+  private checkStrike(now: number) {
+    const x = this.strike;
+    if (!x) return;
+    if (x.to === this.me && !this.struck && now >= x.t0 + BLAST_MS) {
+      this.struck = true;
+      const ok = !this.finished && zap(this.k);
+      this.lastHit = { kind: 'orbital', by: x.by };
+      if (ok) this.ev |= HIT_HURT;
+      this.send({ a: 'zapped', ok });
+    }
+    if (now > x.t0 + STRIKE_MS) this.strike = null;
+  }
+
+  /** The strike that is after me: seconds until the beam (null: none, or it is over). */
+  doom(now: number): number | null {
+    const x = this.strike;
+    return x?.to === this.me && !this.struck ? Math.max(0, x.t0 + BLAST_MS - now) / 1000 : null;
+  }
+
   /** The item button. */
   useItem(now: number) {
     const k = this.k;
@@ -351,7 +381,10 @@ export class Racer {
       if (now - e.h.t0 < e.h.life) this.hazards.set(e.h.id, { ...e.h });
     } else if (e.e === 'gone') this.hazards.delete(e.id);
     else if (e.e === 'wave') this.wave(e.pid, e);
-    else if (e.e === 'item') {
+    else if (e.e === 'strike') {
+      this.strike = { ...e.strike };
+      this.struck = false;
+    } else if (e.e === 'item') {
       if (e.got !== undefined) this.rolling = false;
       this.item = e.item;
       this.uses = e.uses;

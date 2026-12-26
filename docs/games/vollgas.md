@@ -56,17 +56,25 @@ map of the track. Up to eight pictures; bots drive along in them and only get pi
 - **Emotes**: the strip at the bottom of the phone. The emote pops up over your driver on every
   screen, and the driver turns round to the camera and acts it out.
 
-| Item           |                                                                                               |
-| -------------- | --------------------------------------------------------------------------------------------- |
-| ⚡ Turbo       | a burst of speed (sometimes three of them)                                                    |
-| 🚀 Rocket      | a bazooka unfolds from the kart and fires: the rocket chases the next kart ahead and flips it |
-| 🛢️ Oil barrel  | tips out behind you, spins out whoever drives into it                                         |
-| 🛡️ Shield      | 8 seconds: the next rocket or oil slick does nothing                                          |
-| 💥 Shockwave   | throws every rival within 13 m aside and blows up rockets that are coming                     |
-| 🌈 Rainbow     | 6 seconds: faster, nothing hurts you, and who touches you spins out                           |
-| ☄️ Afterburner | a giant rocket engine unfolds from the kart and shoots it along the road at 400 km/h          |
+| Item              |                                                                                               |
+| ----------------- | --------------------------------------------------------------------------------------------- |
+| ⚡ Turbo          | a burst of speed (sometimes three of them)                                                    |
+| 🚀 Rocket         | a bazooka unfolds from the kart and fires: the rocket chases the next kart ahead and flips it |
+| 🛢️ Oil barrel     | tips out behind you, spins out whoever drives into it                                         |
+| 🛡️ Shield         | 8 seconds: the next rocket or oil slick does nothing                                          |
+| 💥 Shockwave      | throws every rival within 13 m aside and blows up rockets that are coming                     |
+| 🛰️ Orbital strike | three lasers circle in on the first kart, then a beam burns its driver to the bones           |
+| 🌈 Rainbow        | 6 seconds: faster, nothing hurts you, and who touches you spins out                           |
+| ☄️ Afterburner    | a giant rocket engine unfolds from the kart and shoots it along the road at 400 km/h          |
 
 The rainbow never comes to the leader, and hardly to those right behind.
+
+**The orbital strike** comes down on the first rival still racing (never on a teammate), chosen when
+the button is pressed. For 5 seconds three lasers circle in on that kart, beeping faster and faster,
+wherever it drives; then it charges for a second and the beam burns the driver to a skeleton in a
+kart that stands still. 1.9 seconds later the driver is back on the road, as after a fall. No shield
+helps, only a rainbow (or an afterburner) at the right moment. The leader never gets it from a box, those
+right behind hardly ever, and there is only one at a time. A strike that finds nobody stays in the kart.
 
 **The afterburner** is for one kart only: the last one on the road, when the first is **more than a
 whole lap** ahead of it. Then the next box holds it for sure. It takes 8 seconds: the engine unfolds
@@ -171,17 +179,18 @@ seen, too), then come the results. From the second race on, the leaders in point
 
 The game is built for real party Wi-Fi with high and jittery ping:
 
-| What                                          | Where                       | Why                                                                                                         |
-| --------------------------------------------- | --------------------------- | ----------------------------------------------------------------------------------------------------------- |
-| own kart: physics (240 Hz), drift, boost pads | the own phone               | no input lag at any ping                                                                                    |
-| kart vs kart                                  | each phone for its own kart | both push themselves apart, no waiting                                                                      |
-| the other karts                               | coasted along the track     | smooth with 20 updates/s and lag                                                                            |
-| hit by a rocket / oil / another kart          | the victim's phone          | it knows where it really was                                                                                |
-| rocket flight                                 | everybody, from the launch  | along the road deterministic; across it everybody steers it to where they see its target: nothing to stream |
-| the afterburner's ride                        | everybody, from its start   | on rails it goes the same way on every screen; a row only says how much of it is left                       |
-| a shockwave                                   | the victims' phones         | each knows where it was; the server checks the distance and counts                                          |
-| slipstream                                    | the phone behind            | nobody else has to know                                                                                     |
-| laps, places, finish, item boxes, item dice   | server                      | one truth; checkpoints stop cheating                                                                        |
+| What                                          | Where                                                          | Why                                                                                                         |
+| --------------------------------------------- | -------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| own kart: physics (240 Hz), drift, boost pads | the own phone                                                  | no input lag at any ping                                                                                    |
+| kart vs kart                                  | each phone for its own kart                                    | both push themselves apart, no waiting                                                                      |
+| the other karts                               | coasted along the track                                        | smooth with 20 updates/s and lag                                                                            |
+| hit by a rocket / oil / another kart          | the victim's phone                                             | it knows where it really was                                                                                |
+| rocket flight                                 | everybody, from the launch                                     | along the road deterministic; across it everybody steers it to where they see its target: nothing to stream |
+| the afterburner's ride                        | everybody, from its start                                      | on rails it goes the same way on every screen; a row only says how much of it is left                       |
+| a shockwave                                   | the victims' phones                                            | each knows where it was; the server checks the distance and counts                                          |
+| an orbital strike                             | everybody, from its start; the target's phone says how it went | the show needs nothing streamed (`orbitalAt()`); the server takes the answer once, and not before the beam  |
+| slipstream                                    | the phone behind                                               | nobody else has to know                                                                                     |
+| laps, places, finish, item boxes, item dice   | server                                                         | one truth; checkpoints stop cheating                                                                        |
 
 - **Track** (`shared/games/kart/track.ts`): a closed ribbon written like a turtle drives
   (segments that turn, pitch, bank or loop), closed exactly by tuning two straights. Everything

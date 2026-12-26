@@ -35,6 +35,7 @@ import {
   type Standing,
 } from '/shared/games/kart.js';
 import { getTrack } from '/shared/games/kart/tracks.js';
+import { orbitalAt } from '/shared/games/kart/orbital.js';
 import { newFrame } from '/shared/games/kart/track.js';
 import { JET_S, jetAt } from '/shared/games/kart/jet.js';
 import {
@@ -85,6 +86,7 @@ const HURT_TEXT = {
   rainbow: 'kart.hud.hurtRainbow',
   jet: 'kart.hud.hurtJet',
   shock: 'kart.hud.hurtShock',
+  orbital: 'kart.hud.hurtOrbital',
 } as const;
 
 /**
@@ -202,6 +204,9 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
   // a rocket is after me: how far it still is
   const warnDist = h('span');
   const warnEl = h('div.kt-warn', api.emojiImg('🚀', 32), warnDist);
+  // an orbital strike comes down on me: seconds until the beam
+  const doomSec = h('span');
+  const doomEl = h('div.kt-warn.kt-doom', api.emojiImg('🛰️', 32), doomSec);
   const gear = h('div');
   const settings = h('div');
   const emotes = h('div');
@@ -236,6 +241,7 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
     toast,
     rearBtn,
     warnEl,
+    doomEl,
     left,
     emotes,
     settings,
@@ -389,6 +395,7 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
     items: d.items,
     boxes: d.boxes,
     hazards: d.hazards,
+    strike: d.strike,
     mates: d.teams.find((tm) => tm.members.includes(d.me))?.members,
     at: d.at,
     mine: d.mine,
@@ -530,6 +537,12 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
       if (warnDist.textContent !== m) warnDist.textContent = m;
     }
     sound.warn(dt, danger);
+    const doom = n < 0 ? null : racer.doom(n);
+    pad.classList.toggle('doom', doom !== null);
+    if (doom !== null) {
+      const s = `${doom.toFixed(1)} s`;
+      if (doomSec.textContent !== s) doomSec.textContent = s;
+    }
     const k = racer.k;
     const { burn, flash } = jetAt(k.jetT > 0 ? JET_S - k.jetT : 0);
     // the afterburner fires, then the whole picture trembles
@@ -620,6 +633,17 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
       }
       scene.setBoxes(racer.boxes, n, dt);
       scene.setHazards(racer.hazards.values(), n);
+      const x = racer.strike;
+      const age = x ? (n - x.t0) / 1000 : 0;
+      const at = scene.strike((x && heard.get(x.to)) || null, age);
+      if (x && at) {
+        const o = orbitalAt(age)!;
+        sound.orbital(x.t0, o, at, dt);
+        // the ground trembles for whoever is near
+        const near = Math.max(0, 1 - at.dist / 45);
+        if (o.charge > 0)
+          scene.rumble(near * (o.beam === null ? 0.25 * o.charge : 0.7 * (1 - o.beam)));
+      }
       const v = speedOf(racer.k);
       const rear = rearHeld || keys.has('r');
       pad.classList.toggle('rear', rear);
@@ -680,6 +704,19 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
         sound.gotcha();
         vibrate([20, 40, 60]);
         say(`${ITEM_ICON.shock} ${t('kart.hud.got.shock', { name })}`, 'good');
+      } else if (e.e === 'strike') {
+        const { by, to } = e.strike;
+        if (to === d.me) {
+          vibrate([80, 60, 80]);
+          say(`🛰️ ${t('kart.hud.strikeOnMe', { name: api.player(by).name })}`, 'bad');
+        } else if (by === d.me)
+          say(`🛰️ ${t('kart.hud.strikeOn', { name: api.player(to).name })}`, 'good');
+      } else if (e.e === 'zapped' && e.by === d.me) {
+        const { name } = api.player(e.victim);
+        if (!e.ok) return say(t('kart.hud.missed', { name }));
+        sound.gotcha();
+        vibrate([20, 40, 60]);
+        say(`💀 ${t('kart.hud.got.orbital', { name })}`, 'good');
       } else if (e.e === 'fin' && e.pid === d.me) {
         if (e.place > 1) sound.finish();
         vibrate([60, 40, 60, 40, 200]);

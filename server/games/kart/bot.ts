@@ -55,6 +55,7 @@ export function kartBot(kit: BotKit): GameBot {
       (it === 'shield' && k.shieldT <= 0) ||
       (it === 'rainbow' && k.rainbowT <= 0) ||
       it === 'jet' ||
+      it === 'orbital' ||
       (boost && !k.air) ||
       (it === 'rocket' && ahead < 110) ||
       (it === 'oil' && behind < 25) ||
@@ -99,6 +100,7 @@ export function kartBot(kit: BotKit): GameBot {
       items: v.items,
       boxes: v.boxes,
       hazards: v.hazards,
+      strike: v.strike,
       mates: v.teams.find((tm) => tm.members.includes(v.me))?.members,
       send: (msg) => kit.send(msg),
     });

@@ -1,3 +1,4 @@
+import { BLAST_MS, STRIKE_MS, type Strike } from '../../../shared/games/kart/orbital.ts';
 import { RoundGame, rankScores } from '../base.ts';
 import { kartBot } from './bot.ts';
 import {
@@ -81,6 +82,9 @@ interface Racer {
   ledAll: boolean;
 }
 
+/** the target's phone may say this late (ms) how an orbital strike went */
+const ZAP_REPORT_MS = 2000;
+
 /**
  * Vollgas: kart races on the phones. The server is the referee – it counts laps from the rows the
  * phones send (checkpoints in order), keeps the places, decides what is in an item box and who
@@ -96,6 +100,8 @@ class KartGame extends RoundGame<KartTypes, KartSettings> {
   racers = new Map<string, Racer>();
   boxes: Record<number, number> = {};
   hazards: Hazard[] = [];
+  /** the orbital strike that is on, until its target has said how it went */
+  strike: Strike | null = null;
   nextId = 1;
   firstHomeAt = 0;
   /** passes the karts on (every TICK_MS while the race runs) */
@@ -205,6 +211,7 @@ class KartGame extends RoundGame<KartTypes, KartSettings> {
     );
     this.boxes = {};
     this.hazards = [];
+    this.strike = null;
     this.firstHomeAt = 0;
     this.goAt = Date.now() + COUNTDOWN_MS;
     this.tickN = 0;
@@ -228,6 +235,7 @@ class KartGame extends RoundGame<KartTypes, KartSettings> {
     const t = this.now();
     this.tickN++;
     this.hazards = this.hazards.filter((h) => t - h.t0 <= h.life);
+    if (this.strike && t > this.strike.t0 + STRIKE_MS + ZAP_REPORT_MS) this.strike = null;
     const k = this.order.map((pid) => this.racers.get(pid)?.row ?? null);
     const tick: { e: 'tick'; t: number; k: (KartRow | null)[]; st?: Standing[] } = {
       e: 'tick',
@@ -415,6 +423,7 @@ class KartGame extends RoundGame<KartTypes, KartSettings> {
       items: this.s.items,
       boxes: { ...this.boxes },
       hazards: this.hazards,
+      strike: this.strike,
     };
   }
 
@@ -452,6 +461,7 @@ class KartGame extends RoundGame<KartTypes, KartSettings> {
     else if (msg.a === 'use') this.onUse(r, msg);
     else if (msg.a === 'hit') this.onHit(r, msg.id, msg.ok);
     else if (msg.a === 'shoved') this.onShoved(r, msg.by, msg.ok);
+    else if (msg.a === 'zapped') this.onZapped(r, msg.ok);
   }
 
   onRow(r: Racer, raw: unknown) {
@@ -542,6 +552,11 @@ class KartGame extends RoundGame<KartTypes, KartSettings> {
       gap: front - this.driven(r),
       aim: this.target(r, r.s) !== null,
       alone: racing.length === 1,
+      // (one at a time, in the karts or in the sky)
+      strike:
+        !this.strike &&
+        !racing.some((x) => x.item === 'orbital' || x.next === 'orbital') &&
+        this.first(r) !== null,
       // (one afterburner at a time)
       behind: r.item === 'jet' || r.next === 'jet' ? 0 : this.lapsBehind(r),
       wild: this.wild,
@@ -570,8 +585,10 @@ class KartGame extends RoundGame<KartTypes, KartSettings> {
   }
 
   onUse(r: Racer, msg: Extract<KartMsg, { a: 'use' }>) {
-    const it = spendItem(r);
     r.used++;
+    // nobody left to call it on (or one is on): it stays in the kart
+    const to = r.item === 'orbital' && !this.strike ? this.first(r) : null;
+    const it = r.item === 'orbital' && !to ? null : spendItem(r);
     this.sayHeld(r);
     if (!it) return;
     const now = this.now();
@@ -583,6 +600,7 @@ class KartGame extends RoundGame<KartTypes, KartSettings> {
       this.ctx.hostEvent(e);
       this.ctx.broadcastEvent(e);
     }
+    if (it === 'orbital' && to) this.callStrike(r, to, now);
     if (it !== 'rocket' && it !== 'oil') return;
     const tr = this.track;
     const num = (v: unknown, d: number) => (Number.isFinite(Number(v)) ? Number(v) : d);
@@ -621,6 +639,41 @@ class KartGame extends RoundGame<KartTypes, KartSettings> {
         x !== r && x.row && x.time == null && !mates.includes(x.pid) && this.ctx.isOnline(x.pid),
     );
     return pickTarget(this.track, s, karts);
+  }
+
+  /** Who an orbital strike of `r` comes down on: the first rival still on the road. */
+  first(r: Racer): Racer | null {
+    const mates = this.teamOf(r.pid)?.members ?? [];
+    const rivals = [...this.racers.values()].filter(
+      (x) =>
+        x !== r && x.row && x.time == null && !mates.includes(x.pid) && this.ctx.isOnline(x.pid),
+    );
+    return rivals.sort((a, b) => this.driven(b) - this.driven(a))[0] ?? null;
+  }
+
+  callStrike(r: Racer, to: Racer, now: number) {
+    const strike = { by: r.pid, to: to.pid, t0: now };
+    this.strike = strike;
+    this.ctx.hostEvent({ e: 'strike', strike });
+    this.ctx.broadcastEvent({ e: 'strike', strike });
+    this.ctx.moderate({
+      kind: 'strike',
+      weight: 0.5,
+      stale: () => this.now() > now + BLAST_MS,
+      what: `${this.pname(r.pid)} hat einen Orbitalschlag auf ${this.pname(to.pid)} gerufen: Drei Laser aus dem All kreisen ein, gleich kommt der Strahl.`,
+    });
+  }
+
+  /** The target's phone says that the beam came: once, and not before its time. */
+  onZapped(r: Racer, hurt: unknown) {
+    const x = this.strike;
+    if (x?.to !== r.pid || this.now() < x.t0 + BLAST_MS - 500) return;
+    this.strike = null;
+    const ok = hurt !== false;
+    const e = { e: 'zapped' as const, victim: r.pid, by: x.by, ok };
+    this.ctx.hostEvent(e);
+    this.ctx.broadcastEvent(e);
+    if (ok) this.scoreHit(x.by);
   }
 
   onHit(r: Racer, id: unknown, hurt: unknown) {
@@ -707,7 +760,7 @@ const kart: GameDef<KartSettings, KartTypes> = {
   moderator: {
     talk: 0.35,
     about:
-      'Vollgas: ein Kart-Rennen. Jeder fährt sein eigenes Kart auf dem Handy (mit dem Daumen oder geneigt wie ein Lenkrad), der Fernseher zeigt das Rennen. Driften lädt einen Mini-Turbo, Boost-Felder geben Schub, es gibt Sprünge und einen Looping. Zwei Items passen ins Kart, sie werden nacheinander eingesetzt. In Itemboxen stecken Turbos, Raketen (eine Bazooka klappt aus dem Kart, die Rakete verfolgt das nächste Kart davor), Ölfässer (der Fleck dahinter bringt andere ins Schleudern), Schutzschilde, Druckwellen (schleudern alle Karts ringsum zur Seite und sprengen anfliegende Raketen) und der Regenbogen (6 Sekunden schnell und unverwundbar). Wer Letzter ist und mehr als eine ganze Runde zurückliegt, bekommt den Nachbrenner: Ein riesiges Raketentriebwerk klappt aus dem Kart und schießt es 8 Sekunden lang mit 400 km/h von allein die Strecke entlang. Manche Strecken haben Abkürzungen durch Matsch oder über einen Lava-Sprung. Im Teamrennen zählen die Plätze aller zusammen, das schnellere Team bekommt einen Punkt extra. Wer dicht hinter einem anderen fährt, wird vom Windschatten gezogen; Tricks beim Springen geben Schub.',
+      'Vollgas: ein Kart-Rennen. Jeder fährt sein eigenes Kart auf dem Handy (mit dem Daumen oder geneigt wie ein Lenkrad), der Fernseher zeigt das Rennen. Driften lädt einen Mini-Turbo, Boost-Felder geben Schub, es gibt Sprünge und einen Looping. Zwei Items passen ins Kart, sie werden nacheinander eingesetzt. In Itemboxen stecken Turbos, Raketen (eine Bazooka klappt aus dem Kart, die Rakete verfolgt das nächste Kart davor), Ölfässer (der Fleck dahinter bringt andere ins Schleudern), Schutzschilde, Druckwellen (schleudern alle Karts ringsum zur Seite und sprengen anfliegende Raketen), der Orbitalschlag (drei Laser aus dem All kreisen den Führenden 5 Sekunden lang ein, dann verbrennt ihn ein riesiger Strahl zum Skelett) und der Regenbogen (6 Sekunden schnell und unverwundbar). Wer Letzter ist und mehr als eine ganze Runde zurückliegt, bekommt den Nachbrenner: Ein riesiges Raketentriebwerk klappt aus dem Kart und schießt es 8 Sekunden lang mit 400 km/h von allein die Strecke entlang. Manche Strecken haben Abkürzungen durch Matsch oder über einen Lava-Sprung. Im Teamrennen zählen die Plätze aller zusammen, das schnellere Team bekommt einen Punkt extra. Wer dicht hinter einem anderen fährt, wird vom Windschatten gezogen; Tricks beim Springen geben Schub.',
   },
   beta: true,
   screen: 'own',
