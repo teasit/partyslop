@@ -220,7 +220,9 @@ test('ludo: random games always end', () => {
 
 let srv;
 before(async () => {
-  srv = await startServer();
+  // the server rolls loaded dice (./ludo-dice.ts): the same short game every time
+  const dice = new URL('./ludo-dice.ts', import.meta.url);
+  srv = await startServer({ env: { NODE_OPTIONS: `--import ${dice}` } });
 });
 after(() => srv?.stop());
 
@@ -240,7 +242,7 @@ function autoplay(phones) {
 
 test(
   'ludo: seven players on two boards, podium after the last board',
-  { timeout: 120_000 },
+  { timeout: 40_000 },
   async () => {
     const { host, phones, by } = await setupTable(srv, [
       'Ada',
@@ -291,7 +293,7 @@ test(
     assert.equal(v2.boards[1].rolls, 0);
 
     autoplay(phones);
-    const done = await host.game('play', (d) => d.done, 100_000, 'all boards decided');
+    const done = await host.game('play', (d) => d.done, 20_000, 'all boards decided');
     assert.ok(done.boards.every((x) => x.over && x.places.length === 1));
     host.send({ t: 'next' });
     const podium = await host.view('podium', 5000);
