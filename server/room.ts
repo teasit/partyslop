@@ -629,7 +629,8 @@ export class Room {
     mod.say({
       mode,
       text,
-      by: p.name,
+      // only a clear no gives the name away
+      by: msg.anonymous === false ? p.name : null,
       done: (said) => {
         this.saying.delete(pid);
         if (said) return;

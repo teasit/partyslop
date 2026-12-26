@@ -91,7 +91,10 @@ says a text of up to 200 characters on the TV:
 
 - **Vorlesen:** word for word, straight to the voice – the AI model isn't asked.
 - **An den Moderator:** a wish ("roast Ada") that the model works into a comment in its own style.
-  Its rules of taste still apply.
+  Its rules of taste still apply. **Anonym** is ticked by default: the model isn't told who sent
+  the wish, so it can't give the name away. Without the tick it may name the sender.
+
+Nobody is named for a text that is read out.
 
 Paid texts wait until the moderator has finished speaking and come before its own comments, in any
 phase and whatever its chattiness. Each player has one text waiting at a time, a lobby at most five.

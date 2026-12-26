@@ -1172,8 +1172,11 @@ export type PlayerToServer =
   | TimeRequest
   | { t: 'emote'; id: string }
   | { t: 'team'; team: number }
-  /** pays the AI moderator to say this on the TV (answered with SayResult) */
-  | { t: 'modSay'; mode: SayMode; text: string }
+  /**
+   * pays the AI moderator to say this on the TV (answered with SayResult). A wish is anonymous
+   * unless `anonymous` is false: the moderator isn't told who sent it.
+   */
+  | { t: 'modSay'; mode: SayMode; text: string; anonymous?: boolean }
   /** "Bereit" on a game's intro (see IntroReady) */
   | { t: 'ready' }
   /** the phone's sensors (sent after connecting and when they change) */

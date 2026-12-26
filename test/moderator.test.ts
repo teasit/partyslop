@@ -21,8 +21,10 @@ import {
   RoomModerator,
   drawingPng,
   type ModPlayer,
+  type PaidSay,
 } from '../server/moderator/index.ts';
 import { moderatorConfig } from '../server/config.ts';
+import { Room } from '../server/room.ts';
 import { Store } from '../server/store.ts';
 import {
   startServer,
@@ -676,8 +678,8 @@ test('paid texts: read out without the model, wishes through it, in order, refun
     vip: () => null,
   });
   const results: string[] = [];
-  const say = (mode: 'read' | 'wish', text: string) =>
-    mod.say({ mode, text, by: 'Bob', done: (ok) => results.push(`${text}: ${ok}`) });
+  const say = (mode: 'read' | 'wish', text: string, by: string | null = 'Bob') =>
+    mod.say({ mode, text, by, done: (ok) => results.push(`${text}: ${ok}`) });
   /** waits for the next result; the TV is quick today */
   const next = async (n: number) => {
     for (let i = 0; i < 100 && results.length < n; i++) {
@@ -948,6 +950,57 @@ test(
     }
   },
 );
+
+test('moderator: an anonymous wish does not tell the model who sent it', async () => {
+  const llm = new FakeLlm(['Ada, der Hut war ein Fehler.', 'Bob will, dass ich Ada roaste.']);
+  const svc = new ModeratorService(
+    moderatorConfig({ MODERATOR_PROVIDER: 'mock' }),
+    new Store(null),
+    {
+      llm,
+      tts: null,
+    },
+  );
+  for (const by of [null, 'Bob']) {
+    const mod = new RoomModerator(svc, {
+      prefs: () => ({ ...DEFAULT_PREFS }),
+      gameId: () => null,
+      gameName: () => 'Lobby',
+      send: () => {},
+      alive: () => true,
+      lobby: () => 'ABCDE',
+      vip: () => null,
+    });
+    assert.ok(await new Promise((done) => mod.say({ mode: 'wish', text: 'roaste Ada', by, done })));
+  }
+  const [anonymous, named] = llm.requests.map((r) => r.user);
+  assert.match(anonymous, /anonym bleiben will.*„roaste Ada“/);
+  assert.doesNotMatch(anonymous, /Bob|auftragVon/);
+  assert.match(named, /Bob hat dir .*„roaste Ada“/);
+  assert.doesNotMatch(named, /anonym/);
+});
+
+test('room: a wish is anonymous unless the phone clearly says no', () => {
+  const store = new Store(null);
+  const ida = store.createProfile({ name: 'Ida', color: '#ff0000', gender: 'female' });
+  const by: (string | null)[] = [];
+  const room = {
+    d: { store, moderator: { limited: false } },
+    mod: { paid: [], say: (p: PaidSay) => by.push(p.by) },
+    sayInfo: () => ({ price: 0 }),
+    hosts: new Set([1]),
+    sfw: false,
+    saying: { has: () => false, add() {} },
+    send() {},
+  };
+  for (const anonymous of [undefined, true, 'false', false])
+    Room.prototype.modSay.call(
+      room as never,
+      { pid: ida.id } as never,
+      { t: 'modSay', mode: 'wish', text: 'roaste Jan', anonymous } as never,
+    );
+  assert.deepEqual(by, [null, null, null, 'Ida']);
+});
 
 test(
   'e2e: a player pays gold to have the moderator say something',
