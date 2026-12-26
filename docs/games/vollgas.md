@@ -101,12 +101,12 @@ right behind hardly ever, and there is only one at a time. A strike that finds n
 **The afterburner** comes from the boxes like every other item, by distance: the last one on the road
 gets it from **at least every fourth box** (25 % right behind the first, rising evenly to 75 % at 600 m),
 the others only now and then when they are far behind (about 4 % from 150 m), the leader never. A kart
-holds one at a time. It takes 8 seconds: the engine unfolds
+holds one at a time. It takes about 6 seconds: the engine unfolds
 (drum, pipes, nozzle, two side engines), the camera drops back to three times the distance, and the
 kart rides along the middle of the road as if on rails, at four times its own top speed. It steers
 by itself, takes no shortcut, drives through no item box, and nothing hurts it. Then the engine folds
-away and you drive on. That makes up about 500 m on the
-leader, so whoever was closer than that comes out in front. Whoever is in its way is thrown into the air (a shield or a
+away and you drive on. That makes up about 350 m on the
+leader (a third to a bit over half a lap, depending on the track), so whoever was closer than that comes out in front. Whoever is in its way is thrown into the air (a shield or a
 rainbow takes it): when you hear it roar up behind you, leave the middle of the road. The TV says
 who fired it.
 
