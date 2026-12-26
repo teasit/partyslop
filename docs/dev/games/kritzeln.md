@@ -30,6 +30,10 @@ view, nothing of it is sent. A pinch begins with one finger, so its stroke may b
 second finger within 300 ms takes it back with an undo op, later the stroke stays. The fill bucket
 fills when the finger lifts.
 
+A guesser's phone keeps the picture in view while typing: `useKeyboardFit` (`/js/ui/layout.js`)
+fits the screen above the keyboard, `.kb-fit .drp-watch` in `draw.css` gives the picture the room
+that is left (sideways: picture and field side by side).
+
 ## Flow
 
 ```

@@ -13,7 +13,7 @@
    and move the picture (a PC: the mouse wheel), 🔍 zooms in and back out; 🧽 is the eraser. Only
    the drawer's own view zooms.
 2. Everybody else types guesses. Letters of the word are revealed over time (_Buchstaben-Hinweise_,
-   never all of them). A guess that is almost right shows "knapp daneben!" – only to the guesser.
+   never all of them). The picture stays in view above the phone's keyboard. A guess that is almost right shows "knapp daneben!" – only to the guesser.
 3. The turn ends when the time is up or everybody guessed it. Everyone draws once per round.
 4. Once everybody guessed it, the drawer has 5 seconds to press **Let me Paint!** and keep drawing
    for the _Weitermalen_ time before the next player draws (_Aus_ switches it off).
