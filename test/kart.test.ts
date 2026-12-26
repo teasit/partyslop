@@ -831,6 +831,19 @@ test('kart: sliding tyres screech, they neither hiss nor whine', () => {
   assert.equal(screech(k).vol, 0, 'no screech while falling');
 });
 
+test('kart: a boost hisses like nitrous, it does not rumble', () => {
+  const k = new Kart();
+  k.vx = 25;
+  k.boostT = 1;
+  const on = marksOf(k);
+  assert.ok(rush(k).hz > 5000, `up where gas hisses (${rush(k).hz} Hz)`);
+  assert.ok(engineHz(20, true) > engineHz(20) * 1.25, 'and the engine screams');
+  k.boostT = 0;
+  assert.deepEqual(happened(on, marksOf(k)), ['boostend'], 'the valve shuts');
+  k.spinT = 1;
+  assert.deepEqual(happened(on, marksOf(k)), ['spin'], '… but not for a kart that was hit');
+});
+
 test('kart: home – the first cheers, the last one cries, those between look cool', () => {
   assert.equal(finishMood(1, 4), 'happy');
   assert.equal(finishMood(2, 4), 'proud');

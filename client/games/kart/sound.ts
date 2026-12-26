@@ -294,8 +294,12 @@ export class KartSound {
         a.tone({ freq: 1050 + 390 * lvl, t: t + 0.05, dur: 0.09, wave: a.pulse25, vol: 0.1, bus });
         break;
       case 'boost':
-        a.noise({ t, dur: 0.55, vol: 0.4, lp: 1900, bus });
-        a.tone({ freq: 170, slide: 760, t, dur: 0.32, wave: 'sawtooth', vol: 0.13, bus });
+        this.nitrous(bus, t);
+        break;
+      case 'boostend':
+        // the valve shuts, what is left in the pipe blows off
+        a.noise({ t, dur: 0.05, vol: 0.2, hp: 2600, bus });
+        a.noise({ t: t + 0.05, dur: 0.22, vol: 0.16, hp: 5200, bus });
         break;
       case 'spin':
         a.tone({ freq: 1150, slide: 420, t, dur: 0.6, wave: 'triangle', vol: 0.2, bus });
@@ -351,6 +355,41 @@ export class KartSound {
         a.tone({ freq: 880, slide: 90, t, dur: 0.8, wave: 'triangle', vol: 0.24, bus });
         break;
     }
+  }
+
+  /**
+   * A shot of nitrous: the valve cracks open, gas under pressure hisses – high up, it climbs as the
+   * bottle opens and then thins out –, the turbo whistles up and the engine gets a shove. (Noise
+   * with its highs cut off, which this was before, is only a gust of wind.)
+   */
+  private nitrous(bus: AudioNode, t: number) {
+    const a = this.audio;
+    const c = a.ctx!;
+    const gas = c.createBufferSource();
+    gas.buffer = a.noiseBuf;
+    gas.loop = true;
+    const low = c.createBiquadFilter();
+    low.type = 'highpass';
+    low.frequency.value = 1800;
+    const jet = c.createBiquadFilter();
+    jet.type = 'peaking';
+    jet.Q.value = 2.2;
+    jet.gain.value = 14;
+    jet.frequency.setValueAtTime(2600, t);
+    jet.frequency.exponentialRampToValueAtTime(7600, t + 0.16);
+    jet.frequency.exponentialRampToValueAtTime(5200, t + 1);
+    const g = c.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(0.2, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.09, t + 0.3);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 1);
+    gas.connect(low).connect(jet).connect(g).connect(bus);
+    gas.start(t, Math.random() * 0.5);
+    gas.stop(t + 1.05);
+    a.tone({ freq: 2200, t, dur: 0.03, wave: 'square', vol: 0.12, bus });
+    a.tone({ freq: 1300, slide: 3600, t: t + 0.03, dur: 0.7, wave: 'sine', vol: 0.05, bus });
+    a.tone({ freq: 120, slide: 46, t, dur: 0.2, wave: 'triangle', vol: 0.5, bus });
+    a.tone({ freq: 150, slide: 430, t, dur: 0.5, wave: 'sawtooth', vol: 0.1, bus });
   }
 
   /** While somebody near has a rainbow. */
