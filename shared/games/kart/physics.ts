@@ -231,8 +231,6 @@ export class Kart {
   rainbowT = 0;
   /** the afterburner (it drives along the road by itself, nothing hurts) */
   jetT = 0;
-  /** it went out early, because the first kart was reached */
-  jetCut = false;
   /** in somebody's slipstream: 0 … 1 (charged) */
   tow = 0;
   /** visual spin angle while spinning */
@@ -302,8 +300,8 @@ export function step(t: Track, k: Kart, inp: Input) {
   }
   if (k.jetT > 0) {
     ride(t, k, DT);
-    // rolls out with a push, unless it went out at the first kart (a button still held doesn't start a hop)
-    if (k.jetT <= 0 && !k.jetCut) k.boostT = JET_EXIT_BOOST;
+    // rolls out with a push (a button still held doesn't start a hop)
+    if (k.jetT <= 0) k.boostT = JET_EXIT_BOOST;
     k.btn = inp.drift;
     return;
   }
@@ -352,7 +350,7 @@ export function step(t: Track, k: Kart, inp: Input) {
 
 /**
  * The afterburner starts: the kart is put on its rail, the middle of the road it is on. Out of the
- * air too: it comes down from where it is.
+ * air too: it goes on from where it is.
  */
 export function startJet(t: Track, k: Kart) {
   if (k.air) {
@@ -387,17 +385,10 @@ export function startJet(t: Track, k: Kart) {
   k.vy = k.hopV = k.delta = 0;
   k.load = 1;
   k.jetT = JET_S;
-  k.jetCut = false;
-}
-
-/** The first kart is reached: the afterburner goes out and folds away. */
-export function cutJet(k: Kart) {
-  k.jetT = Math.min(k.jetT, JET_S - JET_OUT);
-  k.jetCut = true;
 }
 
 /**
- * `dt` seconds with the afterburner: along the middle of the road – never into a shortcut; one it
+ * `dt` seconds with the afterburner: above the others along the middle of the road – never into a shortcut; one it
  * is already in leads back to the track. Other screens move the kart with this, too.
  */
 export function ride(t: Track, k: Kart, dt: number) {
@@ -408,8 +399,8 @@ export function ride(t: Track, k: Kart, dt: number) {
   k.s = k.lastS = t.wrap(k.s + k.vx * dt);
   k.d *= Math.exp(-dt * 3);
   k.psi *= Math.exp(-dt * 6);
-  k.hop *= Math.exp(-dt * 5);
-  if (k.hop < 0.01) k.hop = 0;
+  // (at the end the wheels are on the road)
+  k.hop = k.jetT > 0 ? j.lift + (k.hop - j.lift) * Math.exp(-dt * 12) : 0;
 }
 
 function stepRoad(t: Track, k: Kart, steer: number, gas: number, brake: boolean, btn: boolean) {

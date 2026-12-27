@@ -37,7 +37,7 @@ import {
   type RaceTeam,
   type Standing,
 } from '../../../shared/games/kart.ts';
-import { JET_OUT, JET_S, JET_V } from '../../../shared/games/kart/jet.ts';
+import { JET_S, JET_V } from '../../../shared/games/kart/jet.ts';
 import { cleanRow } from '../../../shared/games/kart/remote.ts';
 import { mixGrid, teamPlacePts, teamRace } from '../../../shared/games/kart/teams.ts';
 import { getTrack, TRACK_IDS } from '../../../shared/games/kart/tracks.ts';
@@ -584,7 +584,6 @@ class KartGame extends RoundGame<KartTypes, KartSettings> {
     if (row[0] < 0) return;
     r.s = s;
     if (r.time != null) return;
-    if (now < r.jetUntil) this.capJet(r, now);
     if (!r.laps.see(this.track.progress(s))) return;
     const lap = r.laps.lap;
     if (lap >= 1) {
@@ -683,16 +682,6 @@ class KartGame extends RoundGame<KartTypes, KartSettings> {
       stale: () => this.now() > r.jetUntil,
       what: `${this.pname(r.pid)} liegt zurück und zündet jetzt den Nachbrenner: ein riesiges Raketentriebwerk klappt aus dem Kart.`,
     });
-  }
-
-  /** The afterburner ends in front of all the others: what is left is the roll-out. */
-  capJet(r: Racer, now: number) {
-    const rest = [...this.racers.values()].filter(
-      (x) => x !== r && x.time == null && this.ctx.isOnline(x.pid),
-    );
-    const mine = this.driven(r);
-    if (rest.length && rest.every((x) => this.driven(x) < mine))
-      r.jetUntil = Math.min(r.jetUntil, now + (JET_S - JET_OUT) * 1000 + JET_SLACK_MS);
   }
 
   onUse(r: Racer, msg: Extract<KartMsg, { a: 'use' }>) {
@@ -878,7 +867,7 @@ const kart: GameDef<KartSettings, KartTypes> = {
   moderator: {
     talk: 0.35,
     about:
-      'Vollgas: ein Kart-Rennen. Jeder fährt sein eigenes Kart auf dem Handy (mit dem Daumen oder geneigt wie ein Lenkrad), der Fernseher zeigt das Rennen. Vor jedem Rennen richtet jeder in der Garage sein Kart ein: Steuerung, automatisches Gas, eine Fahrhilfe und (wenn die Lobby es erlaubt) die Klasse – das gemütliche Kart, das fast nie bremsen muss, oder das schnelle, das Können verlangt. Wer beim Countdown zur richtigen Zeit Gas gibt, bekommt einen Raketenstart; wer lange fehlerfrei fährt, wird bis zu 10 % schneller. Kurze Kurven bremst man an, in langen lädt Driften einen Mini-Turbo, Boost-Felder geben Schub, es gibt Sprünge und einen Looping. Zwei Items passen ins Kart, sie werden nacheinander eingesetzt. In Itemboxen stecken Turbos, Raketen (eine Bazooka klappt aus dem Kart, die Rakete verfolgt das nächste Kart davor), Ölfässer (der Fleck dahinter bringt andere ins Schleudern), Schutzschilde, Druckwellen (schleudern alle Karts ringsum zur Seite und sprengen anfliegende Raketen), der Orbitalschlag (drei Laser aus dem All kreisen den Führenden 5 Sekunden lang ein, dann verbrennt ihn ein riesiger Strahl zum Skelett) und der Regenbogen (6 Sekunden schnell und unverwundbar). Je weiter jemand zurückliegt, desto eher steckt in der Box der Nachbrenner, für den Letzten in mindestens jeder vierten: Ein riesiges Raketentriebwerk klappt aus dem Kart und schießt es bis zu 4 Sekunden lang mit 400 km/h von allein die Strecke entlang, höchstens bis zum Ersten: Dort geht es aus. Manche Strecken haben Abkürzungen durch Matsch oder über einen Lava-Sprung. Im Teamrennen zählen die Plätze aller zusammen, das schnellere Team bekommt einen Punkt extra. Wer dicht hinter einem anderen fährt, wird vom Windschatten gezogen; Tricks beim Springen geben Schub.',
+      'Vollgas: ein Kart-Rennen. Jeder fährt sein eigenes Kart auf dem Handy (mit dem Daumen oder geneigt wie ein Lenkrad), der Fernseher zeigt das Rennen. Vor jedem Rennen richtet jeder in der Garage sein Kart ein: Steuerung, automatisches Gas, eine Fahrhilfe und (wenn die Lobby es erlaubt) die Klasse – das gemütliche Kart, das fast nie bremsen muss, oder das schnelle, das Können verlangt. Wer beim Countdown zur richtigen Zeit Gas gibt, bekommt einen Raketenstart; wer lange fehlerfrei fährt, wird bis zu 10 % schneller. Kurze Kurven bremst man an, in langen lädt Driften einen Mini-Turbo, Boost-Felder geben Schub, es gibt Sprünge und einen Looping. Zwei Items passen ins Kart, sie werden nacheinander eingesetzt. In Itemboxen stecken Turbos, Raketen (eine Bazooka klappt aus dem Kart, die Rakete verfolgt das nächste Kart davor), Ölfässer (der Fleck dahinter bringt andere ins Schleudern), Schutzschilde, Druckwellen (schleudern alle Karts ringsum zur Seite und sprengen anfliegende Raketen), der Orbitalschlag (drei Laser aus dem All kreisen den Führenden 5 Sekunden lang ein, dann verbrennt ihn ein riesiger Strahl zum Skelett) und der Regenbogen (6 Sekunden schnell und unverwundbar). Je weiter jemand zurückliegt, desto eher steckt in der Box der Nachbrenner, für den Letzten in mindestens jeder vierten: Ein riesiges Raketentriebwerk klappt aus dem Kart und schießt es gut 2 Sekunden lang mit 400 km/h von allein die Strecke entlang, über die Köpfe der anderen hinweg. Manche Strecken haben Abkürzungen durch Matsch oder über einen Lava-Sprung. Im Teamrennen zählen die Plätze aller zusammen, das schnellere Team bekommt einen Punkt extra. Wer dicht hinter einem anderen fährt, wird vom Windschatten gezogen; Tricks beim Springen geben Schub.',
   },
   beta: true,
   screen: 'own',

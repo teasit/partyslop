@@ -60,7 +60,6 @@ export class Speedo {
   private good = svg('path.kt-sp-good', { d: band(REV_GOOD[0], REV_GOOD[1], R - THICK, R + 3) });
   private needle = svg('path.kt-sp-needle', { d: 'M48.4 56L50 14L51.6 56Z' });
   private num = svg('text.kt-sp-num', { x: 50, y: 76 });
-  private bonus = svg('text.kt-sp-bonus', { x: 50, y: 97 });
   /** what is on the page (it is only touched when something is new) */
   private shown = { x: NaN, kmh: -1, clean: -1, grid: false };
 
@@ -81,7 +80,6 @@ export class Speedo {
       this.needle,
       svg('circle.kt-sp-hub', { cx: 50, cy: 50, r: 5 }),
       this.num,
-      this.bonus,
     );
   }
 
@@ -101,7 +99,6 @@ export class Speedo {
       o.clean = c;
       const end = TOP_AT + (RED_AT - TOP_AT) * Math.max(0.03, c);
       this.red.setAttribute('d', band(TOP_AT, end, R - THICK, R, R + RED_OUT * c));
-      this.bonus.textContent = c >= 0.1 ? `+${Math.round(c * CLEAN_TOP * 100)} %` : '';
     }
     if (grid !== o.grid) this.el.classList.toggle('grid', (o.grid = grid));
   }

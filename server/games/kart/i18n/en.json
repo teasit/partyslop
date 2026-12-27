@@ -110,7 +110,7 @@
     },
     "jet": {
       "name": "Afterburner",
-      "desc": "A giant engine shoots you forward, up to the first one at most. Mostly for the last one.",
+      "desc": "A giant engine shoots you forward, over everybody's head. Mostly for the last one.",
       "got": "Afterburner – 400 km/h, drives itself"
     }
   },
@@ -166,7 +166,6 @@
       "orbital": "{name} is just a skeleton now!"
     },
     "jet": "Hold on tight!",
-    "hurtJet": "{name} thunders through with the afterburner!",
     "speedo": "Speedometer",
     "revHint": {
       "touch": "Push the stick up at the 2!",
@@ -174,8 +173,7 @@
       "keys": "Hit the gas (↑) at the 2!",
       "drift": "Press DRIFT at the 2!",
       "space": "Press space at the 2!"
-    },
-    "jetFirst": "You are already in front – the afterburner stays in the kart!"
+    }
   },
   "board": {
     "race": "Race {n}/{total}",

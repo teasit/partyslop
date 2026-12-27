@@ -18,9 +18,9 @@ import {
   ZAP_T,
 } from '../shared/games/kart/physics.ts';
 import { Driver } from '../shared/games/kart/driver.ts';
-import { HIT_BLOCKED, HIT_FIRST, HIT_HURT, Racer } from '../shared/games/kart/racer.ts';
+import { HIT_BLOCKED, HIT_HURT, Racer } from '../shared/games/kart/racer.ts';
 import { cleanRow, packKart, RemoteKart, unpackKart } from '../shared/games/kart/remote.ts';
-import { JET_FIRE, JET_OUT, JET_S, JET_V, jetAt } from '../shared/games/kart/jet.ts';
+import { JET_FIRE, JET_LIFT, JET_OUT, JET_S, JET_V, jetAt } from '../shared/games/kart/jet.ts';
 import { happened, marksOf } from '../shared/games/kart/noise.ts';
 import { BAZOOKA_S, bazookaAt } from '../shared/games/kart/bazooka.ts';
 import { mixGrid, teamPlacePts, teamRace } from '../shared/games/kart/teams.ts';
@@ -42,7 +42,6 @@ import {
   type KartPlayerEvent,
   type KartRow,
   type RollFor,
-  type Standing,
 } from '../shared/games/kart.ts';
 import { KartGame } from '../server/games/kart/index.ts';
 import { createBotBrain, type BotMsg } from '../server/botbrain.ts';
@@ -448,81 +447,20 @@ test('kart: two items, one button: the first is used up, then the second moves u
   ]);
 });
 
-/** `a` lights its afterburner `gap` m behind `b`, who drives on at `v` m/s; what comes of it. */
-function rideTo(gap: number, v: number, dt = 0.016) {
-  const t = getTrack('sonnenring');
-  const from = 60;
-  const k = new Kart();
-  placeKart(k, from, 0);
-  k.vx = 25;
-  // (its phone has just loaded the page again)
-  const r = new Racer({
-    ...{ track: t, me: 'a', order: ['a', 'b'], laps: 3, items: false, boxes: {}, hazards: [] },
-    at: 0,
-    mine: { row: packKart(k, 0), lap: 0, sec: 0, item: 'jet', uses: 1, next: null, used: 0 },
-    send: () => {},
-  });
+test('kart afterburner: whoever leads may light it, too, and is carried just as far', () => {
+  const v = victim(rocket({ t0: 1e6 }));
+  const { r } = v;
+  placeKart(r.k, 60, 0);
+  r.k.vx = 25;
+  Object.assign(r, { item: 'jet', uses: 1 });
   const b = new Kart();
-  let way = from + gap;
-  let mine = from;
-  let hits = 0;
-  for (let now = 1; now < JET_S * 1000 + 1000; now += dt * 1000) {
-    placeKart(b, t.wrap(way), 0.5);
-    b.vx = v;
-    const st: Standing[] = [
-      [0, 2, 0],
-      [Math.floor(way / t.L), 1, 0],
-    ];
-    r.onEvent({ e: 'tick', t: now, k: [null, packKart(b, now)], st }, now);
-    if (now === 1) r.useItem(now);
-    if (r.ev & HIT_FIRST) return { r, lead: NaN, hits, refused: true };
-    const s = r.k.s;
-    r.frame(now, dt, NO_INPUT);
-    mine += t.delta(s, r.k.s);
-    way += v * dt;
-    if (r.k.jetT <= 0) break;
-  }
-  return { r, lead: mine - way, hits, refused: false };
-}
-
-test('kart afterburner: it carries nobody past the first, and only so far', () => {
-  for (const dt of [0.016, 0.05])
-    for (const v of [26, 32])
-      for (const gap of [40, 90, 200]) {
-        const { lead, r } = rideTo(gap, v, dt);
-        assert.ok(lead > -6 && lead < 8, `${gap} m behind at ${v} m/s: ends ${lead} m in front`);
-        assert.equal(r.k.boostT, 0, 'and no push on top');
-      }
-  // a first kart that is too far away: closer, not there
-  const far = rideTo(700, 26);
-  assert.ok(far.lead < -200 && far.lead > -550, `${far.lead} m`);
-  assert.ok(far.r.k.boostT > 0);
-});
-
-test('kart afterburner: rolling out it hurts nobody, and the first one cannot light it', () => {
-  const { r, refused } = rideTo(-20, 26);
-  assert.ok(refused && r.item === 'jet' && r.k.jetT === 0, 'it stays in the kart');
-  const out = overtaken(0.5, { left: JET_S - JET_OUT - 0.1 });
-  assert.equal(out.hits, 0);
-});
-
-test('kart afterburner: the server does not believe one that goes on in front of everybody', () => {
-  const { g, at, racer, say } = referee({ a: 100, b: 120 });
-  const a = racer('a');
-  for (const pid of 'ab') racer(pid).laps = Object.assign(new Laps(g.track.L), { lap: 0, sec: 0 });
-  a.jetUntil = at.now + 6000;
-  const k = new Kart();
-  const drive = (s: number) => {
-    at.now += 100;
-    placeKart(k, s, 0);
-    say('a', { a: 'st', k: packKart(k, at.now) });
-  };
-  drive(105);
-  assert.ok(a.jetUntil > at.now + 5000, 'still behind');
-  drive(112);
-  drive(121);
-  assert.ok(a.jetUntil < at.now + 2000, `${a.jetUntil - at.now} ms left`);
-  assert.equal(g.racers.size, 2);
+  placeKart(b, 40, 0);
+  r.onEvent({ e: 'tick', t: 0, k: [null, packKart(b, 0)] }, 0);
+  r.useItem(1);
+  assert.ok(r.item === null && r.k.jetT === JET_S);
+  for (let now = 16; r.k.jetT > 0; now += 16) r.frame(now, 0.016, NO_INPUT);
+  assert.ok(r.track.delta(60, r.k.s) > 250);
+  assert.ok(r.k.boostT > 0, 'and rolls out with a push');
 });
 
 test('kart: one afterburner at a time, and the server knows who is last', () => {
@@ -688,8 +626,14 @@ test('kart afterburner: it unfolds part by part, burns, and folds away', () => {
   assert.deepEqual([jetAt(JET_S).drum, jetAt(JET_S).zoom], [0, 0]);
   // no jump anywhere (apart from the flash when it fires)
   for (let t = 0; t < JET_S; t += 0.01)
-    for (const part of ['drum', 'pipes', 'bell', 'burn', 'zoom'] as const)
+    for (const part of ['drum', 'pipes', 'bell', 'burn', 'zoom', 'gear', 'wings', 'lift'] as const)
       assert.ok(Math.abs(jetAt(t + 0.01)[part] - jetAt(t)[part]) < 0.2, `${part} at ${t}`);
+  // like a plane: the wheels only move in the air, and are gone while it burns
+  for (let t = 0; t < JET_S; t += 0.01) {
+    const { gear, wings, lift } = jetAt(t);
+    if (gear > 0) assert.ok(lift > 0.15, `wheels ${gear} at ${t}, only ${lift} m up`);
+    if (t > JET_FIRE + 0.2 && t < JET_OUT) assert.ok(gear === 1 && Math.abs(wings - 1) < 0.01);
+  }
 });
 
 /** Rides the afterburner from `s`; `each`: after every step. */
@@ -710,7 +654,7 @@ function burn(t: Track, k: Kart, each: () => void = () => {}) {
   return { way, top, secs };
 }
 
-test('kart afterburner: on rails round every track, fast, and never past a leader', () => {
+test('kart afterburner: on rails round every track, fast, and not too far', () => {
   for (const id of TRACK_IDS) {
     const t = getTrack(id);
     for (let s = 0; s < t.L; s += 75) {
@@ -732,9 +676,9 @@ test('kart afterburner: on rails round every track, fast, and never past a leade
       assert.ok(Math.abs(secs - JET_S) < 0.02);
       assert.ok(top > JET_V - 1 && top <= JET_V, `${top} m/s`);
       assert.ok(Math.abs(k.d) < 0.01 && Math.abs(k.psi) < 0.01, 'in the middle of the road');
-      // the leader drives on at 27 m/s: about half a lap made up, not more
+      // the leader drives on at 27 m/s: a good part of the way made up, not half a lap
       const gain = way - 27 * JET_S;
-      assert.ok(gain > 300 && gain < t.L * 0.6, `${id}: made up ${gain.toFixed(0)} m`);
+      assert.ok(gain > 160 && gain < 200, `${id}: made up ${gain.toFixed(0)} m`);
       laps.see(k.s);
       assert.ok(Math.abs(laps.dist(k.s) - d0 - way) < 1, `${id}: every metre counts`);
       // and drives on from there
@@ -750,7 +694,7 @@ test('kart afterburner: on rails round every track, fast, and never past a leade
   }
 });
 
-test('kart afterburner: out of a shortcut it finds back, out of the air it comes down', () => {
+test('kart afterburner: out of a shortcut it finds back, out of the air it flies on', () => {
   for (const t of withCuts) {
     const k = new Kart();
     placeKart(k, CUT + 20, 1);
@@ -767,7 +711,9 @@ test('kart afterburner: out of a shortcut it finds back, out of the air it comes
   assert.ok(!k.air && Math.abs(t.delta(110, k.s)) < 1, `under it: ${k.s}`);
   assert.ok(Math.abs(k.d - 2) < 0.2 && Math.abs(k.hop - 3) < 0.3, 'where it was in the picture');
   for (let i = 0; i < 1 / DT; i++) step(t, k, NO_INPUT);
-  assert.ok(k.hop < 0.1, 'and down');
+  assert.ok(Math.abs(k.hop - JET_LIFT) < 0.1, 'at its own height from there');
+  while (k.jetT > 0) step(t, k, NO_INPUT);
+  assert.equal(k.hop, 0, 'and down on its wheels at the end');
 });
 
 test('kart afterburner: other screens play it along, and the wire only lets a real one through', () => {
@@ -778,17 +724,23 @@ test('kart afterburner: other screens play it along, and the wire only lets a re
   startJet(t, k);
   const r = new RemoteKart(t);
   let worst = 0;
-  // a row every 50 ms, 200 ms late, and one second without any
+  let high = 0;
+  // a row every 50 ms, 200 ms late, and a while without any
   const rows: KartRow[] = [];
   for (let ms = 0; ms < JET_S * 1000; ms += 50) {
     rows.push(cleanRow(packKart(k, ms), true)!);
     const late = ms / 50 - 4;
-    if (late >= 0 && !(ms > 3000 && ms < 3400)) r.push(rows[late], ms);
-    if (r.has && ms > 400) worst = Math.max(worst, Math.abs(t.delta(r.shown.s, k.s)));
+    if (late >= 0 && !(ms > 2000 && ms < 2400)) r.push(rows[late], ms);
+    if (r.has && ms > 400) {
+      worst = Math.max(worst, Math.abs(t.delta(r.shown.s, k.s)));
+      high = Math.max(high, Math.abs(r.shown.hop - k.hop));
+    }
     for (let i = 0; i < 12; i++) step(t, k, NO_INPUT);
     r.update(0.05);
   }
   assert.ok(worst < 6, `never further off than ${worst.toFixed(1)} m at 400 km/h`);
+  // (a row says how much of it is left in steps of 50 ms)
+  assert.ok(high < 0.5, `… or ${high.toFixed(2)} m in height`);
 
   startJet(t, k);
   k.vx = JET_V;
@@ -802,18 +754,15 @@ test('kart afterburner: other screens play it along, and the wire only lets a re
 });
 
 /** `a` stands at 60 m with `d`, `b` comes past with the afterburner. */
-function overtaken(
-  d: number,
-  o: { mates?: string[]; set?: (k: Kart) => void; dt?: number; left?: number } = {},
-) {
-  const v = victim(rocket({ t0: 1e6 }), o.mates);
+function overtaken(d: number, o: { set?: (k: Kart) => void; dt?: number } = {}) {
+  const v = victim(rocket({ t0: 1e6 }));
   const t = v.r.track;
   placeKart(v.r.k, 60, d);
   o.set?.(v.r.k);
   const b = new Kart();
   placeKart(b, 20, 0);
   startJet(t, b);
-  b.jetT = o.left ?? JET_S - 2;
+  b.jetT = JET_S - JET_FIRE - 0.5;
   b.vx = JET_V;
   let hits = 0;
   const dt = o.dt ?? 0.016;
@@ -824,23 +773,28 @@ function overtaken(
     v.r.ev = 0;
     for (let i = 0; i < Math.round(dt / DT); i++) step(t, b, NO_INPUT);
   }
-  return { ...v, hits };
+  return { ...v, b, hits };
 }
 
-test('kart afterburner: it throws whoever is in its way into the air, once', () => {
+test('kart afterburner: it flies over everybody and touches nobody', () => {
+  // up before it is fast, up as long as it burns
+  for (let t = JET_FIRE; t <= JET_OUT; t += 0.05) assert.equal(jetAt(t).lift, JET_LIFT);
+  assert.deepEqual(
+    [jetAt(0.3).lift, jetAt(JET_S - 0.2).lift],
+    [0, 0],
+    'on the road before and after',
+  );
   // (a bot looks only every 50 ms: five metres)
-  for (const dt of [0.016, 0.05]) {
-    const { r, hits } = overtaken(0.5, { dt });
-    assert.equal(hits, 1, `hit once (${dt} s frames)`);
-    assert.deepEqual(r.lastHit, { kind: 'jet', by: 'b' });
-    assert.ok(r.k.tumbleT > 0);
-    assert.ok(Math.abs(r.k.vx) < 3, 'but not taken along');
-  }
-  assert.equal(overtaken(3.5).hits, 0, 'beside the middle of the road is safe');
-  assert.equal(overtaken(0, { mates: ['a', 'b'] }).hits, 0, 'a teammate');
-  const shield = overtaken(0, { set: (k) => (k.shieldT = 8) });
-  assert.ok(shield.hits === 1 && shield.r.k.tumbleT === 0, 'a shield takes all of it');
-  assert.equal(overtaken(0, { set: (k) => (k.rainbowT = 6) }).hits, 0, 'a rainbow');
+  for (const dt of [0.016, 0.05])
+    for (const d of [0, 0.5, 1.5]) {
+      const { r, b, hits } = overtaken(d, { dt });
+      assert.ok(r.track.delta(r.k.s, b.s) > 30, 'it is past');
+      assert.equal(hits, 0);
+      assert.ok(r.k.tumbleT === 0 && r.k.spinT === 0);
+      assert.ok(Math.abs(r.k.vx) < 0.5 && Math.abs(r.k.d - d) < 0.1, 'not even a nudge');
+    }
+  // not even a rainbow gets at it
+  assert.equal(overtaken(0, { set: (k) => (k.rainbowT = 6) }).hits, 0);
 });
 
 test('kart afterburner: with it nothing hurts, no box is taken, and the sound follows', () => {
@@ -866,7 +820,7 @@ test('kart afterburner: with it nothing hurts, no box is taken, and the sound fo
   }
   assert.ok(r.track.delta(box, r.k.s) !== 0 && !r.rolling, `past the box at ${box} m`);
   assert.equal(ev & HIT_HURT, 0);
-  assert.deepEqual(v.hits(), [{ a: 'hit', id: 1, ok: false }], 'the oil is gone');
+  assert.deepEqual(v.hits(), [], 'it flew over the oil, which stays');
   assert.deepEqual(heard, ['jetfire', 'jetin', 'boost']);
 });
 

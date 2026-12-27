@@ -449,7 +449,9 @@ export class KartModel {
   node = new Container3D();
   /** the body and what is bolted to it */
   body = new Container3D();
-  private wheels: { pivot: Container3D; mesh: Mesh3D; r: number; front: boolean }[] = [];
+  private wheels: { pivot: Container3D; mesh: Mesh3D; at: (typeof WHEELS)[number] }[] = [];
+  /** how far they are folded in, 0 … 1 */
+  private folded = 0;
   private roll = 0;
   private lean = 0;
   private pitch = 0;
@@ -502,7 +504,7 @@ export class KartModel {
       mesh.scale.set(w.w, w.r, w.r);
       pivot.addChild(mesh);
       this.node.addChild(pivot);
-      this.wheels.push({ pivot, mesh, r: w.r, front: w.z > 0 });
+      this.wheels.push({ pivot, mesh, at: w });
     }
   }
 
@@ -532,6 +534,19 @@ export class KartModel {
     for (const m of this.brakes) m.visible = on;
   }
 
+  /** The wheels fold in under the floor like those of a plane: 0 on the road … 1 gone. */
+  gear(x: number) {
+    if (x === this.folded) return;
+    this.folded = x;
+    for (const { pivot, at } of this.wheels) {
+      // it swings up on its leg until it lies flat, and gets out of the way
+      pivot.rotation.z = Math.sign(at.x) * x * (Math.PI / 2);
+      pivot.position.set(at.x * (1 - 0.6 * x), at.r + 0.08 * x, at.z);
+      pivot.scale.set(1 - 0.45 * x);
+      pivot.visible = x < 0.98;
+    }
+  }
+
   /**
    * Every frame: `v` the speed (m/s), `steer` the angle of the front wheels (rad, + = left), `lean`
    * the body's roll (rad, + = to the right), `pitch` (rad, + = nose up).
@@ -543,8 +558,8 @@ export class KartModel {
     this.pitch += (m.pitch - this.pitch) * k;
     this.roll += m.v * dt;
     for (const w of this.wheels) {
-      w.mesh.rotation.x = (this.roll / w.r) % (Math.PI * 2);
-      if (w.front) w.pivot.rotation.y = this.turn;
+      w.mesh.rotation.x = (this.roll / w.at.r) % (Math.PI * 2);
+      if (w.at.z > 0) w.pivot.rotation.y = this.turn * (1 - this.folded);
     }
     this.body.rotation.z = -this.lean;
     this.body.rotation.x = -this.pitch;

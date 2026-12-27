@@ -905,6 +905,7 @@ export class KartScene {
       m.visible = boost;
       if (boost) m.scale.set(1.1, 1.1, 0.8 + Math.random() * 0.7);
     }
+    n.model.gear(jet?.gear ?? 0);
     this.jet(n, k, jet, pitch, dt);
     const sp = k.drift !== 0 && k.driftLvl > 0;
     for (const s of n.sparks) {
@@ -1005,13 +1006,13 @@ export class KartScene {
   /** The afterburner on a kart: its parts, its fire and its trail of smoke. */
   private jet(n: KartNode, k: Kart, j: Jet | null, pitch: number, dt: number) {
     if (!j) {
-      if (n.jet) n.jet.node.visible = false;
+      if (n.jet) n.jet.node.visible = n.jet.wings.visible = false;
       return;
     }
     if (!n.jet) {
       n.jet = this.spareJet ?? new JetModel(this.jetShapes);
       this.spareJet = null;
-      n.model.body.addChild(n.jet.node);
+      n.model.body.addChild(n.jet.node, n.jet.wings);
     }
     n.jet.set(j, pitch);
     if (j.burn < 0.1) {
@@ -1019,9 +1020,15 @@ export class KartScene {
       return;
     }
     const f = newFrame();
+    // (it sinks at once: the camera flies above it)
     const cloud = (back: number) => {
       const s = this.track.wrap(k.s - back);
-      const p = this.track.toWorld(s, k.d + (Math.random() - 0.5) * 1.6, 0.9 + Math.random(), f);
+      const p = this.track.toWorld(
+        s,
+        k.d + (Math.random() - 0.5) * 1.6,
+        k.hop * 0.3 + 0.9 + Math.random(),
+        f,
+      );
       this.jetSmoke.spawn(1, { position: p });
     };
     // it fires: a wall of smoke behind it
@@ -1061,11 +1068,7 @@ export class KartScene {
     let mark: Skid | null = null;
     if (k && !k.air && k.fallT <= 0 && k.hop <= 0) {
       const slides = !!k.drift || k.spinT > 0 || k.tumbleT > 0 || (k.boostT > 0 && k.vx < 14);
-      // burnt into the road
-      if (k.jetT > 0)
-        mark =
-          jetAt(JET_S - k.jetT).burn > 0.5 ? { color: 0x140806, alpha: 0.75, half: 0.3 } : null;
-      else if (k.rainbowT > 0) mark = { color: hue(this.t * 1.6), alpha: 0.75, half: 0.2 };
+      if (k.rainbowT > 0) mark = { color: hue(this.t * 1.6), alpha: 0.75, half: 0.2 };
       else if (k.offroad && k.vx > 3)
         mark = { color: 0x3a2412, alpha: slides ? 0.6 : 0.35, half: 0.13 };
       else if (slides && Math.abs(k.vx) + Math.abs(k.vy) > 3)
@@ -1525,7 +1528,7 @@ export class KartScene {
       const duck = gate < 1 ? 1 - gate ** 4 : 0;
       mix(eye, this.track.toWorld(s, 0, JET_HIGH - JET_DUCK * duck, f), far);
       mix(up, { x: f.ux, y: f.uy, z: f.uz }, far);
-      mix(at, this.track.toWorld(this.track.wrap(k.s + 3), 0, 1, f), far);
+      mix(at, this.track.toWorld(this.track.wrap(k.s + 3), 0, 1 + k.hop * 0.7, f), far);
     }
     cam.position.set(eye.x, eye.y, eye.z);
     cam.lookAt(at, up);

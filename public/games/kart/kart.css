@@ -975,15 +975,10 @@ pp-button.kt-rearbtn {
 .kt-sp-hub {
   fill: #f4f0ff;
 }
-.kt-sp-num,
-.kt-sp-bonus {
+.kt-sp-num {
   text-anchor: middle;
   fill: #f4f0ff;
   font-size: 19px;
-}
-.kt-sp-bonus {
-  font-size: 13px;
-  fill: #ff7a8a;
 }
 .kt-speedo.lost .kt-sp-back {
   animation: kt-lost 0.7s;
