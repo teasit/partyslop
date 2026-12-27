@@ -1,6 +1,7 @@
 /** Sample TV screens for /preview.html?game=kart (see client/js/preview/fixture.ts). */
 import type { Fixtures, PhoneFixtures, PreviewCtx } from '/js/preview/fixture.js';
 import {
+  ITEMS,
   DEFAULT_CAR,
   PLACE_PTS,
   type KartEvent,
@@ -121,7 +122,7 @@ export const fixtures: Fixtures<KartTypes> = {
       endsAt: ctx.now + 12_000,
       races: 2,
       laps: 3,
-      items: true,
+      items: [...ITEMS],
       teams: [],
     }),
   },
@@ -134,7 +135,7 @@ export const fixtures: Fixtures<KartTypes> = {
       endsAt: ctx.now + 12_000,
       races: 2,
       laps: 3,
-      items: true,
+      items: [...ITEMS],
       teams: teamsOf(ctx),
     }),
   },
@@ -286,7 +287,7 @@ export const phone: PhoneFixtures<KartTypes> = {
     view: () => ({
       screen: 'intro',
       key: 'intro',
-      items: true,
+      items: [...ITEMS],
       team: null,
     }),
   },

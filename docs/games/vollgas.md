@@ -100,6 +100,12 @@ map of the track. Up to eight pictures; bots drive along in them and only get pi
 
 The rainbow never comes to the leader, and hardly to those right behind.
 
+**The lobby picks the items**: every item can be left out in the settings (single and triple turbo on
+their own), and the intro only explains the ones that are in. The odds among the rest stay as they are.
+When nothing that suits a kart's place is left, its box holds one of the others that it can use (with
+only the rainbow ticked, the leader gets it, too). A box is empty for a kart that can use none of them:
+the leader with only rockets, orbital strikes or afterburners ticked.
+
 **The orbital strike** comes down on the first rival still racing (never on a teammate), chosen when
 the button is pressed. For 5 seconds three lasers circle in on that kart, beeping faster and faster,
 wherever it drives; then it charges for a second and the beam burns the driver to a skeleton in a
@@ -213,6 +219,7 @@ seen, too), then come the results. From the second race on, the leaders in point
 | Rennen            | 2                  | 1–6                                                                      |
 | Runden pro Rennen | 3                  | 1–5                                                                      |
 | Items             | on                 | on / off                                                                 |
+| Items in boxes    | all                | any of the nine items, at least one                                      |
 | Item chaos        | normal             | normal / wild: turbo ×3, rainbow and shockwave come more often           |
 
 ## How it works (for developers)
