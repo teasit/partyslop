@@ -19,6 +19,30 @@ export function teamRange(
   return { min: Math.min(max, Math.max(rule?.min || 2, need)), max };
 }
 
+/** Gives everybody without a team in [0, count) the smallest one; nobody else changes teams. */
+export function fillTeams(
+  pids: string[],
+  current: Map<string, number>,
+  count: number,
+): { of: Map<string, number>; sizes: number[] } {
+  const of = new Map<string, number>();
+  const sizes: number[] = Array(count).fill(0);
+  for (const pid of pids) {
+    const t = current.get(pid);
+    if (t !== undefined && Number.isInteger(t) && t >= 0 && t < count) {
+      of.set(pid, t);
+      sizes[t]++;
+    }
+  }
+  for (const pid of pids) {
+    if (of.has(pid)) continue;
+    const t = sizes.indexOf(Math.min(...sizes));
+    of.set(pid, t);
+    sizes[t]++;
+  }
+  return { of, sizes };
+}
+
 /**
  * Makes sure every player has a team in [0, count) and no team is empty (as long as there are
  * enough players). Keeps existing choices where possible. Returns a new Map pid -> team.
@@ -29,22 +53,7 @@ export function balanceTeams(
   count: number,
 ): Map<string, number> {
   const n = Math.max(1, Math.min(count, pids.length));
-  const of = new Map<string, number>();
-  const sizes: number[] = Array(n).fill(0);
-  for (const pid of pids) {
-    const t = current.get(pid);
-    if (t !== undefined && Number.isInteger(t) && t >= 0 && t < n) {
-      of.set(pid, t);
-      sizes[t]++;
-    }
-  }
-  const smallest = () => sizes.indexOf(Math.min(...sizes));
-  for (const pid of pids) {
-    if (of.has(pid)) continue;
-    const t = smallest();
-    of.set(pid, t);
-    sizes[t]++;
-  }
+  const { of, sizes } = fillTeams(pids, current, n);
   // nobody may be alone in a crowd: move players from the biggest team until sizes differ by ≤ 1
   for (;;) {
     const max = Math.max(...sizes);

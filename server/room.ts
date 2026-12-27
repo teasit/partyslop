@@ -17,7 +17,15 @@ import type { Gender, Slot } from '../shared/items.ts';
 const MOTION_STATES: MotionState[] = ['ok', 'none', 'ask', 'denied', 'insecure', 'unknown'];
 import { ContentTrack } from './tracking.ts';
 import { isUntranslated } from './content.ts';
-import { balanceTeams, shuffleTeams, teamRange, TEAM_COLORS } from './teams.ts';
+import {
+  balanceTeams,
+  fillTeams,
+  shuffleTeams,
+  teamRange,
+  MAX_TEAMS,
+  TEAM_COLORS,
+} from './teams.ts';
+import { Party, PARTY_ROUNDS, partyFit, type PartyCandidate, type PartyCrowd } from './party.ts';
 import {
   actedAt,
   deadlineGrace,
@@ -62,6 +70,8 @@ import type {
   Emote,
   ModeratorInfo,
   MotionState,
+  PartySetup,
+  PartyState,
   PlayerView,
   ProfileDetails,
   PublicProfile,
@@ -134,6 +144,7 @@ const VIP_COMMANDS = new Set<string>([
   'discord',
   'newProfiles',
   'lock',
+  'party',
   'sfw',
   'rating',
   // the AI moderator settings (stored on the owner's profile)
@@ -309,6 +320,12 @@ export class Room {
   locked = false;
   /** the profiles that have been in this lobby (not kicked since): they may come back while it is locked */
   members = new Set<string>();
+  /** the Slop-Party as the host set it up in the lobby */
+  partySetup: { on: boolean; rounds: number; pool: Set<string>; teams: number };
+  /** the running Slop-Party: it starts the games, its table comes between them */
+  party: Party | null = null;
+  /** a game of the party is being started (its settings load) */
+  partyStarting = false;
   /** what the host chose in the lobby (🔞 / 🧸 / 🧒; 18+ is the default) – see `rating` */
   ratingChosen: Rating = 'adult';
   /** guest profiles of this lobby (Store.transient, removed when the lobby closes) */
@@ -355,6 +372,12 @@ export class Room {
       [...deps.games.values()][0]
     )?.id;
     this.newProfiles = !!deps.config?.newProfiles;
+    this.partySetup = {
+      on: false,
+      rounds: PARTY_ROUNDS.default,
+      pool: new Set([...deps.games.values()].filter((g) => !g.beta).map((g) => g.id)),
+      teams: 0,
+    };
   }
 
   // ------------------------------------------------------------------ AI moderator
@@ -663,6 +686,9 @@ export class Room {
   isTeamGame(id?: string): boolean {
     const def = this.gameDef(id);
     if (!def?.teams || this.isSolo(def)) return false;
+    // a Slop-Party with teams decides itself (Party.draw)
+    const drawn = this.party?.teams ? this.party.next : null;
+    if (drawn?.gameId === def.id) return drawn.team;
     return !def.teams.optional || !!this.teamMode[def.id];
   }
 
@@ -687,7 +713,26 @@ export class Room {
     return this.d.i18n.t(`teams.names.${i}`);
   }
 
+  /** Teams for a whole Slop-Party (0: none, or no party): set up in the lobby, or running. */
+  get partyTeams(): number {
+    return this.party ? this.party.teams : this.partySetup.on ? this.partySetup.teams : 0;
+  }
+
   teamsInfo(): TeamsInfo {
+    const list = (n: number) =>
+      TEAM_COLORS.slice(0, n).map((color, id) => ({ id, color, name: this.teamName(id) }));
+    const party = this.partyTeams;
+    if (party)
+      return {
+        enabled: this.phase === 'lobby' || this.phase === 'party' || this.teamsActive,
+        optional: false,
+        count: party,
+        min: this.party ? party : 2,
+        max: this.party ? party : MAX_TEAMS,
+        list: list(party),
+        of: Object.fromEntries(this.teamOf),
+        picking: this.phase === 'lobby' && this.lobbySetup,
+      };
     const def = this.gameDef(this.selectedGame);
     const online = [...this.socks.keys()].filter((pid) => !this.watchers.has(pid));
     const { min, max } = teamRange(def?.teams, def ? this.lineUp(def, online).length : 0);
@@ -699,11 +744,7 @@ export class Room {
       count,
       min,
       max,
-      list: TEAM_COLORS.slice(0, count).map((color, id) => ({
-        id,
-        color,
-        name: this.teamName(id),
-      })),
+      list: list(count),
       of: Object.fromEntries(this.teamOf),
       picking: this.lobbySetup,
     };
@@ -841,7 +882,13 @@ export class Room {
   }
 
   playerList(): RoomPlayer[] {
-    const ids = new Set([...this.socks.keys(), ...this.reconnecting.keys(), ...this.participants]);
+    const ids = new Set([
+      ...this.socks.keys(),
+      ...this.reconnecting.keys(),
+      ...this.participants,
+      // everybody in the party's table, also who left
+      ...(this.party?.accounts.keys() ?? []),
+    ]);
     const out: RoomPlayer[] = [];
     for (const id of ids) {
       const p = this.d.store.profile(id);
@@ -1001,6 +1048,8 @@ export class Room {
       discord: this.discordInfo(),
       newProfiles: this.newProfiles,
       locked: this.locked,
+      partySetup: this.partySetupInfo(),
+      party: this.partyState(),
       sfw: this.sfw,
       sfwLocked: this.sfwLocked,
       rating: this.rating,
@@ -1016,6 +1065,7 @@ export class Room {
     pid: string,
     players = this.playerList(),
     teams = this.teamsInfo(),
+    party = this.partyState(),
   ): PlayerRoomMsg {
     const msg: PlayerRoomMsg = {
       t: 'room',
@@ -1027,6 +1077,7 @@ export class Room {
       selectedScreen: this.gameDef(this.selectedGame)?.screen || 'own',
       players,
       teams,
+      party,
       paused: this.pausedAt !== null,
       ...(this.heldUntil > Date.now() ? { resumeAt: this.heldUntil } : {}),
     };
@@ -1048,6 +1099,7 @@ export class Room {
         discord: this.discordInfo(),
         newProfiles: this.newProfiles,
         locked: this.locked,
+        partySetup: this.partySetupInfo(),
         pausable: this.canPause(),
         sfw: this.sfw,
         sfwLocked: this.sfwLocked,
@@ -1075,8 +1127,9 @@ export class Room {
     for (const ws of this.hosts) this.send(ws, this.roomMsgForHost(ws));
     const players = this.playerList();
     const teams = this.teamsInfo();
+    const party = this.partyState();
     for (const pid of this.socks.keys())
-      this.toPlayer(pid, this.roomMsgForPlayer(pid, players, teams));
+      this.toPlayer(pid, this.roomMsgForPlayer(pid, players, teams, party));
     this.syncEmotes();
     this.notifyLobby();
   }
@@ -1098,6 +1151,7 @@ export class Room {
 
   playerView(pid: string): PlayerView {
     if (this.phase === 'lobby') return { screen: 'lobby' };
+    if (this.phase === 'party') return { screen: 'party' };
     const v = this.playerViews.get(pid);
     if (v) return v;
     if (this.phase === 'game' && !this.plays(pid)) {
@@ -1349,6 +1403,7 @@ export class Room {
       const p = this.d.store.profile(pid);
       if (this.sfw && p && this.d.shop?.stripNsfw(p)) this.d.store.save();
     }
+    this.checkDraw();
     this.broadcastRoom();
     this.send(ws, { t: 'view', view: this.playerView(pid) });
     // the intro waits for one more (or for this one again)
@@ -1369,6 +1424,7 @@ export class Room {
       if (!ws.final && !ws.bot) this.startGrace(ws.pid);
       this.game?.onLeave?.(ws.pid);
       this.game?.settle?.();
+      this.checkDraw();
       this.broadcastRoom();
       // the intro no longer waits for them
       if (this.intro) {
@@ -1677,20 +1733,25 @@ export class Room {
         break;
       }
       case 'select':
-        if (games.has(msg.gameId)) {
+        // (in a Slop-Party the draw selects)
+        if (games.has(msg.gameId) && !this.party) {
           this.selectedGame = msg.gameId;
           this.broadcastRoom();
         }
         break;
       case 'start':
+        if (this.party) return this.startPartyGame(msg.gameId, msg.settings, ws);
         await this.startGame(msg.gameId, msg.settings || {}, ws);
         break;
       case 'again':
-        if (this.result)
+        if (this.result && !this.party)
           await this.startGame(this.result.gameId, this.lastValues(this.result.gameId) || {}, ws);
         break;
       case 'next':
-        if (this.phase === 'podium') this.showStats();
+        if (this.party && this.phase === 'podium') this.nextRound();
+        else if (this.party && this.phase === 'party') {
+          if (this.party.over) this.toLobby();
+        } else if (this.phase === 'podium') this.showStats();
         else if (this.phase === 'stats') this.toLobby();
         else if (!this.halted) this.game?.onHost?.({ a: 'next' });
         break;
@@ -1705,7 +1766,9 @@ export class Room {
         break;
       case 'lobby':
       case 'abort':
-        this.toLobby();
+        // in a Slop-Party: this game doesn't count, another one is drawn (`party` / `end` ends it)
+        if (this.party && this.phase !== 'party') this.nextRound();
+        else if (!this.party || this.party.over) this.toLobby();
         break;
       case 'newCode':
         // the code is also the lobby's address – the manager re-registers it
@@ -1724,7 +1787,8 @@ export class Room {
         this.disconnectProfile(msg.id, 4002, 'kicked');
         break;
       case 'addBot':
-        if (this.phase !== 'game') this.bots.add();
+        // (a Slop-Party brings its own)
+        if (this.phase !== 'game' && !this.party) this.bots.add();
         break;
       case 'removeBot':
         this.bots.remove(msg.id);
@@ -1744,6 +1808,7 @@ export class Room {
         const info = this.teamsInfo();
         const n = Math.max(info.min, Math.min(info.max, Number(msg.n) || 2));
         if (n === info.count || this.phase === 'game') return;
+        if (this.partyTeams) this.partySetup.teams = n;
         this.teamCount = n;
         for (const [pid, team] of this.teamOf) if (team >= n) this.teamOf.delete(pid);
         this.broadcastRoom();
@@ -1764,7 +1829,7 @@ export class Room {
         break;
       }
       case 'shuffleTeams':
-        if (this.phase === 'game') return;
+        if (this.phase === 'game' || this.party?.teams) return;
         this.teamOf = shuffleTeams(
           [...this.socks.keys()].filter((pid) => !this.watchers.has(pid)),
           this.teamsInfo().count,
@@ -1782,6 +1847,9 @@ export class Room {
       case 'lock':
         this.locked = msg.on === true;
         this.broadcastRoom();
+        break;
+      case 'party':
+        this.onParty(msg, ws);
         break;
       case 'sfw':
         this.setRating(msg.on ? 'sfw' : 'adult');
@@ -1825,6 +1893,7 @@ export class Room {
         const team = Number(msg.team);
         if (Number.isInteger(team) && team >= 0 && team < this.teamsInfo().count)
           this.teamOf.set(msg.pid, team);
+        this.checkDraw();
         this.broadcastRoom();
         break;
       }
@@ -1988,6 +2057,8 @@ export class Room {
         const team = Number(msg.team);
         if (
           this.phase === 'game' ||
+          // the teams of a Slop-Party stay as they are (the host can still move somebody)
+          this.party?.teams ||
           !Number.isInteger(team) ||
           team < 0 ||
           team >= this.teamsInfo().count
@@ -2010,6 +2081,7 @@ export class Room {
         const m = MOTION_STATES.find((s) => s === msg.motion);
         if (!m || this.motion.get(pid) === m) return;
         this.motion.set(pid, m);
+        this.checkDraw();
         this.broadcastRoom();
         break;
       }
@@ -2317,8 +2389,11 @@ export class Room {
       });
       return;
     }
-    const online = [...this.socks.keys()].filter((pid) => !this.watchers.has(pid));
+    const { party } = this;
     const schema = this.ratedSchema(await def.settingsSchema(this.d));
+    // a Slop-Party was started or ended while the settings loaded
+    if (party !== this.party) return;
+    const online = [...this.socks.keys()].filter((pid) => !this.watchers.has(pid));
     const settings = this.keepSettings(gameId, schema, raw);
     const players = this.lineUp(def, online);
     if (players.length < def.minPlayers) {
@@ -2410,8 +2485,17 @@ export class Room {
   }
 
   toLobby() {
+    const wasParty = !!this.party;
+    this.party = null;
+    this.leaveGame('lobby', null);
+    // the bots that filled up the party's games
+    if (wasParty) this.bots.removeAll();
+  }
+
+  /** Ends the running game (if any): everybody is back in the lobby or between two rounds of the party. */
+  leaveGame(phase: 'lobby' | 'party', view: HostView | null) {
     this.disposeGame();
-    this.phase = 'lobby';
+    this.phase = phase;
     // back from a game: the game list again
     this.lobbySetup = false;
     // who came in during the game plays the next one
@@ -2424,10 +2508,219 @@ export class Room {
     this.bots.prune();
     this.playerViews = new Map();
     this.audienceView = null;
-    this.hostView = null;
+    this.hostView = view;
     this.broadcastRoom();
     this.sendHostView();
     for (const pid of this.socks.keys()) this.sendPlayerView(pid);
+  }
+
+  // ------------------------------------------------------------ Slop-Party (rules: party.ts)
+
+  /** The people a party counts on: connected, no bots. */
+  partyPeople(): string[] {
+    return [...this.socks.keys()].filter((pid) => !this.bots.has(pid));
+  }
+
+  partyCrowd(): PartyCrowd {
+    const people = this.partyPeople();
+    const lacking: MotionState[] = ['none', 'denied', 'insecure'];
+    const teams = this.partyTeams;
+    return {
+      people: people.length,
+      motion: people.every(
+        (pid) => this.hasPhone(pid) && !lacking.includes(this.motion.get(pid) ?? 'unknown'),
+      ),
+      teams: teams ? fillTeams(people, this.teamOf, teams).sizes : null,
+      teamCount: this.teamCount,
+    };
+  }
+
+  partyFit(def: GameDef, crowd = this.partyCrowd()) {
+    return partyFit(
+      {
+        id: def.id,
+        minPlayers: def.minPlayers,
+        maxPlayers: def.maxPlayers,
+        teams: def.teams,
+        untranslated: this.untranslated(def),
+        solo: this.isSolo(def),
+        motion: !!def.needs?.includes('motion'),
+      },
+      crowd,
+      !crowd.teams && this.isTeamGame(def.id),
+    );
+  }
+
+  /** The games of the pool that can be drawn now. */
+  partyCandidates(): PartyCandidate[] {
+    const crowd = this.partyCrowd();
+    return [...this.partySetup.pool].flatMap((id) => {
+      const def = this.d.games.get(id);
+      const fit = def && this.partyFit(def, crowd);
+      return fit && !('unfit' in fit) ? [fit] : [];
+    });
+  }
+
+  partySetupInfo(): PartySetup {
+    const { on, rounds, pool, teams } = this.partySetup;
+    const crowd = this.partyCrowd();
+    const unfit: PartySetup['unfit'] = {};
+    for (const def of this.d.games.values()) {
+      const fit = this.partyFit(def, crowd);
+      if ('unfit' in fit) unfit[def.id] = fit.unfit;
+    }
+    return { on, rounds, pool: [...pool], teams, unfit };
+  }
+
+  partyState(): PartyState | null {
+    const p = this.party;
+    if (!p) return null;
+    return {
+      // (on the podium the round just played)
+      round: Math.max(1, Math.min(p.rounds, p.done + (this.phase === 'podium' ? 0 : 1))),
+      rounds: p.rounds,
+      over: p.over,
+      next: p.next && { gameId: p.next.gameId, team: p.next.team, bots: p.next.bots },
+      players: p.standings(),
+      teams: p.teamStandings(),
+    };
+  }
+
+  onParty(msg: Extract<HostToServer, { t: 'party' }>, ws: Socket) {
+    switch (msg.a) {
+      case 'setup':
+        if (this.phase === 'lobby') {
+          const { min, max } = PARTY_ROUNDS;
+          if (typeof msg.on === 'boolean') this.partySetup.on = msg.on;
+          if (Number.isInteger(msg.rounds))
+            this.partySetup.rounds = Math.max(min, Math.min(max, msg.rounds!));
+          const n = msg.teams;
+          if (n === 0 || (Number.isInteger(n) && n! >= 2 && n! <= MAX_TEAMS))
+            this.partySetup.teams = n!;
+        }
+        if (Array.isArray(msg.pool))
+          this.partySetup.pool = new Set(msg.pool.filter((id) => this.d.games.has(id)));
+        this.checkDraw();
+        break;
+      case 'start':
+        if (this.phase !== 'lobby' || !this.partySetup.on) return;
+        return this.startParty(ws);
+      case 'redraw':
+        if (this.phase !== 'party' || this.partyStarting) return;
+        this.drawGame();
+        break;
+      case 'end':
+        if (this.party) this.toLobby();
+        return;
+      default:
+        return;
+    }
+    this.broadcastRoom();
+  }
+
+  startParty(ws: Socket) {
+    const people = this.partyPeople();
+    const { rounds, teams } = this.partySetup;
+    if (people.length < teams) {
+      this.send(ws, { t: 'error', key: 'errors.notEnoughForTeams', params: { n: teams } });
+      return;
+    }
+    if (!people.length || !this.partyCandidates().length) {
+      this.send(ws, { t: 'error', key: 'errors.partyNoGame' });
+      return;
+    }
+    // bots are no guests of the party: they come when a game needs them
+    this.bots.removeAll();
+    if (teams) {
+      const filled = fillTeams(people, this.teamOf, teams);
+      // everybody chose the same team: spread them, a team can't be empty
+      this.teamOf = filled.sizes.includes(0) ? balanceTeams(people, filled.of, teams) : filled.of;
+      this.teamCount = teams;
+    }
+    this.party = new Party(rounds, teams);
+    for (const pid of people) this.party.join(pid);
+    this.drawGame();
+    this.leaveGame('party', { screen: 'party' });
+  }
+
+  /** Draws the game of this round; it is the selected one then (its settings, its teams). */
+  drawGame() {
+    const next = this.party?.draw(this.partyCandidates());
+    if (next) this.selectedGame = next.gameId;
+  }
+
+  /** Everybody here is in the party's table and, if it has teams, in one of them. */
+  seatPeople() {
+    const { party } = this;
+    if (!party) return;
+    const people = this.partyPeople();
+    for (const pid of people) party.join(pid);
+    if (party.teams)
+      for (const [pid, team] of fillTeams(people, this.teamOf, party.teams).of)
+        this.teamOf.set(pid, team);
+  }
+
+  /**
+   * Between two rounds: who came joins the table (and a team), and the drawn game still has to fit
+   * who is here – otherwise another one is drawn.
+   */
+  checkDraw() {
+    const { party } = this;
+    if (!party || this.phase !== 'party' || party.over || this.partyStarting) return;
+    this.seatPeople();
+    const { next } = party;
+    const now = this.partyCandidates().find((c) => c.id === next?.gameId);
+    const fit = next?.team ? now?.team : now?.single;
+    if (next && fit) Object.assign(next, fit);
+    // (nobody is here for a moment: no reason to draw again)
+    else if (this.partyPeople().length) this.drawGame();
+  }
+
+  /** Starts the drawn game, with the bots it needs. */
+  async startPartyGame(gameId: string, settings: unknown, ws: Socket) {
+    const { party } = this;
+    if (!party || this.phase !== 'party' || this.partyStarting) return;
+    const def = this.d.games.get(gameId);
+    if (!def || party.next?.gameId !== gameId) return;
+    this.partyStarting = true;
+    try {
+      // the settings first: they can make it a game for one person
+      const raw = (settings && typeof settings === 'object' ? settings : null) as Settings | null;
+      const schema = this.ratedSchema(await def.settingsSchema(this.d));
+      const values = this.keepSettings(gameId, schema, raw ?? this.lastValues(gameId) ?? {});
+      // (ended or closed while they loaded)
+      if (this.party !== party || this.phase !== 'party') return;
+      this.partyStarting = false;
+      this.checkDraw();
+      // (checkDraw replaced or dropped the drawn game: nobody asked for that one)
+      if (party.next?.gameId !== gameId) return this.broadcastRoom();
+      this.partyStarting = true;
+      const { bots, perTeam, team } = party.next;
+      for (const [i, n] of (perTeam ?? [bots]).entries())
+        for (let k = 0; k < n; k++) {
+          const id = this.bots.add();
+          if (id && perTeam) this.teamOf.set(id, i);
+        }
+      if (party.teams && team) this.teamCount = party.teams;
+      await this.startGame(gameId, values, ws);
+    } finally {
+      this.partyStarting = false;
+      // it didn't start (the host was told why): the bots go again
+      if (this.party === party && this.phase === 'party') {
+        this.participants = new Set();
+        this.bots.removeAll();
+        this.broadcastRoom();
+      }
+    }
+  }
+
+  /** From the podium (or a game that was broken off) to the table and the next game. */
+  nextRound() {
+    // (who came in during the game plays along now)
+    this.seatPeople();
+    this.drawGame();
+    this.leaveGame('party', { screen: 'party' });
+    this.bots.removeAll();
   }
 
   // ------------------------------------------------------ achievements & results
@@ -2527,6 +2820,13 @@ export class Room {
     store.save();
     this.disposeGame();
     this.result = { gameId: def.id, ranking: sorted, gold };
+    this.party?.score({
+      ranking: sorted,
+      isBot: (pid) => this.bots.has(pid),
+      teams: this.teamsActive
+        ? { of: (pid) => this.teamOf.get(pid) ?? null, scores: extra.teams ?? [] }
+        : null,
+    });
     this.phase = 'podium';
     this.hostView = {
       screen: 'podium',

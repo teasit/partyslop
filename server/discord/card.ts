@@ -65,6 +65,7 @@ const ACCENT: Record<Phase, number> = {
   game: 0xffcd75,
   podium: 0xb55088,
   stats: 0xb55088,
+  party: 0xffcd75,
 };
 
 /** Escapes Discord markdown in player names. */
@@ -123,7 +124,7 @@ export function buildCard(snap: LobbySnapshot, t: Translate): Card {
   const range =
     g.minPlayers === g.maxPlayers ? String(g.minPlayers) : `${g.minPlayers}–${g.maxPlayers}`;
   const gameLine =
-    snap.phase === 'lobby'
+    snap.phase === 'lobby' || snap.phase === 'party'
       ? `${g.icon} ${t('discord.selected', { game: `**${g.name}**` })}\n-# ${g.tagline} · ${t('discord.range', { range })}`
       : snap.phase === 'game'
         ? `▶️ ${t('discord.running', { game: `${g.icon} **${g.name}**` })}`

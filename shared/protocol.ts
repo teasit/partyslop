@@ -22,7 +22,8 @@ import { FX_NAMES, type FxName } from './fx.ts';
 import type { MusicVariant } from './music-manifest.ts';
 import type { MusicGenre } from './music-genres.ts';
 
-export type Phase = 'lobby' | 'game' | 'podium' | 'stats';
+/** `party`: between the games of a Slop-Party (its table and the next game, see PartyState) */
+export type Phase = 'lobby' | 'game' | 'podium' | 'stats' | 'party';
 
 /**
  * How grown-up a lobby is, from loose to strict: `adult` (18+, everything – the default), `sfw`
@@ -504,6 +505,54 @@ export interface TeamsInfo {
   picking: boolean;
 }
 
+// ------------------------------------------------------------------ Slop-Party
+
+/**
+ * Why a Slop-Party can't draw a game now: no content in the server's language, set to practice
+ * alone, somebody lacks motion sensors, more people than it seats, or it doesn't fit the teams.
+ */
+export type PartyUnfit = 'untranslated' | 'solo' | 'motion' | 'tooMany' | 'teams';
+
+/** What the host sets up in the lobby (server/party.ts). */
+export interface PartySetup {
+  on: boolean;
+  rounds: number;
+  /** ids of the games that may be drawn */
+  pool: string[];
+  /** teams for the whole party: how many (0: none) */
+  teams: number;
+  /** games that can't be drawn with who is here now */
+  unfit: Record<string, PartyUnfit>;
+}
+
+/** One line of the table; `last`: the points of the last round, `wins`: rounds won (breaks ties). */
+export interface PartyStanding {
+  id: string;
+  rank: number;
+  points: number;
+  wins: number;
+  last: number;
+}
+
+/** … of the teams (`id`: the team index). */
+export interface PartyTeamStanding extends Omit<PartyStanding, 'id'> {
+  id: number;
+}
+
+/** A running Slop-Party. */
+export interface PartyState {
+  /** this round (1 = the first); after the last one it stays there */
+  round: number;
+  rounds: number;
+  /** all rounds are played: the tables are final */
+  over: boolean;
+  /** this round's game; null: no game of the pool fits (or the party is over) */
+  next: { gameId: string; team: boolean; bots: number } | null;
+  players: PartyStanding[];
+  /** a party with teams: team games count here only, all others for the players only */
+  teams: PartyTeamStanding[] | null;
+}
+
 export interface Emote {
   id: string;
   type: 'emoji' | 'img';
@@ -698,11 +747,14 @@ export type HostView =
       noWinner: boolean;
       teams: TeamResult[] | null;
     }
-  | { screen: 'stats'; cards: StatsCard[] };
+  | { screen: 'stats'; cards: StatsCard[] }
+  /** between the games of a Slop-Party: what it shows is in the room message (PartyState) */
+  | { screen: 'party' };
 
 export type PlayerView =
   | { screen: 'lobby' }
   | { screen: 'spectate'; audience?: boolean }
+  | { screen: 'party' }
   | (GameView & { audience?: boolean })
   | {
       screen: 'result';
@@ -779,6 +831,10 @@ export interface HostRoomMsg {
   newProfiles: boolean;
   /** nobody new may join (Room.mayJoin): who was here before comes back */
   locked: boolean;
+  /** the Slop-Party as set up in the lobby */
+  partySetup: PartySetup;
+  /** the running Slop-Party */
+  party: PartyState | null;
   /** SFW lobby: no 18+ content (sets, shop items), masked swear words, a tame moderator */
   sfw: boolean;
   /** the admin limited the VIP to SFW (or kids): no 18+ */
@@ -860,6 +916,8 @@ export interface PlayerRoomMsg {
   /** what the selected (or running) game needs from a shared screen: phones light up 📺 for `shared` */
   selectedScreen: GameScreen;
   players: RoomPlayer[];
+  /** the running Slop-Party */
+  party: PartyState | null;
   teams: TeamsInfo;
   /** the running game is paused by the host */
   paused: boolean;
@@ -884,6 +942,7 @@ export interface PlayerRoomMsg {
     discord?: { hidden: boolean };
     newProfiles: boolean;
     locked: boolean;
+    partySetup: PartySetup;
     pausable: boolean;
     sfw: boolean;
     sfwLocked: boolean;
@@ -1156,6 +1215,17 @@ export type HostToServer =
   | { t: 'newProfiles'; on: boolean }
   /** lock the lobby: only who was here before may join (or open it again) */
   | { t: 'lock'; on: boolean }
+  /** Slop-Party: set it up in the lobby (while it runs only the pool can be changed) … */
+  | {
+      t: 'party';
+      a: 'setup';
+      on?: boolean;
+      rounds?: number;
+      teams?: number;
+      pool?: string[];
+    }
+  /** … start it, draw another game, end it early. The drawn game starts with `start`. */
+  | { t: 'party'; a: 'start' | 'redraw' | 'end' }
   /** SFW lobby on/off – short for `rating` sfw / adult */
   | { t: 'sfw'; on: boolean }
   /** 18+, SFW or kids lobby (never looser than the limit the admin set for the VIP) */
