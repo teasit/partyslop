@@ -157,6 +157,7 @@ export const fixtures: Fixtures<KartTypes> = {
     title: 'The flight over the track before the countdown (Vulkan)',
     players: 4,
     view: (ctx) => ({ ...raceView(ctx, 'vulkan', 12_000), skips: [ctx.players[0].id] }),
+    events: (ctx) => [tick(ctx, 'vulkan', 12_000, 0)],
   },
   race: {
     title: 'Racing (Sonnenring)',
