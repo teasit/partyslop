@@ -1,0 +1,415 @@
+/* Darts – an arena at night. TV: PixiJS stage (480×270, scaled up pixelated) with the thrower's
+   card and the scoreboard in a column on the right; phone: the board to aim on, the dart to flick. */
+
+.darts,
+.darts-p {
+  --dt-red: #ff3b4f;
+  --dt-green: #5dff7a;
+  --dt-gold: #ffc23d;
+  --dt-cyan: #3ef2ff;
+  --dt-pink: #ff3fa4;
+}
+.screen.darts {
+  padding: 0;
+  align-items: center;
+  justify-content: center;
+  background: #07030f;
+}
+
+/* ------------------------------------------------------------------ TV */
+
+.dt-stage {
+  position: relative;
+  width: min(100vw, 177.78vh);
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+}
+.dt-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100% !important;
+  height: 100% !important;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+
+.dt-col {
+  position: absolute;
+  /* below the TV's buttons at the top right */
+  top: 10%;
+  right: 1.6%;
+  width: 29%;
+  max-height: 70%;
+  display: flex;
+  flex-direction: column;
+  gap: 1.2vh;
+  z-index: 2;
+}
+
+/* the thrower's card: name, the three darts, the turn's score, the checkout route, the clock */
+.dt-sbar {
+  background: rgba(10, 6, 22, 0.88);
+  border: 0.4vh solid var(--dt-gold);
+  box-shadow: 0 0 1.6vh rgba(255, 194, 61, 0.45);
+  padding: 0.9vh 0.8vw 0.6vh;
+  transition: opacity 0.3s;
+}
+.dt-sbar.hidden {
+  display: block;
+  opacity: 0;
+}
+.dt-sinfo {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.5vh 0.6vw;
+  margin-bottom: 0.6vh;
+}
+.dt-sname {
+  min-width: 0;
+}
+.dt-sname b {
+  font-family: var(--title);
+  font-weight: normal;
+  font-size: clamp(8px, 1.5vh, 16px);
+  color: var(--dt-gold);
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dt-sname .muted {
+  font-size: clamp(9px, 1.6vh, 18px);
+}
+.dt-total {
+  font-family: var(--title);
+  font-size: clamp(12px, 3.4vh, 38px);
+  color: #fff;
+  text-shadow: 0 0 1vh var(--dt-gold);
+  grid-row: span 2;
+}
+.dt-total.bust {
+  color: var(--dt-red);
+  font-size: clamp(10px, 2.4vh, 26px);
+  text-shadow: 0 0 1vh var(--dt-red);
+}
+.dt-sinfo .dt-slots {
+  grid-column: 1 / 3;
+}
+.dt-route {
+  grid-column: 1 / -1;
+  font-family: var(--title);
+  font-size: clamp(7px, 1.3vh, 14px);
+  color: var(--dt-green);
+  text-shadow: 0 0 0.8vh rgba(93, 255, 122, 0.6);
+}
+.dt-route.none {
+  display: none;
+}
+
+.dt-slots {
+  display: flex;
+  gap: 0.4vw;
+}
+.dt-slot {
+  flex: 1;
+  min-width: 3.2em;
+  height: 1.9em;
+  display: grid;
+  place-items: center;
+  font-family: var(--title);
+  font-size: clamp(8px, 1.4vh, 15px);
+  color: #f4f0ff;
+  background: #1a1030;
+  border: 0.25vh solid #3e2d72;
+}
+.dt-slot.now {
+  border-color: var(--dt-gold);
+  animation: dt-pulse 1s ease-in-out infinite;
+}
+.dt-slot.t {
+  color: var(--dt-red);
+  border-color: var(--dt-red);
+}
+.dt-slot.d {
+  color: var(--dt-green);
+  border-color: var(--dt-green);
+}
+@keyframes dt-pulse {
+  50% {
+    box-shadow: 0 0 1vh var(--dt-gold);
+  }
+}
+
+/* the scoreboard */
+.dt-side {
+  overflow: hidden;
+}
+.dt-board {
+  background: rgba(10, 6, 22, 0.86);
+  border: 0.4vh solid #3e2d72;
+  padding: 0.6vh 0.6vw;
+}
+.dt-board-head {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--title);
+  font-size: clamp(7px, 1.3vh, 14px);
+  color: var(--dt-cyan);
+  margin-bottom: 0.5vh;
+}
+.dt-row {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.5vw;
+  padding: 0.35vh 0.3vw;
+  border-left: 0.4vh solid transparent;
+  font-size: clamp(9px, 1.65vh, 19px);
+}
+.dt-row + .dt-row {
+  border-top: 1px solid #261a44;
+}
+.dt-row.up {
+  border-left-color: var(--pc, var(--dt-gold));
+  background: rgba(255, 194, 61, 0.12);
+}
+.dt-row.best .dt-num {
+  color: var(--dt-gold);
+  text-shadow: 0 0 1vh var(--dt-gold);
+}
+.dt-row.out .dt-num {
+  color: var(--dt-green);
+  font-size: 0.8em;
+}
+.dt-who {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.dt-who b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.dt-who small {
+  opacity: 0.6;
+  font-size: 0.75em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.dt-num {
+  font-family: var(--title);
+  font-size: 1.2em;
+  color: #fff;
+}
+.dt-note {
+  margin-top: 0.8vh;
+  font-size: clamp(9px, 1.5vh, 16px);
+  color: var(--dt-gold);
+  text-align: center;
+}
+
+/* the turn's score after the third dart, like on TV */
+.dt-banner {
+  position: absolute;
+  left: 35%;
+  bottom: 21%;
+  transform: translate(-50%, 2vh) scale(0.6);
+  opacity: 0;
+  z-index: 3;
+  pointer-events: none;
+  font-family: var(--title);
+  font-size: clamp(16px, 6vh, 70px);
+  color: #fff;
+  background: rgba(10, 6, 22, 0.85);
+  border: 0.5vh solid var(--dt-cyan);
+  padding: 0.6vh 1.6vw;
+  text-shadow: 0 0 1.4vh var(--dt-cyan);
+  transition:
+    transform 0.3s cubic-bezier(0.3, 1.6, 0.5, 1),
+    opacity 0.3s;
+}
+.dt-banner.show {
+  opacity: 1;
+  transform: translate(-50%, 0) scale(1);
+}
+.dt-banner.ton {
+  border-color: var(--dt-gold);
+  color: var(--dt-gold);
+  text-shadow: 0 0 1.4vh var(--dt-gold);
+}
+
+.dt-order {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6vw;
+  align-items: center;
+  justify-content: center;
+  margin-top: 1.4vh;
+}
+
+/* ------------------------------------------------------------------ phone */
+
+.dt-wait {
+  gap: 14px;
+}
+.dt-me {
+  text-align: center;
+}
+
+.dt-throw {
+  gap: 6px;
+  align-items: stretch;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.dt-head {
+  text-align: center;
+}
+.dt-pscore {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 12px;
+  margin-top: 4px;
+}
+.dt-pscore .dt-slot {
+  min-width: 3em;
+  font-size: 11px;
+}
+.dt-proute {
+  text-align: center;
+  font-family: var(--title);
+  font-size: 11px;
+  color: var(--dt-green);
+}
+.dt-proute.hidden {
+  display: none;
+}
+.dt-pwrap {
+  display: flex;
+  justify-content: center;
+}
+.dt-pboard {
+  touch-action: none;
+  border-radius: 50%;
+  filter: drop-shadow(0 0 10px rgba(255, 244, 214, 0.15));
+}
+.dt-target {
+  text-align: center;
+  font-family: var(--title);
+  font-size: 15px;
+  color: var(--dt-gold);
+}
+.dt-ptip {
+  text-align: center;
+  min-height: 2.6em;
+  font-size: 15px;
+}
+.dt-ptip.live {
+  color: #ffe14d;
+}
+.dt-ptip.go {
+  color: var(--dt-green);
+  font-weight: bold;
+}
+.dt-ptip.err {
+  color: var(--dt-red);
+}
+
+/* the grip: press and hold while the phone is still, let go in the throw */
+.dt-grip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  min-height: 120px;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  border: 3px solid #3e2d72;
+  border-radius: 14px;
+  background: #241845;
+  color: #fff;
+  font-family: var(--title);
+  font-size: 18px;
+}
+.dt-grip-dart {
+  font-size: 34px;
+}
+.dt-grip.settling {
+  border-color: #ffe14d;
+  background: #3a2c12;
+  animation: dt-pulse 0.6s ease-in-out infinite;
+}
+.dt-grip.steady {
+  border-color: var(--dt-green);
+  background: #13401f;
+  box-shadow: 0 0 24px rgba(93, 255, 122, 0.5);
+}
+.dt-grip.moving,
+.dt-grip.gone {
+  border-color: #fff;
+  background: #2a1d4f;
+}
+.dt-grip.off {
+  opacity: 0.4;
+  animation: none;
+}
+.dt-sensor {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 14px;
+  text-align: center;
+}
+
+.dt-feedback {
+  min-height: 52px;
+}
+.dt-fb-line {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+}
+.dt-fb-hit {
+  font-family: var(--title);
+  font-size: 18px;
+}
+.dt-fb-hit.t {
+  color: var(--dt-red);
+}
+.dt-fb-hit.d {
+  color: var(--dt-green);
+}
+.dt-fb-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+.dt-fb.ok {
+  color: var(--dt-green);
+}
+.dt-fb.bad {
+  color: var(--dt-red);
+}
+.dt-fb-effect {
+  text-align: center;
+  font-family: var(--title);
+  font-size: 13px;
+  color: var(--dt-gold);
+  animation: dt-pulse 0.8s ease-in-out 3;
+}
+.dt-fb-effect.e-bust,
+.dt-fb-effect.e-miss {
+  color: var(--dt-red);
+}
