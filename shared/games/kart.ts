@@ -45,10 +45,10 @@ export const FLY_MS = 7000;
 export const FINISH_GRACE_MS = 25_000;
 /** once everybody is home the race stays on for this long: the last one's face is seen, too */
 export const FINISH_SHOW_MS = 3000;
-/** the item box is back after */
-export const BOX_RESPAWN_MS = 4000;
-/** … with wild items */
-export const BOX_RESPAWN_WILD_MS = 2000;
+/** the item box is back after: whoever drives 5–10 m behind gets one, too */
+export const BOX_RESPAWN_MS = 200;
+/** … but not for the kart that took it: standing in a box is no way to roll the dice again and again */
+export const BOX_AGAIN_MS = 4000;
 export const MAX_PLAYERS = 8;
 /** checkpoints per lap (all in order, or the lap doesn't count) */
 export const SECTORS = 8;
@@ -369,7 +369,7 @@ export interface KartSettings {
   track: string;
   classes: ClassRule;
   items: boolean;
-  /** wild: strong items come more often, and the boxes are back sooner */
+  /** wild: strong items come more often */
   chaos: 'normal' | 'wild';
 }
 
