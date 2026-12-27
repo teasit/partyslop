@@ -132,7 +132,9 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
 
   // ----------------------------------------------------- middle, step 1: pick a game
   const picker = h('div.game-picker');
-  const nextHint = h('div.muted');
+  // the tiles show icon and name only: the selected game's tagline and players are down here
+  const picked = h('div.picked');
+  const nextHint = h('span.picked-hint');
   const nextBtn = h(
     'button.btn.big.yellow',
     { onclick: () => setStep('setup') },
@@ -142,7 +144,7 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
   const pickPanel = h(
     'div.panel.game-panel.pick-panel',
     picker,
-    h('div.start-row.dock-row', nextHint, nextBtn),
+    h('div.start-row.dock-row', picked, nextBtn),
   );
 
   // ----------------------------------------------- middle, step 2: settings (+ teams)
@@ -339,17 +341,32 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
       if (selected) selectedCard = card;
     });
     const sel = r.games.find((g) => g.id === r.selectedGame);
-    setChildren(setupTitle, sel ? [title.get('', sel, () => gameTitle(sel))] : []);
+    setChildren(setupTitle, sel ? [title.get('setup', sel, () => gameTitle(sel))] : []);
+    setChildren(picked, sel ? [title.get('pick', sel, () => pickedGame(sel))] : []);
   }
 
   type Game = HostRoomMsg['games'][number];
   const range = (g: Game) => t('lobby.playerRange', { min: g.minPlayers, max: g.maxPlayers });
 
+  /** The selected game in full, on top of its settings. */
   const gameTitle = (g: Game) =>
     h(
-      'div.row',
+      'div.game-title',
       gameIcon(g.id, 40, g.icon),
       h('div', h('h3', g.name, betaBadge(g.beta)), h('div.muted', `${g.tagline} · ${range(g)}`)),
+    );
+
+  /** … and beside "Next": the same, with what the start still needs. */
+  const pickedGame = (g: Game) =>
+    h(
+      'div.game-title',
+      gameIcon(g.id, 40, g.icon),
+      h(
+        'div',
+        h('h3', g.name, betaBadge(g.beta)),
+        h('div.muted', g.tagline),
+        h('div.picked-info', h('span.picked-range', range(g)), nextHint),
+      ),
     );
 
   /** A game to pick (the card on screen, if nothing in it changed). */
@@ -368,12 +385,7 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
           },
         },
         gameIcon(g.id, 40, g.icon),
-        h(
-          'div.ginfo',
-          h('div.gname', g.name, betaBadge(g.beta)),
-          h('div.gtag', g.tagline),
-          h('div.grange', range(g)),
-        ),
+        h('div.gname', g.name, betaBadge(g.beta)),
         favButton(g.favorite, () => api.send({ t: 'favorite', gameId: g.id, on: !g.favorite })),
       ),
     );
