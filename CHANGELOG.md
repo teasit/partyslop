@@ -1,5 +1,31 @@
 # Changelog
 
+## [0.23.0](https://github.com/teasit/partyslop/compare/v0.22.1...v0.23.0) (2026-12-27)
+
+
+### Features
+
+* **audio:** menu music by genre, 21 new tracks, a different victory tune every time ([#367](https://github.com/teasit/partyslop/issues/367)) ([b5eb7a1](https://github.com/teasit/partyslop/commit/b5eb7a1b3cd8756f8341f319587113a2b05d970f))
+* **kart:** a revving kart spins its rear wheels on the grid and sways a little ([#384](https://github.com/teasit/partyslop/issues/384)) ([2bef081](https://github.com/teasit/partyslop/commit/2bef0811b4a90b4b2f369584fc781e173afa7500))
+* **kart:** every race track has its own music, the garage a relaxed set ([afed45d](https://github.com/teasit/partyslop/commit/afed45d3adeeb9982285cc1c06eb8d4e42d159c6))
+* **kart:** five big tracks with secret shortcuts – snow, jungle, under water, city, space ([#382](https://github.com/teasit/partyslop/issues/382)) ([0b18aee](https://github.com/teasit/partyslop/commit/0b18aee01a28f6b9a45ba96bcbd74f6c75c030c2))
+* **kart:** the afterburner flies over the others with wings, and only half as far ([#374](https://github.com/teasit/partyslop/issues/374)) ([3aba545](https://github.com/teasit/partyslop/commit/3aba545936ab7f178704d00967da9aca0faabbfe))
+* **kart:** the afterburner stops at the first kart, a flight over the track before the race ([#368](https://github.com/teasit/partyslop/issues/368)) ([289afb8](https://github.com/teasit/partyslop/commit/289afb8c2c893eb951e3dfb9992001cfad9e342b))
+* **kart:** the look back sits above DRIFT, for the right thumb ([4a46c52](https://github.com/teasit/partyslop/commit/4a46c526cc5ebf5cf5a10d6d269ee80ddca2f1ec))
+* **lobby:** compact game tiles on the TV, the selected game's details beside "Next" ([4491584](https://github.com/teasit/partyslop/commit/449158414563e6f3edd912833c83830b4e356f50))
+* **lobby:** game tiles in independent columns, a two-line name makes only its own tile taller ([57a13a2](https://github.com/teasit/partyslop/commit/57a13a2bcd847ac81ad3fc3dfad3326039ac350d))
+* **lobby:** lock the lobby so nobody new can join ([#373](https://github.com/teasit/partyslop/issues/373)) ([6c88b9d](https://github.com/teasit/partyslop/commit/6c88b9d42f7e291dd9a93a4526d3232b882f017a))
+* **party:** the Slop-Party on the server – draw, points, teams, bots ([444b557](https://github.com/teasit/partyslop/commit/444b5573ecaffbfb9e1ecc64284fd61c933efe10))
+* **poker:** hints compare the number with other fields instead of "eine runde Zahl" ([468613f](https://github.com/teasit/partyslop/commit/468613f54ab4797ce9e8555c06adf3a45357ba77))
+* **ui:** themes, teal "Bildröhre" as the default, THEME per instance ([#380](https://github.com/teasit/partyslop/issues/380)) ([854f550](https://github.com/teasit/partyslop/commit/854f550a05bc7389a6537fc63e53853e0e6c8f58))
+
+
+### Bug fixes
+
+* **kart:** in the air only a barrier the kart touches holds it, higher up it flies over ([0b349c0](https://github.com/teasit/partyslop/commit/0b349c06e0aa37386d7515fafd5874ce340a3699))
+* **kart:** no falling through the road after a jump, boxes back at once, a turbo gets a slow kart going ([a923c2c](https://github.com/teasit/partyslop/commit/a923c2cfc7fdcc5fd1e3e5ce95cddcdd41b89e33))
+* **kart:** no names floating in the flight over the track ([#383](https://github.com/teasit/partyslop/issues/383)) ([993e3bd](https://github.com/teasit/partyslop/commit/993e3bd3249c7586b24c33c601356042947d9209))
+
 ## [0.22.1](https://github.com/teasit/partyslop/compare/v0.22.0...v0.22.1) (2026-12-26)
 
 
