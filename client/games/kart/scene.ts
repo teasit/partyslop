@@ -1577,7 +1577,8 @@ export class KartScene {
 
   /**
    * Over the whole track before the race: `p` 0 (start line) … 1 (round once, and down to where the
-   * camera is without the flight). Call it after `chase` or `look`.
+   * camera is without the flight). Call it after `chase` or `look`: these placed the names and the
+   * emotes over the heads for a camera behind the kart, so from up here they are off.
    */
   flyover(p: number) {
     const { track: t, cam: c } = this;
@@ -1617,6 +1618,10 @@ export class KartScene {
     const { camera } = this.stage.view;
     camera.position.set(c.ex, c.ey, c.ez);
     camera.lookAt({ x: c.ex + dx, y: c.ey + dy, z: c.ez + dz }, { x: 0, y: 1, z: 0 });
+    for (const [pid, n] of this.karts) {
+      this.stage.tags.place(pid, null);
+      n.headAt = null;
+    }
     this.seen();
   }
 
