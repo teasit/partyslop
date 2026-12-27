@@ -336,6 +336,7 @@ function referee(places: Record<string, number>) {
         hits: 0,
         waveAt: -Infinity,
         waveGot: new Set(),
+        boxAt: new Map(),
       },
     ]),
   );
@@ -400,18 +401,44 @@ test('kart shockwave: the server believes a victim once, near the wave and right
   assert.equal(shoved().length, 1, 'long over');
 });
 
-test('kart: with wild items the boxes are back sooner', () => {
-  for (const [chaos, ms] of [
-    ['normal', 4000],
-    ['wild', 2000],
-  ] as const) {
-    const { g, at, events, say } = referee({ a: 0, b: 300 });
-    Object.assign(g.s, { chaos });
-    const box = g.track.boxes[0];
-    g.racers.get('a')!.s = box.s;
-    say('a', { a: 'box', id: box.id });
-    assert.equal(events.find((e) => e.e === 'box')!.at, at.now + ms, chaos);
-  }
+test('kart: an item box is back for whoever drives 10 m behind, not for the one who took it', () => {
+  const { g, at, events, say } = referee({ a: 0, b: 0 });
+  const box = g.track.boxes[0];
+  for (const r of g.racers.values()) r.s = box.s;
+  const take = (pid: string) => {
+    events.length = 0;
+    say(pid, { a: 'box', id: box.id });
+    return events.some((e) => e.e === 'box');
+  };
+  assert.ok(take('a'), 'the first');
+  assert.ok(!take('b'), 'at the same moment: gone');
+  // 10 m at 100 km/h
+  at.now += 360;
+  assert.ok(!take('a'), 'a cannot stand there and collect');
+  assert.ok(take('b'), 'b gets one, too');
+  assert.ok(g.racers.get('b')!.item, 'and an item');
+  at.now += 4000;
+  assert.ok(take('a'), 'on the next lap a may again');
+});
+
+test('kart: a phone standing in an item box asks for it once', () => {
+  const t = getTrack('sonnenring');
+  let asked = 0;
+  const r = new Racer({
+    track: t,
+    me: 'a',
+    order: ['a'],
+    laps: 1,
+    items: true,
+    boxes: {},
+    hazards: [],
+    send: (m) => {
+      if (m.a === 'box') asked++;
+    },
+  });
+  placeKart(r.k, t.boxes[0].s, t.boxes[0].d);
+  for (let now = 1; now < 3000; now += 50) r.frame(now, 0.05, NO_INPUT);
+  assert.equal(asked, 1);
 });
 
 test('kart: two items, one button: the first is used up, then the second moves up', () => {

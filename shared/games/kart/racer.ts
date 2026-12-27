@@ -17,6 +17,7 @@ import {
   SHOCK_R,
   SHOCK_ROCKET_R,
   spendItem,
+  BOX_AGAIN_MS,
   BOX_RESPAWN_MS,
   steerRocket,
   type Hazard,
@@ -32,6 +33,7 @@ import {
   ITEM_BOOST,
   Kart,
   placeKart,
+  pushKart,
   RAINBOW_T,
   shove,
   zap,
@@ -97,6 +99,8 @@ export class Racer {
   k = new Kart();
   others = new Map<string, RemoteKart>();
   boxes: Record<number, number>;
+  /** box id → when this kart may take it again (ms on the racer's clock) */
+  private mine: Record<number, number> = {};
   /** (own copies: a rocket is steered in place) */
   hazards = new Map<number, Hazard>();
   mates: Set<string>;
@@ -288,10 +292,11 @@ export class Racer {
     const k = this.k,
       t = this.track;
     for (const b of t.boxes) {
-      if ((this.boxes[b.id] ?? -Infinity) > now) continue;
+      if (Math.max(this.boxes[b.id] ?? -Infinity, this.mine[b.id] ?? -Infinity) > now) continue;
       if (Math.abs(t.apart(b.s, k.s)) > 1.4 || Math.abs(b.d - k.d) > 1.4) continue;
       // gone here at once; the server says what is in it (or that somebody was faster)
       this.boxes[b.id] = now + BOX_RESPAWN_MS;
+      this.mine[b.id] = now + BOX_AGAIN_MS;
       if (!this.next && !this.rolling) this.rolling = true;
       this.ev |= HIT_BOX;
       this.send({ a: 'box', id: b.id });
@@ -338,7 +343,7 @@ export class Racer {
     const k = this.k;
     if (!this.item || now < 0 || now <= this.from || k.fallT > 0) return;
     const it = this.item;
-    if (it === 'boost' || it === 'boost3') k.boostT = Math.max(k.boostT, ITEM_BOOST);
+    if (it === 'boost' || it === 'boost3') pushKart(k, ITEM_BOOST);
     if (it === 'shield') k.shieldT = SHIELD_S;
     if (it === 'rainbow') k.rainbowT = RAINBOW_T;
     if (it === 'jet') startJet(this.track, k);

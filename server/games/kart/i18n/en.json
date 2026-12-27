@@ -19,7 +19,7 @@
   },
   "chaos": {
     "normal": "Normal",
-    "wild": "Wild (strong items, more boxes)"
+    "wild": "Wild (strong items)"
   },
   "track": {
     "random": "Random",
