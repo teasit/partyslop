@@ -14,6 +14,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { tvFavicon, tvRects } from '../shared/tvbuddy.ts';
+import { DEFAULT_THEME, THEMES } from '../shared/themes.ts';
 import { enabledGames } from '../server/games/index.ts';
 
 /** The games a release (:latest) offers: beta games don't count until they ship. */
@@ -26,16 +27,18 @@ const PNG_FILE = path.join(ROOT, 'docs/partyslop.png');
 const W = 1280,
   H = 640;
 
-/** The colours of public/css/pixel.css. */
+const look = THEMES[DEFAULT_THEME];
+
+/** The colours of public/css/pixel.css: the default theme, and those every theme shares. */
 export const C = {
-  bg: '#1a1033',
-  line: '#0d0820',
-  panel: '#2e2157',
-  text: '#f4f0ff',
-  muted: '#a99cd6',
-  yellow: '#ffd23f',
-  pink: '#ff4f9a',
-  cyan: '#3ee0d0',
+  bg: look.bg,
+  line: look.line,
+  panel: look.panel,
+  text: look.text,
+  muted: look.muted,
+  yellow: look.yellow,
+  pink: look.pink,
+  cyan: look.cyan,
   orange: '#ff9a3c',
   green: '#6fdc4a',
   purple: '#b36bff',

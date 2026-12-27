@@ -11,10 +11,11 @@ import fs from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
 import { TV_PALETTE, tvFavicon, tvFrame, tvSvg, type PixelGrid } from '../shared/tvbuddy.ts';
+import { DEFAULT_THEME, THEMES } from '../shared/themes.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const IMG = path.join(ROOT, 'public/img');
-const BG = '#1a1033';
+const BG = THEMES[DEFAULT_THEME].bg;
 
 /** PNG of `size`×`size`: the grid scaled by `scale`, centred on the app background. */
 async function png(g: PixelGrid, size: number, scale: number, file: string) {

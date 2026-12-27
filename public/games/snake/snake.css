@@ -81,7 +81,7 @@
   opacity: 0.5;
 }
 .sg-rank {
-  color: #c9bfe8;
+  color: var(--muted);
 }
 .sg-name {
   flex: 1;
@@ -114,7 +114,7 @@
   animation: sg-in 0.3s ease-out;
 }
 .sg-feed-mass {
-  color: #c9bfe8;
+  color: var(--muted);
 }
 @keyframes sg-in {
   from {
@@ -180,7 +180,7 @@
   overflow: hidden;
 }
 .sg-results-title {
-  color: #c9bfe8;
+  color: var(--muted);
   font-size: 2vh;
   margin-bottom: 0.5vh;
 }
@@ -225,13 +225,13 @@
 }
 .sg-next {
   font-size: 2.4vh;
-  color: #c9bfe8;
+  color: var(--muted);
 }
 
 /* ---------------------------------------------------------------- phone */
 /* the shell, the sides (left-handed: swapped) and the ⚙ panel: shared-player.css (.pp-pad …) */
 .sg-pad {
-  --pp-panel: #1d1338;
+  --pp-panel: var(--bg2);
   --pp-pad-bg: radial-gradient(circle at 50% 40%, #2a1d4f, #0e0820);
   --boost: calc(min(40vw, 58vh) * var(--k));
   border-top: 4px solid var(--c, #3ee0d0);

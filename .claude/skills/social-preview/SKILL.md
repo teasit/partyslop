@@ -18,7 +18,7 @@ byte for byte with the generator's output.
 | Cyan second half of the tagline (Discord banner and demo reel only) | `TAGLINE_HL` in the script |
 | "N games" tile | `enabledGames(false).size` from `server/games/index.ts`: stable games only, so it changes when a game leaves beta, not when one is added |
 | Feature tiles (icon, title, accent) | `TILES` in the script, a row of 3 (titles ≤16 chars) and a row of 4 (≤12). Keep it a poster: few tiles, no subtitles |
-| Colours | `C` in the script, mirrors `public/css/pixel.css` |
+| Colours | `C` in the script: the default theme of `shared/themes.ts` |
 | Fonts | `@fontsource/press-start-2p`, `@fontsource/vt323` (embedded as base64 woff2) |
 
 So a rebrand in the app (new TV pixels, tagline, palette) usually only needs a re-run. Layout

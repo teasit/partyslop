@@ -342,7 +342,7 @@
 }
 .bw-f {
   min-width: 26px;
-  border: 2px solid var(--panel2, #3b2a6b);
+  border: 2px solid var(--panel2);
   text-align: center;
   font-size: 11px;
 }

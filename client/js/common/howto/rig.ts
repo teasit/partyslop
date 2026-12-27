@@ -33,14 +33,19 @@ const KNOB = rgbOf(0xd8dcf0);
 const WOOD = rgbOf(0xb07a3e);
 const WATER = rgbOf(0x1d5a94);
 
-const BG = 0x2e2157; // --panel
+/** the panel the view stands on, in the colour of the theme (shared/themes.ts) */
+const panelColour = () =>
+  parseInt(
+    getComputedStyle(document.documentElement).getPropertyValue('--panel').trim().slice(1),
+    16,
+  ) || 0;
 
 /** The stage a how-to plays on: a small view, lit from the top left. */
 export function howtoStage(parent: HTMLElement): StageOptions {
   return {
     parent,
     scale: 1,
-    background: BG,
+    background: panelColour(),
     sky: 0xffffff,
     groundLight: 0x7060a0,
     sun: { intensity: 1.1, from: { x: -3, y: 6, z: 5 }, to: { x: 0, y: 0, z: 0 } },

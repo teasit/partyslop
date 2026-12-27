@@ -5,19 +5,19 @@
   -->
   <defs>
     <style>
-      .bg { fill: #1a1033; }
-      .star { fill: #a99cd6; opacity: .35; }
-      .wm { font: 96px 'PressStart', monospace; fill: #ffd23f; letter-spacing: 5px; }
-      .wm-pink { fill: #ff4f9a; }
-      .wm-line { fill: #0d0820; }
-      .tagline { font: 34px 'VT323', monospace; fill: #f4f0ff; }
-      .frame-fill { fill: #2e2157; }
-      .frame-edge { fill: #0d0820; }
+      .bg { fill: #0a2125; }
+      .star { fill: #a4cfca; opacity: .35; }
+      .wm { font: 96px 'PressStart', monospace; fill: #ffcf3a; letter-spacing: 5px; }
+      .wm-pink { fill: #ff6f59; }
+      .wm-line { fill: #031012; }
+      .tagline { font: 34px 'VT323', monospace; fill: #f4fbf3; }
+      .frame-fill { fill: #12363c; }
+      .frame-edge { fill: #031012; }
       .icon { font: 52px 'Noto Color Emoji', 'Apple Color Emoji', 'Segoe UI Emoji', sans-serif; text-anchor: middle; }
-      .tile-title { font: 20px 'PressStart', monospace; fill: #f4f0ff; text-anchor: middle; }
-      .accent-cyan { fill: #3ee0d0; }
-      .accent-yellow { fill: #ffd23f; }
-      .accent-pink { fill: #ff4f9a; }
+      .tile-title { font: 20px 'PressStart', monospace; fill: #f4fbf3; text-anchor: middle; }
+      .accent-cyan { fill: #62efd9; }
+      .accent-yellow { fill: #ffcf3a; }
+      .accent-pink { fill: #ff6f59; }
       .accent-orange { fill: #ff9a3c; }
       .accent-green { fill: #6fdc4a; }
       .accent-purple { fill: #b36bff; }

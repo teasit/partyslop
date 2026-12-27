@@ -227,7 +227,7 @@
   box-shadow: 0 0 0 2px var(--line);
 }
 .sb-pl.turn {
-  background: #3e2d72;
+  background: var(--panel2);
   box-shadow:
     0 0 0 2px var(--line),
     0 0 0 5px var(--yellow);

@@ -22,6 +22,7 @@ services:
       HTTPS_PORT: '8443' # Spieler-App auch über HTTPS (selbst signiert; Karaoke-Mikrofon)
       # HOST_ALLOW: "private"   # oder z.B. "192.168.1.0/24"
       # TRUST_PROXY: "1"        # wenn ein Reverse Proxy vor Port 8080 steht
+      # THEME: nachtblau        # Farben: bildroehre (Standard) | nachtblau | violett | kohle
       MUSIC_MODE: auto # download | stream | auto
       YTDLP_UPDATE: '1' # yt-dlp beim Start aktualisieren
       # FACE_LOOKUP: "0"        # "Wer bin ich?": keine Gesichter von Wikipedia laden

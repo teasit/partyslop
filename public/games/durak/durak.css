@@ -116,7 +116,7 @@
   text-align: center;
   font-size: 1.4rem;
   color: #fff;
-  background: rgba(13, 8, 32, 0.7);
+  background: rgba(var(--line-rgb), 0.7);
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;

@@ -90,7 +90,7 @@
   position: absolute;
   transform: translate(-50%, -50%);
   padding: 0.25em 0.45em;
-  background: #0d0820d9;
+  background: var(--line) d9;
   color: var(--g);
   font-family: var(--title);
   font-weight: normal;
@@ -153,7 +153,7 @@
   vector-effect: non-scaling-stroke;
 }
 .hh-line .under {
-  stroke: #0d0820b3;
+  stroke: var(--line) b3;
   stroke-width: 5px;
 }
 .hh-line .over {
@@ -177,8 +177,8 @@
   border: 4px solid var(--c);
   border-radius: 50%;
   box-shadow:
-    0 0 0 2px #0d0820,
-    inset 0 0 0 2px #0d0820;
+    0 0 0 2px var(--line),
+    inset 0 0 0 2px var(--line);
 }
 /* the exact point */
 .hh-end i::after {
@@ -190,7 +190,7 @@
   height: 6px;
   margin: -3px 0 0 -3px;
   background: #fff;
-  box-shadow: 0 0 0 1px #0d0820;
+  box-shadow: 0 0 0 1px var(--line);
 }
 .hh-end:not(.mine) i {
   border-style: dashed;
@@ -209,7 +209,7 @@
   transform: translateX(-50%);
   min-width: 20px;
   padding: 2px 4px;
-  background: #0d0820d9;
+  background: var(--line) d9;
   color: #fff;
   font-family: var(--title);
   font-size: 12px;
@@ -281,7 +281,7 @@
   align-items: center;
   gap: 0.5em;
   padding: 0.6em 0.5em;
-  background: #0d0820bf;
+  background: var(--line) bf;
   box-shadow: inset 0 4px 0 var(--c);
 }
 .hh-col.best {
@@ -335,7 +335,7 @@
   content: '';
   position: absolute;
   inset: 0;
-  background: #0d0820a6;
+  background: var(--line) a6;
 }
 .hh-path {
   position: absolute;
@@ -453,7 +453,7 @@
   gap: 0.8vw;
   padding: 0.6vh 1vw;
   max-width: 40vw;
-  background: #0d0820bf;
+  background: var(--line) bf;
   box-shadow: inset 0 4px 0 var(--c);
 }
 .hh-card > .hh-name {
