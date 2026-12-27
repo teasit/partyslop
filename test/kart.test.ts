@@ -816,7 +816,7 @@ test('kart: no item box near the grid, on any track', () => {
 test('kart: items and hazards', () => {
   const counts: Record<string, number> = {};
   for (let i = 0; i < 1000; i++) {
-    const it = rollItem({ gap: 400, aim: true }, i / 1000);
+    const it = rollItem({ gap: 400, aim: true }, i / 1000)!;
     counts[it] = (counts[it] || 0) + 1;
   }
   assert.ok(!counts.oil, 'far behind there is no oil');
@@ -825,7 +825,7 @@ test('kart: items and hazards', () => {
   // the leader gets defence, and never a rocket (even with somebody to lap in sight)
   for (let i = 0; i < 100; i++)
     for (const aim of [true, false])
-      assert.ok(['oil', 'shield', 'boost', 'shock'].includes(rollItem({ gap: 0, aim }, i / 100)));
+      assert.ok(['oil', 'shield', 'boost', 'shock'].includes(rollItem({ gap: 0, aim }, i / 100)!));
   // metres count, not the place: the further behind, the more speed
   const share = (gap: number, items: string[], aim = true) => {
     const odds = itemOdds({ gap, aim });
@@ -842,7 +842,7 @@ test('kart: items and hazards', () => {
   assert.equal(share(80, ['rocket'], false), 0, 'no rocket without a target');
   for (let i = 0; i < 100; i++)
     assert.ok(
-      !['oil', 'rocket', 'shock'].includes(rollItem({ gap: 0, aim: false, alone: true }, i / 100)),
+      !['oil', 'rocket', 'shock'].includes(rollItem({ gap: 0, aim: false, alone: true }, i / 100)!),
     );
   // wild: more of the strong ones everywhere, and still no useless rocket
   for (const gap of [0, 20, 150]) {

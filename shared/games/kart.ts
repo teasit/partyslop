@@ -175,9 +175,14 @@ export interface RollFor {
   strike?: boolean;
   /** the lobby wants the strong ones more often */
   wild?: boolean;
+  /** the items the lobby has ticked (missing: all of them) */
+  only?: readonly Item[];
 }
 
-/** What an item box holds for this kart, and how often. */
+/**
+ * What an item box holds for this kart, and how often. When the lobby has left out everything that
+ * suits its place, it gets one of the others that are any use to it – all 0: the box is empty.
+ */
 export function itemOdds({
   gap,
   aim,
@@ -186,14 +191,19 @@ export function itemOdds({
   jet = true,
   strike = false,
   wild = false,
+  only = ITEMS,
 }: RollFor): [Item, number][] {
   const far = Math.min(1, Math.max(0, gap) / GAP_FAR);
+  const usable = (it: Item) => {
+    if (!only.includes(it)) return false;
+    // (none of these for the one in front)
+    if (it === 'rocket') return aim && !alone && gap > 0;
+    if (it === 'orbital') return strike && !alone && gap > 0;
+    if (it === 'jet') return jet && gap > 0;
+    return !alone || (it !== 'oil' && it !== 'shock');
+  };
   const weight = (it: Item) => {
-    if (it === 'rocket' && !aim) return 0;
-    if (it === 'jet' && (!jet || gap <= 0)) return 0;
-    // (never for the one in front, whom it is made for)
-    if (it === 'orbital' && (!strike || alone || gap <= 0)) return 0;
-    if (alone && (it === 'oil' || it === 'rocket' || it === 'shock')) return 0;
+    if (!usable(it)) return 0;
     const base = alone
       ? (FAR[it] ?? 0)
       : gap <= 0
@@ -202,19 +212,25 @@ export function itemOdds({
     return base + (wild ? (WILD[it] ?? 0) : 0);
   };
   const odds = ITEMS.map((it): [Item, number] => [it, weight(it)]);
-  if (!jet || last <= 0) return odds;
+  const lastOne = jet && last > 0 && only.includes('jet');
+  // nothing (but the afterburner) suits this place
+  if (!odds.some(([it, w]) => w > 0 && !(lastOne && it === 'jet')))
+    return ITEMS.map((it) => [it, usable(it) || (lastOne && it === 'jet') ? 1 : 0]);
+  if (!lastOne) return odds;
   // the last one: this share of all boxes, whatever else is in them
   const share = JET_MIN + (JET_MAX - JET_MIN) * Math.min(1, last / JET_FAR);
   const rest = odds.reduce((sum, [it, w]) => sum + (it === 'jet' ? 0 : w), 0);
   return odds.map(([it, w]) => [it, it === 'jet' ? (rest * share) / (1 - share) : w]);
 }
 
-/** The dice of an item box, `rnd` 0 … 1: defence in front, more and more speed the further behind. */
-export const rollItem = (o: RollFor, rnd: number): Item =>
-  pickWeighted(
-    rnd,
-    itemOdds(o).filter(([, w]) => w > 0),
-  );
+/**
+ * The dice of an item box, `rnd` 0 … 1: defence in front, more and more speed the further behind.
+ * null: none of the ticked items is any use to this kart (only rockets, and it is in front).
+ */
+export function rollItem(o: RollFor, rnd: number): Item | null {
+  const odds = itemOdds(o).filter(([, w]) => w > 0);
+  return odds.length ? pickWeighted(rnd, odds) : null;
+}
 
 // ------------------------------------------------------------------ what a kart holds
 
@@ -369,6 +385,8 @@ export interface KartSettings {
   track: string;
   classes: ClassRule;
   items: boolean;
+  /** what can be in the item boxes */
+  kinds: Item[];
   /** wild: strong items come more often */
   chaos: 'normal' | 'wild';
 }
@@ -465,7 +483,8 @@ export type KartHostView =
       endsAt: number;
       races: number;
       laps: number;
-      items: boolean;
+      /** what can be in the item boxes (empty: no items) */
+      kinds: Item[];
       teams: RaceTeam[];
     }
   | ({
@@ -492,7 +511,8 @@ export type KartPlayerView =
   | {
       screen: 'intro';
       key: string;
-      items: boolean;
+      /** what can be in the item boxes (empty: no items) */
+      kinds: Item[];
       /** my team (null: everybody for themselves) */
       team: RaceTeam | null;
     }

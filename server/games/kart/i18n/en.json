@@ -9,6 +9,7 @@
     "races": "Races",
     "laps": "Laps per race",
     "items": "Items",
+    "kinds": "What is in the boxes",
     "chaos": "Item chaos",
     "how": "Everybody drives their kart on their own phone (held sideways) or PC. Before the race everybody sets up steering, drive assist and automatic gas themselves in the garage."
   },
@@ -87,10 +88,13 @@
     },
     "boost": {
       "name": "Boost",
-      "desc": "A strong push, sometimes three of them. Takes you through mud, too.",
-      "got": "Boost – even through mud"
+      "desc": "A strong push. Takes you through mud, too.",
+      "got": "Boost – even through mud",
+      "both": "A strong push, sometimes three of them. Takes you through mud, too."
     },
     "boost3": {
+      "name": "Triple boost",
+      "desc": "Three boosts in one box.",
       "got": "Triple boost"
     },
     "shield": {

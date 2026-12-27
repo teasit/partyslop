@@ -9,6 +9,7 @@
     "races": "Rennen",
     "laps": "Runden pro Rennen",
     "items": "Items",
+    "kinds": "Was in den Boxen steckt",
     "chaos": "Item-Chaos",
     "how": "Jeder fährt sein Kart auf dem eigenen Handy (quer halten) oder PC. Steuerung, Fahrhilfe und automatisches Gas stellt jeder vor dem Rennen in der Garage selbst ein."
   },
@@ -87,10 +88,13 @@
     },
     "boost": {
       "name": "Turbo",
-      "desc": "Ein kräftiger Schub, manchmal gleich drei. Damit geht es auch durch Matsch.",
-      "got": "Turbo – Schub, auch durch Matsch"
+      "desc": "Ein kräftiger Schub. Damit geht es auch durch Matsch.",
+      "got": "Turbo – Schub, auch durch Matsch",
+      "both": "Ein kräftiger Schub, manchmal gleich drei. Damit geht es auch durch Matsch."
     },
     "boost3": {
+      "name": "Dreifach-Turbo",
+      "desc": "Drei Turbos in einer Box.",
       "got": "Dreifach-Turbo"
     },
     "shield": {

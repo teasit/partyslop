@@ -492,6 +492,40 @@ test('kart afterburner: whoever leads may light it, too, and is carried just as 
   assert.ok(r.k.boostT > 0, 'and rolls out with a push');
 });
 
+test('kart: only the ticked items come out of the boxes', () => {
+  const roll = (o: Parameters<typeof itemOdds>[0]) =>
+    new Set(Array.from({ length: 200 }, (_, i) => rollItem(o, i / 200)));
+  const behind = { gap: 80, aim: true, strike: true, last: 80 };
+  assert.deepEqual(roll({ ...behind, only: ['rocket', 'oil'] }), new Set(['rocket', 'oil']));
+  // the odds among the ticked ones stay as they were
+  const odds = (only?: Item[]) => new Map(itemOdds({ gap: 80, aim: true, only }));
+  assert.equal(odds(['rocket', 'boost']).get('rocket'), odds().get('rocket'));
+  // left out: no guaranteed afterburner for the last one, nothing more of it in wild races
+  assert.ok(!roll({ ...behind, only: ['boost', 'oil'] }).has('jet'));
+  assert.deepEqual(roll({ ...behind, wild: true, only: ['shield'] }), new Set(['shield']));
+  // nothing that suits its place is left: any of the others that is of use
+  assert.deepEqual(roll({ gap: 400, aim: false, only: ['oil'] }), new Set(['oil']));
+  assert.deepEqual(roll({ gap: 0, aim: false, only: ['rainbow'] }), new Set(['rainbow']));
+  assert.deepEqual(roll({ gap: 40, aim: false, last: 40, only: ['jet'] }), new Set(['jet']));
+  // … and if there is none, the box is empty
+  for (const only of [['rocket'], ['orbital'], ['jet']] as Item[][])
+    assert.deepEqual(roll({ gap: 0, aim: true, strike: true, only }), new Set([null]));
+  // the referee rolls with the lobby's choice
+  const { g, racer, say } = referee({ a: 0, b: 300 });
+  g.s.kinds = ['shield'];
+  const box = g.track.boxes[0];
+  Object.assign(racer('a'), { s: box.s });
+  say('a', { a: 'box', id: box.id });
+  assert.equal(racer('a').item, 'shield');
+  // the leader and a box of rockets: it stays without
+  g.s.kinds = ['rocket'];
+  Object.assign(racer('b'), { s: g.track.wrap(box.s) });
+  racer('a').s = g.track.wrap(box.s - 60);
+  g.boxes = {};
+  say('b', { a: 'box', id: box.id });
+  assert.equal(racer('b').item, null);
+});
+
 test('kart: one afterburner at a time, and the server knows who is last', () => {
   const { g, racer } = referee({ a: 0, b: 300, c: 700 });
   const jet = (pid: string) => {

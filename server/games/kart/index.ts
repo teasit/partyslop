@@ -10,6 +10,8 @@ import {
   EMOTE_CD,
   FINISH_GRACE_MS,
   FINISH_SHOW_MS,
+  ITEM_ICON,
+  ITEMS,
   Laps,
   MAX_PLAYERS,
   OIL_LIFE,
@@ -160,19 +162,20 @@ class KartGame extends RoundGame<KartTypes, KartSettings> {
 
   override start() {
     this.phase = 'intro';
+    const kinds = this.s.items ? this.s.kinds : [];
     this.ctx.host({
       screen: 'intro',
       key: 'intro',
       endsAt: Date.now() + INTRO_MS,
       races: this.s.races,
       laps: this.s.laps,
-      items: this.s.items,
+      kinds,
       teams: this.teams,
     });
     this.ctx.allPlayers((pid) => ({
       screen: 'intro',
       key: 'intro',
-      items: this.s.items,
+      kinds,
       team: this.teamOf(pid),
     }));
     this.after(INTRO_MS, () => this.garage());
@@ -636,7 +639,8 @@ class KartGame extends RoundGame<KartTypes, KartSettings> {
       const e = { e: 'box' as const, id: box.id, at: this.boxes[box.id] };
       this.ctx.hostEvent(e);
       this.ctx.broadcastEvent(e);
-      if (!r.next) takeItem(r, (got = rollItem(this.rollFor(r), Math.random())));
+      if (!r.next) got = rollItem(this.rollFor(r), Math.random());
+      if (got) takeItem(r, got);
     }
     this.sayHeld(r, got);
   }
@@ -667,6 +671,7 @@ class KartGame extends RoundGame<KartTypes, KartSettings> {
       jet: r.item !== 'jet' && r.next !== 'jet',
       last: this.lastBy(r),
       wild: this.wild,
+      only: this.s.kinds,
     };
   }
 
@@ -867,6 +872,7 @@ const kart: GameDef<KartSettings, KartTypes> = {
     track: 'looping',
     classes: 'free',
     items: true,
+    kinds: [...ITEMS],
     chaos: 'normal',
   },
   // ("Weiter" ends a race)
@@ -915,6 +921,17 @@ const kart: GameDef<KartSettings, KartTypes> = {
       { key: 'laps', type: 'number', min: 1, max: 5, step: 1, default: 3 },
       { key: 'items', type: 'bool', default: true },
       {
+        key: 'kinds',
+        type: 'multi',
+        default: [...ITEMS],
+        options: ITEMS.map((it) => ({
+          value: it,
+          label: t(`kart.items.${it}.name`),
+          icon: ITEM_ICON[it],
+          desc: t(`kart.items.${it}.desc`),
+        })),
+      },
+      {
         key: 'chaos',
         type: 'select',
         default: 'normal',
@@ -930,11 +947,13 @@ const kart: GameDef<KartSettings, KartTypes> = {
   create(ctx, settings) {
     const { classes } = settings;
     const track = [...TRACK_IDS, 'random'].includes(settings.track) ? settings.track : 'random';
+    const kinds = ITEMS.filter((it) => settings.kinds?.includes(it));
     return new KartGame(ctx, {
       ...settings,
       classes: classes === 'easy' || classes === 'fast' ? classes : 'free',
       track,
       items: settings.items !== false,
+      kinds: kinds.length ? kinds : [...ITEMS],
       chaos: settings.chaos === 'wild' ? 'wild' : 'normal',
     });
   },
