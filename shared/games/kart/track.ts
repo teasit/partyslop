@@ -90,6 +90,8 @@ export interface TrackDef {
   wall: number;
   segs: Seg[];
   cuts?: CutDef[];
+  /** the playlist of its races (client/js/common/music-kart.ts) */
+  music: string;
   /** colours for the scene */
   theme: {
     sky: number;

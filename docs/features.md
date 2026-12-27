@@ -149,6 +149,9 @@ jazz & café, lo-fi and ambient. Tick the ones you like in the 🔊 panel on the
 the TV remembers them (at first all but ambient). The podium has six victory tunes and four fanfares
 that take turns.
 
+Vollgas has its own music for every race track, from bluegrass on the farm to metal at the volcano,
+and a relaxed set for the garage. It gets faster lap by lap.
+
 Besiedeln gets ten
 slow Nordic ambience tracks instead: drones, choir, chanting voices, flute, fiddle, horn, lyre,
 waves and wind in a long hall – from a ritual by the runestone to a harvest dance. On Mars it plays

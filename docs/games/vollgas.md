@@ -153,8 +153,12 @@ what would move stands still.
 ## Sound
 
 - **TV**: the karts near its cameras – engines with their gears, screeching tyres, grass, boosts,
-  jumps – each from the picture it is closest in, plus the countdown, rockets and explosions. The
-  music gets more tense with every lap of the leader.
+  jumps – each from the picture it is closest in, plus the countdown, rockets and explosions.
+- **Music**: every track has its own tunes, the next race on it goes on with the next one:
+  bluegrass, surf and disco (Sonnenring), a western duel, rockabilly and a road song
+  (Looping-Allee), synthwave (Neon-Acht), calypso, ska and mambo (Palmenbucht), metal, a big
+  orchestra and drum & bass (Vulkan). The garage plays something relaxed. The music gets faster
+  with every lap of the leader.
 - **Tyres**: a sliding tyre screeches – rough, like rubber on a road: neither a hiss nor a whining
   tone. It bites when the slide starts and then settles, and is a little higher at speed; a kart
   that spins out screeches lower.
@@ -255,6 +259,9 @@ The game is built for real party Wi-Fi with high and jittery ping:
   server clock; others coast it to "now" along the track and fade corrections out over 150 ms.
 - **Bots** are virtual phones on the server: the same `Racer` (`shared/games/kart/racer.ts`) with
   a driver (`shared/games/kart/driver.ts`) instead of a thumb.
+- **Music** (`client/js/common/music-kart.ts`): a playlist per track, named by the track (`music` in
+  `tracks.ts`), of its own tunes and party music that fits. `rush` says how much faster a tune is on
+  the last lap; it counts from intensity 0.5 up, just above where the race begins (`CALM` in `host.tsx`).
 - **Sound** (`client/games/kart/sound.ts`, what a kart sounds like: `shared/games/kart/noise.ts`):
   made live, per kart one oscillator for the engine and three filters on a shared noise: two narrow
   ones for the screech of its tyres (`screech()`, `bite()`), a wide one for wind, grass and
