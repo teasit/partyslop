@@ -55,6 +55,8 @@ export interface Mood {
   /** lightning about every … seconds */
   lightning?: number;
   horizon: HorizonLayer[];
+  /** there is no ground: stars below, too */
+  round?: boolean;
   fog: { color: number; near: number; far: number };
   light: {
     /** from above and from below */
@@ -405,6 +407,59 @@ const ALL = {
       sky: 0xb0a8f0,
       ground: 0x4a3c80,
       sun: { color: 0xfff4e8, intensity: 2.3, az: 10, el: 38 },
+    },
+    ground: { kind: 'land', tile: 'moon', shape: 'craters', height: 1.5 },
+  },
+  cosmos: {
+    title: 'Outer space',
+    night: true,
+    round: true,
+    sky: {
+      stops: [
+        [0, 0x150d3c],
+        [40, 0x100a30],
+        [90, 0x0a0722],
+      ],
+      bands: 5,
+      nebula: { colors: [0x2a1e78, 0x4a2a98, 0x8a34a8, 0xd84aa0], fill: 0.66, seed: 21 },
+    },
+    stars: 1100,
+    meteors: 3,
+    bodies: [
+      {
+        kind: 'planet',
+        az: -58,
+        el: 17,
+        size: 24,
+        colors: [0xff9a5a, 0xffc078, 0xe87058, 0xffd8a0, 0xf08a60],
+        ring: 0xffe0b0,
+        tilt: -20,
+      },
+      {
+        kind: 'planet',
+        az: 128,
+        el: 14,
+        size: 17,
+        colors: [0x2a6ad8, 0x3a8ae8, 0x58c890, 0x4aa0f0, 0x3a8ae8, 0xf4f8ff],
+      },
+      { kind: 'moon', az: 146, el: 25, size: 5, color: 0xe8e4f4, phase: 0.45 },
+      {
+        kind: 'planet',
+        az: 38,
+        el: -19,
+        size: 15,
+        colors: [0x7a3ad0, 0x9a5af0, 0x5a2ab0, 0xc88aff],
+        ring: 0x8af0e0,
+        tilt: 24,
+      },
+      { kind: 'moon', az: -150, el: -14, size: 9, color: 0xf0a090, phase: 0.3 },
+    ],
+    horizon: [],
+    fog: { color: 0x1a1046, near: 60, far: 380 },
+    light: {
+      sky: 0xb0a8f0,
+      ground: 0x5a4a98,
+      sun: { color: 0xfff4e8, intensity: 2.2, az: 10, el: 38 },
     },
     ground: { kind: 'land', tile: 'moon', shape: 'craters', height: 1.5 },
   },

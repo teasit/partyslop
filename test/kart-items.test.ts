@@ -52,10 +52,8 @@ import { startServer, setupTable, sleep, type Msg, type TestServer } from './hel
 const withCuts = TRACK_IDS.map(getTrack).filter((t) => t.cuts.length);
 
 test('kart shortcuts: they leave and join the track smoothly, and are shorter', () => {
-  assert.deepEqual(
-    withCuts.map((t) => t.id),
-    ['palmen', 'vulkan'],
-  );
+  for (const id of ['palmen', 'vulkan'])
+    assert.ok(getTrack(id).cuts.length, `${id} has a shortcut`);
   for (const t of withCuts)
     for (const c of t.cuts) {
       const s0 = CUT * (c.i + 1);
@@ -114,15 +112,19 @@ test('kart shortcuts: driving them counts as a lap and pays off with a boost or 
   for (const t of withCuts) {
     const round = lap(t, null);
     assert.equal(round.onCut, 0, `${t.id}: the way round`);
-    const { mud } = t.cuts[0];
-    const short = lap(t, 0, mud);
-    assert.ok(short.onCut > 1, `${t.id}: through the shortcut`);
-    assert.equal(short.ev & EV_WALL, 0, `${t.id}: no wall at the forks`);
-    assert.equal(short.falls, 0);
-    assert.ok(short.time < round.time - 1, `${t.id}: ${short.time} s instead of ${round.time} s`);
-    if (mud)
-      assert.ok(lap(t, 0).time > short.time + 0.5, 'without a boost the mud costs most of it');
-    else assert.ok(short.ev & EV_TAKEOFF && short.ev & EV_LAND, 'over the hole');
+    for (const { i, mud, secret, gap } of t.cuts) {
+      const id = `${t.id}, shortcut ${i}`;
+      const short = lap(t, i, mud);
+      assert.ok(short.onCut > 1, `${id}: through the shortcut`);
+      assert.equal(short.ev & EV_WALL, 0, `${id}: no wall at the forks`);
+      assert.equal(short.falls, 0);
+      assert.ok(short.time < round.time - 1, `${id}: ${short.time} s instead of ${round.time} s`);
+      if (mud)
+        assert.ok(lap(t, i).time > short.time + 0.5, `${id}: without a boost the mud costs most`);
+      // (whoever finds a secret one needs nothing else)
+      else if (!secret) assert.ok(gap[1] > 0, `${id}: it needs a boost or a jump`);
+      if (gap[1]) assert.ok(short.ev & EV_TAKEOFF && short.ev & EV_LAND, `${id}: over the hole`);
+    }
   }
 });
 

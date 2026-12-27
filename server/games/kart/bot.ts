@@ -17,6 +17,9 @@ import { Racer } from '../../../shared/games/kart/racer.ts';
 import { getTrack } from '../../../shared/games/kart/tracks.ts';
 import { NO_INPUT } from '../../../shared/games/kart/physics.ts';
 
+/** how often a bot takes a secret shortcut */
+const SECRET_WAY = 0.15;
+
 type RaceView = Extract<KartPlayerView, { screen: 'race' }>;
 
 export function kartBot(kit: BotKit): GameBot {
@@ -89,7 +92,9 @@ export function kartBot(kit: BotKit): GameBot {
     } else if (!chosen) {
       chosen = true;
       const fast = item === 'boost' || item === 'boost3' || item === 'rainbow';
-      driver.cut = (c.mud ? fast : Math.random() < 0.5) ? c.i : null;
+      // (they rarely give a secret one away)
+      const dare = c.secret ? SECRET_WAY : 0.5;
+      driver.cut = (c.mud ? fast : Math.random() < dare) ? c.i : null;
     }
   };
 
