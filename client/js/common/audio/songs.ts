@@ -7,6 +7,15 @@ import { midi } from './synth.ts';
 import type { Synth as Chip } from './synth.ts';
 import { PUZZLE_CAFE, PUZZLE_JAZZ, PUZZLE_LOFI, PUZZLE_SONGS } from '../music-puzzle.ts';
 import { MARS_SONGS, MARS_TRACKS } from '../music-mars.ts';
+import {
+  PARTY_FUNK,
+  PARTY_LATIN,
+  PARTY_REGGAE,
+  PARTY_SONGS,
+  PARTY_SYNTHWAVE,
+  PARTY_VICTORY,
+} from '../music-party.ts';
+import { MUSIC_GENRES, type MusicGenre } from '../../../../shared/music-genres.ts';
 import { AGE_BARS, AGE_PLAYLISTS, AGE_SONGS } from '../music-ages.ts';
 
 /** A song: tempo for an intensity (0..1) and a function that plays one 16th note. */
@@ -16,12 +25,6 @@ export interface Song {
   step(a: Chip, s: number, t: number, i: number, d: number): void;
   /** its length in bars when a playlist rotates (instead of the playlist's bars) */
   bars?: number;
-  /**
-   * its drones start with the track and last for minutes. Nothing reads it any more (the files hold
-   * the drones at every position); it stays because removing it changes the music's input hash,
-   * which renders every track again – drop it with the next change that does that anyway.
-   */
-  drones?: boolean;
 }
 
 interface Chord {
@@ -1736,7 +1739,6 @@ function nordic(
   });
   return {
     bars: total / 16,
-    drones: true,
     bpm: () => bpm,
     step(a, s, t, _i, d) {
       for (const cue of cues[s % total]) cue(a, t, d);
@@ -2274,7 +2276,9 @@ const RAVE = [
 
 /**
  * Playlists: playMusic(name) shuffles through the tracks and switches every `bars` bars.
- * menu = lobby rotation, thinking = calm background while players answer,
+ * menu = lobby rotation (every genre; Chip plays the ones the host ticked, see GENRES),
+ * victory = the podium and the statistics after a game (another tune every time),
+ * thinking = calm background while players answer,
  * stakes = poker (one track per hand), countdown = a quiz question (one track per question),
  * rave = techno for the action games (Bombenstimmung, Hordenalarm, Schlangengrube, Panzerschlacht),
  * nordic = slow Nordic ambience for Besiedeln (ten tracks),
@@ -2306,8 +2310,25 @@ export function trackSteps(m: {
   return (m.song?.bars ?? list?.bars ?? 0) * 16;
 }
 
+/**
+ * The menu music by genre. A track from another playlist needs its own length (Song.bars): `menu`
+ * comes first in PLAYLISTS, so its bars would count otherwise (trackSteps).
+ */
+export const GENRES: Record<MusicGenre, string[]> = {
+  chiptune: ['sunny', 'groove', 'chase', 'dreamy', 'boogie'],
+  techno: RAVE,
+  synthwave: PARTY_SYNTHWAVE,
+  funk: PARTY_FUNK,
+  reggae: PARTY_REGGAE,
+  latin: PARTY_LATIN,
+  jazz: [...PUZZLE_JAZZ, ...PUZZLE_CAFE],
+  lofi: PUZZLE_LOFI,
+  ambient: [...NORDIC, ...MARS_TRACKS],
+};
+
 export const PLAYLISTS: Record<string, Playlist> = {
-  menu: { tracks: ['sunny', 'groove', 'chase', 'dreamy', 'boogie', ...RAVE], bars: 40 },
+  menu: { tracks: MUSIC_GENRES.flatMap((g) => GENRES[g]), bars: 40 },
+  victory: { tracks: ['victoryLap', ...PARTY_VICTORY], bars: 40 },
   thinking: { tracks: ['think', 'ponder', 'tiptoe'], bars: 24 },
   stakes: {
     tracks: ['hotSeat', 'lastCard', 'straightFace', 'theVault', 'allOrNothing', 'nightShift'],
@@ -2340,7 +2361,7 @@ export const SONGS: Record<string, Song> = {
   boogie,
   ponder,
   tiptoe,
-  victory: lobbyLike(138, LOBBY_MELODY.slice(4).concat(LOBBY_MELODY.slice(0, 4)), 2),
+  victoryLap: lobbyLike(138, LOBBY_MELODY.slice(4).concat(LOBBY_MELODY.slice(0, 4)), 2),
   tension,
   think: thinking,
   beatDusty,
@@ -2376,6 +2397,7 @@ export const SONGS: Record<string, Song> = {
   harvestDance,
   homecoming,
   ...PUZZLE_SONGS,
+  ...PARTY_SONGS,
   ...MARS_SONGS,
   ...AGE_SONGS,
 };

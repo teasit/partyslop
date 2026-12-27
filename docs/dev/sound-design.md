@@ -22,6 +22,9 @@ just wrong. So pick the smallest sound that fits:
 | the whole game is lost **and that is the joke** (the Durak)            | `sad()` (2.4 s)                            |
 | start signal after a countdown                                         | `tick(true)` per second, `ding()` for "go" |
 
+The podium counts through four fanfares (`fanfare(n)`), so the evening's winners don't all get the same
+one; without a number it is the classic one.
+
 Does the podium follow right away? Then the game itself ends with `win()` or `roundOver()`; the
 fanfare belongs to the podium.
 

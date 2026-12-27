@@ -71,6 +71,9 @@ rounds, skips, the TV's track on a phone):
   back 1): only there – detected by writing and reading back – the elements play through a
   `MediaElementAudioSourceNode` → gain in the sound effects' context. Nowhere else does the music go
   through WebAudio.
+- **Genres:** the `menu` playlist holds the tracks of every genre (`GENRES`); `Chip` shuffles only the
+  ticked ones (`setGenre`, kept in localStorage next to the volumes). A phone that plays along needs
+  no list: it gets the track.
 - **Muted** (or the slider at 0, or a phone in the background, `Chip.hold`): the elements pause
   instead of playing at volume 0. Turned on, the track plays from where its clock is.
 - **Autoplay:** mobile browsers let `play()` only on elements started in a gesture. `unlock()`

@@ -123,6 +123,7 @@ const songList: esbuild.Plugin = {
       return {
         contents: [
           `export const PLAYLISTS = ${JSON.stringify(mod.PLAYLISTS)};`,
+          `export const GENRES = ${JSON.stringify(mod.GENRES)};`,
           `export const SONGS = ${JSON.stringify(mod.SONGS)};`,
           `export ${mod.trackSteps}`,
         ].join('\n'),

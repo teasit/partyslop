@@ -5,6 +5,7 @@ import { trackName } from './ui.js';
 import type { Chip } from './audio.js';
 import { dismissOutside } from './popover.js';
 import type { VolumeState } from '/shared/protocol.js';
+import { MUSIC_GENRES, type MusicGenre } from '/shared/music-genres.js';
 
 export interface SoundPanelOptions {
   /** classes of the 🔊 button (the TV's top bar and the phone's header style it differently) */
@@ -17,6 +18,8 @@ export interface SoundPanelOptions {
   skip?: boolean;
   /** ⏮ ⏭ only while this says so (a PC that plays: while it picks the tracks itself) */
   canSkip?: () => boolean;
+  /** the genres of the menu music, while this says so (only where the music comes from) */
+  genres?: () => boolean;
   /** a line under the sliders (the phone: where the sound comes from) */
   note?: string;
   /** after every change the player made (the TV tells the VIP remotes) */
@@ -104,6 +107,50 @@ export function soundRow(kind: SoundKind, ctl: SoundControl) {
 }
 
 /**
+ * The genres of the menu music, each with a tick – in the 🔊 popover and, for the TV's music, in the
+ * VIP remote. The last one ticked can't be unticked (for silence there is the mute switch).
+ * `show(null)`: nothing to control, the picker is hidden.
+ */
+export function genrePicker(onPick: (genre: MusicGenre, on: boolean) => void) {
+  let ticked: readonly MusicGenre[] = [];
+  const boxes = MUSIC_GENRES.map((genre) => {
+    const el = h(
+      'button.check.sound-genre',
+      {
+        type: 'button',
+        role: 'checkbox',
+        'data-genre': genre,
+        onclick: () => {
+          const on = !ticked.includes(genre);
+          show(on ? [...ticked, genre] : ticked.filter((g) => g !== genre));
+          onPick(genre, on);
+        },
+      },
+      h('span.box'),
+      h('span', t(`music.genres.${genre}`)),
+    ) as HTMLButtonElement;
+    return { genre, el };
+  });
+  const el = h(
+    'div.sound-genres.hidden',
+    { role: 'group', 'aria-label': t('music.menuGenres') },
+    h('div.sound-label', emojiImg('🎶', 16), t('music.menuGenres')),
+    h('div.sound-genre-grid', ...boxes.map((b) => b.el)),
+  );
+  function show(genres: readonly MusicGenre[] | null) {
+    el.classList.toggle('hidden', !genres);
+    ticked = genres ?? [];
+    for (const { genre, el: box } of boxes) {
+      const on = ticked.includes(genre);
+      box.classList.toggle('on', on);
+      box.setAttribute('aria-checked', String(on));
+      box.disabled = on && ticked.length === 1;
+    }
+  }
+  return { el, show };
+}
+
+/**
  * The one 🔊 button of a screen: a popover with a slider for the music and one for the sound
  * effects, each with its mute switch – the same on the TV and on the phone. A slider at zero
  * mutes; unmuting a slider at zero brings it back to half.
@@ -137,6 +184,11 @@ export function soundButton(audio: Chip, o: SoundPanelOptions = {}): SoundPanel 
 
   const music = row('music');
   const sfx = row('sfx');
+  const genres = genrePicker((genre, on) => {
+    audio.unlock();
+    audio.setGenre(genre, on);
+    changed();
+  });
 
   const trackEl = h('span.sound-track-name');
   const skipBtn = (dir: 1 | -1, emoji: string, label: string) =>
@@ -171,6 +223,7 @@ export function soundButton(audio: Chip, o: SoundPanelOptions = {}): SoundPanel 
     trackRow,
     music.el,
     sfx.el,
+    genres.el,
     o.note ? h('div.sound-note', o.note) : null,
   );
   const button = h(`button.sound-btn${o.buttonClass ? `.${o.buttonClass}` : ''}`, {
@@ -224,6 +277,7 @@ export function soundButton(audio: Chip, o: SoundPanelOptions = {}): SoundPanel 
     button.setAttribute('aria-label', button.title);
     music.show();
     sfx.show();
+    genres.show(o.genres?.() ? audio.genres : null);
     skipRow?.classList.toggle('hidden', !!o.canSkip && !o.canSkip());
     trackEl.textContent = trackName(audio.currentTrack);
     if (prev && next) prev.disabled = next.disabled = !audio.canSkip;

@@ -234,6 +234,7 @@ const sound = soundButton(
     ? {
         buttonClass: 'btn.ghost.nav-btn',
         track: true,
+        genres: () => audio.leads,
         note: t('sound.phoneNote'),
       }
     : {
@@ -241,6 +242,7 @@ const sound = soundButton(
         track: true,
         skip: true,
         canSkip: () => !!state.room && !state.room.tv,
+        genres: () => audio.leads,
       },
 );
 const remote = createRemote({

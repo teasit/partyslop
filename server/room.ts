@@ -37,6 +37,7 @@ import {
   type Rating,
 } from '../shared/protocol.ts';
 import { MUSIC_VARIANTS } from '../shared/music-manifest.ts';
+import { knownGenres } from '../shared/music-genres.ts';
 import type { RoomManager } from './rooms.ts';
 import type { LobbySnapshot } from './discord/card.ts';
 import type {
@@ -1598,6 +1599,7 @@ export class Room {
           vol: clampVol(vol),
           muted: !!m.muted,
           track,
+          ...(Array.isArray(m.genres) ? { genres: knownGenres(m.genres) } : {}),
         };
         const sfxVol = Number(msg.sfx?.vol);
         const sfx = Number.isFinite(sfxVol)
@@ -1827,6 +1829,13 @@ export class Room {
           cmd: cmd.t as 'musicVol' | 'sfxVol',
           vol: clampVol(vol),
         });
+      return;
+    }
+    if (cmd.t === 'genre') {
+      const { genre, on } = cmd as { genre?: unknown; on?: unknown };
+      const [known] = knownGenres([genre]);
+      if (known && typeof on === 'boolean')
+        this.toHosts({ t: 'remote', cmd: 'genre', genre: known, on });
       return;
     }
     if (cmd.t === 'report') return this.sendReport(ws, cmd);

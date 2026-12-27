@@ -4,7 +4,7 @@ import { t } from '../common/i18n.js';
 import { emojiImg, faceEl, gameIcon, iconText } from '../common/pixel.js';
 import { confirmBtn, betaBadge, favButton } from '../common/ui.js';
 import type { TvView } from '../common/tvview.js';
-import { soundRow, type SoundKind } from '../common/sound-panel.js';
+import { genrePicker, soundRow, type SoundKind } from '../common/sound-panel.js';
 import { lobbyLink, qrSrc, shareLink } from '../common/share.js';
 import {
   draw,
@@ -121,8 +121,9 @@ export function createRemote({
   };
   const tvMusic = tvSound('music');
   const tvSfx = tvSound('sfx');
+  const tvGenres = genrePicker((genre, on) => vip({ t: 'genre', genre, on }));
   const noTv = h('div.sound-note', t('remote.noTv'));
-  const sound = h('div.remote-sound', tvMusic.el, tvSfx.el, noTv);
+  const sound = h('div.remote-sound', tvMusic.el, tvSfx.el, tvGenres.el, noTv);
   /** the room message without the sound state: a volume echo alone doesn't re-render the panel */
   let lastRoomKey = '';
   const roomKey = (r: PlayerRoomMsg) =>
@@ -132,6 +133,7 @@ export function createRemote({
   function updateSound() {
     tvMusic.show();
     tvSfx.show();
+    tvGenres.show(room()?.vip?.music?.genres ?? null);
     noTv.classList.toggle('hidden', !!room()?.tv);
   }
 

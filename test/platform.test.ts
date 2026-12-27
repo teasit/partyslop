@@ -190,6 +190,19 @@ test('VIP profiles: hidden, PIN login, remote control', { timeout: 30_000 }, asy
     'music state on the remote',
   );
   assert.deepEqual(vm.vip.music, { vol: 40, muted: false, track: 'sunny' });
+  // the genres of its menu music: known ones only, ticked by the VIP only
+  const genres = ['reggae', 'polka', 'techno', 5];
+  host.send({ t: 'audio', music: { vol: 40, muted: false, track: 'sunny', genres } });
+  const vg = await boss.ws.wait((m) => m.t === 'room' && m.vip?.music?.genres, 3000, 'genres');
+  assert.deepEqual(vg.vip.music.genres, ['techno', 'reggae']);
+  const tick = (genre: unknown, on: unknown) => ({ t: 'vip', cmd: { t: 'genre', genre, on } });
+  nils.ws.send(tick('jazz', true));
+  boss.ws.send(tick('polka', true));
+  boss.ws.send(tick(['jazz'], true));
+  boss.ws.send(tick('jazz', 'yes'));
+  boss.ws.send(tick('latin', false));
+  const gt = await host.wait((m) => m.t === 'remote' && m.cmd === 'genre', 3000, 'genre');
+  assert.deepEqual([gt.genre, gt.on], ['latin', false], 'the wrong ones were dropped');
   // the sound effects the same way: volume and switch
   nils.ws.send({ t: 'vip', cmd: { t: 'sfxVol', vol: 10 } });
   boss.ws.send({ t: 'vip', cmd: { t: 'sfxVol', vol: -5 } });

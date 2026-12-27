@@ -839,6 +839,11 @@
   height: 32px;
 }
 
+/* fingers: taller rows than in the popover */
+.remote-sound .sound-genre {
+  min-height: 40px;
+}
+
 /* inviting from the VIP remote: the code, the share sheet, the QR code (client/js/player/remote.ts) */
 .remote-invite {
   display: flex;

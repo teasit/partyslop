@@ -939,6 +939,9 @@ html.popover-open iframe {
   font-size: 1.1rem;
   text-align: left;
   z-index: 400;
+  max-height: calc(100vh - 16px);
+  max-height: calc(100dvh - 16px);
+  overflow-y: auto;
 }
 .sound-track {
   display: flex;
@@ -984,6 +987,37 @@ html.popover-open iframe {
 .sound-ctl .btn.icon,
 .sound-skip .btn.icon {
   min-width: 0;
+}
+/* the genres of the menu music: ticks in two columns */
+.sound-genre-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 var(--px);
+}
+.sound-genre {
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 0.95em;
+  line-height: 1;
+  text-align: left;
+  padding: calc(var(--px) * 1.5) var(--px);
+  gap: calc(var(--px) * 2);
+}
+.sound-genre .box {
+  width: 0.8em;
+  height: 0.8em;
+}
+.sound-genre:not(.on) {
+  color: var(--muted);
+}
+/* the last one ticked stays */
+.sound-genre:disabled {
+  cursor: default;
+}
+.sound-genre:focus-visible {
+  outline: calc(var(--px) * 0.5) solid var(--yellow);
 }
 /* the remote without a TV: nothing to control */
 .sound-row.disabled {

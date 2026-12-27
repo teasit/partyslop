@@ -7,7 +7,7 @@
  */
 import type { Synth as Chip } from './audio/synth.ts';
 import type { Song } from './audio/songs.ts';
-import { note, phrase } from './music-puzzle.ts';
+import { note, phrase } from './audio/arranger.ts';
 
 /** The first note of a track: how fast it is there (seconds), and how loud (of the drone). */
 const OPENING = 0.15;
@@ -404,7 +404,6 @@ function mars(
   });
   return {
     bars: total / 16,
-    drones: true,
     bpm: () => bpm,
     step(a, s, t, _i, d) {
       for (const cue of cues[s % total]) cue(a, t, d);
