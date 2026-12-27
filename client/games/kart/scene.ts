@@ -34,6 +34,7 @@ import {
   type StageOptions,
 } from '/js/common/3d/index.js';
 import type { Look } from '/js/common/pixel.js';
+import { landOf, type LandLive } from './lands/index.js';
 import { HeadEmotes } from '/js/common/head-emotes.js';
 import { Shake } from '/js/common/shake.js';
 import {
@@ -51,7 +52,8 @@ import { OrbitalView, skeletonGeometry } from './orbital.js';
 import { SkidMarks, type Skid } from './skid.js';
 import { faceted, LowPolyMaterial } from './lowpoly.js';
 import { CHEVRONS, padShapes, worldGeometry } from './world.js';
-import { decorOf, type Mover } from '/shared/games/kart/decor.js';
+import { decorOf } from '/shared/games/kart/decor.js';
+import type { Mover } from '/shared/games/kart/planner.js';
 import type { Mesh } from '/shared/models/mesh.js';
 import { DS, newFrame, type Track } from '/shared/games/kart/track.js';
 import { newPose, poseOf, type Kart } from '/shared/games/kart/physics.js';
@@ -472,6 +474,8 @@ export class KartScene {
   private sky: Sky3D | null = null;
   private decor: LowPolyKit | null = null;
   private orbits: Orbit[] = [];
+  /** what moves in the land (lands/) */
+  private live: LandLive | null = null;
   /** moods that came before the karts were built */
   private early = new Map<string, { layer: HTMLElement; mood: FinishMood | null }>();
 
@@ -537,6 +541,8 @@ export class KartScene {
       if (m.orbit) this.orbits.push({ node, m, a: this.orbits.length * 2.1 });
     }
     this.fly(0);
+    this.live =
+      landOf(this.track)?.live?.({ stage: this.stage, root, mat, t: this.track, lean }) ?? null;
     this.skids = new SkidMarks(root, this.track);
     this.buildPads(root, pads);
     this.fx = new Effects(root);
@@ -1431,7 +1437,7 @@ export class KartScene {
     const cam = this.stage.view.camera;
     cam.position.set(p.x, p.y, p.z);
     cam.lookAt(this.track.toWorld(g.s + 6, 0, 0, f));
-    this.sky?.update(0);
+    this.seen();
   }
 
   /**
@@ -1546,8 +1552,14 @@ export class KartScene {
       c.fov += (o.fov - c.fov) * Math.min(1, dt * 3);
       cam.fov = c.fov;
     }
-    // the sky goes along with the camera
+    this.seen();
+  }
+
+  /** The camera of a picture stands: the sky goes along with it, and the land may look different. */
+  private seen() {
     this.sky?.update(0);
+    const { x, y, z } = this.stage.view.camera.position;
+    this.live?.view?.(x, y, z);
   }
 
   /**
@@ -1592,7 +1604,7 @@ export class KartScene {
     const { camera } = this.stage.view;
     camera.position.set(c.ex, c.ey, c.ez);
     camera.lookAt({ x: c.ex + dx, y: c.ey + dy, z: c.ez + dz }, { x: 0, y: 1, z: 0 });
-    this.sky?.update(0);
+    this.seen();
   }
 
   /** Called every frame (the caller's onFrame). */
@@ -1613,6 +1625,7 @@ export class KartScene {
     this.sky?.update(dt);
     if (!this.lean) this.decor?.update(dt);
     this.fly(dt);
+    this.live?.tick?.(dt);
     this.moods();
     this.placeHeads();
   }
@@ -1623,6 +1636,7 @@ export class KartScene {
     this.sparks?.destroy();
     this.smoke?.destroy();
     this.jetSmoke?.destroy();
+    this.live?.destroy?.();
     this.heads.clear();
     if (this.multi) this.multi.destroy();
     else this.stage.destroy();

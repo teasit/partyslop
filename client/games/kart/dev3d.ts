@@ -1,9 +1,13 @@
 /**
  * Dev scenes of Vollgas for scripts/scene3d.ts: the tracks with a few karts doing different things
  * and named camera poses. Not used by the game.
+ *
+ * Any other place: `<track>@<s>`, with more numbers after commas for back, high (m) and around (rad),
+ * e.g. `tempel@350` or `riff@420,30,12,0.6`; s from 10000 on is a shortcut. `<track>@map` looks down
+ * on the whole track, `<track>@fly0.3` is the flight before the race.
  */
 import { KartScene } from './scene.js';
-import { getTrack } from '/shared/games/kart/tracks.js';
+import { getTrack, TRACK_IDS } from '/shared/games/kart/tracks.js';
 import type { Hazard } from '/shared/games/kart.js';
 import { JET_S } from '/shared/games/kart/jet.js';
 import { Kart, placeKart, ride, zap } from '/shared/games/kart/physics.js';
@@ -120,6 +124,16 @@ const POSES: Record<string, Pose> = {
   volcano: { track: 'vulkan', s: 240, back: 7, high: 4 },
 };
 
+/** `<track>@<s>[,back,high,around]` */
+function freePose(name: string): Pose & { map?: boolean; fly?: number } {
+  const [track, at] = name.split('@');
+  if (!TRACK_IDS.includes(track) || !at) throw new Error(`no pose ${name}`);
+  if (at === 'map') return { track, s: 0, map: true };
+  if (at.startsWith('fly')) return { track, s: 0, fly: Number(at.slice(3)) };
+  const [s, back = 7, high = 3, around] = at.split(',').map(Number);
+  return { track, s, back, high, around };
+}
+
 export async function setup(parent: HTMLElement) {
   const scenes = new Map<string, KartScene>();
   const boxes = new Map<string, HTMLElement>();
@@ -129,7 +143,10 @@ export async function setup(parent: HTMLElement) {
     color: parseInt(c.slice(1), 16),
     look: { id: `p${i}`, color: c },
   }));
-  for (const track of new Set(Object.values(POSES).map((p) => p.track))) {
+  /** the scene of a track, made when the first pose needs it */
+  const sceneOf = async (track: string) => {
+    const old = scenes.get(track);
+    if (old) return old;
     const box = document.createElement('div');
     box.style.cssText = 'position:fixed;inset:0';
     parent.append(box);
@@ -143,13 +160,14 @@ export async function setup(parent: HTMLElement) {
     await scene.ready;
     scenes.set(track, scene);
     boxes.set(track, box);
-  }
+    return scene;
+  };
   const out = {
-    stage: scenes.get('sonnenring')!.stage,
+    stage: (await sceneOf('sonnenring')).stage,
     poses: Object.keys(POSES),
-    pose(name: string) {
-      const p = POSES[name];
-      const scene = scenes.get(p.track)!;
+    async pose(name: string) {
+      const p: ReturnType<typeof freePose> = POSES[name] ?? freePose(name);
+      const scene = await sceneOf(p.track);
       for (const [id, box] of boxes) box.style.display = id === p.track ? '' : 'none';
       out.stage = scene.stage;
       const t = scene.track;
@@ -222,6 +240,17 @@ export async function setup(parent: HTMLElement) {
       }
       scene.tick(0);
       scene.setBoxes({}, 0, 0.016);
+      if (p.fly !== undefined) scene.flyover(p.fly);
+      if (p.map) {
+        const { x0, x1, z0, z1 } = t.box;
+        const { camera } = scene.stage.view;
+        const [x, z] = [(x0 + x1) / 2, (z0 + z1) / 2];
+        const up = Math.max((x1 - x0) * 0.42, z1 - z0) + 40;
+        camera.far = up * 3;
+        camera.position.set(x, up, z + up * 0.35);
+        camera.lookAt({ x, y: 0, z }, { x: 0, y: 1, z: 0 });
+        scene.stage.view.fog = null;
+      }
       return { s: p.s };
     },
   };

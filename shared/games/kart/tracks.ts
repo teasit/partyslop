@@ -5,6 +5,11 @@
  * slower than the way round unless the kart boosts through it, a jump needs speed and a good aim.
  */
 import { Track, type TrackDef } from './track.ts';
+import { gipfel } from './tracks/gipfel.ts';
+import { kosmos } from './tracks/kosmos.ts';
+import { riff } from './tracks/riff.ts';
+import { skyline } from './tracks/skyline.ts';
+import { tempel } from './tracks/tempel.ts';
 
 /** Sonnenring: banked turns, a crest jump, an S, a long drift hairpin. */
 const sonnenring: TrackDef = {
@@ -156,7 +161,7 @@ const palmenbucht: TrackDef = {
     // (the grid stands here: no boxes)
     { len: 24 },
   ],
-  cuts: [{ from: [3, 8], to: [9, -8], road: 3, wall: 4.2, mud: true }],
+  cuts: [{ from: [3, 8], to: [9, -8], road: 3, wall: 4.2, mud: true, pool: true }],
 };
 
 /** Vulkan: a night race round a crater; a jump over the lava, a muddy way past the last corners. */
@@ -200,10 +205,23 @@ const vulkan: TrackDef = {
     { len: 50, turn: 90, bank: 8 },
     { len: 20 },
   ],
-  cuts: [{ from: [11, 6], to: [15, -6], road: 3, wall: 4.2, jump: { up: 1.5, gap: 16 } }],
+  cuts: [
+    { from: [11, 6], to: [15, -6], road: 3, wall: 4.2, jump: { up: 1.5, gap: 16 }, pool: true },
+  ],
 };
 
-export const TRACK_DEFS: TrackDef[] = [sonnenring, loopingAllee, neonAcht, palmenbucht, vulkan];
+export const TRACK_DEFS: TrackDef[] = [
+  sonnenring,
+  loopingAllee,
+  neonAcht,
+  palmenbucht,
+  vulkan,
+  gipfel,
+  tempel,
+  riff,
+  skyline,
+  kosmos,
+];
 export const TRACK_IDS = TRACK_DEFS.map((t) => t.id);
 
 const cache = new Map<string, Track>();

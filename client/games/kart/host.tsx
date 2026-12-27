@@ -171,10 +171,11 @@ function drawMap(c: HTMLCanvasElement, t: Track) {
     [9, 'rgba(20,12,28,.75)'],
     [5, '#c9bfe8'],
   ] as const) {
-    // the shortcuts: thinner, with the hole of a jump
+    // the shortcuts: thinner, with the hole of a jump (nobody tells of the secret ones)
     g.lineWidth = w * 0.65;
     g.strokeStyle = w === 5 ? '#ffd23f' : col;
     for (const c of t.cuts) {
+      if (c.secret) continue;
       g.beginPath();
       let pen = false;
       for (let i = c.base; i < c.base + c.n; i += 4) {

@@ -27,7 +27,12 @@
     "looping": "Loop Lane",
     "neon": "Neon Eight",
     "palmen": "Palm Bay",
-    "vulkan": "Volcano"
+    "vulkan": "Volcano",
+    "gipfel": "Frost Peak",
+    "tempel": "Jungle Temple",
+    "riff": "Coral Reef",
+    "skyline": "Skyline",
+    "kosmos": "Star Road"
   },
   "intro": {
     "garage": "Before every race you set up your kart in the garage on your phone. When the countdown shows the 2, step on the gas and stay on it: that is the rocket start.",
