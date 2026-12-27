@@ -1,7 +1,7 @@
 import { orbitalAt, STRIKE_MS, type Strike } from '/shared/games/kart/orbital.js';
 import { h, clear } from '/js/common/dom.js';
 import { useCss, screenRouter } from '/js/common/ui.js';
-import { screen, type ScreenProps } from '/js/ui/screen.js';
+import { screen, useMusic, type ScreenProps } from '/js/ui/screen.js';
 import { useLayoutEffect, useRef } from 'preact/hooks';
 import { Face, HostIntro, TeamsBar, TimerBar } from '/js/ui/components.js';
 import { ItemLegend } from './items.js';
@@ -48,7 +48,7 @@ const GAP = 6;
 const MAP_STEP_S = 0.05;
 /** karts heard at the same time */
 const VOICES = 4;
-/** how tense the music is: from the start to the leader's final lap */
+/** the music's intensity (how fast it is): from the start to the leader's final lap */
 const CALM = 0.45;
 const TENSE = 0.95;
 
@@ -82,7 +82,7 @@ function Intro({ data: d, api }: ScreenProps<V<'intro'>, Api>) {
     <HostIntro
       game="kart"
       endsAt={d.endsAt}
-      music="tension"
+      music="kartGarage"
       rules={[
         t('kart.intro.garage'),
         t('kart.intro.rule2'),
@@ -102,6 +102,7 @@ function Intro({ data: d, api }: ScreenProps<V<'intro'>, Api>) {
 /** Between the races: the next track, and who is still in the garage. */
 function Garage({ data: d, api }: ScreenProps<V<'garage'>, Api>) {
   const { t } = api;
+  useMusic('kartGarage');
   const map = useRef<HTMLCanvasElement>(null);
   useLayoutEffect(() => void drawMap(map.current!, getTrack(d.track)), [d.track]);
   return (
@@ -208,9 +209,9 @@ function drawMap(c: HTMLCanvasElement, t: Track) {
 
 function race(root: HTMLElement, d: V<'race'>, api: Api) {
   const { t, audio, faceEl } = api;
-  audio.playMusic('tension');
-  audio.setIntensity(CALM);
   const track = getTrack(d.track);
+  audio.playMusic(track.def.music);
+  audio.setIntensity(CALM);
   const teamOf = (pid: string) => d.teams.find((tm) => tm.members.includes(pid));
   // a picture for everybody at a phone; the bots drive along in them
   const bots = new Set(
@@ -369,7 +370,7 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
     while (feed.children.length > FEED_MAX) feed.lastElementChild?.remove();
   };
 
-  /** the leader's lap: the music gets more tense, the final one is announced */
+  /** the leader's lap: the music gets faster, the final one is announced */
   let leadLap = d.at > 0 ? -1 : 0;
   const onLead = (lap: number) => {
     if (lap <= leadLap || lap >= d.laps) return;

@@ -7,6 +7,7 @@ import type { TrackDef } from '../track.ts';
  */
 export const riff: TrackDef = {
   id: 'riff',
+  music: 'kartRiff',
   road: 6,
   wall: 8,
   theme: {

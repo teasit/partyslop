@@ -6,6 +6,7 @@ import type { TrackDef } from '../track.ts';
  */
 export const gipfel: TrackDef = {
   id: 'gipfel',
+  music: 'kartGipfel',
   road: 6,
   wall: 8,
   theme: {

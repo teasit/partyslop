@@ -134,6 +134,8 @@ export interface TrackDef {
   cuts?: CutDef[];
   tunnels?: TunnelDef[];
   piers?: PierDef[];
+  /** the playlist of its races (client/js/common/music-kart.ts) */
+  music: string;
   /** colours for the scene */
   theme: {
     sky: number;

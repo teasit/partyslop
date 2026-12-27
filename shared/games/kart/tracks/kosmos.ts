@@ -3,6 +3,7 @@ import type { TrackDef } from '../track.ts';
 /** Sternenstraße: a road of light through outer space, nothing under it but stars. */
 export const kosmos: TrackDef = {
   id: 'kosmos',
+  music: 'kartKosmos',
   road: 6,
   wall: 8,
   theme: {

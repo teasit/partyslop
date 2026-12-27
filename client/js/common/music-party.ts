@@ -5,7 +5,8 @@
  *
  * A track is data (PartyTrack): a tune in two parts with its chords, and the band that plays it. They
  * all go intro, A A B A, a solo or the B part once more, A, a last chord. Written with the arranger
- * (audio/arranger.ts); they play the same whatever the intensity.
+ * (audio/arranger.ts); every intensity plays the same notes. A track with a `rush` (those that Vollgas
+ * plays, too, see music-kart.ts) gets faster above intensity 0.5, which the menu never reaches.
  */
 import {
   form,
@@ -18,8 +19,10 @@ import {
 } from './audio/arranger.ts';
 import type { Song } from './audio/songs.ts';
 
-interface PartyTrack {
+export interface PartyTrack {
   bpm: number;
+  /** so many bpm more at the top: from intensity 0.5 up, so a race's last lap is the fastest */
+  rush?: number;
   seed: number;
   /** how loud, to match the others (default 1) */
   level?: number;
@@ -42,19 +45,22 @@ interface PartyTrack {
   /** a running figure of chord tones (see Arranger.arp) */
   arp?: { voice: VoiceName; pattern: number[]; v?: number; lo?: number };
   bass: { voice: VoiceName; style: BassStyle; v?: number; lo?: number };
+  /** a second line on the roots with the bass: the power chords of a guitar (voice `fuzz`) */
+  guitar?: { voice: VoiceName; style: BassStyle; v?: number; lo?: number };
   drums: PatternName;
   fill?: PatternName;
   /** the last chord, held for two bars */
   end: string;
 }
 
-function party(o: PartyTrack): Song {
-  const { bpm, seed, level, swing8, swing16, keys, bass, pad, arp } = o;
-  return track({ bpm, seed, level, swing8, swing16, loose: 0.04 }, (b) => {
+export function party(o: PartyTrack): Song {
+  const { bpm, rush = 0, seed, level, swing8, swing16, keys, bass, guitar, pad, arp } = o;
+  const song = track({ bpm, seed, level, swing8, swing16, loose: 0.04 }, (b) => {
     const band = (bar: number, chart: string, n: number) => {
       b.keys(bar, chart, keys.style, keys);
       if (arp) b.arp(bar, chart, arp.voice, arp.pattern, arp);
       b.bass(bar, chart, bass.style, bass);
+      if (guitar) b.bass(bar, chart, guitar.style, guitar);
       b.drums(bar, n, o.drums, { fill: o.fill });
     };
     const intro = o.intro.split('|');
@@ -86,15 +92,18 @@ function party(o: PartyTrack): Song {
     const last = `${o.end} | ${o.end}`;
     b.keys(end, last, 'hold', { voice: pad?.voice ?? keys.voice, v: pad?.v, lo: pad?.lo });
     b.bass(end, last, 'hold', bass);
+    if (guitar) b.bass(end, last, 'hold', guitar);
     b.drums(end, 1, 'crash');
     return end + 2;
   });
+  return rush ? { ...song, bpm: (i) => bpm + rush * Math.max(0, 2 * i - 1) } : song;
 }
 
 // -------------------------------------------------------------- synthwave
 
 const neonHighway = party({
   bpm: 108,
+  rush: 12,
   seed: 101,
   intro: 'Am | F | C | G',
   a: [
@@ -119,6 +128,7 @@ const neonHighway = party({
 
 const arcadeNights = party({
   bpm: 118,
+  rush: 12,
   seed: 102,
   intro: 'Em | Em | C | D',
   a: [
@@ -168,6 +178,7 @@ const sunsetDrive = party({
 
 const laserGrid = party({
   bpm: 124,
+  rush: 12,
   seed: 104,
   intro: 'Dm | Dm | Bb | C',
   a: [
@@ -196,6 +207,7 @@ const laserGrid = party({
 
 const mirrorBall = party({
   bpm: 118,
+  rush: 12,
   seed: 111,
   intro: 'Am7 | Am7 | Dm7 | E7',
   a: [
@@ -221,6 +233,7 @@ const mirrorBall = party({
 
 const rollerSkates = party({
   bpm: 110,
+  rush: 11,
   seed: 112,
   intro: 'Fmaj7 | Fmaj7 | Gm7 | C7',
   a: [
@@ -273,6 +286,7 @@ const slapHappy = party({
 
 const platformShoes = party({
   bpm: 122,
+  rush: 12,
   seed: 114,
   intro: 'Gm7 | C9 | Gm7 | C9',
   a: [
@@ -323,6 +337,7 @@ const hammockTime = party({
 
 const coconutPost = party({
   bpm: 100,
+  rush: 12,
   seed: 122,
   intro: 'C | F | G7 | C',
   a: [
@@ -347,6 +362,7 @@ const coconutPost = party({
 
 const islandBus = party({
   bpm: 152,
+  rush: 12,
   seed: 123,
   intro: 'Am | Am | Dm | E7',
   a: [
@@ -371,6 +387,7 @@ const islandBus = party({
 
 const barefoot = party({
   bpm: 72,
+  rush: 12,
   seed: 124,
   swing16: 0.2,
   intro: 'D | A | G | A',
@@ -442,6 +459,7 @@ const cabanaNights = party({
 
 const carnivalParade = party({
   bpm: 104,
+  rush: 12,
   seed: 133,
   intro: 'D6 | D6 | Em7 | A7',
   a: [
@@ -464,6 +482,7 @@ const carnivalParade = party({
 
 const mangoMambo = party({
   bpm: 102,
+  rush: 10,
   seed: 134,
   level: 1.2,
   intro: 'C6 | C6 | G7 | G7',

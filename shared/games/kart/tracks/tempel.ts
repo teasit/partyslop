@@ -7,6 +7,7 @@ import type { TrackDef } from '../track.ts';
  */
 export const tempel: TrackDef = {
   id: 'tempel',
+  music: 'kartTempel',
   road: 6,
   wall: 8,
   theme: {

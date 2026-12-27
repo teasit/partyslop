@@ -14,6 +14,7 @@ import { tempel } from './tracks/tempel.ts';
 /** Sonnenring: banked turns, a crest jump, an S, a long drift hairpin. */
 const sonnenring: TrackDef = {
   id: 'sonnenring',
+  music: 'kartSonnenring',
   road: 6,
   wall: 8,
   theme: {
@@ -48,6 +49,7 @@ const sonnenring: TrackDef = {
 /** Looping-Allee: a hairpin, a double boost into a looping, a chicane, a hump. */
 const loopingAllee: TrackDef = {
   id: 'looping',
+  music: 'kartLooping',
   road: 5.5,
   wall: 7,
   theme: {
@@ -83,6 +85,7 @@ const loopingAllee: TrackDef = {
 /** Neon-Acht: a figure of eight at night; its bridge crosses over the start straight. */
 const neonAcht: TrackDef = {
   id: 'neon',
+  music: 'kartNeon',
   road: 6,
   wall: 8,
   theme: {
@@ -122,6 +125,7 @@ const neonAcht: TrackDef = {
 /** Palmenbucht: a beach; the road swings out round a bay, a sandy track goes straight across. */
 const palmenbucht: TrackDef = {
   id: 'palmen',
+  music: 'kartPalmen',
   road: 6,
   wall: 8,
   theme: {
@@ -167,6 +171,7 @@ const palmenbucht: TrackDef = {
 /** Vulkan: a night race round a crater; a jump over the lava, a muddy way past the last corners. */
 const vulkan: TrackDef = {
   id: 'vulkan',
+  music: 'kartVulkan',
   road: 6,
   wall: 8,
   theme: {

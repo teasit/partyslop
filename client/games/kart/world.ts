@@ -306,8 +306,17 @@ function cutRibbon(t: Track, c: Cut, g: Geo, lit: Geo) {
       const d0 = -c.road + (k * 2 * c.road) / cols,
         d1 = d0 + (2 * c.road) / cols;
       if (inside(m + 0.5, (d0 + d1) / 2, 'road')) continue;
-      if (hidden(m)) flat(d0, d1, 0.01, grass);
-      else flat(d0, d1, 0.02, c.mud ? mud[Math.floor(rnd() * 3)] : stone[Math.floor(m / 4) % 2]);
+      // (the grass of a hidden mouth: no corner of it on the asphalt or a kerb)
+      const bare = () =>
+        [m, m + 1].every((x) =>
+          [d0, d1].every((d) => {
+            const on = t.across(s0 + Math.min(c.len, x), d, 'wall');
+            return !on || Math.abs(on.d) > t.road + 0.7;
+          }),
+        );
+      if (hidden(m)) {
+        if (bare()) flat(d0, d1, 0.01, grass);
+      } else flat(d0, d1, 0.02, c.mud ? mud[Math.floor(rnd() * 3)] : stone[Math.floor(m / 4) % 2]);
     }
     for (const side of [1, -1]) {
       const [r, w] = [side * c.road, side * c.wall];

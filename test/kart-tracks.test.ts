@@ -29,6 +29,34 @@ test('kart tracks: the hills never lie on a road, and what stands on them touche
   }
 });
 
+test('kart tracks: the hills do not rise to a road on posts', () => {
+  const def = getTrack('sonnenring').def;
+  const theme = { ...def.theme, relief: 'hills' as const };
+  // (the crest and the straight after it)
+  const over = (t: Track) => {
+    const p = t.toWorld(top / 2, 0, 0, newFrame());
+    return p.y - terrainOf(t).at(p.x, p.z);
+  };
+  const hills = new Track({ ...def, theme });
+  const top = [...Array(hills.n).keys()].reduce((a, i) => (hills.py[i] > hills.py[a] ? i : a), 0);
+  const posts = new Track({ ...def, theme, piers: [{ from: [4, 0], to: [9, -1] }] });
+  assert.ok(over(posts) > over(hills) + 0.5, `${over(posts)} m over the ground, ${over(hills)}`);
+});
+
+test('kart tracks: a shortcut between two heights stays level at its ends if it should', () => {
+  const t = getTrack('gipfel');
+  const c = t.cuts.find((x) => t.def.cuts![x.i].level)!;
+  const { level } = t.def.cuts![c.i];
+  for (const [end, near] of [
+    [0, level! * 0.8],
+    [c.len, c.len - level! * 0.8],
+  ]) {
+    const s0 = CUT * (c.i + 1);
+    const [a, b] = [end, near].map((m) => t.frame(s0 + m, newFrame()).y);
+    assert.ok(Math.abs(a - b) < 0.1, `${a} m and ${b} m`);
+  }
+});
+
 test('kart tracks: a tunnel is a piece of the lap, and nobody flies out of it', () => {
   for (const t of all)
     for (const x of t.tunnels) {
