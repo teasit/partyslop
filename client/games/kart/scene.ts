@@ -42,6 +42,7 @@ import {
   bazookaGeometry,
   brakeGeometry,
   crateGeometry,
+  FRONT_AXLE,
   KartModel,
   PIPES,
   rocketGeometry,
@@ -58,6 +59,7 @@ import type { Mesh } from '/shared/models/mesh.js';
 import { DS, newFrame, type Track } from '/shared/games/kart/track.js';
 import { newPose, poseOf, type Kart } from '/shared/games/kart/physics.js';
 import { BAZOOKA_S } from '/shared/games/kart/bazooka.js';
+import { burnoutAt } from '/shared/games/kart/burnout.js';
 import { orbitalAt } from '/shared/games/kart/orbital.js';
 import { JET_FIRE, JET_S, jetAt, type Jet } from '/shared/games/kart/jet.js';
 import {
@@ -182,6 +184,8 @@ interface KartNode {
   trickT: number;
   /** a drift looks a bit more sideways than it is (rad, + = left) */
   yaw: number;
+  /** how high it revs on the grid, smoothed (0 … 1) */
+  rev: number;
   /** parts of a particle left over from the last frame */
   dust: number;
   wasAir: boolean;
@@ -730,6 +734,7 @@ export class KartScene {
         zapped: false,
         trickT: 0,
         yaw: 0,
+        rev: 0,
         dust: 0,
         wasAir: false,
         bazT: BAZOOKA_S,
@@ -846,7 +851,12 @@ export class KartScene {
     n.trickT = k.trick ? n.trickT + dt : 0;
     const trick = Math.min(1, n.trickT / TRICK_S);
     n.yaw += (k.drift * 0.16 - n.yaw) * Math.min(1, dt * 9);
-    const around = k.spinT > 0 ? k.spinA : n.yaw + trick * trick * (3 - 2 * trick) * Math.PI * 2;
+    // on the grid: the brakes hold the front, the rear wheels spin already
+    n.rev += (k.rev - n.rev) * Math.min(1, dt * 8);
+    if (n.rev < 0.01) n.rev = 0;
+    const burn = burnoutAt(n.rev, this.t, n.i * BUMP_PHASE);
+    const around =
+      k.spinT > 0 ? k.spinA : n.yaw + burn.yaw + trick * trick * (3 - 2 * trick) * Math.PI * 2;
     if (around) {
       // turn the forward vector around up
       const c = Math.cos(around),
@@ -861,9 +871,11 @@ export class KartScene {
     const lx = uy * fz - uz * fy,
       ly = uz * fx - ux * fz,
       lz = ux * fy - uy * fx;
-    const x = p.x + ux * hop,
-      y = p.y + uy * hop,
-      z = p.z + uz * hop;
+    // (the tail sways, the front axle stays where it is)
+    const held = FRONT_AXLE * n.rev;
+    const x = p.x + ux * hop + (p.fx - fx) * held,
+      y = p.y + uy * hop + (p.fy - fy) * held,
+      z = p.z + uz * hop + (p.fz - fz) * held;
     // (one with the afterburner has a tail of fire and smoke in front of it, seen from there)
     n.jetOn = k.jetT > 0;
     if (!n.jetOn && !this.ahead(x, y, z)) {
@@ -895,15 +907,16 @@ export class KartScene {
           ? 0
           : k.drift
             ? -k.drift * 0.1
-            : Math.max(-0.09, Math.min(0.09, k.r * 0.09)),
+            : Math.max(-0.09, Math.min(0.09, k.r * 0.09)) + burn.lean,
       pitch: jet ? pitch : k.trick ? 0.25 : boost ? 0.09 : 0,
       bump: jet?.burn
         ? Math.random() * 0.05
         : k.air
           ? 0
           : Math.sin(this.t * 47 + n.i * BUMP_PHASE) * (k.offroad ? 0.025 : 0.005),
+      spin: burn.spin,
     });
-    n.model.brake(k.brake);
+    n.model.brake(k.brake || k.rev > 0);
     if (zapped && !n.zapped && this.near(x, y, z) < DUST_DIST)
       this.smoke.spawn(30, { position: { x, y: y + 0.7, z } });
     n.zapped = zapped;
@@ -1320,7 +1333,7 @@ export class KartScene {
     });
   }
 
-  /** Tyre smoke and sparks behind a drifting kart, dirt from the grass, a puff on landing. */
+  /** Tyre smoke and sparks behind a drifting kart, smoke from wheels that spin on the grid, dirt from the grass, a puff on landing. */
   private dust(
     n: KartNode,
     k: Kart,
@@ -1333,7 +1346,7 @@ export class KartScene {
     if (n.wasAir && !k.air) this.fx.puff(at.x, at.y, at.z, 10);
     if (k.air) return;
     const grass = k.offroad && k.vx > 5;
-    if (!k.drift && !grass) return;
+    if (!k.drift && !grass && !n.rev) return;
     /** the ground at a rear wheel */
     const wheel = (side: number) => ({
       x: at.x + l[0] * side * 0.64 - f[0] * 0.8 + u[0] * 0.1,
@@ -1341,7 +1354,7 @@ export class KartScene {
       z: at.z + l[2] * side * 0.64 - f[2] * 0.8 + u[2] * 0.1,
     });
     // a slow device gets half of it
-    n.dust += dt * (grass ? 26 : 18) * (this.stage.quality?.lean ? 0.5 : 1);
+    n.dust += dt * (grass ? 26 : k.drift ? 18 : 14 * n.rev) * (this.stage.quality?.lean ? 0.5 : 1);
     for (; n.dust >= 1; n.dust--) {
       const side = Math.random() < 0.5 ? 1 : -1;
       this.fx.dust.spawn(1, {

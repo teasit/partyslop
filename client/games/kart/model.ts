@@ -34,6 +34,10 @@ const WHEELS = [
   { x: 0.64, z: -0.6, r: 0.29, w: 0.17 },
   { x: -0.64, z: -0.6, r: 0.29, w: 0.17 },
 ];
+/** the front axle: a kart that spins its rear wheels on the spot sways around it */
+export const FRONT_AXLE = WHEELS[0].z;
+/** wheels that spin on the spot turn at most this far in a frame (rad): more would look like less */
+const SPIN_STEP = 0.65;
 /** the ends of the exhaust pipes (flames, sparks) */
 export const PIPES = [0.26, -0.26].map((x) => ({ x, y: 0.42, z: -1.06 }));
 
@@ -453,6 +457,8 @@ export class KartModel {
   /** how far they are folded in, 0 … 1 */
   private folded = 0;
   private roll = 0;
+  /** how far the rear wheels have turned on the spot (rad) */
+  private spun = 0;
   private lean = 0;
   private pitch = 0;
   private turn = 0;
@@ -549,16 +555,22 @@ export class KartModel {
 
   /**
    * Every frame: `v` the speed (m/s), `steer` the angle of the front wheels (rad, + = left), `lean`
-   * the body's roll (rad, + = to the right), `pitch` (rad, + = nose up).
+   * the body's roll (rad, + = to the right), `pitch` (rad, + = nose up), `spin` how much faster than
+   * the road the rear tyres turn (m/s).
    */
-  update(dt: number, m: { v: number; steer: number; lean: number; pitch: number; bump: number }) {
+  update(
+    dt: number,
+    m: { v: number; steer: number; lean: number; pitch: number; bump: number; spin: number },
+  ) {
     const k = Math.min(1, dt * 10);
     this.turn += (m.steer - this.turn) * k;
     this.lean += (m.lean - this.lean) * k;
     this.pitch += (m.pitch - this.pitch) * k;
     this.roll += m.v * dt;
+    this.spun += Math.min(SPIN_STEP, (m.spin * dt) / WHEELS[2].r);
     for (const w of this.wheels) {
-      w.mesh.rotation.x = (this.roll / w.at.r) % (Math.PI * 2);
+      const spun = w.at.z < 0 ? this.spun : 0;
+      w.mesh.rotation.x = (this.roll / w.at.r + spun) % (Math.PI * 2);
       if (w.at.z > 0) w.pivot.rotation.y = this.turn * (1 - this.folded);
     }
     this.body.rotation.z = -this.lean;
