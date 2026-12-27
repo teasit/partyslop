@@ -2,11 +2,11 @@
  * Vollgas – hills that carry the road (`relief: 'hills'`): a grid of heights made from the track
  * alone. Near a road the ground lies just under it, between two roads somewhere between them, and
  * far out it goes down to the level of the lowest road. Where one road crosses over another the
- * lower one wins, so the upper one becomes a bridge.
+ * lower one wins, so the upper one becomes a bridge. It does not rise to a road on posts (`piers`).
  *
  * The scene draws the same triangles that `at` measures: what stands on a hill touches it.
  */
-import { DS, F_GAP, F_LOOP, GROUND_UNDER, type Track } from './track.ts';
+import { DS, F_GAP, F_LOOP, F_PIER, GROUND_UNDER, type Track } from './track.ts';
 
 /** the squares of the grid (m) */
 export const CELL = 6;
@@ -55,7 +55,7 @@ function build(t: Track): Terrain {
             dz = z - t.pz[k];
           const q = dx * dx + dz * dz;
           const hole = (t.flags[k] & F_GAP) !== 0;
-          if (!hole && !(t.flags[k] & F_LOOP)) {
+          if (!hole && !(t.flags[k] & (F_LOOP | F_PIER))) {
             const w = 1 / (q + 30) ** 2;
             sum += w * t.py[k];
             weight += w;

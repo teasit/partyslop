@@ -66,6 +66,8 @@ export interface CutDef {
   mud?: boolean;
   /** how far its ends keep the direction of the track (m) */
   reach?: number;
+  /** for ends at different heights: it stays level for so long at either end, beside the track (m) */
+  level?: number;
   /** a ramp this high (m), then a hole this long (m) in the middle */
   jump?: { up: number; gap: number };
   /**
@@ -75,6 +77,8 @@ export interface CutDef {
   secret?: boolean;
   /** the area between it and the track is filled (water, lava): nothing stands there */
   pool?: boolean;
+  /** its road stands on posts: `relief: 'hills'` does not rise to it */
+  pier?: boolean;
 }
 
 /** what a tunnel is made of (client/games/kart/tunnels.ts) */
@@ -85,6 +89,12 @@ export interface TunnelDef {
   from: Place;
   to: Place;
   look: TunnelLook;
+}
+
+/** A piece of the lap on posts: `relief: 'hills'` does not rise to it (piers over water, viaducts). */
+export interface PierDef {
+  from: Place;
+  to: Place;
 }
 
 /** A built tunnel: from s0 to s1 along the lap (it never contains the start line). */
@@ -123,6 +133,7 @@ export interface TrackDef {
   segs: Seg[];
   cuts?: CutDef[];
   tunnels?: TunnelDef[];
+  piers?: PierDef[];
   /** colours for the scene */
   theme: {
     sky: number;
@@ -131,6 +142,8 @@ export interface TrackDef {
     wall: [number, number];
     /** dark: dim light, the barriers and kerbs glow */
     night?: boolean;
+    /** the colours of the asphalt, one after the other every 4 m (default: two greys) */
+    asphalt?: number[];
     /** what grows and stands there (decor.ts, lands/; default: a meadow with trees) */
     land?: 'meadow' | 'desert' | 'neon' | 'beach' | 'volcano' | LandName;
     /** the sky over it: a mood of shared/scenery/moods.ts (default: day) */
@@ -198,6 +211,8 @@ export const F_LOOP = 1;
 export const F_SAFE = 2;
 /** nothing under the wheels (the hole of a shortcut's jump) */
 export const F_GAP = 4;
+/** on posts: the hills do not rise to it */
+export const F_PIER = 8;
 
 type V3 = [number, number, number];
 const cross = (a: V3, b: V3): V3 => [
@@ -292,15 +307,20 @@ function integrate(segs: Seg[], lens: number[]): Raw {
   return out;
 }
 
-/** Points every DS metres along a cubic Bézier curve on the ground from P0 (heading T0) to P1. */
-function bezier(P0: V3, T0: V3, P1: V3, T1: V3, reach: number): V3[] {
+/**
+ * Points every DS metres along a cubic Bézier curve on the ground from P0 (heading T0) to P1; it
+ * climbs from `level` metres after its start to `level` before its end.
+ */
+function bezier(P0: V3, T0: V3, P1: V3, T1: V3, reach: number, level = 0): V3[] {
   const N = 1500;
+  const k = level / Math.hypot(P1[0] - P0[0], P1[2] - P0[2]);
   const pt = (u: number): V3 => {
     const v = 1 - u;
+    const rise = Math.min(1, Math.max(0, (u - k) / (1 - 2 * k)));
     const [a, b, c, d] = [v * v * v, 3 * v * v * u, 3 * v * u * u, u * u * u];
     const at = (i: number) =>
       a * P0[i] + b * (P0[i] + T0[i] * reach) + c * (P1[i] - T1[i] * reach) + d * P1[i];
-    return [at(0), P0[1] + (P1[1] - P0[1]) * smooth(u), at(2)];
+    return [at(0), P0[1] + (P1[1] - P0[1]) * smooth(rise), at(2)];
   };
   const pts = Array.from({ length: N + 1 }, (_, i) => pt(i / N));
   const along = [0];
@@ -498,6 +518,9 @@ export class Track {
     for (const c of def.cuts ?? []) this.addCut(c, place(c.from), place(c.to));
     for (const { from, to, look } of def.tunnels ?? [])
       this.tunnels.push({ s0: place(from), s1: place(to), look });
+    for (const { from, to } of def.piers ?? [])
+      for (let i = Math.round(place(from) / DS); i < place(to) / DS; i++)
+        this.flags[i % n] |= F_PIER;
   }
 
   /** Builds a shortcut and puts its samples behind the others. */
@@ -505,7 +528,14 @@ export class Track {
     const a = this.frame(s0, newFrame()),
       b = this.frame(s1, newFrame());
     const reach = c.reach ?? Math.hypot(b.x - a.x, b.z - a.z) * 0.4;
-    const P = bezier([a.x, a.y, a.z], [a.tx, 0, a.tz], [b.x, b.y, b.z], [b.tx, 0, b.tz], reach);
+    const P = bezier(
+      [a.x, a.y, a.z],
+      [a.tx, 0, a.tz],
+      [b.x, b.y, b.z],
+      [b.tx, 0, b.tz],
+      reach,
+      c.level,
+    );
     const n = P.length;
     const len = (n - 1) * DS;
     // the jump: a ramp that gets steeper up to the lip, the hole, a slope down on the other side
@@ -570,7 +600,7 @@ export class Track {
       [this.ux[o], this.uy[o], this.uz[o]] = U[i];
       [this.bx[o], this.by[o], this.bz[o]] = B[i];
       [this.kg[o], this.kn[o]] = bend[i];
-      this.flags[o] = hole(i) ? F_GAP : 0;
+      this.flags[o] = (hole(i) ? F_GAP : 0) | (c.pier ? F_PIER : 0);
     }
     // where the track runs beside it
     const ms = new Float64Array(n).fill(NaN);

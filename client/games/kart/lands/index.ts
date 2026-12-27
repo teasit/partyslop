@@ -58,6 +58,10 @@ export interface Land {
   curtain?(m: Mouth): void;
   /** the colours of the hills (`relief: 'hills'`) by height and steepness (0 flat … 1 upright) */
   hill?(y: number, steep: number, rnd: number): RGB;
+  /** the three colours of the ground on a `mud` shortcut (default: brown) */
+  mud?: [number, number, number];
+  /** its `shapes` hold up the raised roads: no plain pillars under them */
+  ownPillars?: boolean;
   live?(o: {
     stage: Stage3D;
     root: Container3D;

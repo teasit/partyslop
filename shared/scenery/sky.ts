@@ -311,6 +311,7 @@ export function skyBodies(g: Mesh, bodies: readonly SkyBody[]) {
 
 /**
  * Stars as little squares and crosses; for the twinkling, uv = (its phase, how much it twinkles).
+ * `low`: down to this elevation (−90: all round).
  */
 export function starMesh(count: number, seed = 1, low = 2): Mesh {
   const g = new Mesh();
@@ -318,7 +319,10 @@ export function starMesh(count: number, seed = 1, low = 2): Mesh {
   const tones = [0xffffff, 0xffffff, 0xbfe4ff, 0xffe6b0, 0xffc8e8].map(rgbOf);
   for (let i = 0; i < count; i++) {
     const az = r() * 360;
-    const el = low + (Math.asin(r()) / D2R) * ((90 - low) / 90);
+    const el =
+      low < 0
+        ? Math.asin(mix(Math.sin(low * D2R), 1, r())) / D2R
+        : low + (Math.asin(r()) / D2R) * ((90 - low) / 90);
     const s = r() < 0.86 ? 0.07 + r() * 0.08 : 0.16;
     const c = shade(tones[Math.floor(r() * tones.length)], 0.6 + r() * 0.4);
     const from = g.count;

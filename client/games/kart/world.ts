@@ -23,6 +23,7 @@ import { decorOf } from '/shared/games/kart/decor.js';
 import { bigRoom, MOUND_SLOPE, poolsOf, SHORE } from '/shared/games/kart/planner.js';
 import { CELL, terrainOf } from '/shared/games/kart/terrain.js';
 import { landOf, type LandCtx, type Mouth } from './lands/index.js';
+import { palm, parasol } from './plants.js';
 import { tunnelShapes } from './tunnels.js';
 import { mergePlaced } from '/shared/models/model.js';
 import { rng } from '/shared/rng.js';
@@ -77,9 +78,10 @@ function trackShapes(t: Track): Shape[] {
   const g = new Geo();
   const th = t.def.theme;
   const lit = th.night ? new Geo() : g;
-  const asphalt = rgbOf(th.night ? 0x25213f : 0x37333f),
-    asphalt2 = rgbOf(th.night ? 0x2a2647 : 0x3d3946),
-    grass = rgbOf(th.grass),
+  const asphalt = (th.asphalt ?? (th.night ? [0x25213f, 0x2a2647] : [0x37333f, 0x3d3946])).map(
+    rgbOf,
+  );
+  const grass = rgbOf(th.grass),
     red = rgbOf(0xff4057),
     white = rgbOf(0xf4f0ff),
     wallA = rgbOf(th.wall[0]),
@@ -102,6 +104,7 @@ function trackShapes(t: Track): Shape[] {
   const strip = (i: number, d0: number, d1: number, h: number, col: RGB, to = g) =>
     quad(to, at(i, d0, h), at(i, d1, h), at(i + step, d1, h), at(i + step, d0, h), up(i), col);
   const floor = floorOf(t);
+  const { ownPillars } = landOf(t) ?? {};
   const hills = th.relief === 'hills' && !!floor;
   const earth = shade(rgbOf(th.ground), 0.8);
   const R = t.road,
@@ -109,7 +112,7 @@ function trackShapes(t: Track): Shape[] {
     W = t.wall;
   for (let i = 0; i < n; i += step) {
     const m = (i * DS) | 0;
-    strip(i, -R, R, 0, m % 8 < 4 ? asphalt : asphalt2);
+    strip(i, -R, R, 0, asphalt[(m >> 2) % asphalt.length]);
     // centre line dashes
     if (m % 6 < 3) strip(i, -0.12, 0.12, 0.015, white, lit);
     // kerbs
@@ -137,7 +140,7 @@ function trackShapes(t: Track): Shape[] {
       strip(i, d - 0.25 * side, d + 0.25 * side, WALL_H, shade(wc, 0.8), lit);
     }
     // pillars under raised road (not in loops)
-    if (floor && m % 12 === 0 && !(t.flags[i % n] & F_LOOP)) {
+    if (floor && !ownPillars && m % 12 === 0 && !(t.flags[i % n] & F_LOOP)) {
       const p = at(i, 0, -0.2);
       const ground = floor(p[0], p[2]);
       if (p[1] - ground > 1.2 && !roadBelow(t, i % n))
@@ -259,13 +262,13 @@ function cutRibbon(t: Track, c: Cut, g: Geo, lit: Geo) {
   const s0 = CUT * (c.i + 1);
   const at = (m: number, d: number, h: number) =>
     onRoad(t, f, s0 + Math.max(0, Math.min(c.len, m)), d, h);
-  const mud = [rgbOf(0x7a5230), rgbOf(0x6b4628), rgbOf(0x8a6038)];
+  const mud = (landOf(t)?.mud ?? [0x7a5230, 0x6b4628, 0x8a6038]).map((x) => rgbOf(x));
   const stone = th.night ? [rgbOf(0x4a3a50), rgbOf(0x54425a)] : [rgbOf(0x6a6570), rgbOf(0x74707a)];
   const grass = rgbOf(th.grass),
     earth = shade(rgbOf(th.ground), 0.7),
     gold = rgbOf(0xffd23f),
     dark = rgbOf(0x140c1c);
-  const under = floorOf(t);
+  const under = t.def.cuts![c.i].pier ? null : floorOf(t);
   /** the point under a place on the ground (nothing there: the slab the road is) */
   const down = (p: number[]) => [
     p[0],
@@ -441,69 +444,6 @@ function fillPool(g: Geo, rows: [number[], number[]][], y: number, c: RGB, c2: R
       i % 2 ? c : c2,
     );
   }
-}
-
-function palm(g: Geo, x: number, y: number, z: number, s: number, rnd: () => number) {
-  const trunk = rgbOf(0xa9743c),
-    leaves = [rgbOf(0x3f9e2c), rgbOf(0x58c23c)];
-  const lean = rnd() * Math.PI * 2;
-  const top = [x + Math.cos(lean) * 1.1 * s, y + 4.4 * s, z + Math.sin(lean) * 1.1 * s];
-  const N = 4;
-  for (let k = 0; k < N; k++) {
-    // the trunk bends: short pieces, each a bit further out
-    const at = (u: number) => [x + (top[0] - x) * u * u, y + 4.4 * s * u, z + (top[2] - z) * u * u];
-    const p = at(k / N),
-      q = at((k + 1) / N);
-    const r = 0.24 * s * (1 - k * 0.12);
-    for (let i = 0; i < 5; i++) {
-      const c = (a: number, o: number[]) => [o[0] + Math.cos(a) * r, o[1], o[2] + Math.sin(a) * r];
-      const a0 = (i / 5) * Math.PI * 2,
-        a1 = ((i + 1) / 5) * Math.PI * 2;
-      g.poly(
-        [c(a0, p), c(a0, q), c(a1, q), c(a1, p)],
-        shade(trunk, 0.8 + 0.12 * (k % 2) + 0.05 * i),
-      );
-    }
-  }
-  const turn = rnd() * 6;
-  for (let i = 0; i < 7; i++) {
-    const a = turn + (i / 7) * Math.PI * 2;
-    const p = (out: number, up: number, side: number) => [
-      top[0] + (Math.cos(a) * out - Math.sin(a) * side) * s,
-      top[1] + up * s,
-      top[2] + (Math.sin(a) * out + Math.cos(a) * side) * s,
-    ];
-    g.poly([p(0, 0, 0), p(1.1, 0.35, -0.4), p(1.3, 0.45, 0), p(1.1, 0.35, 0.4)], leaves[i % 2]);
-    g.poly([p(1.1, 0.35, -0.4), p(2.5, -0.5, 0), p(1.1, 0.35, 0.4)], shade(leaves[i % 2], 0.85));
-  }
-  for (let i = 0; i < 3; i++) {
-    const a = turn + i * 2.1;
-    const [cx, cz] = [top[0] + Math.cos(a) * 0.25 * s, top[2] + Math.sin(a) * 0.25 * s];
-    g.box(
-      cx - 0.13,
-      top[1] - 0.35,
-      cz - 0.13,
-      cx + 0.13,
-      top[1] - 0.08,
-      cz + 0.13,
-      rgbOf(0x6b4628),
-    );
-  }
-}
-
-function parasol(g: Geo, x: number, y: number, z: number, rnd: () => number) {
-  const c = rgbOf([0xff4057, 0x4a8cff, 0xffd23f, 0xff4f9a][Math.floor(rnd() * 4)]),
-    white = rgbOf(0xf4f0ff);
-  g.box(x - 0.05, y, z - 0.05, x + 0.05, y + 2.3, z + 0.05, white);
-  for (let i = 0; i < 8; i++) {
-    const p = (k: number) => [
-      x + Math.cos((k / 8) * Math.PI * 2) * 1.6,
-      y + 1.9,
-      z + Math.sin((k / 8) * Math.PI * 2) * 1.6,
-    ];
-    g.poly([p(i), [x, y + 2.6, z], p(i + 1)], i % 2 ? white : c);
-  }
-  g.box(x + 0.6, y, z - 1, x + 1.6, y + 0.12, z + 1.2, c);
 }
 
 /** the ground reaches this far beyond the track (m): to where the haze hides its edge */

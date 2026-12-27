@@ -249,6 +249,8 @@ export async function setup(parent: HTMLElement) {
         camera.far = up * 3;
         camera.position.set(x, up, z + up * 0.35);
         camera.lookAt({ x, y: 0, z }, { x: 0, y: 1, z: 0 });
+        // (the sky comes along)
+        scene.tick(0);
         scene.stage.view.fog = null;
       }
       return { s: p.s };

@@ -126,7 +126,7 @@ export class Sky3D {
     horizon(g, m.horizon, { hazeColor: m.fog.color, sunAz: m.light.sun.az });
     this.still(g);
     if (m.clouds?.count) this.clouds = this.still(cloudMesh(m.clouds, m.light.sun));
-    if (m.stars) this.light(starMesh(m.stars, 5), twinkle);
+    if (m.stars) this.light(starMesh(m.stars, 5, m.round ? -90 : 2), twinkle);
     if (m.aurora) this.light(auroraMesh(m.aurora), shimmer);
     if (m.rays) this.light(rayMesh(m.rays), shimmer);
     if (m.meteors) this.meteor = this.light(streak(), null);

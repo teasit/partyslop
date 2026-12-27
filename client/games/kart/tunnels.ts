@@ -17,7 +17,7 @@ interface Look {
 
 const LOOKS: Record<TunnelLook, Look> = {
   glass: { rib: 0xd8f4ff, every: 8, bars: 0x9ad8e8 },
-  ice: { shell: [0xa8dcf8, 0x8cc8f0], rib: 0xe8f8ff, every: 12, lamp: 0xd0f4ff },
+  ice: { shell: [0x5cc4ff, 0x3f9cf0], rib: 0xc8f4ff, every: 10, lamp: 0x9af4ff },
   stone: { shell: [0x7a7466, 0x6a6458], rib: 0x8e8674, every: 10, lamp: 0xffb020 },
   concrete: { shell: [0x5a5868, 0x524f60], rib: 0x74718a, every: 14, lamp: 0xffe9a0 },
   rings: { rib: 0x3ef2ff, every: 9, glow: true },
