@@ -2,9 +2,9 @@ import { BLAST_MS, STRIKE_MS, type Strike } from '../../../shared/games/kart/orb
 import { RoundGame, rankScores } from '../base.ts';
 import { kartBot } from './bot.ts';
 import {
+  BOX_AGAIN_MS,
   BOX_RESPAWN_MS,
   cleanCar,
-  BOX_RESPAWN_WILD_MS,
   COUNTDOWN_MS,
   FLY_MS,
   EMOTE_CD,
@@ -58,6 +58,8 @@ const MAX_V = 52;
 const JET_SLACK_MS = 400;
 /** a race ends at the latest after this many seconds per lap */
 const LAP_CAP_S = 150;
+/** a phone that asks for the same box again may be this much early (ms): rows take unequally long */
+const BOX_SLACK_MS = 500;
 /** achievements */
 const SNIPER_HITS = 3;
 
@@ -84,6 +86,8 @@ interface Racer {
   /** its last shockwave (server ms since the start), and whom it got already */
   waveAt: number;
   waveGot: Set<string>;
+  /** box id → when it took that box last (server ms since the start) */
+  boxAt: Map<number, number>;
   hits: number;
   grid: number;
   /** led at every standings check so far */
@@ -264,6 +268,7 @@ class KartGame extends RoundGame<KartTypes, KartSettings> {
         jetUntil: -Infinity,
         waveAt: -Infinity,
         waveGot: new Set(),
+        boxAt: new Map(),
         hits: 0,
         grid: i,
         ledAll: true,
@@ -621,11 +626,13 @@ class KartGame extends RoundGame<KartTypes, KartSettings> {
     let got: Item | null = null;
     const box = this.track.boxes.find((b) => b.id === id);
     if (!box) return;
-    // somebody else was first, items are off, or not racing: the phone learns it got nothing new
+    // somebody else was first, it just had this one, items are off, or not racing: the phone learns it got nothing new
     const there = (this.boxes[box.id] ?? -Infinity) <= now;
+    const again = now - (r.boxAt.get(box.id) ?? -Infinity) < BOX_AGAIN_MS - BOX_SLACK_MS;
     const near = Math.abs(this.track.delta(box.s, r.s)) < 30;
-    if (this.s.items && r.time == null && now >= 0 && there && near) {
-      this.boxes[box.id] = now + (this.wild ? BOX_RESPAWN_WILD_MS : BOX_RESPAWN_MS);
+    if (this.s.items && r.time == null && now >= 0 && there && !again && near) {
+      this.boxes[box.id] = now + BOX_RESPAWN_MS;
+      r.boxAt.set(box.id, now);
       const e = { e: 'box' as const, id: box.id, at: this.boxes[box.id] };
       this.ctx.hostEvent(e);
       this.ctx.broadcastEvent(e);

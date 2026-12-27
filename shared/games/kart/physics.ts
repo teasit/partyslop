@@ -24,13 +24,14 @@
  *   boost is on
  * - tricks: the drift button in the air (or on the lip) – a boost on landing
  * - barriers bounce, kart against kart bounce (each side pushes itself → no server round trip)
- * - in the air: ballistic in world space until the kart meets the ribbon again
+ * - in the air: ballistic in world space until the kart meets the ribbon again; it bounces off a
+ *   barrier it touches, higher up it flies over it and comes down beside the track: a fall
  * - with the afterburner none of that: on rails along the middle of the road (`ride`)
  *
  * SI units: metres, seconds, kilograms, radians.
  */
 import { JET_OUT, JET_S, jetAt } from './jet.ts';
-import { CUT, DS, F_GAP, F_LOOP, newFrame, type Frame, type Track } from './track.ts';
+import { CUT, DS, F_GAP, F_LOOP, GROUND_UNDER, newFrame, type Frame, type Track } from './track.ts';
 
 export const DT = 1 / 240;
 export const G = 9.81;
@@ -97,6 +98,14 @@ const STEER_RATE = 3.2;
 /** boost: more power and force */
 const BOOST_P = 1.9;
 const BOOST_F = 1.5;
+/**
+ * A turbo, a boost pad and the rainbow also shove a slow kart: after a hit or a fall it is fast again
+ * at once (the tyres alone could not put the power down). Up to this share of the top speed, with at
+ * most this much (m/s²), fading out over the last few m/s (1/s).
+ */
+const PUSH_TOP = 0.8;
+const PUSH_A = 25;
+const PUSH_FADE = 8;
 /** drifting: how hard the arc pulls (g) – thumb straight, and ± full lock into it or out of it */
 export const DRIFT_G = 1.75;
 export const DRIFT_G_STEER = 0.95;
@@ -197,7 +206,7 @@ export class Kart {
   f = [1, 0, 0];
   u = [0, 1, 0];
   airT = 0;
-  /** last s on the road (landing search, respawn) */
+  /** last s on the road; in the air: the s under the kart, with `d` (landing search, respawn) */
   lastS = 0;
   // drifting
   /** 0, or the direction of the slide: +1 left, −1 right */
@@ -221,6 +230,8 @@ export class Kart {
   hopV = 0;
   // effects (seconds left)
   boostT = 0;
+  /** … and this boost shoves a slow kart (see PUSH_TOP; not a mini turbo, a trick, a slipstream) */
+  push = false;
   spinT = 0;
   tumbleT = 0;
   fallT = 0;
@@ -277,6 +288,15 @@ export function topSpeed(fast: boolean, clean = 0): number {
   return v;
 }
 
+/** how fast a push makes a kart: [easy, fast] class (m/s) */
+const PUSH_V = [topSpeed(false) * PUSH_TOP, topSpeed(true) * PUSH_TOP];
+
+/** A turbo or a boost pad: a boost for `secs` that also gets a slow kart going. */
+export function pushKart(k: Kart, secs: number) {
+  k.boostT = Math.max(k.boostT, secs);
+  k.push = true;
+}
+
 /** Speed over ground (m/s). */
 export const speedOf = (k: Kart) =>
   k.air ? Math.hypot(k.v[0], k.v[1], k.v[2]) : Math.hypot(k.vx, k.vy);
@@ -305,7 +325,9 @@ export function step(t: Track, k: Kart, inp: Input) {
     k.btn = inp.drift;
     return;
   }
-  if (k.boostT > 0) k.boostT = Math.max(0, k.boostT - DT);
+  // (used while the kart still tumbles, a turbo waits until it is back on its wheels)
+  if (k.boostT > 0 && k.spinT <= 0 && k.tumbleT <= 0) k.boostT = Math.max(0, k.boostT - DT);
+  if (k.boostT === 0) k.push = false;
   if (k.ghostT > 0) k.ghostT = Math.max(0, k.ghostT - DT);
   if (k.shieldT > 0) k.shieldT = Math.max(0, k.shieldT - DT);
   if (k.rainbowT > 0) k.rainbowT = Math.max(0, k.rainbowT - DT);
@@ -580,6 +602,8 @@ function stepRoad(t: Track, k: Kart, steer: number, gas: number, brake: boolean,
       rd += (beta - clamp(beta, -ESC_SLIP, ESC_SLIP)) * ESC_ALIGN;
     }
   }
+  if ((k.push || k.rainbowT > 0) && drive > 0 && k.tumbleT <= 0 && k.spinT <= 0)
+    ax += clamp((PUSH_V[k.fast ? 1 : 0] - k.vx) * PUSH_FADE, 0, PUSH_A);
   if (k.tumbleT > 0) ax -= k.vx * 2.2;
   if (k.spinT > 0) {
     ax -= k.vx * 1.2;
@@ -610,7 +634,7 @@ function stepRoad(t: Track, k: Kart, steer: number, gas: number, brake: boolean,
   k.lastS = k.s;
 
   // ---- a fork or a merge: over to the ribbon beside this one
-  const onto = beside(t, k);
+  const onto = beside(t, k.s, k.d);
   if (onto) {
     k.s = k.lastS = onto.s;
     k.d = onto.d;
@@ -624,16 +648,8 @@ function stepRoad(t: Track, k: Kart, steer: number, gas: number, brake: boolean,
     const side = Math.sign(k.d);
     k.d = side * lim;
     if (ud * side > 0) {
-      k.hit = Math.abs(ud);
-      if (k.hit > 1.5) {
-        k.ev |= EV_WALL;
-        k.clean = 0;
-      }
-      ud = -0.3 * ud;
-      // a brush costs little, a crash much: a wall is no way round a corner (in a loop it stays
-      // cheap: whoever forgets to steer there would drop out)
-      const crash = t.flagsAt(k.s) & F_LOOP ? 0 : Math.max(0, k.hit - 3) * 0.05;
-      us *= 1 - Math.min(crash ? 0.45 : 0.25, k.hit * 0.02 + crash);
+      us *= hitWall(k, ud, (t.flagsAt(k.s) & F_LOOP) !== 0);
+      ud *= -WALL_BOUNCE;
       const c = Math.cos(k.psi),
         s = Math.sin(k.psi);
       k.vx = us * c + ud * s;
@@ -653,20 +669,36 @@ function stepRoad(t: Track, k: Kart, steer: number, gas: number, brake: boolean,
   // ---- boost pads
   if (t.padAt(k.s, k.d)) {
     if (k.boostT < PAD_BOOST * 0.8) k.ev |= EV_PAD;
-    k.boostT = Math.max(k.boostT, PAD_BOOST);
+    pushKart(k, PAD_BOOST);
   }
+}
+
+/** how much of the speed towards a barrier comes back */
+const WALL_BOUNCE = 0.3;
+
+/** The kart meets a barrier with `ud` m/s: returns how much of the speed along it is left (0 … 1). */
+function hitWall(k: Kart, ud: number, loop: boolean): number {
+  k.hit = Math.abs(ud);
+  if (k.hit > 1.5) {
+    k.ev |= EV_WALL;
+    k.clean = 0;
+  }
+  // a brush costs little, a crash much: a wall is no way round a corner (in a loop it stays
+  // cheap: whoever forgets to steer there would drop out)
+  const crash = loop ? 0 : Math.max(0, k.hit - 3) * 0.05;
+  return 1 - Math.min(crash ? 0.45 : 0.25, k.hit * 0.02 + crash);
 }
 
 /**
  * Does the kart drive over to another ribbon here? From the track onto the road of a shortcut (or,
  * at the barrier, anywhere onto it), and from a shortcut back onto the road of the track.
  */
-function beside(t: Track, k: Kart) {
+function beside(t: Track, s: number, d: number) {
   if (!t.cuts.length) return null;
-  const cut = t.cutOf(k.s);
-  const out = Math.abs(k.d) > t.wallAt(k.s) - KART_R * 0.7;
-  if (!cut && Math.abs(k.d) <= t.road) return null;
-  const to = t.across(k.s, k.d, out ? 'wall' : 'road');
+  const cut = t.cutOf(s);
+  const out = Math.abs(d) > t.wallAt(s) - KART_R * 0.7;
+  if (!cut && Math.abs(d) <= t.road) return null;
+  const to = t.across(s, d, out ? 'wall' : 'road');
   // (at the barrier only a ribbon with room for the kart: else it would stand in the next barrier)
   if (to && out && Math.abs(to.d) > t.wallAt(to.s) - KART_R * 0.7) return null;
   return to;
@@ -702,6 +734,69 @@ function takeOff(t: Track, k: Kart, f: Frame, us: number, ud: number) {
   }
 }
 
+/** this far beyond a barrier (m) a kart in the air has left the track: its place on it stays */
+const GONE = 3;
+
+/**
+ * In the air: follows the place on the road under the kart (`lastS`, `d`) and lets it bounce off a
+ * barrier it touches. Whoever is higher than the barrier flies over it and comes down beside the
+ * track. Returns the height over the road (NaN: there is none under the kart).
+ */
+function followRoad(t: Track, k: Kart): number {
+  if (t.flagsAt(k.lastS) & F_LOOP) return NaN;
+  const p = k.p,
+    v = k.v;
+  let s = k.lastS;
+  let f = FR;
+  let d = 0,
+    h = 0;
+  // a step is a few centimetres: two rounds are plenty
+  for (let i = 0; i < 2; i++) {
+    f = t.frame(s, FR);
+    const x = p[0] - f.x,
+      y = p[1] - f.y,
+      z = p[2] - f.z;
+    d = x * f.bx + y * f.by + z * f.bz;
+    h = x * f.ux + y * f.uy + z * f.uz;
+    const along = x * f.tx + y * f.ty + z * f.tz;
+    s = t.wrap(s + clamp(along / Math.max(0.2, 1 - f.kg * d - f.kn * h), -DS, DS));
+  }
+  k.d = d;
+  if (Math.abs(d) > t.wallAt(s) + GONE) return NaN;
+  k.lastS = s;
+  const onto = beside(t, s, d);
+  if (onto) {
+    k.lastS = onto.s;
+    k.d = onto.d;
+    return h;
+  }
+  if (t.flagsAt(s) & F_GAP) return NaN;
+  const side = Math.sign(d);
+  /** from the barrier outwards (m) */
+  const past = Math.abs(d) - t.wallAt(s);
+  const over = past > 0 ? NaN : h;
+  if (Math.abs(past) >= KART_R * 0.7 || h > t.wallHeightAt(s) || h < -SINK_MAX) return over;
+  // it touches the barrier: back to the side it is on
+  const away = past > 0 ? side : -side;
+  const b = [f.bx, f.by, f.bz];
+  const move = away * (KART_R * 0.7 - Math.abs(past));
+  k.d += move;
+  for (let i = 0; i < 3; i++) p[i] += b[i] * move;
+  const ud = v[0] * b[0] + v[1] * b[1] + v[2] * b[2];
+  if (ud * away >= 0) return over;
+  const keep = hitWall(k, ud, false);
+  // (only the speed along the road: the fall goes on)
+  const us = v[0] * f.tx + v[1] * f.ty + v[2] * f.tz;
+  const T = [f.tx, f.ty, f.tz];
+  for (let i = 0; i < 3; i++) v[i] -= T[i] * us * (1 - keep) + b[i] * ud * (1 + WALL_BOUNCE);
+  k.r *= 0.5;
+  return over;
+}
+
+/** this far below the road (m) a kart in the air is put back onto it; further down it fell past it */
+const SINK = 0.1;
+const SINK_MAX = 0.6;
+
 function stepAir(t: Track, k: Kart, steer: number, btn: boolean) {
   if (btn && !k.btn) k.trick = true;
   const p = k.p,
@@ -720,6 +815,7 @@ function stepAir(t: Track, k: Kart, steer: number, btn: boolean) {
   p[1] += v[1] * DT;
   p[2] += v[2] * DT;
   k.airT += DT;
+  const h = followRoad(t, k);
   // a little air control: turn around the own up axis, and right the kart slowly
   const a = (-steer * 1.1 + k.r * 0.3) * DT;
   k.r *= 1 - 1.5 * DT;
@@ -741,9 +837,20 @@ function stepAir(t: Track, k: Kart, steer: number, btn: boolean) {
       land(t, k, hit.s, hit.d);
       return;
     }
+    // where the bank changes, the edge of the road can come up under a kart that findLanding still
+    // sees moving away from its flat samples: it must not sink through
+    if (h < -SINK && h > -SINK_MAX) {
+      land(t, k, k.lastS, k.d);
+      return;
+    }
   }
+  // over the barrier: down to the ground beside the track
+  const off =
+    Math.abs(k.d) > t.wallAt(k.lastS) &&
+    !(t.flagsAt(k.lastS) & F_LOOP) &&
+    p[1] < t.minY - GROUND_UNDER;
   // (off a loop it falls past the track for a while, under a shortcut's jump there is nothing)
-  if (p[1] < t.minY - (t.cutOf(k.lastS) ? 3 : 18) || k.airT > 6) {
+  if (off || p[1] < t.minY - (t.cutOf(k.lastS) ? 3 : 18) || k.airT > 6) {
     k.fallT = FALL_T;
     k.ev |= EV_FALL;
   }
@@ -788,7 +895,7 @@ export function findLanding(
     // (moving away from the road is no landing: over a crest that falls away faster than the kart
     // drops it stays in the air instead of touching down and lifting off again every metre. Not in
     // a loop: a slow kart scrapes over its top that way, else it would drop out on every try)
-    if (h0 < -0.6 || (h1 >= h0 && !(t.flags[i] & F_LOOP))) return;
+    if (h0 < -SINK_MAX || (h1 >= h0 && !(t.flags[i] & F_LOOP))) return;
     const d = rx * t.bx[i] + ry * t.by[i] + rz * t.bz[i];
     if (Math.abs(d) > wall) return;
     const dist = Math.abs(along);

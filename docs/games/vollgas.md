@@ -55,7 +55,9 @@ map of the track. Up to eight pictures; bots drive along in them and only get pi
   drift starts – the button is dimmed; pressed a bit early and held, it counts when the boost ends.
   The longer you slide (faster when you steer in), the bigger the **mini turbo** when you let go: the sparks (and the button) go white → blue →
   orange → purple. The kart then leaves the corner the way its nose points.
-- **Boost pads** (glowing arrows with a light running along them) give a short burst of speed.
+- **Boost pads** (glowing arrows with a light running along them) give a short burst of speed. After a
+  hit or a fall a pad, a turbo or the rainbow gets the kart back to about 80 % of its top speed in under
+  a second; a turbo used while the kart still tumbles starts when it is back on its wheels.
 - **Jumps**: a sharp crest throws a fast kart into the air. Press DRIFT on the lip or in the air for
   a **trick**: the kart spins round once and gets a boost when it lands.
 - **Slipstream**: stay close behind another kart for a good second and you are pulled past it.
@@ -69,7 +71,9 @@ map of the track. Up to eight pictures; bots drive along in them and only get pi
   **2** and stay on it: with the revs in the green area of the speedometer at GO you shoot off. Too
   early floods the engine: you stand for a moment. With automatic gas DRIFT does it (space on a
   keyboard).
-- **Item boxes** (wooden supply crates with a ❓): drive through one to get an item. The dice depend on **how far you are
+- **Item boxes** (wooden supply crates with a ❓): drive through one to get an item. It is
+  back after 0.2 seconds, so whoever drives 5 to 10 m behind gets one, too (only the kart that took it has
+  to wait 4 seconds for the same box). The dice depend on **how far you are
   behind** the first kart, in metres: the one in front gets defence, and up to 150 m behind the odds shift
   more and more towards speed. A rocket only comes when it has somebody to aim at – never for the
   leader. The kart holds **two items**: the item button uses the first (a triple three times), then the
@@ -121,7 +125,8 @@ own rocket or oil did.
 
 Sliding wheels leave **skid marks** on the road that fade after a while, a rainbow leaves its colours.
 
-Barriers and other karts bounce you off – a hard crash into a barrier costs up to half the speed; the grass beside the road slows you down. A drift
+Barriers and other karts bounce you off, in the middle of a jump, too, if you touch the barrier. Whoever
+flies over it lands beside the track and is put back on it, as after a fall. A hard crash into a barrier costs up to half the speed; the grass beside the road slows you down. A drift
 over grass, sand or mud slows you down even more, and the mini turbo does not charge there: a slide
 through the sand is no short cut.
 
@@ -197,14 +202,14 @@ seen, too), then come the results. From the second race on, the leaders in point
 
 ## Settings
 
-| Setting           | Default            | Range                                                                                                 |
-| ----------------- | ------------------ | ----------------------------------------------------------------------------------------------------- |
-| Kart-Klasse       | Jeder wählt selbst | Jeder wählt selbst / Alle gemütlich / Alle schnell                                                    |
-| Strecke           | Zufällig           | Zufällig / Sonnenring / Looping-Allee / Neon-Acht / Palmenbucht / Vulkan                              |
-| Rennen            | 2                  | 1–6                                                                                                   |
-| Runden pro Rennen | 3                  | 1–5                                                                                                   |
-| Items             | on                 | on / off                                                                                              |
-| Item chaos        | normal             | normal / wild: turbo ×3, rainbow and shockwave come more often, boxes are back after 2 s instead of 4 |
+| Setting           | Default            | Range                                                                    |
+| ----------------- | ------------------ | ------------------------------------------------------------------------ |
+| Kart-Klasse       | Jeder wählt selbst | Jeder wählt selbst / Alle gemütlich / Alle schnell                       |
+| Strecke           | Zufällig           | Zufällig / Sonnenring / Looping-Allee / Neon-Acht / Palmenbucht / Vulkan |
+| Rennen            | 2                  | 1–6                                                                      |
+| Runden pro Rennen | 3                  | 1–5                                                                      |
+| Items             | on                 | on / off                                                                 |
+| Item chaos        | normal             | normal / wild: turbo ×3, rainbow and shockwave come more often           |
 
 ## How it works (for developers)
 

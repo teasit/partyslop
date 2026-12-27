@@ -22,6 +22,11 @@
 
 /** metres between two samples */
 export const DS = 0.5;
+/** how high the barriers are (m): of the track, of a shortcut */
+export const WALL_H = 0.9;
+export const CUT_WALL_H = 0.7;
+/** the ground lies this far below the lowest point of the road (m) */
+export const GROUND_UNDER = 0.4;
 /** half the width of a boost pad (m) */
 const PAD_HALF = 2.1;
 /** s of the shortcuts: CUT · (index + 1) + metres along it (far above any lap) */
@@ -611,6 +616,10 @@ export class Track {
 
   wallAt(s: number): number {
     return this.cutOf(s)?.wall ?? this.wall;
+  }
+
+  wallHeightAt(s: number): number {
+    return this.cutOf(s) ? CUT_WALL_H : WALL_H;
   }
 
   /**

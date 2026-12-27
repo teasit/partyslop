@@ -2,7 +2,15 @@
 import { test, describe, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { getTrack, TRACK_IDS } from '../shared/games/kart/tracks.ts';
-import { CUT, DS, F_LOOP, newFrame, type Track } from '../shared/games/kart/track.ts';
+import {
+  CUT,
+  DS,
+  F_LOOP,
+  GROUND_UNDER,
+  newFrame,
+  type Track,
+  WALL_H,
+} from '../shared/games/kart/track.ts';
 import {
   bump,
   DT,
@@ -15,13 +23,16 @@ import {
   EV_TRICK,
   EV_WALL,
   hurt,
+  ITEM_BOOST,
   Kart,
   NO_INPUT,
   placeKart,
+  pushKart,
   shove,
   speedOf,
   step,
   topSpeed,
+  TUMBLE_T,
   zap,
   type Input,
 } from '../shared/games/kart/physics.ts';
@@ -55,7 +66,7 @@ import {
   rush,
   screech,
 } from '../shared/games/kart/noise.ts';
-import { decorOf, GROUND_UNDER, MOUND_SLOPE } from '../shared/games/kart/decor.ts';
+import { decorOf, MOUND_SLOPE } from '../shared/games/kart/decor.ts';
 import { buildModel, mergePlaced } from '../shared/models/model.ts';
 import kart from '../server/games/kart/index.ts';
 import { createBotBrain, type BotMsg } from '../server/botbrain.ts';
@@ -317,6 +328,113 @@ test('kart: a fast kart flies over the crest and lands', () => {
   assert.ok(ev & EV_TAKEOFF, 'airborne at some point');
   assert.ok(ev & EV_LAND, 'and back down');
   assert.equal(ev & EV_FALL, 0, 'never off the track');
+});
+
+test('kart: after a jump it lands on the road, bounces off the barrier or flies over it', () => {
+  const f = newFrame();
+  for (const id of TRACK_IDS) {
+    const t = getTrack(id);
+    // every crest that can throw a kart into the air
+    const crests: number[] = [];
+    for (let i = 0; i < t.n; i++)
+      if (t.kn[i] < -0.008 && !(t.flags[i] & F_LOOP) && !(i * DS - crests.at(-1)! < 40))
+        crests.push(i * DS);
+    assert.ok(crests.length, `${id}: a crest`);
+    let flights = 0,
+      walls = 0,
+      falls = 0;
+    for (const s of crests)
+      for (const v of [25, 35, 45])
+        for (const d of [-7, 0, 7])
+          for (const psi of [-0.4, -0.2, 0, 0.2, 0.4])
+            for (const steer of [-1, 0, 1]) {
+              const k = new Kart();
+              k.fast = true;
+              placeKart(k, t.wrap(s - 8), d);
+              k.vx = v;
+              k.psi = psi;
+              // (with a turbo)
+              k.boostT = 3;
+              const what = `${id}: ${v} m/s, d ${d}, ψ ${psi}, steering ${steer}`;
+              /** how high over the road it left the track */
+              let over = NaN;
+              for (let i = 0; i < 4 / DT; i++) {
+                const air = k.air;
+                step(t, k, { ...GAS, steer });
+                if (k.ev & EV_TAKEOFF) flights++;
+                if (air && k.ev & EV_WALL) walls++;
+                if (k.air && Number.isNaN(over) && Math.abs(k.d) > t.wallAt(k.lastS)) {
+                  t.frame(k.lastS, f);
+                  over = (k.p[0] - f.x) * f.ux + (k.p[1] - f.y) * f.uy + (k.p[2] - f.z) * f.uz;
+                }
+                if (k.ev & EV_FALL) {
+                  falls++;
+                  assert.ok(over > WALL_H, `${what}: fell, but left the track at ${over} m`);
+                  // on the ground beside the track, not through it
+                  assert.ok(k.p[1] > t.minY - GROUND_UNDER - 0.5, `${what}: sank to ${k.p[1]}`);
+                  break;
+                }
+                k.ev = 0;
+              }
+            }
+    assert.ok(flights > 20 && walls > 5, `${id}: ${flights} flights, ${walls} into a barrier`);
+    assert.ok(falls > 0, `${id}: some fly over the barrier`);
+  }
+});
+
+test('kart: in the air the barrier is as high as it looks, from both sides', () => {
+  const t = getTrack('sonnenring');
+  /** flies sideways at the barrier, its wheels `h` m over the road */
+  const fly = (h: number, d: number, side: number) => {
+    const k = new Kart();
+    placeKart(k, 10, d);
+    const f = t.frame(10, newFrame());
+    k.air = true;
+    k.p = [f.x + f.bx * d, f.y + h, f.z + f.bz * d];
+    k.v = [f.bx * side, 2, f.bz * side];
+    k.f = [f.tx, f.ty, f.tz];
+    const ev = run(t, k, 0.25, GAS);
+    return { k, ev };
+  };
+  const low = fly(0.3, 7, 8);
+  assert.ok(low.ev & EV_WALL && Math.abs(low.k.d) < t.wall, 'low: it bounces off');
+  const high = fly(1.2, 7, 8);
+  assert.ok(!(high.ev & EV_WALL) && high.k.d > t.wall + 0.5, 'high: it flies over');
+  const back = fly(0.3, t.wall + 1.2, -8);
+  assert.ok(back.ev & EV_WALL && back.k.d > t.wall, 'from outside it does not come through');
+});
+
+test('kart: a turbo or a pad gets a kart going again after a hit', () => {
+  const t = getTrack('sonnenring');
+  for (const fast of [false, true]) {
+    const after = (secs: number, how: (k: Kart) => void) => {
+      const k = new Kart();
+      k.fast = fast;
+      placeKart(k, 1, 0);
+      how(k);
+      run(t, k, secs, GAS);
+      return k.vx;
+    };
+    const top = topSpeed(fast);
+    const plain = after(1, () => {});
+    const turbo = after(1, (k) => pushKart(k, ITEM_BOOST));
+    assert.ok(plain < 0.35 * top, `without: ${plain.toFixed(1)} m/s after a second`);
+    assert.ok(turbo > 0.75 * top, `with: ${turbo.toFixed(1)} of ${top.toFixed(1)} m/s`);
+    // pressed while it still tumbles: it is not wasted
+    const hit = after(TUMBLE_T + 1, (k) => {
+      hurt(k, 'tumble');
+      pushKart(k, ITEM_BOOST);
+    });
+    assert.ok(hit > 0.75 * top, `out of a tumble: ${hit.toFixed(1)} m/s`);
+    // at speed it is the boost it always was
+    const quick = (push: boolean) =>
+      after(0.5, (k) => {
+        k.vx = top * 0.9;
+        k.boostT = ITEM_BOOST;
+        k.push = push;
+      });
+    assert.equal(quick(true), quick(false), 'no more than before for a fast kart');
+  }
 });
 
 test('kart: over a gentle crest a fast kart floats once, it does not rattle (#352)', () => {

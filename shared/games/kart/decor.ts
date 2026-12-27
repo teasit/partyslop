@@ -93,7 +93,7 @@ import {
   wheatField,
 } from '../../models/packs/seasons.ts';
 import { ufo } from '../../models/packs/space.ts';
-import { CUT, DS, F_LOOP, newFrame, type Cut, type Track } from './track.ts';
+import { CUT, DS, F_LOOP, GROUND_UNDER, newFrame, type Cut, type Track } from './track.ts';
 
 /** a round place on the ground */
 export interface Spot {
@@ -123,8 +123,6 @@ export interface Decor {
   mounds: Mound[];
 }
 
-/** the ground around a track is this far under its lowest road (m) */
-export const GROUND_UNDER = 0.4;
 /** the sea of a beach begins this far behind the track (m) */
 export const SHORE = 16;
 
