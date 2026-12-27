@@ -25,6 +25,8 @@ export interface LobbySnapshot {
   code: string;
   /** the VIP switched "Auf Discord" off */
   hidden: boolean;
+  /** the VIP locked the lobby: nobody new gets in */
+  locked: boolean;
   /** base URL phones use (PUBLIC_URL or the TV's address); null until a TV is connected */
   joinBase: string | null;
   phase: Phase;
@@ -158,27 +160,29 @@ export function buildCard(snap: LobbySnapshot, t: Translate): Card {
   }
   inner.push(
     { type: SEPARATOR, divider: true, spacing: 1 },
-    validLink(joinLink(snap))
-      ? {
-          type: ACTION_ROW,
-          components: [
-            {
-              type: BUTTON,
-              style: LINK,
-              label: t(snap.phase === 'lobby' ? 'discord.join' : 'discord.joinRunning'),
-              emoji: { name: '🎮' },
-              url: joinLink(snap),
-            },
-            {
-              type: BUTTON,
-              style: LINK,
-              label: t('discord.watch'),
-              emoji: { name: '📺' },
-              url: tvLink(snap),
-            },
-          ],
-        }
-      : { type: TEXT, content: t('discord.noLink', { code: snap.code }) },
+    snap.locked
+      ? { type: TEXT, content: `🔒 ${t('discord.locked')}` }
+      : validLink(joinLink(snap))
+        ? {
+            type: ACTION_ROW,
+            components: [
+              {
+                type: BUTTON,
+                style: LINK,
+                label: t(snap.phase === 'lobby' ? 'discord.join' : 'discord.joinRunning'),
+                emoji: { name: '🎮' },
+                url: joinLink(snap),
+              },
+              {
+                type: BUTTON,
+                style: LINK,
+                label: t('discord.watch'),
+                emoji: { name: '📺' },
+                url: tvLink(snap),
+              },
+            ],
+          }
+        : { type: TEXT, content: t('discord.noLink', { code: snap.code }) },
     {
       type: TEXT,
       content: `-# ${t('discord.footer', { code: snap.code, since: `<t:${Math.floor(snap.createdAt / 1000)}:R>` })}`,

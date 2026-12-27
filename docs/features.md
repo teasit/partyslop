@@ -35,6 +35,12 @@ leads to its settings.
 - **Guests and new profiles:** by default a lobby doesn't let phones create new profiles – players
   pick an existing one or play as a **guest**. The VIP switches new profiles on per lobby with 🆕 on
   the TV (`NEW_PROFILES=1` makes that the default).
+- **Locked lobby:** 🔒 **Lobby sperren** (TV lobby and VIP remote, there during a game too) lets nobody
+  new in, not even to watch: the code answers that the lobby is locked, the TV's QR code shows a lock and
+  the Discord card has no buttons. Whoever was in the lobby before comes back with the same device,
+  however long they were gone; somebody signed out with ✕ doesn't. The lobby's VIP, a paired TV, bots
+  and the phone of a PC player (📱) still get in. For a new device the VIP opens the lobby for a moment.
+  Signing everybody out opens it again.
 
 ## Accessory shop
 

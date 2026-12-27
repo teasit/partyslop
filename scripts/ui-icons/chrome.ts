@@ -472,6 +472,25 @@ export const CHROME: Record<string, string[]> = {
     rect(g, 6, 13, 4, 1, 'G');
   }),
 
+  lock: ROWS(
+    '................',
+    '.....mmmmmm.....',
+    '....mmmmmmmm....',
+    '...mmm....mMM...',
+    '...mm......MM...',
+    '...mm......MM...',
+    '...mm......MM...',
+    '..yyyyyyyyyyyy..',
+    '..yyyyyyyyyyyY..',
+    '..yyyyykkyyyyY..',
+    '..yyyyykkyyyyY..',
+    '..yyyyyykyyyyY..',
+    '..yyyyyykyyyyY..',
+    '..yyyyyyyyyyyY..',
+    '..YYYYYYYYYYYY..',
+    '................',
+  ),
+
   new: draw((g) => {
     rect(g, 1, 3, 14, 9, 'b');
     rect(g, 1, 11, 14, 1, 'B');

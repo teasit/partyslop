@@ -12,6 +12,7 @@ import {
   kickButton,
   LobbySwitches,
   ModeratorPanel,
+  LockSwitch,
   ModeratorSwitch,
   TeamTools,
 } from '../ui/lobby.js';
@@ -68,6 +69,7 @@ export function createRemote({
   let lastPhase: string | null = null;
   let lastGame: string | null = null;
   let lastPaused = false;
+  let lastLocked = false;
   /** the lobby's rating the cached settings belong to (18+ sets come and go, kids sets are selected or not) */
   let lastRating: Rating | null = null;
   /** main panel or the AI moderator submenu */
@@ -269,6 +271,7 @@ export function createRemote({
         ),
         tvButton(r),
       ),
+      r.vip?.locked ? h('div.muted.small-hint', t('lobby.lockOn')) : null,
       qr,
     );
   }
@@ -322,6 +325,7 @@ export function createRemote({
     lastPhase = r.phase;
     lastGame = r.selectedGame;
     lastPaused = r.paused;
+    lastLocked = remote.locked;
     clear(body);
     if (!setup) body.append(h('h2', emojiImg('⭐', 22), ` ${t('remote.title')}`));
     updateSound();
@@ -399,7 +403,13 @@ export function createRemote({
     // they are with the lobby's options at the top)
     switches.classList.toggle('large', r.phase !== 'lobby');
     if (r.phase !== 'lobby') {
-      draw(switches, <ModeratorSwitch info={remote.moderator} onClick={openMod} />);
+      draw(
+        switches,
+        <>
+          <ModeratorSwitch info={remote.moderator} onClick={openMod} />
+          <LockSwitch locked={remote.locked} send={vip} />
+        </>,
+      );
       append(body, [tvButton(r, true), switches, h('h3', t('remote.sound')), sound]);
     }
     sheetEl.scrollTop = scroll;
@@ -470,6 +480,7 @@ export function createRemote({
         r.phase !== lastPhase ||
         r.selectedGame !== lastGame ||
         r.paused !== lastPaused ||
+        r.vip.locked !== lastLocked ||
         r.phase === 'lobby'
       )
         render();

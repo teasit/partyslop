@@ -188,6 +188,7 @@ export function attachWs(server: Server, role: 'player' | 'host', deps: Deps): W
       if (dev.rec.room !== room.code) return ws.close(4002, 'unauthorized');
       // guest profiles only exist in their own lobby
       if (store.profile(pid)?.guest && !room.guests.has(pid)) return ws.close(4001, 'no_profile');
+      if (!room.mayJoin(pid)) return ws.close(4005, 'locked');
       // the address the phone uses: the VIP remote's invite link when there is no PUBLIC_URL
       ws.hostHeader = req.headers.host;
       // a phone (motion sensors): next to a PC with the same profile it plays the motion games

@@ -133,6 +133,7 @@ const VIP_COMMANDS = new Set<string>([
   'closeLobby',
   'discord',
   'newProfiles',
+  'lock',
   'sfw',
   'rating',
   // the AI moderator settings (stored on the owner's profile)
@@ -304,6 +305,10 @@ export class Room {
   discordHidden = true;
   /** phones may create new profiles here (off by default – config NEW_PROFILES – existing profiles and guests only; the VIP can switch it) */
   newProfiles = false;
+  /** the host locked the lobby: nobody new may join (mayJoin) */
+  locked = false;
+  /** the profiles that have been in this lobby (not kicked since): they may come back while it is locked */
+  members = new Set<string>();
   /** what the host chose in the lobby (🔞 / 🧸 / 🧒; 18+ is the default) – see `rating` */
   ratingChosen: Rating = 'adult';
   /** guest profiles of this lobby (Store.transient, removed when the lobby closes) */
@@ -948,6 +953,7 @@ export class Room {
     return {
       code: this.code,
       hidden: this.discordHidden,
+      locked: this.locked,
       joinBase: this.externalJoinBase(),
       phase: this.phase,
       host: (this.owner && store.profile(this.owner)?.name) || null,
@@ -994,6 +1000,7 @@ export class Room {
       emotes: this.emotes(),
       discord: this.discordInfo(),
       newProfiles: this.newProfiles,
+      locked: this.locked,
       sfw: this.sfw,
       sfwLocked: this.sfwLocked,
       rating: this.rating,
@@ -1040,6 +1047,7 @@ export class Room {
         canReport: !!this.d.config.reportUrl,
         discord: this.discordInfo(),
         newProfiles: this.newProfiles,
+        locked: this.locked,
         pausable: this.canPause(),
         sfw: this.sfw,
         sfwLocked: this.sfwLocked,
@@ -1304,7 +1312,13 @@ export class Room {
     return [...(this.socks.get(pid) || [])].some((ws) => ws.phone || ws.bot);
   }
 
+  /** Whether this profile may join: in a locked lobby only who was here before, and its VIP. */
+  mayJoin(pid: string | null | undefined): boolean {
+    return !this.locked || (!!pid && (pid === this.owner || this.members.has(pid)));
+  }
+
   addPlayer(socket: Socket, pid: string): PlayerSocket {
+    this.members.add(pid);
     const ws: PlayerSocket = Object.assign(socket, { pid });
     // idle detection (see RoomManager.sweep): phones send heartbeats with their visibility
     ws.lastHb = Date.now();
@@ -1706,6 +1720,7 @@ export class Room {
         // only players of this lobby (the profile has to enter the code again)
         if (!this.socks.has(msg.id) && !this.participants.has(msg.id)) return;
         auth.revokeProfile(msg.id);
+        this.members.delete(msg.id);
         this.disconnectProfile(msg.id, 4002, 'kicked');
         break;
       case 'addBot':
@@ -1717,6 +1732,9 @@ export class Room {
       case 'revokeAll':
         // signs out every device of this lobby (they need the new code to come back)
         auth.revokeRoom(this.code);
+        // (locked, nobody could come back)
+        this.locked = false;
+        this.members.clear();
         for (const pid of [...this.socks.keys()]) this.disconnectProfile(pid, 4002, 'revoked');
         if (this.manager) this.manager.rekey(this);
         else this.code = genCode();
@@ -1759,6 +1777,10 @@ export class Room {
         break;
       case 'newProfiles':
         this.newProfiles = !!msg.on;
+        this.broadcastRoom();
+        break;
+      case 'lock':
+        this.locked = msg.on === true;
         this.broadcastRoom();
         break;
       case 'sfw':

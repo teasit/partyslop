@@ -47,6 +47,7 @@ function snap(extra: Partial<LobbySnapshot> = {}): LobbySnapshot {
   return {
     code: 'ABCDE',
     hidden: false,
+    locked: false,
     joinBase: 'https://party.example.com',
     phase: 'lobby',
     host: 'Anna',
@@ -68,6 +69,13 @@ function snap(extra: Partial<LobbySnapshot> = {}): LobbySnapshot {
 const texts = (c: unknown): string => JSON.stringify(c);
 
 // ------------------------------------------------------------------ card
+
+test('card: a locked lobby offers no way in', () => {
+  const card = texts(buildCard(snap({ locked: true }), t).components);
+  assert.ok(!card.includes('party.example.com'));
+  assert.ok(card.includes('🔒'));
+  assert.ok(texts(buildCard(snap(), t).components).includes('party.example.com/ABCDE'));
+});
 
 test('card: join link button, game line, ≤ 40 components even with 24 players', () => {
   const s = snap({ players: Array.from({ length: 24 }, (_, i) => player(i)) });

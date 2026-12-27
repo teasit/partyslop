@@ -35,6 +35,8 @@ export const UI_ICONS = {
   bucket: ['🪣'],
   plus: ['➕'],
   new: ['🆕'],
+  // the lobby switch: nobody new may join
+  lock: ['🔒'],
   adult: ['🔞'],
   teddy: ['🧸'],
   // kids lobbies (the third state of the 🔞 / 🧸 switch) and VIPs the admin marked as a kid

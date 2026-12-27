@@ -64,6 +64,7 @@
   min-height: 48px;
 }
 .remote-switches.large {
+  gap: 10px;
   margin: 10px var(--px) 0;
 }
 .remote-switches.large .btn {

@@ -497,11 +497,16 @@ async function boot(code: string | null = null, back = false): Promise<void> {
     setAddress('/');
     toast(t('player.lobbyClosed'));
   }
+  // /?locked: the TV view of a locked lobby (js/host/main.ts)
+  if (!k && params.has('locked')) {
+    setAddress('/');
+    toast(t('player.lobbyLocked'), { cls: 'err' });
+  }
   let me = await call('GET', '/api/me');
   repoUrl = me.repoUrl ?? '';
   let codeError: string | null = null;
   if (k && (!me.authed || me.room !== k)) {
-    const r = await call('POST', '/api/auth', { code: k });
+    const r = await call('POST', '/api/auth', { code: k, pair: params.get('pair') });
     // (waits for its host as long as it takes: boot is done)
     if (r.error === 'reserved') return void showReserved(k);
     if (r.ok) me = await call('GET', '/api/me');
@@ -510,7 +515,7 @@ async function boot(code: string | null = null, back = false): Promise<void> {
   if (!me.authed || (k && me.room !== k)) {
     // the code didn't work (wrong, lobby closed, too many tries): the code entry, not the start page
     setAddress('/');
-    return k ? showCodeEntry(codeError, codeError === 'too_many' ? k : '') : showLanding();
+    return k ? showCodeEntry(codeError, codeError === 'bad_code' ? '' : k) : showLanding();
   }
   // the start page offers HOST / JOIN – also to a phone that is still in a lobby
   if (!k) return back && me.room ? boot(me.room) : showLanding(me.room);
@@ -804,12 +809,23 @@ function pinForm(name: string, submit: () => void | Promise<void>, ...children: 
 
 /** The message for a refused PIN: wrong, or locked after too many wrong tries. */
 function pinError(r: { error?: string; retry?: number }) {
+  if (r.error === 'lobby_locked') return t('player.lobbyLocked');
   return r.error === 'locked' || r.error === 'too_many'
     ? t('player.pinLocked', { min: Math.max(1, Math.ceil((r.retry || 60) / 60)) })
     : t('player.badPin');
 }
 
 // =============================================================== code entry
+
+/** Why the code didn't let this phone in. */
+const codeErrorText = (error?: string) =>
+  t(
+    error === 'too_many'
+      ? 'player.tooMany'
+      : error === 'lobby_locked'
+        ? 'player.lobbyLocked'
+        : 'player.badCode',
+  );
 
 function showCodeEntry(error: string | null = null, prefill = '') {
   hideHeader();
@@ -827,17 +843,14 @@ function showCodeEntry(error: string | null = null, prefill = '') {
     placeholder: '•••••',
   });
   // only takes room once there is a message: the field sits right above JOIN
-  const err = h(
-    'div.err.code-err',
-    error ? t(error === 'too_many' ? 'player.tooMany' : 'player.badCode') : null,
-  );
+  const err = h('div.err.code-err', error ? codeErrorText(error) : null);
   const submit = async () => {
     const code = input.value.trim().toUpperCase();
     if (!code) return;
     const r = await call('POST', '/api/auth', { code });
     if (r.error === 'reserved') return showReserved(code);
     if (!r.ok) {
-      err.textContent = t(r.error === 'too_many' ? 'player.tooMany' : 'player.badCode');
+      err.textContent = codeErrorText(r.error);
       input.classList.add('shake');
       vibrate(120);
       setTimeout(() => input.classList.remove('shake'), 400);
@@ -1011,7 +1024,9 @@ async function showProfilePicker() {
                     ? 'player.taken'
                     : c.error === 'vip'
                       ? 'player.vipOnly'
-                      : 'errors.generic',
+                      : c.error === 'lobby_locked'
+                        ? 'player.lobbyLocked'
+                        : 'errors.generic',
                 ),
                 { cls: 'err' },
               );
@@ -1031,11 +1046,16 @@ async function showProfilePicker() {
   }
   if (!r.profiles?.length) list.append(h('div.muted', t('player.noFree')));
   // the VIP can lock new profiles for a lobby (big parties): existing profiles and guests only
-  const canCreate = r.newProfiles !== false;
+  const canCreate = r.newProfiles !== false && !r.locked;
   const col = h(
     'div.col',
     h('h2', t('player.whoAreYou')),
-    h('div.muted', t(canCreate ? 'player.pickProfile' : 'player.newProfilesOff')),
+    h(
+      'div.muted',
+      t(
+        r.locked ? 'player.lockedPick' : canCreate ? 'player.pickProfile' : 'player.newProfilesOff',
+      ),
+    ),
   );
   if (canCreate)
     col.append(
@@ -1045,16 +1065,17 @@ async function showProfilePicker() {
         t('player.newProfile'),
       ),
     );
-  col.append(
-    h(
-      'button.btn.block.cyan',
-      { onclick: () => showProfileEditor('guest') },
-      emojiImg('👤', 18),
-      t('player.playAsGuest'),
-    ),
-    h('div.muted.small-hint', t('player.guestHint')),
-    list,
-  );
+  if (!r.locked)
+    col.append(
+      h(
+        'button.btn.block.cyan',
+        { onclick: () => showProfileEditor('guest') },
+        emojiImg('👤', 18),
+        t('player.playAsGuest'),
+      ),
+      h('div.muted.small-hint', t('player.guestHint')),
+    );
+  col.append(list);
   // or just watch: the TV picture on this device (read-only, /tv/<CODE>)
   if (state.code)
     col.append(
@@ -1401,7 +1422,9 @@ function showProfileEditor(
               ? 'player.nameEmpty'
               : r.error === 'new_profiles_off'
                 ? 'player.newProfilesOff'
-                : 'errors.generic',
+                : r.error === 'lobby_locked'
+                  ? 'player.lobbyLocked'
+                  : 'errors.generic',
         );
         return;
       }
@@ -1695,7 +1718,8 @@ function startPlaying() {
       } else if (code === 4002) {
         toast(t(reason === 'other_lobby' ? 'player.otherLobby' : 'player.kicked'), { cls: 'err' });
         showCodeEntry();
-      } else showProfilePicker();
+      } else if (code === 4005) showCodeEntry('lobby_locked', state.code || '');
+      else showProfilePicker();
     },
   });
 }
