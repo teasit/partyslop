@@ -61,8 +61,6 @@ export interface CutDef {
   reach?: number;
   /** a ramp this high (m), then a hole this long (m) in the middle */
   jump?: { up: number; gap: number };
-  /** boost pads in its middle, this far along it (0 … 1) */
-  boosts?: number[];
 }
 
 /** A built shortcut. Its samples lie behind the track's in the same arrays. */
@@ -563,11 +561,6 @@ export class Track {
       gap: [g0, g1],
       ms,
     });
-    for (const k of c.boosts ?? []) {
-      const mid = CUT * (i + 1) + len * k;
-      const h = Math.min(PAD_HALF, c.road - 0.3);
-      this.pads.push({ s0: mid - 4, s1: mid + 4, d0: -h, d1: h });
-    }
   }
 
   // ------------------------------------------------------------------ shortcuts

@@ -19,6 +19,7 @@ import { joystick, padButton, padSession, type PpJoystick } from '/js/common/con
 import { pingMeter } from '/js/common/ping.js';
 import { chipSound } from '/js/common/sound-panel.js';
 import { loadSpeedo, saveSpeedo } from './car.js';
+import { Flight, flying, flyTitle } from './flight.js';
 import { Garage } from './garage.js';
 import { ItemLines } from './items.js';
 import { Speedo } from './speedo.js';
@@ -48,6 +49,7 @@ import {
   HIT_BLOCKED,
   HIT_HURT,
   HIT_TOW,
+  HIT_FIRST,
   HIT_USE,
 } from '/shared/games/kart/racer.js';
 import { Driver } from '/shared/games/kart/driver.js';
@@ -63,6 +65,7 @@ import {
   speedOf,
   type Input,
   type Kart,
+  NO_INPUT,
 } from '/shared/games/kart/physics.js';
 import type { PlayerApi } from '/js/common/api.js';
 import type { Emote } from '/shared/protocol.js';
@@ -207,6 +210,14 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
   };
   drawSound();
   const soundOff = audio.onVolumeChange(drawSound);
+  // the flight over the track before the countdown
+  const skipText = h('span');
+  const skipBtn = h(
+    'button.btn.yellow.kt-skip',
+    { type: 'button', onclick: () => skip() },
+    skipText,
+  );
+  const flyEl = flyTitle(d, api, skipBtn);
   const big = h('div.kt-big');
   const toast = h('div.kt-toast');
   // a rocket is after me: how far it still is
@@ -245,6 +256,7 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
       h('div.kt-hud-l', speedo.el, placeEl, lapEl),
       h('div.kt-hud-r', h('div.kt-hud-row', speedEl, soundBtn, gear), ping.el),
     ),
+    flyEl,
     big,
     toast,
     rearBtn,
@@ -374,6 +386,7 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
     if (k === 'r' && e.type === 'keydown' && (e.ctrlKey || e.metaKey)) return;
     e.preventDefault();
     if (e.type === 'keydown') {
+      if (!e.repeat && k === ' ') skip();
       if (!e.repeat && (k === 'e' || k === 'f')) useItem();
       keys.add(k);
     } else keys.delete(k);
@@ -409,7 +422,25 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
 
   // ---- the racer and the scene
   // (after a pause the clock stands still until the countdown is over)
-  const now = () => Math.max(api.serverNow() - d.goAt, d.at);
+  let { goAt } = d;
+  const now = () => Math.max(api.serverNow() - goAt, d.at);
+  const flight = new Flight();
+  let skipped = false;
+  const drawSkip = (v: V<'race'>) => {
+    skipped = v.skips.includes(d.me);
+    skipBtn.classList.toggle('ghost', skipped);
+    skipText.textContent = v.skips.length
+      ? t('kart.fly.skipped', { n: v.skips.length, of: v.skipsNeeded })
+      : t('kart.fly.skip');
+  };
+  drawSkip(d);
+  const skip = () => {
+    if (skipped || !flying(now())) return;
+    skipped = true;
+    audio.unlock();
+    vibrate(8);
+    api.send({ a: 'skip' });
+  };
   const racer = new Racer({
     track,
     me: d.me,
@@ -440,6 +471,7 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
     const it = racer.item;
     racer.useItem(now());
     drawItem();
+    if (racer.ev & HIT_FIRST) say(t('kart.hud.jetFirst'));
     if (!it || !(racer.ev & HIT_USE)) return;
     vibrate(20);
     if (it === 'rocket') {
@@ -651,7 +683,9 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
     if (!alive) return;
     scene.stage.onFrame((dt) => {
       const n = now();
-      let inp = input();
+      const fly = flight.at(n);
+      pad.classList.toggle('fly', fly !== null);
+      let inp = fly === null ? input() : NO_INPUT;
       if (racer.finished) {
         inp = auto.drive(track, racer.k, dt);
         if (!honour) {
@@ -688,6 +722,7 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
         rear,
         fov: 60 + Math.min(14, v * 0.3) + (racer.k.boostT > 0 || racer.k.jetT > 0 ? 6 : 0),
       });
+      if (fly !== null) scene.flyover(fly);
       events();
       sound.frame(dt, heard);
       hud(n, dt);
@@ -697,6 +732,8 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
   return {
     update(x: V<'race'>) {
       for (const [id, at] of Object.entries(x.boxes)) racer.boxes[Number(id)] = at;
+      goAt = x.goAt;
+      drawSkip(x);
     },
     onEvent(e: KartPlayerEvent) {
       const n = now();

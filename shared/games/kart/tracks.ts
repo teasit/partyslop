@@ -187,10 +187,11 @@ const vulkan: TrackDef = {
     { len: 16, pitch: 10 },
     { len: 12, boost: 0 },
     // round the lava lake: to the left, a wide right, to the left (the jump goes straight across)
+    // the long way has two rows of boxes, or nobody would take it
     { len: 30 },
-    { len: 48, turn: 75 },
+    { len: 48, turn: 75, items: true },
     { len: 110, turn: -150 },
-    { len: 48, turn: 75 },
+    { len: 48, turn: 75, items: true },
     { len: 30 },
     { len: 60, turn: 90, bank: 10 },
     { len: 30, items: true, adjust: true },
@@ -199,9 +200,7 @@ const vulkan: TrackDef = {
     { len: 50, turn: 90, bank: 8 },
     { len: 20 },
   ],
-  cuts: [
-    { from: [11, 6], to: [15, -6], road: 3, wall: 4.2, jump: { up: 1.5, gap: 16 }, boosts: [0.28] },
-  ],
+  cuts: [{ from: [11, 6], to: [15, -6], road: 3, wall: 4.2, jump: { up: 1.5, gap: 16 } }],
 };
 
 export const TRACK_DEFS: TrackDef[] = [sonnenring, loopingAllee, neonAcht, palmenbucht, vulkan];

@@ -993,3 +993,54 @@ pp-button.kt-rearbtn {
     fill: rgba(255, 48, 72, 0.9);
   }
 }
+
+/* ---- the flight over the track before the countdown: nothing but the track and its name */
+.kt-fly {
+  display: none;
+  position: absolute;
+  inset: auto 0 0 0;
+  z-index: 5;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 14px max(18px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom))
+    max(18px, env(safe-area-inset-left));
+  text-shadow:
+    0 2px 0 #140c1c,
+    0 0 8px rgba(0, 0, 0, 0.7);
+}
+.fly > .kt-fly {
+  display: flex;
+}
+.kt-fly-name {
+  font-size: 34px;
+  line-height: 1.1;
+  color: var(--kt-gold);
+}
+.kt-fly-sub {
+  font-size: 16px;
+}
+.kt-skip {
+  position: absolute;
+  right: max(18px, env(safe-area-inset-right));
+  bottom: max(14px, env(safe-area-inset-bottom));
+}
+.kt-pad.fly > :not(.kt-3d, .kt-fly, .pp-landscape-gate) {
+  visibility: hidden;
+}
+.kt-play.fly .kt-cell {
+  display: none;
+}
+.kt-play > .kt-fly {
+  inset: 0 auto auto 0;
+  padding: 4vh 0 0 3.5vw;
+}
+.kt-play .kt-fly-name {
+  font-size: 9vh;
+}
+.kt-play .kt-fly-sub {
+  font-size: 3.4vh;
+}
+.kt-fly-skip {
+  font-size: 2.4vh;
+}

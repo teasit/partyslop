@@ -53,7 +53,7 @@ import { faceted, LowPolyMaterial } from './lowpoly.js';
 import { CHEVRONS, padShapes, worldGeometry } from './world.js';
 import { decorOf, type Mover } from '/shared/games/kart/decor.js';
 import type { Mesh } from '/shared/models/mesh.js';
-import { newFrame, type Track } from '/shared/games/kart/track.js';
+import { DS, newFrame, type Track } from '/shared/games/kart/track.js';
 import { newPose, poseOf, type Kart } from '/shared/games/kart/physics.js';
 import { BAZOOKA_S } from '/shared/games/kart/bazooka.js';
 import { orbitalAt } from '/shared/games/kart/orbital.js';
@@ -87,6 +87,17 @@ const TRICK_S = 0.55;
 const DUST_DIST = 45;
 /** how much deeper a driver sits when seen from the front (m) */
 const FRONT_DEEP = 0.2;
+/** the flight over the track: how high, how far behind the place it shows and ahead of it (m) … */
+const FLY_HIGH = 46;
+const FLY_BACK = 45;
+const FLY_AHEAD = 35;
+/** … over how much of the road it is smoothed (m), and from when on it goes down to the grid (0 … 1) */
+const FLY_SMOOTH = 80;
+const FLY_DOWN = 0.82;
+const smooth = (x: number) => {
+  const q = Math.max(0, Math.min(1, x));
+  return q * q * (3 - 2 * q);
+};
 /** an emote: the driver looks round for this long (s) */
 const LOOK_S = 2;
 /** … and shows over the driver up to this far away (m) */
@@ -1533,6 +1544,51 @@ export class KartScene {
       cam.fov = c.fov;
     }
     // the sky goes along with the camera
+    this.sky?.update(0);
+  }
+
+  /**
+   * Over the whole track before the race: `p` 0 (start line) … 1 (round once, and down to where the
+   * camera is without the flight). Call it after `chase` or `look`.
+   */
+  flyover(p: number) {
+    const { track: t, cam: c } = this;
+    // (starts and ends gently)
+    const E = 0.12;
+    const x = p < E ? p * p : p > 1 - E ? 2 * E * (1 - E) - (1 - p) ** 2 : 2 * E * p - E * E;
+    const s = (x / (2 * E * (1 - E))) * t.L;
+    /** the middle of a long piece of the road: bends and loops don't shake the camera */
+    const mid = (at: number, high: number): P3 => {
+      const q = { x: 0, y: 0, z: 0 };
+      const N = 12;
+      for (let i = 0; i <= N; i++) {
+        const j = Math.floor(t.wrap(at + (i / N - 0.5) * FLY_SMOOTH) / DS) % t.n;
+        q.x += t.px[j] / (N + 1);
+        q.y += t.py[j] / (N + 1);
+        q.z += t.pz[j] / (N + 1);
+      }
+      q.y += high;
+      return q;
+    };
+    const eye = mid(s - FLY_BACK, FLY_HIGH);
+    const at = mid(s + FLY_AHEAD, 0);
+    // down to the grid at the end
+    const down = smooth((p - FLY_DOWN) / (1 - FLY_DOWN));
+    const own = [c.ex, c.ey, c.ez, c.ex + c.fx * 12, c.ey + c.fy * 12, c.ez + c.fz * 12];
+    const mix = (a: number, b: number) => a + (b - a) * down;
+    c.ex = mix(eye.x, own[0]);
+    c.ey = mix(eye.y, own[1]);
+    c.ez = mix(eye.z, own[2]);
+    const dx = mix(at.x, own[3]) - c.ex,
+      dy = mix(at.y, own[4]) - c.ey,
+      dz = mix(at.z, own[5]) - c.ez;
+    const l = Math.hypot(dx, dy, dz) || 1;
+    c.fx = dx / l;
+    c.fy = dy / l;
+    c.fz = dz / l;
+    const { camera } = this.stage.view;
+    camera.position.set(c.ex, c.ey, c.ez);
+    camera.lookAt({ x: c.ex + dx, y: c.ey + dy, z: c.ez + dz }, { x: 0, y: 1, z: 0 });
     this.sky?.update(0);
   }
 

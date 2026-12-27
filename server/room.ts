@@ -2091,6 +2091,7 @@ export class Room {
         const online = [...room.participants].filter((pid) => room.playsOnline(pid));
         return online.length > 0 && online.every(done);
       },
+      isBot: (pid) => this.bots.has(pid),
       profile: (pid) => {
         const p = store.profile(pid);
         return p ? room.publicProfile(p) : null;

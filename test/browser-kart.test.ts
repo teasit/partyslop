@@ -68,7 +68,12 @@ test('browser: the phone hears the race once its sound is turned on', { skip }, 
     await page.locator('.kt-gopt[data-opt=cls]').getByRole('button', { name: 'Schnell' }).tap();
     await host.game('garage', (g: Msg) => g.fast.includes(phones[0].pid));
     await page.locator('.kt-gready button').tap();
-    const race = await host.game('race', () => true, 10_000);
+    const flight = await host.game('race', () => true, 10_000);
+    // the flight over the track: both have seen enough
+    phones[1].ws.send({ t: 'game', a: 'skip' });
+    await page.locator('.kt-skip').tap({ timeout: 10_000 });
+    const race = await host.game('race', (g: Msg) => g.goAt < flight.goAt);
+    await page.locator('.kt-pad:not(.fly)').waitFor({ timeout: 5000 });
     assert.ok(race.fast.includes(phones[0].pid));
     const sound = page.locator('.kt-sound');
     await sound.waitFor({ timeout: 15_000 });

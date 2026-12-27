@@ -18,13 +18,14 @@ import {
   ZAP_T,
 } from '../shared/games/kart/physics.ts';
 import { Driver } from '../shared/games/kart/driver.ts';
-import { HIT_BLOCKED, HIT_HURT, Racer } from '../shared/games/kart/racer.ts';
+import { HIT_BLOCKED, HIT_FIRST, HIT_HURT, Racer } from '../shared/games/kart/racer.ts';
 import { cleanRow, packKart, RemoteKart, unpackKart } from '../shared/games/kart/remote.ts';
 import { JET_FIRE, JET_OUT, JET_S, JET_V, jetAt } from '../shared/games/kart/jet.ts';
 import { happened, marksOf } from '../shared/games/kart/noise.ts';
 import { BAZOOKA_S, bazookaAt } from '../shared/games/kart/bazooka.ts';
 import { mixGrid, teamPlacePts, teamRace } from '../shared/games/kart/teams.ts';
 import {
+  COUNTDOWN_MS,
   hazardAt,
   itemOdds,
   Laps,
@@ -41,6 +42,7 @@ import {
   type KartPlayerEvent,
   type KartRow,
   type RollFor,
+  type Standing,
 } from '../shared/games/kart.ts';
 import { KartGame } from '../server/games/kart/index.ts';
 import { createBotBrain, type BotMsg } from '../server/botbrain.ts';
@@ -359,12 +361,20 @@ function referee(places: Record<string, number>) {
       moderate: () => {},
       profile: () => null,
       isOnline: () => true,
+      isBot: () => false,
     },
   });
   type R = Parameters<KartGame['onRow']>[0];
   const racer = (pid: string) => racers.get(pid) as unknown as R;
   const say = (pid: string, m: unknown) => g.onPlayer(pid, m as KartMsg);
   return { g, at, events, stats, racer, say };
+}
+
+/** The race of the host's view once the flight over the track is skipped ("Weiter"). */
+async function landed(host: Awaited<ReturnType<typeof setupTable>>['host']) {
+  const r = await host.game('race');
+  if (r.goAt - Date.now() > COUNTDOWN_MS + 100) host.send({ t: 'next' });
+  return host.game('race', (g: Msg) => g.goAt - Date.now() <= COUNTDOWN_MS + 100);
 }
 
 test('kart shockwave: the server believes a victim once, near the wave and right after it', () => {
@@ -438,13 +448,90 @@ test('kart: two items, one button: the first is used up, then the second moves u
   ]);
 });
 
+/** `a` lights its afterburner `gap` m behind `b`, who drives on at `v` m/s; what comes of it. */
+function rideTo(gap: number, v: number, dt = 0.016) {
+  const t = getTrack('sonnenring');
+  const from = 60;
+  const k = new Kart();
+  placeKart(k, from, 0);
+  k.vx = 25;
+  // (its phone has just loaded the page again)
+  const r = new Racer({
+    ...{ track: t, me: 'a', order: ['a', 'b'], laps: 3, items: false, boxes: {}, hazards: [] },
+    at: 0,
+    mine: { row: packKart(k, 0), lap: 0, sec: 0, item: 'jet', uses: 1, next: null, used: 0 },
+    send: () => {},
+  });
+  const b = new Kart();
+  let way = from + gap;
+  let mine = from;
+  let hits = 0;
+  for (let now = 1; now < JET_S * 1000 + 1000; now += dt * 1000) {
+    placeKart(b, t.wrap(way), 0.5);
+    b.vx = v;
+    const st: Standing[] = [
+      [0, 2, 0],
+      [Math.floor(way / t.L), 1, 0],
+    ];
+    r.onEvent({ e: 'tick', t: now, k: [null, packKart(b, now)], st }, now);
+    if (now === 1) r.useItem(now);
+    if (r.ev & HIT_FIRST) return { r, lead: NaN, hits, refused: true };
+    const s = r.k.s;
+    r.frame(now, dt, NO_INPUT);
+    mine += t.delta(s, r.k.s);
+    way += v * dt;
+    if (r.k.jetT <= 0) break;
+  }
+  return { r, lead: mine - way, hits, refused: false };
+}
+
+test('kart afterburner: it carries nobody past the first, and only so far', () => {
+  for (const dt of [0.016, 0.05])
+    for (const v of [26, 32])
+      for (const gap of [40, 90, 200]) {
+        const { lead, r } = rideTo(gap, v, dt);
+        assert.ok(lead > -6 && lead < 8, `${gap} m behind at ${v} m/s: ends ${lead} m in front`);
+        assert.equal(r.k.boostT, 0, 'and no push on top');
+      }
+  // a first kart that is too far away: closer, not there
+  const far = rideTo(700, 26);
+  assert.ok(far.lead < -200 && far.lead > -550, `${far.lead} m`);
+  assert.ok(far.r.k.boostT > 0);
+});
+
+test('kart afterburner: rolling out it hurts nobody, and the first one cannot light it', () => {
+  const { r, refused } = rideTo(-20, 26);
+  assert.ok(refused && r.item === 'jet' && r.k.jetT === 0, 'it stays in the kart');
+  const out = overtaken(0.5, { left: JET_S - JET_OUT - 0.1 });
+  assert.equal(out.hits, 0);
+});
+
+test('kart afterburner: the server does not believe one that goes on in front of everybody', () => {
+  const { g, at, racer, say } = referee({ a: 100, b: 120 });
+  const a = racer('a');
+  for (const pid of 'ab') racer(pid).laps = Object.assign(new Laps(g.track.L), { lap: 0, sec: 0 });
+  a.jetUntil = at.now + 6000;
+  const k = new Kart();
+  const drive = (s: number) => {
+    at.now += 100;
+    placeKart(k, s, 0);
+    say('a', { a: 'st', k: packKart(k, at.now) });
+  };
+  drive(105);
+  assert.ok(a.jetUntil > at.now + 5000, 'still behind');
+  drive(112);
+  drive(121);
+  assert.ok(a.jetUntil < at.now + 2000, `${a.jetUntil - at.now} ms left`);
+  assert.equal(g.racers.size, 2);
+});
+
 test('kart: one afterburner at a time, and the server knows who is last', () => {
   const { g, racer } = referee({ a: 0, b: 300, c: 700 });
   const jet = (pid: string) => {
     const odds = itemOdds(g.rollFor(racer(pid)));
     return odds.find(([it]) => it === 'jet')![1] / odds.reduce((n, [, w]) => n + w, 0);
   };
-  assert.ok(Math.abs(jet('a') - 0.75) < 1e-9, 'last, 700 m behind');
+  assert.ok(Math.abs(jet('a') - 0.5) < 1e-9, 'last, 700 m behind');
   assert.ok(jet('b') > 0 && jet('b') < 0.1, 'not the last one');
   assert.equal(jet('c'), 0, 'the leader');
   // it holds one already, in either slot
@@ -455,7 +542,7 @@ test('kart: one afterburner at a time, and the server knows who is last', () => 
   // the others are home: still the last one
   Object.assign(racer('a'), { item: null, next: null });
   for (const pid of 'bc') racer(pid).time = 1;
-  assert.ok(Math.abs(jet('a') - 0.75) < 1e-9);
+  assert.ok(Math.abs(jet('a') - 0.5) < 1e-9);
 });
 
 test('kart: a quick double tap uses two items, also before the server has answered', () => {
@@ -576,10 +663,10 @@ test('kart afterburner: at least every fourth box of the last one, more with the
     let before = 0.25;
     for (const m of [1, 50, 150, 300, 600]) {
       const p = share({ gap: m, last: m, wild });
-      assert.ok(p > before && p <= 0.75 + 1e-9, `${m} m: ${p}`);
+      assert.ok(p > before && p <= 0.5 + 1e-9, `${m} m: ${p}`);
       before = p;
     }
-    assert.ok(Math.abs(share({ gap: 2000, last: 2000, wild }) - 0.75) < 1e-9, 'and no more');
+    assert.ok(Math.abs(share({ gap: 2000, last: 2000, wild }) - 0.5) < 1e-9, 'and no more');
     // everybody else: a rare item for those far behind, none for the first
     assert.equal(share({ gap: 0, wild }), 0);
     assert.ok(share({ gap: 50, wild }) < share({ gap: 150, wild }));
@@ -715,7 +802,10 @@ test('kart afterburner: other screens play it along, and the wire only lets a re
 });
 
 /** `a` stands at 60 m with `d`, `b` comes past with the afterburner. */
-function overtaken(d: number, o: { mates?: string[]; set?: (k: Kart) => void; dt?: number } = {}) {
+function overtaken(
+  d: number,
+  o: { mates?: string[]; set?: (k: Kart) => void; dt?: number; left?: number } = {},
+) {
   const v = victim(rocket({ t0: 1e6 }), o.mates);
   const t = v.r.track;
   placeKart(v.r.k, 60, d);
@@ -723,7 +813,7 @@ function overtaken(d: number, o: { mates?: string[]; set?: (k: Kart) => void; dt
   const b = new Kart();
   placeKart(b, 20, 0);
   startJet(t, b);
-  b.jetT = JET_S - 2;
+  b.jetT = o.left ?? JET_S - 2;
   b.vx = JET_V;
   let hits = 0;
   const dt = o.dt ?? 0.016;
@@ -878,7 +968,7 @@ describe('kart items and teams over the network', { concurrency: true }, () => {
       host.send({ t: 'next' });
       await host.game('garage');
       host.send({ t: 'next' });
-      const race = await host.game('race');
+      const race = await landed(host);
       assert.deepEqual(race.teams, []);
       const [ada, ben] = phones;
       // emotes reach the phones during the race
@@ -974,9 +1064,10 @@ describe('kart items and teams over the network', { concurrency: true }, () => {
     host.send({ t: 'next' });
     await host.game('garage');
     host.send({ t: 'next' });
-    const race = await host.game('race');
+    // pressed twice in the garage: the race still starts, without the flight over the track
+    const race = await landed(host);
     const now = () => Date.now() - race.goAt;
-    // pressed twice in the garage: the race still starts
+    // … and in the countdown nothing happens
     host.send({ t: 'next' });
     await sleep(Math.max(0, -now()) + 100);
     // whoever starts further back drives ahead
@@ -1021,7 +1112,7 @@ describe('kart items and teams over the network', { concurrency: true }, () => {
       host.send({ t: 'next' });
       await host.game('garage');
       host.send({ t: 'next' });
-      const race = await host.game('race');
+      const race = await landed(host);
       const [cleo, dana] = phones;
       const t = getTrack('sonnenring');
       const box = t.boxes[0];
@@ -1053,7 +1144,7 @@ describe('kart items and teams over the network', { concurrency: true }, () => {
         row(cleo, Math.min(s, box.s));
         await sleep(50);
       }
-      // the dice until there is one (three of four boxes); everything else is used up
+      // the dice until there is one (every second box); everything else is used up
       const say = async (m: Msg) => {
         const answer = cleo.ws.wait(
           (x) => x.t === 'gameEvent' && x.data.e === 'item',

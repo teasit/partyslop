@@ -6,6 +6,7 @@ import {
   cleanCar,
   BOX_RESPAWN_WILD_MS,
   COUNTDOWN_MS,
+  FLY_MS,
   EMOTE_CD,
   FINISH_GRACE_MS,
   FINISH_SHOW_MS,
@@ -36,7 +37,7 @@ import {
   type RaceTeam,
   type Standing,
 } from '../../../shared/games/kart.ts';
-import { JET_S, JET_V } from '../../../shared/games/kart/jet.ts';
+import { JET_OUT, JET_S, JET_V } from '../../../shared/games/kart/jet.ts';
 import { cleanRow } from '../../../shared/games/kart/remote.ts';
 import { mixGrid, teamPlacePts, teamRace } from '../../../shared/games/kart/teams.ts';
 import { getTrack, TRACK_IDS } from '../../../shared/games/kart/tracks.ts';
@@ -124,6 +125,8 @@ class KartGame extends RoundGame<KartTypes, KartSettings> {
   /** how everybody set up their kart, and who is done in the garage */
   cars = new Map<string, Car>();
   ready = new Set<string>();
+  /** who has seen enough of the flight over the track */
+  skips = new Set<string>();
   garageUntil = 0;
 
   constructor(ctx: KartGame['ctx'], s: KartSettings) {
@@ -270,7 +273,8 @@ class KartGame extends RoundGame<KartTypes, KartSettings> {
     this.hazards = [];
     this.strike = null;
     this.firstHomeAt = 0;
-    this.goAt = Date.now() + COUNTDOWN_MS;
+    this.skips.clear();
+    this.goAt = Date.now() + FLY_MS + COUNTDOWN_MS;
     this.tickN = 0;
     this.phase = 'race';
     this.broadcast();
@@ -288,7 +292,40 @@ class KartGame extends RoundGame<KartTypes, KartSettings> {
     return Math.max(Date.now(), this.ctx.heldUntil()) - this.goAt;
   }
 
+  /** The flight over the track before the countdown. */
+  get flying() {
+    return this.phase === 'race' && this.now() < -COUNTDOWN_MS;
+  }
+
+  /** More than half of the people who are here (the bots don't mind). */
+  skipsNeeded() {
+    const people = this.order.filter((pid) => this.ctx.isOnline(pid) && !this.ctx.isBot(pid));
+    return Math.floor(people.length / 2) + 1;
+  }
+
+  onSkip(pid: string) {
+    if (!this.flying || this.skips.has(pid)) return;
+    this.skips.add(pid);
+    if (!this.checkSkips()) this.broadcast();
+  }
+
+  /** Enough have skipped the flight (also because somebody has left). */
+  checkSkips() {
+    if (!this.skips.size || !this.flying) return false;
+    const here = [...this.skips].filter((pid) => this.ctx.isOnline(pid));
+    if (here.length < this.skipsNeeded()) return false;
+    this.land();
+    return true;
+  }
+
+  /** The flight is over: the countdown. */
+  land() {
+    this.goAt = Date.now() + COUNTDOWN_MS;
+    this.broadcast();
+  }
+
   tick() {
+    this.checkSkips();
     const t = this.now();
     this.tickN++;
     this.hazards = this.hazards.filter((h) => t - h.t0 <= h.life);
@@ -480,6 +517,8 @@ class KartGame extends RoundGame<KartTypes, KartSettings> {
       boxes: { ...this.boxes },
       hazards: this.hazards,
       strike: this.strike,
+      skips: [...this.skips],
+      skipsNeeded: this.skipsNeeded(),
     };
   }
 
@@ -515,7 +554,8 @@ class KartGame extends RoundGame<KartTypes, KartSettings> {
     if (this.phase !== 'race') return;
     const r = this.racers.get(pid);
     if (!r) return;
-    if (msg.a === 'st') this.onRow(r, msg.k);
+    if (msg.a === 'skip') this.onSkip(pid);
+    else if (msg.a === 'st') this.onRow(r, msg.k);
     else if (msg.a === 'box') this.onBox(r, msg.id);
     else if (msg.a === 'use') this.onUse(r, msg);
     else if (msg.a === 'hit') this.onHit(r, msg.id, msg.ok);
@@ -544,6 +584,7 @@ class KartGame extends RoundGame<KartTypes, KartSettings> {
     if (row[0] < 0) return;
     r.s = s;
     if (r.time != null) return;
+    if (now < r.jetUntil) this.capJet(r, now);
     if (!r.laps.see(this.track.progress(s))) return;
     const lap = r.laps.lap;
     if (lap >= 1) {
@@ -642,6 +683,16 @@ class KartGame extends RoundGame<KartTypes, KartSettings> {
       stale: () => this.now() > r.jetUntil,
       what: `${this.pname(r.pid)} liegt zurück und zündet jetzt den Nachbrenner: ein riesiges Raketentriebwerk klappt aus dem Kart.`,
     });
+  }
+
+  /** The afterburner ends in front of all the others: what is left is the roll-out. */
+  capJet(r: Racer, now: number) {
+    const rest = [...this.racers.values()].filter(
+      (x) => x !== r && x.time == null && this.ctx.isOnline(x.pid),
+    );
+    const mine = this.driven(r);
+    if (rest.length && rest.every((x) => this.driven(x) < mine))
+      r.jetUntil = Math.min(r.jetUntil, now + (JET_S - JET_OUT) * 1000 + JET_SLACK_MS);
   }
 
   onUse(r: Racer, msg: Extract<KartMsg, { a: 'use' }>) {
@@ -778,8 +829,10 @@ class KartGame extends RoundGame<KartTypes, KartSettings> {
   override onHost(msg: { a?: unknown }) {
     if (msg?.a !== 'next') return;
     // "Weiter" skips the intro, the garage and the results; a running race ends with the places as
-    // they are now. Not in the countdown: a second press in the garage would throw the race away.
+    // they are now, the flight over the track with the countdown. Not in the countdown: a second press
+    // would throw the race away.
     if (this.phase !== 'race') this.skip();
+    else if (this.flying) this.land();
     else if (this.now() >= 0) this.endRace();
   }
 
@@ -825,7 +878,7 @@ const kart: GameDef<KartSettings, KartTypes> = {
   moderator: {
     talk: 0.35,
     about:
-      'Vollgas: ein Kart-Rennen. Jeder fährt sein eigenes Kart auf dem Handy (mit dem Daumen oder geneigt wie ein Lenkrad), der Fernseher zeigt das Rennen. Vor jedem Rennen richtet jeder in der Garage sein Kart ein: Steuerung, automatisches Gas, eine Fahrhilfe und (wenn die Lobby es erlaubt) die Klasse – das gemütliche Kart, das fast nie bremsen muss, oder das schnelle, das Können verlangt. Wer beim Countdown zur richtigen Zeit Gas gibt, bekommt einen Raketenstart; wer lange fehlerfrei fährt, wird bis zu 10 % schneller. Kurze Kurven bremst man an, in langen lädt Driften einen Mini-Turbo, Boost-Felder geben Schub, es gibt Sprünge und einen Looping. Zwei Items passen ins Kart, sie werden nacheinander eingesetzt. In Itemboxen stecken Turbos, Raketen (eine Bazooka klappt aus dem Kart, die Rakete verfolgt das nächste Kart davor), Ölfässer (der Fleck dahinter bringt andere ins Schleudern), Schutzschilde, Druckwellen (schleudern alle Karts ringsum zur Seite und sprengen anfliegende Raketen), der Orbitalschlag (drei Laser aus dem All kreisen den Führenden 5 Sekunden lang ein, dann verbrennt ihn ein riesiger Strahl zum Skelett) und der Regenbogen (6 Sekunden schnell und unverwundbar). Je weiter jemand zurückliegt, desto eher steckt in der Box der Nachbrenner, für den Letzten in mindestens jeder vierten: Ein riesiges Raketentriebwerk klappt aus dem Kart und schießt es gut 4 Sekunden lang mit 400 km/h von allein die Strecke entlang. Manche Strecken haben Abkürzungen durch Matsch oder über einen Lava-Sprung. Im Teamrennen zählen die Plätze aller zusammen, das schnellere Team bekommt einen Punkt extra. Wer dicht hinter einem anderen fährt, wird vom Windschatten gezogen; Tricks beim Springen geben Schub.',
+      'Vollgas: ein Kart-Rennen. Jeder fährt sein eigenes Kart auf dem Handy (mit dem Daumen oder geneigt wie ein Lenkrad), der Fernseher zeigt das Rennen. Vor jedem Rennen richtet jeder in der Garage sein Kart ein: Steuerung, automatisches Gas, eine Fahrhilfe und (wenn die Lobby es erlaubt) die Klasse – das gemütliche Kart, das fast nie bremsen muss, oder das schnelle, das Können verlangt. Wer beim Countdown zur richtigen Zeit Gas gibt, bekommt einen Raketenstart; wer lange fehlerfrei fährt, wird bis zu 10 % schneller. Kurze Kurven bremst man an, in langen lädt Driften einen Mini-Turbo, Boost-Felder geben Schub, es gibt Sprünge und einen Looping. Zwei Items passen ins Kart, sie werden nacheinander eingesetzt. In Itemboxen stecken Turbos, Raketen (eine Bazooka klappt aus dem Kart, die Rakete verfolgt das nächste Kart davor), Ölfässer (der Fleck dahinter bringt andere ins Schleudern), Schutzschilde, Druckwellen (schleudern alle Karts ringsum zur Seite und sprengen anfliegende Raketen), der Orbitalschlag (drei Laser aus dem All kreisen den Führenden 5 Sekunden lang ein, dann verbrennt ihn ein riesiger Strahl zum Skelett) und der Regenbogen (6 Sekunden schnell und unverwundbar). Je weiter jemand zurückliegt, desto eher steckt in der Box der Nachbrenner, für den Letzten in mindestens jeder vierten: Ein riesiges Raketentriebwerk klappt aus dem Kart und schießt es bis zu 4 Sekunden lang mit 400 km/h von allein die Strecke entlang, höchstens bis zum Ersten: Dort geht es aus. Manche Strecken haben Abkürzungen durch Matsch oder über einen Lava-Sprung. Im Teamrennen zählen die Plätze aller zusammen, das schnellere Team bekommt einen Punkt extra. Wer dicht hinter einem anderen fährt, wird vom Windschatten gezogen; Tricks beim Springen geben Schub.',
   },
   beta: true,
   screen: 'own',

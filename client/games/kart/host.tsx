@@ -5,6 +5,7 @@ import { screen, type ScreenProps } from '/js/ui/screen.js';
 import { useLayoutEffect, useRef } from 'preact/hooks';
 import { Face, HostIntro, TeamsBar, TimerBar } from '/js/ui/components.js';
 import { ItemLegend } from './items.js';
+import { Flight, flyTitle } from './flight.js';
 import { driversOf, KartScene } from './scene.js';
 import { KartSound } from './sound.js';
 import {
@@ -39,6 +40,8 @@ const VIEWS_MAX = 8;
 const BOT_VIEWS = 4;
 /** the camera of a picture: a little further back and higher than on the phone (m, degrees) */
 const CAMERA = { back: 6, high: 2.2, fov: 64 };
+/** the pixels of the flight over the track: about as many as four pictures have */
+const FLY_SIZE = { width: 1024, height: 576 };
 /** between two pictures (CSS pixels) */
 const GAP = 6;
 /** the dots on the map move this often (s): they crawl, every frame would be the same picture */
@@ -232,6 +235,8 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
     }),
   );
   const stageBox = h('div.kt-tv', ...[...cells.values()].map((c) => c.el));
+  const skipEl = h('span.kt-fly-skip');
+  const flyEl = flyTitle(d, api, skipEl);
   const big = h('div.kt-big');
   const board = h('div.kt-board');
   const teamBar = h('div.kt-teams');
@@ -240,10 +245,11 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
   const trackChip = h('div.kt-chip', t(`kart.track.${d.track}`));
   const mapC = h('canvas.kt-map', { width: 260, height: 200 }) as HTMLCanvasElement;
   const dots = h('canvas.kt-map.kt-dots', { width: 260, height: 200 }) as HTMLCanvasElement;
-  root.append(
+  const play = root.appendChild(
     h(
       'div.kt-play',
       stageBox,
+      flyEl,
       big,
       h(
         'div.kt-side',
@@ -281,7 +287,17 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
   /** who has the afterburner on */
   const jets = new Set<string>();
   // (after a pause the clock stands still until the countdown is over)
-  const now = () => Math.max(api.serverNow() - d.goAt, d.at);
+  let { goAt } = d;
+  const now = () => Math.max(api.serverNow() - goAt, d.at);
+  // the flight over the track before the countdown: one big picture
+  const flight = new Flight();
+  let fly: number | null = null;
+  const drawSkip = (v: V<'race'>) => {
+    skipEl.textContent = v.skips.length
+      ? t('kart.fly.skipped', { n: v.skips.length, of: v.skipsNeeded })
+      : t('kart.fly.tv');
+  };
+  drawSkip(d);
 
   /** The teams: the points so far and what the places right now would add. */
   const drawTeams = () => {
@@ -394,6 +410,9 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
   /** Once per frame: the karts, the boxes, rockets and oil, the sound, the countdown, the map. */
   const frame = (dt: number) => {
     const n = now();
+    fly = flight.at(n);
+    play.classList.toggle('fly', fly !== null);
+    mv.solo(fly === null ? null : FLY_SIZE);
     scene.tick(dt);
     for (const [pid, r] of karts) {
       if (n > d.at) r.update(dt);
@@ -468,6 +487,10 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
       frame,
       // from behind the kart (before the first news of it: the grid from behind)
       view(i, dt) {
+        if (fly !== null) {
+          scene.look(0, null, dt, CAMERA);
+          return scene.flyover(fly);
+        }
         const r = karts.get(views[i]);
         scene.look(i, r?.has ? r.shown : null, dt, CAMERA);
       },
@@ -475,6 +498,10 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
   });
 
   return {
+    update(x: V<'race'>) {
+      goAt = x.goAt;
+      drawSkip(x);
+    },
     onEvent(e: KartEvent) {
       const n = now();
       if (e.e === 'tick') {

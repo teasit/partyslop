@@ -48,6 +48,8 @@ export class MultiView {
   private names = new Container();
   /** pixels of a view: at its best, and now */
   private full: { w: number; h: number };
+  /** one picture instead of the views (`solo`), and its pixels */
+  private one: { w: number; h: number } | null = null;
   private size: { w: number; h: number };
   private box = { w: 0, h: 0, gap: 0 };
   /** the canvas has a new size, so it is empty: every view has to be drawn */
@@ -100,14 +102,32 @@ export class MultiView {
     this.resize();
   }
 
+  /**
+   * One picture over the whole canvas instead of the views, `width` × `height` pixels: `view(0)` is
+   * asked for it (a flight over the map, a replay). null: the views again.
+   */
+  solo(size: { width: number; height: number } | null) {
+    if (!size === !this.one) return;
+    this.one = size && { w: size.width, h: size.height };
+    this.next = 0;
+    this.last.fill(0);
+    this.resize();
+  }
+
+  /** the pictures on the canvas right now */
+  private get shown() {
+    return this.one ? 1 : this.count;
+  }
+
   private pixels() {
     const k = SCALES[this.quality.picture];
-    return { w: Math.round(this.full.w * k), h: Math.round(this.full.h * k) };
+    const { w, h } = this.one ?? this.full;
+    return { w: Math.round(w * k), h: Math.round(h * k) };
   }
 
   private resize() {
     const { w, h } = (this.size = this.pixels());
-    const g = (this.grid = viewGrid(this.count, w, h, this.box.w, this.box.h, this.box.gap));
+    const g = (this.grid = viewGrid(this.shown, w, h, this.box.w, this.box.h, this.box.gap));
     const { app, view, destroyed } = this.stage;
     if (view && !destroyed) {
       app.renderer.resize(g.cols * (w + g.gap) - g.gap, g.rows * (h + g.gap) - g.gap, 1);
@@ -130,11 +150,12 @@ export class MultiView {
       const dt = Math.min(0.1, ms / 1000);
       this.prev = now;
       loop.frame?.(dt);
-      const { quality: q, count: n } = this;
+      // (after `frame`, which may have changed it)
+      const { quality: q, shown: n } = this;
       const all = this.empty;
       // the last step: half of the views per frame; fewer while the page stutters
       const some = this.turns.frame(ms, q.level >= q.levels ? Math.ceil(n / 2) : n);
-      const most = all ? n : some;
+      const most = all ? n : Math.min(n, some);
       const t0 = performance.now();
       for (let k = 0; k < most; k++) {
         const i = this.next;

@@ -39,6 +39,8 @@ export const TICK_MS = 50;
 export const SEND_MS = 50;
 /** from the race view to the start signal (the phones build the 3D scene meanwhile) */
 export const COUNTDOWN_MS = 5000;
+/** before it: the flight over the track (until most players have skipped it) */
+export const FLY_MS = 7000;
 /** after the first kart is home, the others have this long */
 export const FINISH_GRACE_MS = 25_000;
 /** once everybody is home the race stays on for this long: the last one's face is seen, too */
@@ -431,6 +433,9 @@ interface RaceBase {
   hazards: Hazard[];
   /** the orbital strike that is on (one at a time) */
   strike: Strike | null;
+  /** the flight over the track: who wants to skip it, and how many it takes */
+  skips: string[];
+  skipsNeeded: number;
 }
 
 /** The garage before every race: everybody sets up their kart until all are ready. */
@@ -516,6 +521,8 @@ export type KartPlayerView =
     };
 
 export type KartMsg =
+  /** enough of the flight over the track */
+  | { a: 'skip' }
   /** the own kart */
   | { a: 'st'; k: KartRow }
   /** drove through an item box */

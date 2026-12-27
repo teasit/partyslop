@@ -7,6 +7,7 @@
  *
  * Everything that only concerns the own kart happens here at once; the server is told afterwards.
  */
+import { jetBurns, jetStopGap } from './jet.ts';
 import { BLAST_MS, STRIKE_MS, type Strike } from './orbital.ts';
 import {
   hazardAt,
@@ -24,6 +25,7 @@ import {
   type KartBack,
   type KartMsg,
   type KartPlayerEvent,
+  type Standing,
 } from '../kart.ts';
 import {
   bump,
@@ -38,6 +40,7 @@ import {
   startJet,
   step,
   type Input,
+  cutJet,
 } from './physics.ts';
 import { assist } from './assist.ts';
 import { packKart, RemoteKart, unpackKart } from './remote.ts';
@@ -99,6 +102,9 @@ export class Racer {
   order: string[];
   k = new Kart();
   others = new Map<string, RemoteKart>();
+  /** how far the others are, as I see it, and who of them is home */
+  private ways = new Map<string, Laps>();
+  private home = new Set<string>();
   boxes: Record<number, number>;
   /** (own copies: a rocket is steered in place) */
   hazards = new Map<number, Hazard>();
@@ -172,6 +178,8 @@ export class Racer {
       const r = new RemoteKart(o.track);
       r.k.fast = !!o.fast?.includes(pid);
       this.others.set(pid, r);
+      // (in a race that is already running the standings say it, see `count`)
+      if (!o.mine) this.ways.set(pid, new Laps(o.track.L));
     }
   }
 
@@ -219,6 +227,7 @@ export class Racer {
     }
     for (const [pid, r] of this.others) {
       if (!r.has) continue;
+      this.ways.get(pid)?.see(t.progress(r.shown.s));
       if (r.shown.jetT > 0) this.passed(pid, r.shown, dt);
       else if (k.jetT > 0) continue;
       else if (bump(t, k, r.shown) && r.shown.rainbowT > 0 && !this.mates.has(pid))
@@ -234,6 +243,8 @@ export class Racer {
     for (const h of this.hazards.values()) if (now - h.t0 > h.life) this.hazards.delete(h.id);
     if (!this.finished && k.fallT <= 0 && this.laps.see(t.progress(k.air ? k.lastS : k.s)))
       if (this.laps.lap >= this.totalLaps) this.finished = true;
+    // (once all laps and sectors are up to date)
+    if (jetBurns(k.jetT)) this.reachFirst();
     this.ev |= k.ev;
     k.ev = 0;
     this.maybeSend(now);
@@ -245,6 +256,47 @@ export class Racer {
     if (pid === this.me) return { s: this.k.air ? this.k.lastS : this.k.s, d: this.k.d };
     const r = this.others.get(pid);
     return r?.has ? r.shown : null;
+  }
+
+  /** The first of the others still racing: metres in front of me (< 0: behind) and its speed. */
+  private first(): { gap: number; v: number } | null {
+    const t = this.track,
+      k = this.k;
+    const mine = this.laps.dist(t.progress(k.air ? k.lastS : k.s));
+    let best: { gap: number; v: number } | null = null;
+    for (const [pid, r] of this.others) {
+      const way = this.ways.get(pid);
+      if (!r.has || !way || this.home.has(pid)) continue;
+      const gap = way.dist(t.progress(r.shown.s)) - mine;
+      if (!best || gap > best.gap) best = { gap, v: r.shown.vx };
+    }
+    return best;
+  }
+
+  /** The afterburner carries me to the first at most: there it goes out. */
+  private reachFirst() {
+    const f = this.first();
+    // (somebody who stands there right now drives on in a moment)
+    if (f && f.gap <= jetStopGap(this.k.vx, Math.max(15, f.v))) cutJet(this.k);
+  }
+
+  /** The standings of the server: who is home, and the laps of the others where I lost count. */
+  private count(st: Standing[]) {
+    st.forEach(([lap, , home], i) => {
+      const pid = this.order[i];
+      const r = this.others.get(pid);
+      if (!r?.has) return;
+      if (home) this.home.add(pid);
+      const known = this.ways.get(pid);
+      const way = known ?? new Laps(this.track.L);
+      this.ways.set(pid, way);
+      // (my picture is a bit ahead of the server's; before the line it says 0, too)
+      const sec = way.sectorOf(this.track.progress(r.shown.s));
+      const off = (sec - way.sec + way.sectors + 1) % way.sectors;
+      if (known && off <= 2 && way.lap >= lap - (lap ? 0 : 1) && way.lap <= lap + 1) return;
+      way.lap = lap;
+      way.sec = sec;
+    });
   }
 
   /** The rocket that is after me: metres until it is here (null: none). */
@@ -274,6 +326,8 @@ export class Racer {
    */
   private passed(by: string, o: Kart, dt: number) {
     const k = this.k;
+    // (rolling out it is harmless: it folds away right beside the first)
+    if (!jetBurns(o.jetT)) return;
     const near = JET_NEAR + (Math.max(0, o.vx - k.vx) * dt) / 2;
     if (Math.abs(this.track.apart(o.s, k.s)) > near) {
       this.passing.delete(by);
@@ -361,6 +415,11 @@ export class Racer {
     const k = this.k;
     if (!this.item || now < 0 || now <= this.from || k.fallT > 0) return;
     const it = this.item;
+    // it would have nowhere to go: it stays in the kart
+    if (it === 'jet' && (this.first()?.gap ?? 1) <= 0) {
+      this.ev |= HIT_FIRST;
+      return;
+    }
     if (it === 'boost' || it === 'boost3') k.boostT = Math.max(k.boostT, ITEM_BOOST);
     if (it === 'shield') k.shieldT = SHIELD_S;
     if (it === 'rainbow') k.rainbowT = RAINBOW_T;
@@ -413,6 +472,7 @@ export class Racer {
         if (!row || pid === this.me) return;
         this.others.get(pid)?.push(row, now);
       });
+      if (e.st) this.count(e.st);
     } else if (e.e === 'box') this.boxes[e.id] = e.at;
     else if (e.e === 'shot') {
       if (now - e.h.t0 < e.h.life) this.hazards.set(e.h.id, { ...e.h });
@@ -445,3 +505,5 @@ export const HIT_USE = 1 << 19;
 export const HIT_TOW = 1 << 20;
 /** the own shockwave blew up a rocket */
 export const HIT_BLAST = 1 << 21;
+/** the afterburner stays in the kart: nobody is in front */
+export const HIT_FIRST = 1 << 22;

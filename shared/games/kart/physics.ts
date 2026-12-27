@@ -29,7 +29,7 @@
  *
  * SI units: metres, seconds, kilograms, radians.
  */
-import { JET_S, jetAt } from './jet.ts';
+import { JET_OUT, JET_S, jetAt } from './jet.ts';
 import { CUT, DS, F_GAP, F_LOOP, newFrame, type Frame, type Track } from './track.ts';
 
 export const DT = 1 / 240;
@@ -231,6 +231,8 @@ export class Kart {
   rainbowT = 0;
   /** the afterburner (it drives along the road by itself, nothing hurts) */
   jetT = 0;
+  /** it went out early, because the first kart was reached */
+  jetCut = false;
   /** in somebody's slipstream: 0 … 1 (charged) */
   tow = 0;
   /** visual spin angle while spinning */
@@ -300,8 +302,8 @@ export function step(t: Track, k: Kart, inp: Input) {
   }
   if (k.jetT > 0) {
     ride(t, k, DT);
-    // rolls out with a push (a button still held doesn't start a hop)
-    if (k.jetT <= 0) k.boostT = JET_EXIT_BOOST;
+    // rolls out with a push, unless it went out at the first kart (a button still held doesn't start a hop)
+    if (k.jetT <= 0 && !k.jetCut) k.boostT = JET_EXIT_BOOST;
     k.btn = inp.drift;
     return;
   }
@@ -385,6 +387,13 @@ export function startJet(t: Track, k: Kart) {
   k.vy = k.hopV = k.delta = 0;
   k.load = 1;
   k.jetT = JET_S;
+  k.jetCut = false;
+}
+
+/** The first kart is reached: the afterburner goes out and folds away. */
+export function cutJet(k: Kart) {
+  k.jetT = Math.min(k.jetT, JET_S - JET_OUT);
+  k.jetCut = true;
 }
 
 /**

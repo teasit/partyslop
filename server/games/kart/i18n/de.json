@@ -110,7 +110,7 @@
     },
     "jet": {
       "name": "Nachbrenner",
-      "desc": "Ein Riesentriebwerk schießt dich nach vorn. Vor allem für den Letzten.",
+      "desc": "Ein Riesentriebwerk schießt dich nach vorn, höchstens bis zum Ersten. Vor allem für den Letzten.",
       "got": "Nachbrenner – 400 km/h, fährt von selbst"
     }
   },
@@ -174,7 +174,8 @@
       "keys": "Bei der 2 das Gas (↑) drücken!",
       "drift": "Bei der 2 DRIFT drücken!",
       "space": "Bei der 2 die Leertaste drücken!"
-    }
+    },
+    "jetFirst": "Du führst schon – der Nachbrenner bleibt im Kart!"
   },
   "board": {
     "race": "Rennen {n}/{total}",
@@ -226,5 +227,11 @@
       "name": "Scharfschütze",
       "desc": "In einem Rennen drei Karts mit Raketen oder Öl erwischt."
     }
+  },
+  "fly": {
+    "skip": "Überspringen",
+    "skipped": "Übersprungen: {n}/{of}",
+    "tv": "Überspringen auf dem Handy",
+    "laps": "{n} Runden"
   }
 }
