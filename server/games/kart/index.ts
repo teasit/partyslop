@@ -162,20 +162,20 @@ class KartGame extends RoundGame<KartTypes, KartSettings> {
 
   override start() {
     this.phase = 'intro';
-    const items = this.s.items ? this.s.kinds : [];
+    const kinds = this.s.items ? this.s.kinds : [];
     this.ctx.host({
       screen: 'intro',
       key: 'intro',
       endsAt: Date.now() + INTRO_MS,
       races: this.s.races,
       laps: this.s.laps,
-      items,
+      kinds,
       teams: this.teams,
     });
     this.ctx.allPlayers((pid) => ({
       screen: 'intro',
       key: 'intro',
-      items,
+      kinds,
       team: this.teamOf(pid),
     }));
     this.after(INTRO_MS, () => this.garage());

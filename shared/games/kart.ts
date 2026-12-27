@@ -484,7 +484,7 @@ export type KartHostView =
       races: number;
       laps: number;
       /** what can be in the item boxes (empty: no items) */
-      items: Item[];
+      kinds: Item[];
       teams: RaceTeam[];
     }
   | ({
@@ -512,7 +512,7 @@ export type KartPlayerView =
       screen: 'intro';
       key: string;
       /** what can be in the item boxes (empty: no items) */
-      items: Item[];
+      kinds: Item[];
       /** my team (null: everybody for themselves) */
       team: RaceTeam | null;
     }

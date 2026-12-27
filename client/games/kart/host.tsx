@@ -89,7 +89,7 @@ function Intro({ data: d, api }: ScreenProps<V<'intro'>, Api>) {
         t('kart.intro.rule3'),
         ...(d.teams.length ? [t('kart.intro.teams')] : []),
       ]}
-      aside={d.items.length ? <ItemLegend api={api} items={d.items} /> : undefined}
+      aside={d.kinds.length ? <ItemLegend api={api} items={d.kinds} /> : undefined}
       info={t('kart.intro.mode', { races: d.races, laps: d.laps })}
     >
       {d.teams.length > 0 && (

@@ -117,7 +117,7 @@ function Intro({ data: d, api }: ScreenProps<V<'intro'>, Api>) {
       game="kart"
       rules={[
         t('kart.intro.garage'),
-        ...(d.items.length ? [<ItemLines api={api} items={d.items} />] : []),
+        ...(d.kinds.length ? [<ItemLines api={api} items={d.kinds} />] : []),
         t('kart.intro.rule2'),
       ]}
       landscape
