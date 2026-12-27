@@ -263,16 +263,6 @@ body.host {
   padding: calc(var(--px) * 2.5) calc(var(--px) * 3);
   min-width: 0;
 }
-.game-card .ginfo {
-  min-width: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.4vh;
-}
-.game-card .grange {
-  color: var(--cyan);
-  font-size: 0.9rem;
-}
 .game-card.selected {
   --bc: var(--yellow);
   background: var(--panel3);
@@ -280,11 +270,6 @@ body.host {
 .game-card .gname {
   font-family: var(--title);
   font-size: 0.8rem;
-}
-.game-card .gtag {
-  color: var(--muted);
-  font-size: 0.95rem;
-  line-height: 1;
 }
 /* no content in the server's language yet (GameInfo.untranslated): faded, still selectable */
 .game-card.untranslated {
@@ -431,13 +416,57 @@ body.host {
   padding-bottom: 1vh;
   border-bottom: 2px solid var(--panel2);
 }
-.setup-head .row {
+/* the selected game: icon, name, tagline and players (beside "Next", on top of the settings) */
+.game-title {
+  display: flex;
   gap: 1vw;
   align-items: center;
 }
-.setup-head h3 {
+.game-title h3 {
   margin: 0 0 0.4vh;
   color: var(--yellow);
+}
+.picked {
+  flex: 1;
+  min-width: 0;
+  font-size: 1.05rem;
+  line-height: 1.15;
+  /* name, two lines of tagline, players: the list above keeps its height from game to game */
+  min-height: 4.9rem;
+  display: flex;
+  align-items: center;
+}
+.picked .game-title > .emoji {
+  width: 3.2rem;
+  height: auto;
+  flex: 0 0 auto;
+}
+/* BETA over the icon's corner, as on the tiles: beside a long name it would wrap */
+.picked .game-title {
+  position: relative;
+}
+.picked .badge-beta {
+  position: absolute;
+  top: 0;
+  left: 0;
+  margin: 0;
+}
+.picked h3 {
+  font-size: 0.75rem;
+}
+.picked-info {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 1em;
+}
+.picked-range {
+  color: var(--cyan);
+}
+.picked-hint {
+  color: var(--orange);
+}
+.pick-panel .start-row .btn {
+  flex: 0 0 auto;
 }
 
 /* ------------------------------------------------------------------- modal */

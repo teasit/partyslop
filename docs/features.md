@@ -14,6 +14,12 @@ closes whatever is open (profile, shop, arcade, remote, the profile editor witho
 leaves the page. Before joining it leads to the start page, or into the lobby this phone is still
 in. Back twice in a row without a touch in between leaves the page.
 
+### Picking a game
+
+The TV lists the games as tiles with icon and name only, so that most of them fit on one screen. The
+selected game's icon, name, tagline and number of players are shown beside **Weiter** (Next), which
+leads to its settings.
+
 ## Profiles and pixel avatars
 
 - **Profiles** with name, color and face: a selfie designed in the **sticker editor** (oval or lasso cut-out, eraser, text, stickers, outline – shared with the emotes). Profiles

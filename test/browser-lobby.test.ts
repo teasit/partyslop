@@ -722,6 +722,40 @@ test(
 );
 
 test(
+  'browser: the game tiles show icon and name, the rest of the selected game is beside "Weiter"',
+  { skip },
+  async () => {
+    const { cookie } = await newHost(b.srv, 'TileHost');
+    const [name, value] = cookie.split('=');
+    const ctx = await b.context();
+    await ctx.addCookies([{ name, value, url: b.srv.P }]);
+    try {
+      const { page, errors } = await b.openIn(ctx, '/?host');
+      const picked = page.locator('.pick-panel .picked');
+      const card = page.locator('.game-card', { hasText: 'Kritzeln' });
+      await card.click();
+      await picked.locator('h3', { hasText: 'Kritzeln' }).waitFor({ timeout: 5_000 });
+      assert.equal((await card.innerText()).trim(), 'Kritzeln');
+      const text = await picked.innerText();
+      assert.match(text, /Einer malt, alle raten!/);
+      assert.match(text, /2–16 Spieler/);
+      assert.match(text, /Mindestens 2 Spieler nötig/);
+      assert.equal(await picked.locator('.emoji').count(), 1);
+      // the band keeps its height, whichever game is picked: the list doesn't jump
+      const height = async () =>
+        (await page.locator('.pick-panel .dock-row').boundingBox())!.height;
+      const short = await height();
+      await page.locator('.game-card', { hasText: 'Spektakel' }).click();
+      await picked.locator('h3', { hasText: 'Spektakel' }).waitFor({ timeout: 5_000 });
+      assert.equal(await height(), short);
+      assert.deepEqual(errors, []);
+    } finally {
+      await ctx.close();
+    }
+  },
+);
+
+test(
   "browser: the owner's phone doesn't draw the TV screen it hides",
   { skip, timeout: 60_000 },
   async () => {
