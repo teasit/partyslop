@@ -14,10 +14,10 @@ byte for byte with the generator's output.
 | Part of the image | Source |
 |---|---|
 | PARTY📺SLOP wordmark, TV buddy pixels | `shared/tvbuddy.ts` (`tvFavicon`), styled like `.logo`/`.wordmark` in `public/css/pixel.css` |
-| Tagline (first half) | `app.tagline` in `i18n/en.json` |
-| Tagline (cyan second half) | `TAGLINE_HL` in the script |
+| Tagline | `app.tagline` in `i18n/en.json` |
+| Cyan second half of the tagline (Discord banner and demo reel only) | `TAGLINE_HL` in the script |
 | "N games" tile | `enabledGames(false).size` from `server/games/index.ts`: stable games only, so it changes when a game leaves beta, not when one is added |
-| Feature tiles (icon, title, subtitle, accent) | `TILES` in the script, 4×3 grid, titles ≲16 chars, subtitles ≲20 |
+| Feature tiles (icon, title, accent) | `TILES` in the script, a row of 3 (titles ≤16 chars) and a row of 4 (≤12). Keep it a poster: few tiles, no subtitles |
 | Colours | `C` in the script, mirrors `public/css/pixel.css` |
 | Fonts | `@fontsource/press-start-2p`, `@fontsource/vt323` (embedded as base64 woff2) |
 
