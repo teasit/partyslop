@@ -45,6 +45,11 @@ const drift = (lvl: number) => (k: Kart) => {
   k.r = 0.7;
 };
 
+const revving = (k: Kart) => {
+  k.vx = 0;
+  k.rev = 0.9;
+};
+
 const zapped = (k: Kart) => void zap(k);
 
 const POSES: Record<string, Pose> = {
@@ -61,6 +66,8 @@ const POSES: Record<string, Pose> = {
   padnight: { track: 'neon', s: 246 },
   rainbow: { track: 'sonnenring', s: 30, set: (k) => (k.rainbowT = 3) },
   start: { track: 'neon', s: 715 },
+  rev: { track: 'sonnenring', s: 30, set: revving, drive: 90 },
+  revside: { track: 'sonnenring', s: 30, back: 3, high: 1.1, around: 1, set: revving, drive: 90 },
   neon: { track: 'neon', s: 236 },
   bridge: { track: 'neon', s: 345 },
   loop: { track: 'looping', s: 205 },
@@ -208,7 +215,7 @@ export async function setup(parent: HTMLElement) {
         karts.forEach((k, i) => {
           if (k.jetT > 0) ride(t, k, dt);
           else if (k.zap) k.vx = 0;
-          else if (p.drive || p.jet) k.s = t.wrap(k.s + 22 * dt);
+          else if (p.drive || p.jet) k.s = t.wrap(k.s + k.vx * dt);
           scene.setKart(`p${i}`, k, dt);
         });
         const now = (f * 1000) / 60;

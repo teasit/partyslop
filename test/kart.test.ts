@@ -37,6 +37,7 @@ import {
   type Input,
 } from '../shared/games/kart/physics.ts';
 import { assist } from '../shared/games/kart/assist.ts';
+import { burnoutAt } from '../shared/games/kart/burnout.ts';
 import { Driver } from '../shared/games/kart/driver.ts';
 import { HIT_HURT, HIT_TOW, Racer } from '../shared/games/kart/racer.ts';
 import { cleanRow, coast, packKart, unpackKart } from '../shared/games/kart/remote.ts';
@@ -1031,6 +1032,18 @@ test('kart: gas at the 2 of the countdown is a rocket start, too early drowns th
   assert.equal(o.rev, 0.7);
   assert.equal(o.spinA, 0);
   assert.ok(revHz(0.7) > revHz(0.1) && revHz(0) < 70);
+});
+
+test('kart: revving on the grid spins the rear wheels and sways the kart, only a little', () => {
+  assert.deepEqual(burnoutAt(0, 1.3), { spin: 0, yaw: 0, lean: 0 });
+  assert.ok(burnoutAt(0.9, 0).spin > burnoutAt(0.2, 0).spin && burnoutAt(0.2, 0).spin > 0);
+  const yaws: number[] = [];
+  for (let t = 0; t < 4; t += 1 / 60) {
+    const b = burnoutAt(1, t, 2);
+    assert.ok(Math.abs(b.yaw) < 0.05 && Math.abs(b.lean) < 0.05, 'never more than 3°');
+    yaws.push(b.yaw);
+  }
+  assert.ok(Math.max(...yaws) > 0.02 && Math.min(...yaws) < -0.02, 'to both sides');
 });
 
 test('kart: driving without a mistake raises the top speed by up to 10 %, a mistake ends it', () => {

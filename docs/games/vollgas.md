@@ -71,6 +71,8 @@ map of the track. Up to eight pictures; bots drive along in them and only get pi
   **2** and stay on it: with the revs in the green area of the speedometer at GO you shoot off. Too
   early floods the engine: you stand for a moment. With automatic gas DRIFT does it (space on a
   keyboard).
+  A revving kart shows it: the brakes hold the front wheels, the rear ones spin and smoke, and the kart
+  sways a little.
 - **Item boxes** (wooden supply crates with a ❓): drive through one to get an item. It is
   back after 0.2 seconds, so whoever drives 5 to 10 m behind gets one, too (only the kart that took it has
   to wait 4 seconds for the same box). The dice depend on **how far you are
@@ -251,7 +253,7 @@ The game is built for real party Wi-Fi with high and jittery ping:
   The phone keeps the choice (`car.ts`) and sends it; the server only tells the others the class.
 - **Classes and bonus**: `topSpeed(fast, clean)` and the `FAST_*` and `CLEAN_*` numbers in `physics.ts`.
   The drive assist is `assist.ts`, a filter between the thumb and the kart; the rocket start is in
-  `racer.ts` (`REV_*`, `START_*`).
+  `racer.ts` (`REV_*`, `START_*`), how a revving kart spins its wheels and sways in `burnout.ts`.
 - **The flight** belongs to the race screen, so nothing loads twice: the start signal (`goAt`) lies
   `FLY_MS` further away, and skipping moves it. `flight.ts` says how far it is, `KartScene.flyover()`
   places the camera; the TV shows it as one big picture (`MultiView.solo`).
