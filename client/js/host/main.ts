@@ -154,9 +154,10 @@ if (viewer && state.code) {
     }).catch(() => null);
     if (!r?.ok) {
       state.closed = true;
-      // an old link (no such lobby, or closed by now): the start page, and nothing below runs
+      // an old link (no such lobby, or closed by now) or a locked lobby: the start page, and nothing below runs
       if (!embed) {
-        location.replace('/');
+        const why = await r?.json().catch(() => null);
+        location.replace(why?.error === 'lobby_locked' ? '/?locked' : '/');
         await new Promise(() => {});
       }
     }

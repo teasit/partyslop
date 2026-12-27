@@ -80,6 +80,8 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
 
   // -------------------------------------------------------------- left
   const qrImg = h('img.px', { alt: 'QR' });
+  // a locked lobby: a lock over the faded code
+  const qrEl = h('div.qr', qrImg, h('div.qr-lock', emojiImg('🔒', 96)));
   const urlEl = h('div.url');
   const codeEl = h('div.code');
   const warnEl = h('div.warn.hidden', t('lobby.localhostWarn'));
@@ -98,7 +100,7 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
       'div.panel.join-panel',
       // the lobby code on top, the QR code and the server's address below it
       codeEl,
-      h('div.qr', qrImg),
+      qrEl,
       urlEl,
       warnEl,
       actions,
@@ -505,6 +507,7 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
       }
       urlEl.textContent = r.joinUrl.replace(/^https?:\/\//, '');
       codeEl.textContent = r.code;
+      qrEl.classList.toggle('locked', r.locked);
       versionEl.textContent = r.version || '';
       versionEl.classList.toggle('hidden', !r.version);
       warnEl.classList.toggle('hidden', !/\/\/(localhost|127\.)/.test(r.joinUrl));

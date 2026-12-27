@@ -806,3 +806,50 @@ test('browser: the remote pauses a real-time game, 3-2-1 and it goes on', { skip
     await tvs.close();
   }
 });
+
+test(
+  'browser: locked on the phone, the TV shows it and a new phone is told',
+  { skip },
+  async () => {
+    const { cookie } = await newHost(b.srv, 'Riegel');
+    const [name, value] = cookie.split('=');
+    const mobile = { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true };
+    const mine = await b.browser.newContext(mobile);
+    await mine.addCookies([{ name, value, url: b.srv.P }]);
+    const tvs = await b.browser.newContext({ viewport: { width: 1280, height: 720 } });
+    await tvs.addCookies([{ name, value, url: b.srv.P }]);
+    const others = await b.browser.newContext(mobile);
+    try {
+      const { page: phone, errors } = await b.openIn(mine, '/?host');
+      await phone.waitForURL(/\/[A-Z]{5}$/, { timeout: 10_000 });
+      const code = phone.url().slice(-5);
+      const { page: tv, errors: tvErrors } = await b.openIn(tvs, `/tv/${code}`);
+      await phone.click('.remote-fab');
+      const lock = phone.locator('.remote-switches .btn', { hasText: 'Lobby sperren' });
+      await lock.click();
+      await tv.locator('.qr.locked .qr-lock').waitFor({ timeout: 5_000 });
+      await tv
+        .locator('.lobby-actions .btn[aria-pressed="true"]', { hasText: 'sperren' })
+        .waitFor();
+
+      const { page: late } = await b.openIn(others, `/${code}`);
+      await late.locator('.code-err', { hasText: 'gesperrt' }).waitFor({ timeout: 5_000 });
+      // the read-only TV view takes the same code
+      await late.goto(`${b.srv.P}/tv/${code}`);
+      await late.locator('.toast', { hasText: 'gesperrt' }).waitFor({ timeout: 5_000 });
+
+      // opened again on the TV: the phone's switch follows, the code works
+      await tv.locator('.lobby-actions .btn', { hasText: 'sperren' }).click();
+      await phone
+        .locator('.remote-switches .btn[aria-pressed="false"]', { hasText: 'sperren' })
+        .waitFor();
+      await late.goto(`${b.srv.P}/${code}`);
+      await late.locator('.profile-list').waitFor({ timeout: 5_000 });
+      assert.deepEqual([...errors, ...tvErrors], []);
+    } finally {
+      await mine.close();
+      await tvs.close();
+      await others.close();
+    }
+  },
+);

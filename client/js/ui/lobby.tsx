@@ -30,7 +30,7 @@ export type LobbySend = (cmd: HostToServer) => void;
 /** What the controls show: the TV's room message has it, the remote's in `vip`. */
 export type LobbyState = Pick<
   HostRoomMsg,
-  'rating' | 'ratingFloor' | 'newProfiles' | 'discord' | 'moderator'
+  'rating' | 'ratingFloor' | 'newProfiles' | 'locked' | 'discord' | 'moderator'
 >;
 
 // ---------------------------------------------------------------- switches
@@ -110,7 +110,22 @@ export function LobbySwitches({
         pressed={newProfiles}
         onClick={() => send({ t: 'newProfiles', on: !newProfiles })}
       />
+      <LockSwitch locked={lobby.locked} send={send} />
     </>
+  );
+}
+
+/** 🔒 nobody new may join. The remote has it during a game, too. */
+export function LockSwitch({ locked, send }: { locked: boolean; send: LobbySend }) {
+  return (
+    <Switch
+      icon="🔒"
+      label={t('lobby.lock')}
+      title={t(locked ? 'lobby.lockOn' : 'lobby.lockOff')}
+      look={locked ? 'yellow' : 'ghost'}
+      pressed={locked}
+      onClick={() => send({ t: 'lock', on: !locked })}
+    />
   );
 }
 

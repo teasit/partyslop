@@ -275,6 +275,14 @@ async function playerApi(
       await failDelay();
       return sendJson(res, 403, { error: 'bad_code' });
     }
+    // locked: only devices that are in this lobby, the profiles that were, its VIP (host login) and
+    // the phone of somebody here who plays on a PC (its one-time link) get in
+    if (dev?.rec.room !== lobby.code && !lobby.mayJoin(dev?.rec.profileId)) {
+      const pair = pairings.get(String(body.pair || ''));
+      const paired = pair?.room === lobby.code && pair.until >= Date.now();
+      if (!paired && !lobby.mayJoin(auth.hostSession(req)?.rec.profileId))
+        return sendJson(res, 403, { error: 'lobby_locked' });
+    }
     if (dev) {
       // the device switches to this lobby (a profile can only be in one lobby at a time)
       if (dev.rec.room !== lobby.code && dev.rec.profileId) {
@@ -313,12 +321,17 @@ async function playerApi(
       .map((id) => store.profile(id))
       .filter((x): x is NonNullable<typeof x> => !!x);
     const list = [...store.profiles(), ...guests]
-      .filter((x) => !room.isOnline(x.id) && x.id !== prof?.id)
+      .filter((x) => !room.isOnline(x.id) && x.id !== prof?.id && (lobby?.mayJoin(x.id) ?? true))
       .map((x) => room.publicProfile(x, !!lobby?.sfw));
-    return sendJson(res, 200, { profiles: list, newProfiles: lobby?.newProfiles ?? true });
+    return sendJson(res, 200, {
+      profiles: list,
+      newProfiles: lobby?.newProfiles ?? true,
+      locked: !!lobby?.locked,
+    });
   }
 
   if (p === '/api/profiles' && m === 'POST') {
+    if (lobby?.locked) return sendJson(res, 403, { error: 'lobby_locked' });
     const body = await readJson(req);
     const name = cleanName(body.name);
     if (!name) return sendJson(res, 400, { error: 'name_empty' });
@@ -349,6 +362,7 @@ async function playerApi(
   // one-time link for 2 minutes, the phone that opens it takes the profile – even though it is online
   if (p === '/api/profile/pair' && m === 'POST') {
     if (!prof || !lobby) return sendJson(res, 409, { error: 'no_profile' });
+    if (!lobby.mayJoin(prof.id)) return sendJson(res, 403, { error: 'lobby_locked' });
     const now = Date.now();
     for (const [k, v] of pairings) if (v.until < now) pairings.delete(k);
     const token = randomBytes(12).toString('base64url');
@@ -377,6 +391,7 @@ async function playerApi(
       return sendJson(res, 404, { error: 'not_found' });
     // VIP profiles can only be taken with their PIN (POST /api/profile/vip)
     if (target.vip) return sendJson(res, 403, { error: 'vip' });
+    if (lobby && !lobby.mayJoin(target.id)) return sendJson(res, 403, { error: 'lobby_locked' });
     if (room.isOnline(target.id)) return sendJson(res, 409, { error: 'taken' });
     store.bindDevice(dev.hash, target.id);
     return sendJson(res, 200, { profile: room.publicProfile(target, !!lobby?.sfw) });
@@ -386,6 +401,7 @@ async function playerApi(
     const body = await readJson(req);
     const target = store.profile(String(body.id || ''));
     if (!target?.vip) return sendJson(res, 404, { error: 'not_found' });
+    if (lobby && !lobby.mayJoin(target.id)) return sendJson(res, 403, { error: 'lobby_locked' });
     // no PIN needed when this device has the VIP's host login: a phone that just opened a lobby
     // (HOST) plays in it with the same VIP profile
     if (body.pin === undefined && auth.hostSession(req)?.rec.profileId === target.id) {

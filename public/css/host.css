@@ -78,6 +78,7 @@ body.host {
 }
 /* the QR code gives way in a low window: the left column ends where the others do */
 .join-panel .qr {
+  position: relative;
   flex: 0 1 auto;
   min-height: 0;
   height: min(20vw, 40vh);
@@ -93,6 +94,22 @@ body.host {
   aspect-ratio: 1;
   display: block;
   image-rendering: pixelated;
+}
+/* nobody new may join: the code fades behind a lock */
+.join-panel .qr-lock {
+  position: absolute;
+  inset: 0;
+  display: none;
+  place-items: center;
+}
+.join-panel .qr-lock img {
+  height: 60%;
+}
+.join-panel .qr.locked > img {
+  opacity: 0.12;
+}
+.join-panel .qr.locked .qr-lock {
+  display: grid;
 }
 .join-panel .url {
   font-size: 1.4rem;

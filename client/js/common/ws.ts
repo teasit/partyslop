@@ -19,9 +19,9 @@ export const syncClock = (m: { t?: string; c?: number; now?: number }): boolean 
 
 /**
  * Close codes that end the connection for good: 4001 profile, 4002 auth, 4003 idle, 4004 lobby
- * closed, 4401 host login needed, 4403 the lobby belongs to another VIP.
+ * closed, 4005 lobby locked, 4401 host login needed, 4403 the lobby belongs to another VIP.
  */
-export const FINAL_CODES = [4001, 4002, 4003, 4004, 4401, 4403];
+export const FINAL_CODES = [4001, 4002, 4003, 4004, 4005, 4401, 4403];
 
 export interface ConnectOptions {
   onOpen?: () => void;

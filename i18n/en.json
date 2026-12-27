@@ -155,6 +155,9 @@
     "newProfiles": "New Profiles",
     "newProfilesOn": "Phones may create new profiles.",
     "newProfilesOff": "New profiles locked: existing profiles and guests only.",
+    "lock": "Lock lobby",
+    "lockOn": "Lobby locked: only people who were here before can come back.",
+    "lockOff": "Lobby open: anybody with the code can join.",
     "moderator": "AI Moderator",
     "ratingMode": {
       "adult": "18+ Mode",
@@ -692,6 +695,8 @@
     "guestTitle": "Guest profile",
     "guestHint": "A guest profile only exists in this lobby – it's deleted when the lobby closes.",
     "newProfilesOff": "New profiles are locked in this lobby. Pick your profile or play as a guest.",
+    "lobbyLocked": "This lobby is locked. Ask the host to open it for a moment.",
+    "lockedPick": "This lobby is locked: only people who were here before can come back. Pick your profile.",
     "emotePanel": {
       "title": "Emotes",
       "open": "Show all emotes",
@@ -1019,6 +1024,7 @@
     "empty": "Nobody here yet – be the first!",
     "join": "Join lobby",
     "joinRunning": "Watch / join in",
+    "locked": "This lobby is locked.",
     "noLink": "Join with the code **{code}** on the Party Slop page.",
     "footer": "Code {code} · open for {since}",
     "cmd": {

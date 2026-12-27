@@ -777,6 +777,8 @@ export interface HostRoomMsg {
   discord?: { hidden: boolean };
   /** phones may create new profiles in this lobby (otherwise only existing profiles and guests) */
   newProfiles: boolean;
+  /** nobody new may join (Room.mayJoin): who was here before comes back */
+  locked: boolean;
   /** SFW lobby: no 18+ content (sets, shop items), masked swear words, a tame moderator */
   sfw: boolean;
   /** the admin limited the VIP to SFW (or kids): no 18+ */
@@ -881,6 +883,7 @@ export interface PlayerRoomMsg {
     canReport: boolean;
     discord?: { hidden: boolean };
     newProfiles: boolean;
+    locked: boolean;
     pausable: boolean;
     sfw: boolean;
     sfwLocked: boolean;
@@ -1151,6 +1154,8 @@ export type HostToServer =
   | { t: 'discord'; hidden: boolean }
   /** allow or forbid creating new profiles in this lobby (guests are always possible) */
   | { t: 'newProfiles'; on: boolean }
+  /** lock the lobby: only who was here before may join (or open it again) */
+  | { t: 'lock'; on: boolean }
   /** SFW lobby on/off – short for `rating` sfw / adult */
   | { t: 'sfw'; on: boolean }
   /** 18+, SFW or kids lobby (never looser than the limit the admin set for the VIP) */

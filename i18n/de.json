@@ -155,6 +155,9 @@
     "newProfiles": "Neue Profile",
     "newProfilesOn": "Handys dürfen neue Profile anlegen.",
     "newProfilesOff": "Neue Profile gesperrt: nur vorhandene Profile und Gäste.",
+    "lock": "Lobby sperren",
+    "lockOn": "Lobby gesperrt: Nur wer schon dabei war, kommt wieder rein.",
+    "lockOff": "Lobby offen: Jeder mit dem Code kann beitreten.",
     "moderator": "KI-Moderator",
     "ratingMode": {
       "adult": "18+-Modus",
@@ -692,6 +695,8 @@
     "guestTitle": "Gastprofil",
     "guestHint": "Ein Gastprofil gibt es nur in dieser Lobby – es wird gelöscht, wenn die Lobby schließt.",
     "newProfilesOff": "Neue Profile sind in dieser Lobby gesperrt. Wähle dein Profil oder spiel als Gast.",
+    "lobbyLocked": "Diese Lobby ist gesperrt. Frag den Host, ob er sie kurz öffnet.",
+    "lockedPick": "Diese Lobby ist gesperrt: Nur wer schon dabei war, kommt wieder rein. Wähle dein Profil.",
     "emotePanel": {
       "title": "Emotes",
       "open": "Alle Emotes zeigen",
@@ -1019,6 +1024,7 @@
     "empty": "Noch niemand da – sei der Erste!",
     "join": "Lobby beitreten",
     "joinRunning": "Mitmachen",
+    "locked": "Diese Lobby ist gesperrt.",
     "watch": "TV-Bild ansehen",
     "noLink": "Beitreten mit dem Code **{code}** auf der Party-Slop-Seite.",
     "footer": "Code {code} · offen seit {since}",
