@@ -1,16 +1,21 @@
 /* ================================================ TV: teams, VIP, audience + shared game widgets */
 
 /* lobby: compact game grid (icon + name), the selected game's tagline beside "Next" (host.css) */
-/* tiles take the height their content needs (rows never shrink below it, so the gap always stays);
-   if not all games fit, the picker scrolls (host.css: overflow-y auto) */
+/* columns side by side, each stacks its tiles on its own: a tile is as tall as its name needs, the
+   rows need not line up; if not all games fit, the picker scrolls (host.css: overflow-y auto) */
 .game-picker {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  grid-auto-rows: max-content;
-  align-items: stretch;
-  gap: max(1.2vh, calc(var(--px) * 3.5)) max(0.8vw, calc(var(--px) * 4));
+  align-items: start;
+  gap: 0 max(0.8vw, calc(var(--px) * 4));
   margin-bottom: 0.6vh;
   padding: calc(var(--px) * 1.5);
+}
+.game-col {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: max(1.2vh, calc(var(--px) * 3.5));
 }
 .game-card {
   flex-direction: column;
