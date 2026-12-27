@@ -235,7 +235,7 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
   const itemBtn = padButton({ label: t('kart.hud.item'), class: 'kt-itembtn' }, itemSlot);
   const brakeBtn = padButton({ label: t('kart.hud.brake'), class: 'kt-brake' }, '◼');
   const gasBtn = padButton({ label: t('kart.hud.gas'), class: 'kt-gas' }, '▲');
-  // held: the look back
+  // held: the look back – above DRIFT, for the same thumb
   const rearBtn = padButton(
     { label: t('kart.hud.rear'), class: 'kt-rearbtn' },
     api.emojiImg('👀', 26),
@@ -257,13 +257,12 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
     flyEl,
     big,
     toast,
-    rearBtn,
     warnEl,
     doomEl,
     left,
     emotes,
     settings,
-    h('div.pp-pad-right.kt-right', itemBtn, driftBtn),
+    h('div.pp-pad-right.kt-right', itemBtn, h('div.kt-thumb', rearBtn, driftBtn)),
     askBtn,
     fine ? h('div.kt-keys', t(car.autoGas ? 'kart.hud.keysAuto' : 'kart.hud.keys')) : null,
   );

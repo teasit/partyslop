@@ -644,15 +644,20 @@ pp-button.kt-brake {
     opacity: 0.9;
   }
 }
-/* the look back: top middle, held */
+/* the look back, held: above DRIFT, so far off that the thumb has to go there on purpose */
+.kt-thumb {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10vh;
+}
+/* (big buttons leave less room below the HUD) */
+.size-l .kt-thumb {
+  gap: 7vh;
+}
 pp-button.kt-rearbtn {
-  --pp-btn-size: 48px;
+  --pp-btn-size: calc(min(14vh, 64px) * var(--k));
   --pp-btn-bg: rgba(20, 12, 28, 0.6);
-  position: absolute;
-  left: 50%;
-  top: max(10px, env(safe-area-inset-top));
-  transform: translateX(-50%);
-  z-index: 4;
 }
 .kt-pad.rear pp-button.kt-rearbtn {
   --pp-btn-bg: var(--kt-gold);
@@ -660,8 +665,7 @@ pp-button.kt-rearbtn {
 .kt-warn {
   position: absolute;
   left: 50%;
-  /* (below the button of the look back) */
-  top: calc(max(10px, env(safe-area-inset-top)) + 58px);
+  top: max(10px, env(safe-area-inset-top));
   transform: translateX(-50%);
   display: none;
   align-items: center;
