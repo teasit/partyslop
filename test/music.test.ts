@@ -10,7 +10,7 @@ Object.defineProperty(globalThis, 'localStorage', {
 // not a static import: audio.ts needs the DOM types, which the test project does not have
 const AUDIO = '../client/js/common/audio.ts';
 const chipModule = await import(AUDIO);
-const { Chip, PLAYLISTS, SONGS } = chipModule;
+const { Chip, GENRES, PLAYLISTS, SONGS } = chipModule;
 
 interface Playlist {
   tracks: string[];
@@ -362,9 +362,45 @@ test('music: the puzzle tracks last a while, never fall silent and play in a roo
   }
 });
 
+test('music: every genre of the menu has tracks and a name, every track its own length', async () => {
+  const { MUSIC_GENRES, DEFAULT_GENRES, knownGenres } = await import('../shared/music-genres.ts');
+  const genres = GENRES as Record<string, string[]>;
+  assert.deepEqual(Object.keys(genres), [...MUSIC_GENRES]);
+  assert.ok(MUSIC_GENRES.length <= 10, 'the ticks fit into the 🔊 panel');
+  const all = Object.values(genres).flat();
+  assert.deepEqual(playlists.menu.tracks, all);
+  assert.equal(new Set(all).size, all.length, 'no track in two genres');
+  for (const [genre, tracks] of Object.entries(genres)) {
+    assert.ok(tracks.length >= 4, `${genre}: ${tracks.length} tracks`);
+    // the chiptunes have the menu's 40 bars, the others end where they are written to end
+    if (genre !== 'chiptune')
+      for (const key of tracks) assert.ok((songs[key] as { bars?: number }).bars, `${key}: bars`);
+    for (const lang of ['de', 'en']) assert.ok(i18n(lang).music.genres[genre], `${lang}: ${genre}`);
+  }
+  assert.ok(!DEFAULT_GENRES.includes('ambient'));
+  assert.deepEqual(knownGenres(['lofi', 'polka', 'techno', 'lofi', 7]), ['techno', 'lofi']);
+  assert.deepEqual(knownGenres('techno'), []);
+});
+
+test('music: the party and podium tracks play through, the same at any intensity', async () => {
+  const mod = await import('../client/js/common/music-party.ts');
+  for (const key of Object.keys(mod.PARTY_SONGS)) {
+    const { perBar, total, seconds } = puzzle(key);
+    assert.ok(seconds > 75 && seconds < 200, `${key}: ${Math.round(seconds)} s`);
+    // the last bar may only ring out
+    for (let b = 0; b < perBar.length - 1; b++)
+      assert.ok(perBar[b] > 0, `${key}: silent in bar ${b}`);
+    assert.equal(puzzle(key, 1).total, total, `${key}: the same at any intensity`);
+  }
+  // the podium: a rotation of several tunes. No track may be called like its playlist – a phone
+  // that follows the TV by track name would play the playlist
+  assert.ok(playlists.victory.tracks.length >= 6);
+  for (const name of Object.keys(playlists)) assert.ok(!songs[name], `${name}: song and playlist`);
+});
+
 test('music: chord symbols, voicings and melodies of the puzzle tracks', async () => {
   const { parseChord, parseChart, voicing, phrase } =
-    await import('../client/js/common/music-puzzle.ts');
+    await import('../client/js/common/audio/arranger.ts');
   assert.deepEqual(parseChord('E7/G#'), { root: 4, bass: 8, intervals: [0, 4, 7, 10] });
   assert.equal(parseChord('Bbm6').root, 10);
   assert.throws(() => parseChord('H7'));
@@ -1071,11 +1107,77 @@ test('music: the host skips forward and back through the playlist, a skip cuts w
   chip.setExternalTrack('songs');
   assert.equal(chip.canSkip, false);
   chip.setExternalTrack(null);
-  chip.playMusic('victory');
+  chip.playMusic('victoryLap');
   assert.equal(chip.canSkip, false);
   chip.stopMusic();
   pass(CUT + 0.02);
   assert.equal(playing().length, 0, 'stopped');
+});
+
+test('music: the menu plays the ticked genres only, the last one stays', async () => {
+  const { chip, playing, pass } = device();
+  const of = (genre: string) => (GENRES as Record<string, string[]>)[genre];
+  assert.ok(chip.genres.length > 5, 'most are ticked at first');
+  chip.playMusic('menu');
+  await flush();
+  // back to one genre: the track of another one is skipped at once, the rest never comes up
+  let changes = 0;
+  chip.onVolumeChange(() => changes++);
+  for (const g of [...chip.genres]) if (g !== 'reggae') chip.setGenre(g, false);
+  assert.deepEqual(chip.genres, ['reggae']);
+  assert.ok(changes > 5, 'the panel and the remote hear about it');
+  assert.ok(of('reggae').includes(chip.currentTrack));
+  pass(CUT + 0.02);
+  assert.deepEqual(
+    playing().map((e) => e.file),
+    [render(chip.currentTrack).files.opus.name],
+  );
+  for (let i = 0; i < 12; i++) {
+    chip.skipTrack(1);
+    assert.ok(of('reggae').includes(chip.currentTrack), chip.currentTrack);
+  }
+  // nor by skipping back past the change
+  for (let i = 0; i < 25; i++) {
+    chip.skipTrack(-1);
+    assert.ok(of('reggae').includes(chip.currentTrack), chip.currentTrack);
+  }
+  // the last one can't go
+  chip.setGenre('reggae', false);
+  assert.deepEqual(chip.genres, ['reggae']);
+  // another one: what plays plays on, the new genre is in the next shuffle
+  const now = chip.currentTrack;
+  chip.setGenre('ambient', true);
+  assert.equal(chip.currentTrack, now);
+  const seen = new Set<string>();
+  for (let i = 0; i < 24; i++) {
+    chip.skipTrack(1);
+    seen.add(chip.currentTrack);
+  }
+  assert.deepEqual([...seen].sort(), [...of('reggae'), ...of('ambient')].sort());
+  // other playlists don't care
+  chip.playMusic('rave');
+  assert.ok(playlists.rave.tracks.includes(chip.currentTrack));
+  chip.stopMusic();
+});
+
+test('sound: the podium has several fanfares, picked by any number', () => {
+  const chip = new Chip();
+  chip.ctx = fakeAudio().ctx;
+  chip.ctx.state = 'running';
+  const tune = (which?: number) => {
+    const freqs: number[] = [];
+    chip.jingle = (_n: string, _s: number, play: (t: number, bus: unknown) => void) => play(0, {});
+    chip.tone = (o: { freq: number }) => freqs.push(Math.round(o.freq));
+    chip.noise = () => {};
+    chip.fanfare(which);
+    return freqs.join();
+  };
+  const four = [0, 1, 2, 3].map(tune);
+  assert.equal(new Set(four).size, 4);
+  assert.equal(tune(), four[0]);
+  // a phone gets the number from the TV: any one is fine
+  assert.equal(tune(4), four[0]);
+  assert.equal(tune(-1.7), four[1]);
 });
 
 test('music: switchMusic cuts over to another playlist like a skip, the same one plays on', async () => {

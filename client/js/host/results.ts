@@ -32,6 +32,9 @@ function confetti(n = 90) {
   document.body.append(layer);
 }
 
+/** the next podium's fanfare: another one every time */
+let fanfareNo = Math.floor(Math.random() * 100);
+
 /**
  * Podium with poses (happy / proud / disappointed / sad), a crown dropping onto the winner and
  * hats a game hands out (the Dummkopf's clown hat).
@@ -165,7 +168,7 @@ export function mountPodium(
     winnerText.classList.add('pop-in');
     await sleep(500);
     if (!alive) return;
-    audio.fanfare();
+    audio.fanfare(fanfareNo++);
     for (const w of winners) {
       const { av, scale } = slots.get(w);
       const body = av.querySelector('.avatar-body');

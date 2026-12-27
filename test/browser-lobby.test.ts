@@ -181,6 +181,24 @@ test(
       await onPhone(1, '80%');
       if (process.env.SHOTS)
         await phone.screenshot({ path: `${process.env.SHOTS}/remote-sound.png` });
+      // the genres of the menu music: ticked on the remote or on the TV, both show it
+      const genre = (page: typeof tv, g: string) =>
+        page.locator(`.sound-genres:not(.hidden) [data-genre="${g}"]`);
+      const shows = (page: typeof tv, g: string, on: boolean) =>
+        page
+          .locator(`.sound-genres:not(.hidden) [data-genre="${g}"][aria-checked="${on}"]`)
+          .waitFor({ timeout: 5_000 });
+      await shows(phone, 'techno', true);
+      await shows(phone, 'ambient', false);
+      await genre(phone, 'techno').click();
+      await shows(tv, 'techno', false);
+      await genre(tv, 'ambient').click();
+      await shows(phone, 'ambient', true);
+      if (process.env.SHOTS) {
+        await tv.screenshot({ path: `${process.env.SHOTS}/genres-tv.png` });
+        await phone.locator('.remote-sound').scrollIntoViewIfNeeded();
+        await phone.screenshot({ path: `${process.env.SHOTS}/genres-remote.png` });
+      }
       // in a game: the moderator's button is as big as the game's own
       await phone.locator('.remote-game', { hasText: 'Mühle' }).click();
       await phone.locator('.remote-players-box h3 .btn').click();
@@ -214,6 +232,7 @@ test(
       await phone.locator('.remote-sound .sound-note:not(.hidden)').waitFor({ timeout: 10_000 });
       assert.equal(await slider(0).isDisabled(), true);
       assert.equal(await slider(1).isDisabled(), true);
+      assert.equal(await phone.locator('.remote-sound .sound-genres.hidden').count(), 1);
       if (process.env.SHOTS)
         await phone.screenshot({ path: `${process.env.SHOTS}/remote-no-tv.png` });
       assert.deepEqual([...errors, ...tvErrors], []);

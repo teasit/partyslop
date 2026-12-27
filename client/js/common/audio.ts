@@ -5,7 +5,7 @@
  * See docs/dev/audio-performance.md.
  */
 import { MUSIC_VOL, Synth, midi, type NoiseOptions, type ToneOptions } from './audio/synth.ts';
-import { PLAYLISTS, SONGS, trackSteps, type Playlist } from './audio/songs.ts';
+import { GENRES, PLAYLISTS, SONGS, trackSteps, type Playlist } from './audio/songs.ts';
 import {
   MusicPlayer,
   type Advance,
@@ -16,10 +16,11 @@ import {
 } from './audio/music-player.ts';
 import { FX, FX_RATE, fxSamples } from './audio/fx.ts';
 import type { FxName } from '../../../shared/fx.ts';
+import { DEFAULT_GENRES, knownGenres, type MusicGenre } from '../../../shared/music-genres.ts';
 import { playThroughSilentMode, wakeAudio } from './audio-wake.ts';
 
 // the songs and the synth live in audio/ (the music renderer uses them without the engine)
-export { PLAYLISTS, SONGS } from './audio/songs.ts';
+export { GENRES, PLAYLISTS, SONGS } from './audio/songs.ts';
 export type { Playlist, Song } from './audio/songs.ts';
 export { Synth } from './audio/synth.ts';
 export type { NoiseOptions, RiserOptions, SynthOptions, ToneOptions } from './audio/synth.ts';
@@ -53,6 +54,65 @@ const JINGLES = {
 const JINGLE_AGAIN = 0.3;
 /** how long a jingle that is cut takes to fade out (seconds) */
 const JINGLE_CUT = 0.03;
+
+/**
+ * The fanfares of the podium: the run up as [midi note, seconds], then the held chord at 1.2 s on its
+ * bass note. Chip.fanfare picks one by number.
+ */
+const FANFARES: { run: [number, number][]; chord: number[]; bass: number }[] = [
+  {
+    run: [
+      [67, 0],
+      [67, 0.12],
+      [67, 0.24],
+      [72, 0.36],
+      [76, 0.72],
+      [79, 0.96],
+    ],
+    chord: [72, 76, 79, 84],
+    bass: 48,
+  },
+  // up a step at a time: A flat, B flat, C
+  {
+    run: [
+      [68, 0],
+      [72, 0.12],
+      [75, 0.24],
+      [70, 0.48],
+      [74, 0.6],
+      [77, 0.72],
+    ],
+    chord: [72, 76, 79, 84],
+    bass: 48,
+  },
+  // a hunting call
+  {
+    run: [
+      [65, 0],
+      [65, 0.16],
+      [69, 0.32],
+      [72, 0.48],
+      [69, 0.72],
+      [72, 0.84],
+      [77, 0.96],
+    ],
+    chord: [69, 72, 77, 81],
+    bass: 41,
+  },
+  // down the dominant and home
+  {
+    run: [
+      [79, 0],
+      [74, 0.12],
+      [71, 0.24],
+      [74, 0.48],
+      [77, 0.6],
+      [79, 0.84],
+    ],
+    chord: [72, 76, 79, 88],
+    bass: 48,
+  },
+];
 
 /** The music that is playing: a song, or a playlist moving through its tracks. */
 interface Music {
@@ -107,6 +167,8 @@ export class Chip extends Synth<AudioContext> {
   musicLevel: number;
   /** sound effect volume, 0..1 (scales SFX_VOL; like musicLevel) */
   sfxLevel: number;
+  /** the genres the menu music plays, at least one (see setGenre) */
+  genres: readonly MusicGenre[] = DEFAULT_GENRES;
   /** where the settings are kept in localStorage (see storeAs) */
   private prefix = 'pp_';
   music: Music | null = null;
@@ -114,7 +176,7 @@ export class Chip extends Synth<AudioContext> {
   readonly player: MusicPlayer;
   /** called whenever the playing track changes (or the music stops) */
   private trackListeners = new Set<() => void>();
-  /** called whenever the music volume or its mute switch changes */
+  /** called whenever a volume, a mute switch or the menu's genres change */
   private volumeListeners = new Set<() => void>();
   /** called whenever the intensity changes or the music starts to fade out */
   private moodListeners = new Set<() => void>();
@@ -201,6 +263,8 @@ export class Chip extends Synth<AudioContext> {
     this.musicMuted = flag(get('muted_music') ?? legacy);
     this.musicLevel = level(get('music_vol'));
     this.sfxLevel = level(get('sfx_vol'));
+    const genres = knownGenres(get('genres')?.split(','));
+    this.genres = genres.length ? genres : DEFAULT_GENRES;
     this.player.setVolume(this.musicVol * this.ducked, 0);
     this.player.setSilent(this.musicVol === 0 || this.held);
   }
@@ -264,7 +328,7 @@ export class Chip extends Synth<AudioContext> {
     return this.musicMuted ? 0 : this.musicLevel;
   }
 
-  /** Subscribes to music / sound effect volume and mute changes; returns the unsubscribe function. */
+  /** Subscribes to volume, mute and genre changes; returns the unsubscribe function. */
   onVolumeChange(fn: () => void) {
     this.volumeListeners.add(fn);
     return () => {
@@ -461,10 +525,38 @@ export class Chip extends Synth<AudioContext> {
     return { ...s, ago: s.ago + (performance.now() / 1000 - this.following!.got) };
   }
 
-  /** Refills a playlist's shuffled round: all tracks, never the last one first. */
-  private refill(r: { queue: string[]; last?: string }, list: Playlist) {
+  /** The tracks a playlist plays: all of them, of the menu music those of the ticked genres. */
+  private tracksOf(name: string, list: Playlist): string[] {
+    return name === 'menu' ? this.genres.flatMap((g) => GENRES[g]) : list.tracks;
+  }
+
+  /**
+   * Ticks or unticks a genre of the menu music and remembers it. The last one stays: silence is what
+   * the mute switch is for. A track that plays and is no longer wanted is skipped.
+   */
+  setGenre(genre: MusicGenre, on: boolean) {
+    const next = knownGenres(on ? [...this.genres, genre] : this.genres.filter((g) => g !== genre));
+    if (!next.length || next.length === this.genres.length) return;
+    this.genres = next;
+    this.save('genres', next.join(','));
+    // a new shuffle, so that a genre just ticked comes up soon
+    const r = this.rotation.get('menu');
+    if (r) r.queue = [];
+    const m = this.music;
+    if (
+      m?.name === 'menu' &&
+      m.list &&
+      !m.fading &&
+      !this.tracksOf('menu', m.list).includes(m.track)
+    )
+      this.changeTrack(m, 1);
+    for (const fn of this.volumeListeners) fn();
+  }
+
+  /** Refills a playlist's shuffled round: all its tracks, never the last one first. */
+  private refill(r: { queue: string[]; last?: string }, name: string, list: Playlist) {
     if (r.queue.length) return;
-    r.queue = [...list.tracks].sort(() => Math.random() - 0.5);
+    r.queue = [...this.tracksOf(name, list)].sort(() => Math.random() - 0.5);
     if (r.queue[0] === r.last && r.queue.length > 1) r.queue.push(r.queue.shift()!);
   }
 
@@ -479,14 +571,17 @@ export class Chip extends Synth<AudioContext> {
     // the track that played until now (a new round: the one of the last round) – for skipping back
     const before = m.track !== m.name ? m.track : r.last;
     if (before) r.history = [...r.history, before].slice(-HISTORY);
-    this.refill(r, m.list);
+    this.refill(r, m.name, m.list);
     m.track = r.last = r.queue.shift()!;
   }
 
   /** Back to the track before (it comes next again afterwards); none: this one from the start. */
   prevTrack(m: Music) {
     const r = this.rotation.get(m.name);
-    const prev = r?.history.pop();
+    // (not back to a genre that was unticked meanwhile)
+    const tracks = m.list ? this.tracksOf(m.name, m.list) : [];
+    let prev = r?.history.pop();
+    while (r && prev && !tracks.includes(prev)) prev = r.history.pop();
     if (r && prev) {
       r.queue.unshift(m.track);
       m.track = r.last = prev;
@@ -500,7 +595,7 @@ export class Chip extends Synth<AudioContext> {
     if (m.then) return PLAYLISTS[m.then] ? null : m.then;
     const r = this.rotation.get(m.name);
     if (!m.list || !(m.list.bars > 0) || !r) return null;
-    this.refill(r, m.list);
+    this.refill(r, m.name, m.list);
     return r.queue[0];
   }
 
@@ -1141,30 +1236,27 @@ export class Chip extends Synth<AudioContext> {
     this.kick(t0 + sec, 0.7);
   }
 
-  /** The whole game is won (the podium) – or something as rare as a perfect strike streak. */
-  fanfare() {
+  /**
+   * The whole game is won (the podium) – or something as rare as a perfect strike streak. `which`:
+   * one of the FANFARES by any whole number (the podium counts on, so that it isn't always the same;
+   * the phones hear the TV's).
+   */
+  fanfare(which = 0) {
+    const { run, chord, bass } = FANFARES[Math.abs(Math.trunc(which)) % FANFARES.length];
     this.jingle('fanfare', 2.6, (t0, bus) => {
-      const notes = [
-        [67, 0],
-        [67, 0.12],
-        [67, 0.24],
-        [72, 0.36],
-        [76, 0.72],
-        [79, 0.96],
-      ];
-      for (const [n, at] of notes)
+      for (const [n, at] of run)
         this.tone({ freq: midi(n), t: t0 + at, dur: 0.22, wave: this.pulse25, vol: 0.15, bus });
-      for (const n of [72, 76, 79, 84])
+      for (const n of chord)
         this.tone({
           freq: midi(n),
           t: t0 + 1.2,
           dur: 1.4,
-          wave: n === 84 ? this.pulse25 : 'square',
+          wave: n === chord.at(-1) ? this.pulse25 : 'square',
           vol: 0.07,
           vibrato: true,
           bus,
         });
-      this.tone({ freq: midi(48), t: t0 + 1.2, dur: 1.4, wave: 'triangle', vol: 0.35, bus });
+      this.tone({ freq: midi(bass), t: t0 + 1.2, dur: 1.4, wave: 'triangle', vol: 0.35, bus });
       this.noise({ t: t0 + 1.2, dur: 1, vol: 0.15, hp: 5000, bus });
     });
   }

@@ -298,11 +298,13 @@ const api: HostApi = {
 
 // ------------------------------------------------------------- top bar
 
-// one 🔊 button: a popover with the playing track (⏮ ⏭), a music and a sound effect slider
+// one 🔊 button: a popover with the playing track (⏮ ⏭), a music and a sound effect slider and the
+// genres of the menu music
 const sound = soundButton(audio, {
   buttonClass: 'btn.ghost.icon',
   track: true,
   skip: true,
+  genres: () => true,
   onChange: () => reportMusic(),
 });
 
@@ -337,6 +339,7 @@ function reportMusic(now = false) {
       const music = {
         ...chipSound(audio, 'music').state(),
         track: audio.currentTrack,
+        genres: [...audio.genres],
         // before a key press unlocked the TV's sound nothing plays here – the phones still can
         play: audio.currentTrack ?? audio.wanted,
         ended: audio.trackEnded,
@@ -605,6 +608,7 @@ function onMessage(m: ServerToHost) {
       if (m.cmd === 'music' || m.cmd === 'sfx') chipSound(audio, m.cmd).toggle();
       else if (m.cmd === 'musicVol') chipSound(audio, 'music').setVolume(m.vol);
       else if (m.cmd === 'sfxVol') chipSound(audio, 'sfx').setVolume(m.vol);
+      else if (m.cmd === 'genre') audio.setGenre(m.genre, m.on);
       break;
     case 'mod':
       moderator.say(m);

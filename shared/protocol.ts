@@ -20,6 +20,7 @@ import type {
 } from './items.ts';
 import { FX_NAMES, type FxName } from './fx.ts';
 import type { MusicVariant } from './music-manifest.ts';
+import type { MusicGenre } from './music-genres.ts';
 
 export type Phase = 'lobby' | 'game' | 'podium' | 'stats';
 
@@ -910,6 +911,8 @@ export interface VolumeState {
 export interface MusicState extends VolumeState {
   /** SONGS key of the playing track, null when none plays */
   track: string | null;
+  /** the genres its menu music plays (the remote ticks them) */
+  genres?: MusicGenre[];
   /**
    * What the phones with sound on play: the track – or, while the TV's sound waits for a key
    * press, the music (track or playlist) it is going to play. Not sent to the phones as part of this.
@@ -1023,6 +1026,8 @@ export type ServerToHost = Stamped<
   | { t: 'remote'; cmd: 'music' | 'sfx' | 'wake' }
   /** the VIP's remote sets the volume of the music or the sound effects (0–100) */
   | { t: 'remote'; cmd: 'musicVol' | 'sfxVol'; vol: number }
+  /** the VIP's remote ticks or unticks a genre of the menu music */
+  | { t: 'remote'; cmd: 'genre'; genre: MusicGenre; on: boolean }
   /** demo mode (the viewer is a host screen) */
   | { t: 'demo'; gameId: string; endsAt: number }
   | { t: 'demoEnd'; reason: string }
@@ -1189,6 +1194,7 @@ export type PlayerToServer =
         | HostToServer
         | { t: 'music' | 'sfx' }
         | { t: 'musicVol' | 'sfxVol'; vol: number }
+        | { t: 'genre'; genre: MusicGenre; on: boolean }
         | ReportRequest;
     }
   | GameMsg;
