@@ -31,7 +31,7 @@
  * SI units: metres, seconds, kilograms, radians.
  */
 import { JET_OUT, JET_S, jetAt } from './jet.ts';
-import { CUT, DS, F_GAP, F_LOOP, GROUND_UNDER, newFrame, type Frame, type Track } from './track.ts';
+import { CUT, DS, F_GAP, F_LOOP, newFrame, type Frame, type Track } from './track.ts';
 
 export const DT = 1 / 240;
 export const G = 9.81;
@@ -848,9 +848,9 @@ function stepAir(t: Track, k: Kart, steer: number, btn: boolean) {
   const off =
     Math.abs(k.d) > t.wallAt(k.lastS) &&
     !(t.flagsAt(k.lastS) & F_LOOP) &&
-    p[1] < t.minY - GROUND_UNDER;
+    p[1] < t.lostBelow(k.lastS, false);
   // (off a loop it falls past the track for a while, under a shortcut's jump there is nothing)
-  if (off || p[1] < t.minY - (t.cutOf(k.lastS) ? 3 : 18) || k.airT > 6) {
+  if (off || p[1] < t.lostBelow(k.lastS, true) || k.airT > 6) {
     k.fallT = FALL_T;
     k.ev |= EV_FALL;
   }

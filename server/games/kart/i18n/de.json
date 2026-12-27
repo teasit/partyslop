@@ -28,7 +28,12 @@
     "looping": "Looping-Allee",
     "neon": "Neon-Acht",
     "palmen": "Palmenbucht",
-    "vulkan": "Vulkan"
+    "vulkan": "Vulkan",
+    "gipfel": "Frostgipfel",
+    "tempel": "Dschungeltempel",
+    "riff": "Korallenriff",
+    "skyline": "Skyline",
+    "kosmos": "Sternenstraße"
   },
   "intro": {
     "garage": "Vor jedem Rennen richtest du auf dem Handy in der Garage dein Kart ein. Zeigt der Countdown die 2, gib Gas und bleib drauf: So klappt der Raketenstart.",

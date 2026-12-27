@@ -55,12 +55,13 @@ try {
   })()`);
   console.log(`setup ${Date.now() - t0} ms`);
   for (const name of want.length ? want : poses) {
-    if (!poses.includes(name)) {
+    // (`…@…`: the game's own way to name any place)
+    if (!poses.includes(name) && !name.includes('@')) {
       errors.push(`no pose ${name} (${poses.join(', ')})`);
       continue;
     }
-    const info = await page.evaluate(`(() => {
-      const r = window.__s.pose(${JSON.stringify(name)});
+    const info = await page.evaluate(`(async () => {
+      const r = await window.__s.pose(${JSON.stringify(name)});
       window.__s.stage.app.render();
       return r;
     })()`);

@@ -145,20 +145,32 @@ moment (not during the countdown).
 
 ## Tracks
 
-| Track         |                                                                                                              |
-| ------------- | ------------------------------------------------------------------------------------------------------------ |
-| Sonnenring    | wide and fast, with a long hairpin and a jump                                                                |
-| Looping-Allee | a loop you only make with enough speed                                                                       |
-| Neon-Acht     | a figure of eight at night: over a bridge across the start straight                                          |
-| Palmenbucht   | a beach: the road swings round a bay, a muddy track goes straight across                                     |
-| Vulkan        | at night round a volcano: a ramp jumps straight over the lava lake, the way round has two rows of item boxes |
+| Track           |                                                                                                                                                                                     |
+| --------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Sonnenring      | wide and fast, with a long hairpin and a jump                                                                                                                                       |
+| Looping-Allee   | a loop you only make with enough speed                                                                                                                                              |
+| Neon-Acht       | a figure of eight at night: over a bridge across the start straight                                                                                                                 |
+| Palmenbucht     | a beach: the road swings round a bay, a muddy track goes straight across                                                                                                            |
+| Vulkan          | at night round a volcano: a ramp jumps straight over the lava lake, the way round has two rows of item boxes                                                                        |
+| Frostgipfel     | up a snowy mountain under the northern lights, through an ice cave, over a huge ski jump and in fast sweeps down to a village round a frozen lake                                   |
+| Dschungeltempel | a figure of eight under giant trees: round a waterfall, over a rope bridge above the start straight, through the hall of a stepped pyramid; a muddy trail and a jump over the river |
+| Korallenriff    | from the beach over a pier and down a glass tunnel to the sea floor, round a sunken galleon and up again; a jump across the harbour bay                                             |
+| Skyline         | a harbour city at dusk: round the dock, over a suspension bridge and a motorway interchange, through a canyon of skyscrapers and a tunnel; the unfinished exit is a jump            |
+| Sternenstraße   | a road of light through space: a big drop, a banked spiral round a sun, through a space station into a loop, a jump over a rift between two asteroids                               |
+
+The last five are big: a lap takes nearly a minute, about twice as long as on the Sonnenring. Each of them
+has a **secret shortcut**: no sign, nothing on the map. Look for a gap in the barrier and for something odd
+beside it, and drive through what hangs in front of it. Bots rarely take it.
 
 Every track has its own sky and its own land: grandstands with a bobbing crowd and a score board
 at the start, arrow boards round the outside of every bend, billboards along the straights – and
 then a farm with cattle, wind turbines and an airship (Sonnenring), a roadside stop, cactus and
 rock arches at dusk (Looping-Allee), towers, neon and a saucer under a retro sun (Neon-Acht), huts,
 deck chairs, sailing boats, a lighthouse and gulls (Palmenbucht), crystals, geysers, ruins and a
-dragon round the mountain (Vulkan). A slow device leaves out what stands far from the road, and
+dragon round the mountain (Vulkan), a yeti, a ski lift and skating penguins (Frostgipfel), stone faces,
+serpents, monkeys and parrots (Dschungeltempel), corals, turtles, sharks and a whale behind the glass
+(Korallenriff), a Ferris wheel, cranes, a television tower and a train (Skyline), a black hole, a moon
+base, aliens on floating rocks and a comet (Sternenstraße). A slow device leaves out what stands far from the road, and
 what would move stands still.
 
 ## Sound
@@ -168,7 +180,9 @@ what would move stands still.
 - **Music**: every track has its own tunes, the next race on it goes on with the next one:
   bluegrass, surf and disco (Sonnenring), a western duel, rockabilly and a road song
   (Looping-Allee), synthwave (Neon-Acht), calypso, ska and mambo (Palmenbucht), metal, a big
-  orchestra and drum & bass (Vulkan). The garage plays something relaxed. The music gets faster
+  orchestra and drum & bass (Vulkan), a sleigh polka and an alpine march (Frostgipfel), jungle drums and
+  samba (Dschungeltempel), a shanty, funk and reggae (Korallenriff), big band and disco (Skyline), space
+  disco, a hymn and breakbeats (Sternenstraße). The garage plays something relaxed. The music gets faster
   with every lap of the leader.
 - **Tyres**: a sliding tyre screeches – rough, like rubber on a road: neither a hiss nor a whining
   tone. It bites when the slide starts and then settles, and is a little higher at speed; a kart
@@ -212,15 +226,15 @@ seen, too), then come the results. From the second race on, the leaders in point
 
 ## Settings
 
-| Setting           | Default            | Range                                                                    |
-| ----------------- | ------------------ | ------------------------------------------------------------------------ |
-| Kart-Klasse       | Jeder wählt selbst | Jeder wählt selbst / Alle gemütlich / Alle schnell                       |
-| Strecke           | Zufällig           | Zufällig / Sonnenring / Looping-Allee / Neon-Acht / Palmenbucht / Vulkan |
-| Rennen            | 2                  | 1–6                                                                      |
-| Runden pro Rennen | 3                  | 1–5                                                                      |
-| Items             | on                 | on / off                                                                 |
-| Items in boxes    | all                | any of the nine items, at least one                                      |
-| Item chaos        | normal             | normal / wild: turbo ×3, rainbow and shockwave come more often           |
+| Setting           | Default            | Range                                                          |
+| ----------------- | ------------------ | -------------------------------------------------------------- |
+| Kart-Klasse       | Jeder wählt selbst | Jeder wählt selbst / Alle gemütlich / Alle schnell             |
+| Strecke           | Zufällig           | Zufällig / one of the ten tracks                               |
+| Rennen            | 2                  | 1–6                                                            |
+| Runden pro Rennen | 3                  | 1–5                                                            |
+| Items             | on                 | on / off                                                       |
+| Items in boxes    | all                | any of the nine items, at least one                            |
+| Item chaos        | normal             | normal / wild: turbo ×3, rainbow and shockwave come more often |
 
 ## How it works (for developers)
 
@@ -245,6 +259,13 @@ The game is built for real party Wi-Fi with high and jittery ping:
   and cheap. **Shortcuts** (`cuts`) are ribbons of their own from one place of the lap to a later one:
   s = 10,000 · (index + 1) + metres. `progress()` gives the place on the lap it counts as (laps,
   places), `across()` the same point on the ribbon beside it (forks: there a kart changes over).
+- **A new track**: a `TrackDef` in `shared/games/kart/tracks/<id>.ts`, listed in `tracks.ts`, with its name
+  (`kart.track.<id>`) and its playlist. A land of its own is two files of the same name: what stands around
+  the track (`shared/games/kart/lands/`, with the `Planner` of `planner.ts`) and its ground, water,
+  curtain and what moves (`client/games/kart/lands/`). `theme.relief` makes hills that carry the road
+  (`terrain.ts`; not up to `piers`) or lets it float in nothing; `tunnels` put a roof over it; a `secret` cut
+  has a curtain instead of a sign. The tests check every track by themselves. Look at any place
+  with `node scripts/scene3d.ts kart <id>@<s>` or at all of it with `<id>@map`.
 - **Physics** (`shared/games/kart/physics.ts`): a dynamic single-track model with magic-formula
   tyres (stiffer and with more grip at the rear: the kart understeers at the limit, even though
   the gas stays on), friction circle, normal load from gravity and the bend of the road (the

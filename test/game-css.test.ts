@@ -52,7 +52,8 @@ test('game stylesheets: no two games define the same class or animation', () => 
       // the other games' stylesheets it builds on (Zeitstrahl: the Song Quiz layout, sq-*)
       const loads = new Set<string>();
       const src = path.join(ROOT, 'client/games', id);
-      for (const f of fs.existsSync(src) ? fs.readdirSync(src) : [])
+      const files = fs.existsSync(src) ? fs.readdirSync(src, { recursive: true }) : [];
+      for (const f of files.map(String).filter((x) => /\.tsx?$/.test(x)))
         for (const [, other] of fs
           .readFileSync(path.join(src, f), 'utf8')
           .matchAll(/useCss\(\s*['"`]\/games\/([\w-]+)\//g))
