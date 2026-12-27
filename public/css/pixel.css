@@ -24,23 +24,33 @@
   font-display: block;
 }
 
+/* The look: the default theme of shared/themes.ts (a test compares them). The server writes the
+   chosen one (THEME) into every page after the stylesheets, so use the variables, never their values:
+   rgba(var(--line-rgb), 0.7) for a see-through one. */
 :root {
-  --bg: #1a1033;
-  --bg2: #241645;
-  --panel: #2e2157;
-  --panel2: #3e2d72;
-  --panel3: #52408f;
-  --line: #0d0820;
-  --text: #f4f0ff;
-  --muted: #a99cd6;
-  --pink: #ff4f9a;
-  --yellow: #ffd23f;
-  --cyan: #3ee0d0;
+  --bg: #0a2125;
+  --bg2: #0e2b30;
+  --panel: #12363c;
+  --panel2: #1c525a;
+  --panel3: #37898f;
+  --line: #031012;
+  --text: #f4fbf3;
+  --muted: #a4cfca;
+  --pink: #ff6f59;
+  --yellow: #ffcf3a;
+  --cyan: #62efd9;
   --green: #6fdc4a;
   --red: #ff4057;
   --orange: #ff9a3c;
   --blue: #4a8cff;
   --purple: #b36bff;
+  --btn: #c93f2b;
+  /* the red button: white text is readable on it (on --red it isn't) */
+  --danger: #d62b43;
+  --line-rgb: 3, 16, 18;
+  --panel-rgb: 18, 54, 60;
+  --pattern: linear-gradient(var(--bg2) 4px, transparent 4px);
+  --pattern-size: 12px 12px;
   --px: 4px;
   /* PartyEmojiText: only there on a device without emoji of its own (/js/common/emoji-font.js) */
   --title: 'PressStart', monospace, 'PartyEmojiText';
@@ -65,10 +75,8 @@ body {
 }
 body {
   background-color: var(--bg);
-  background-image:
-    linear-gradient(var(--bg2) 2px, transparent 2px),
-    linear-gradient(90deg, var(--bg2) 2px, transparent 2px);
-  background-size: 32px 32px;
+  background-image: var(--pattern);
+  background-size: var(--pattern-size);
   background-position: -1px -1px;
 }
 button,
@@ -173,7 +181,7 @@ img.px {
   justify-content: center;
   gap: 0.6em;
   border: 0;
-  background: var(--pink);
+  background: var(--btn);
   color: #fff;
   font-family: var(--title);
   font-size: 0.8rem;
@@ -194,6 +202,13 @@ img.px {
   filter: grayscale(0.9) brightness(0.6);
   cursor: not-allowed;
 }
+/* calm instead of a muddy version of its colour; a chosen one still stands out */
+.btn.btn:disabled:not(.selected) {
+  background: var(--panel2);
+  color: var(--muted);
+  text-shadow: none;
+  filter: saturate(0.7) brightness(0.85);
+}
 .btn.yellow {
   background: var(--yellow);
   color: var(--line);
@@ -210,7 +225,7 @@ img.px {
   text-shadow: none;
 }
 .btn.red {
-  background: var(--red);
+  background: var(--danger);
 }
 .btn.ghost {
   background: var(--panel2);
@@ -546,7 +561,7 @@ img.emoji.inline {
   align-items: center;
   justify-content: center;
   padding: calc(var(--px) * 4);
-  background: rgba(13, 8, 32, 0.9);
+  background: rgba(var(--line-rgb), 0.9);
 }
 .update-box {
   --bc: var(--yellow);
@@ -665,7 +680,7 @@ img.emoji.inline {
   font-size: 0.45rem;
   line-height: 1;
   background: var(--orange);
-  color: #1a1033;
+  color: var(--line);
   padding: 2px 4px;
   margin-left: 0.4em;
   vertical-align: middle;
@@ -743,13 +758,13 @@ img.emoji.inline {
   font-family: var(--title);
   font-size: 0.8rem;
   color: var(--text);
-  background: rgba(46, 33, 87, 0.85);
+  background: rgba(var(--panel-rgb), 0.85);
   border: none;
   box-shadow: 0 0 0 2px var(--line);
   cursor: pointer;
 }
 .zoom-btn:active {
-  background: #4a3a80;
+  background: var(--panel3);
 }
 /* the buttons in a column of their own beside the picture (ZoomView's `controls`) */
 .zoom-ctl.side {
@@ -1223,7 +1238,7 @@ html.popover-open iframe {
   width: var(--emote-side, 7vh);
   height: var(--emote-side, 7vh);
   display: block;
-  filter: drop-shadow(4px 4px 0 rgba(13, 8, 32, 0.6));
+  filter: drop-shadow(4px 4px 0 rgba(var(--line-rgb), 0.6));
 }
 
 /* -------------------------------- a TV page without hands says what it waits for (unattended.ts) */

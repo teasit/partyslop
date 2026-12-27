@@ -149,7 +149,7 @@
   background: #2b2140;
   box-shadow:
     0 0 0 2px var(--line),
-    inset 0 0 0 2px #52408f;
+    inset 0 0 0 2px var(--panel3);
 }
 .mh-mini.big {
   width: 40px;

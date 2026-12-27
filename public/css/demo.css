@@ -9,7 +9,7 @@
   align-items: center;
   gap: 1vw;
   padding: 0.6vh 1.2vw;
-  background: rgba(13, 8, 32, 0.85);
+  background: rgba(var(--line-rgb), 0.85);
   font-size: 1.2rem;
 }
 .demo-badge {

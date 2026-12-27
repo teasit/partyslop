@@ -490,7 +490,7 @@ body.host {
 .modal-bg {
   position: fixed;
   inset: 0;
-  background: rgba(13, 8, 32, 0.85);
+  background: rgba(var(--line-rgb), 0.85);
   z-index: 500;
   display: flex;
   align-items: center;

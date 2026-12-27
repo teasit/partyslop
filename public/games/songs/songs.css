@@ -65,7 +65,7 @@
 .sq-disc {
   /* 90° steps keep the pixel art crisp (no blurry diagonal frames) */
   animation: spin 1.2s steps(4) infinite;
-  filter: drop-shadow(6px 6px 0 rgba(13, 8, 32, 0.7));
+  filter: drop-shadow(6px 6px 0 rgba(var(--line-rgb), 0.7));
 }
 .sq-disc.slow {
   animation-duration: 2.4s;

@@ -227,7 +227,7 @@
   transform: translateY(-50%);
   text-align: center;
   font-size: 2.6vh;
-  background: rgba(13, 8, 32, 0.85);
+  background: rgba(var(--line-rgb), 0.85);
 }
 .kn-train .kn-move {
   margin: 2vh auto;
@@ -365,7 +365,7 @@
   align-items: center;
   gap: 1vh;
   padding: 0.6vh 1vh;
-  background: rgba(13, 8, 32, 0.72);
+  background: rgba(var(--line-rgb), 0.72);
   border-left: 0.6vh solid var(--team);
   border-radius: 0.4vh;
 }
@@ -420,7 +420,7 @@
   display: flex;
   gap: 1.2vh;
   padding: 0.6vh 1.2vh;
-  background: rgba(13, 8, 32, 0.72);
+  background: rgba(var(--line-rgb), 0.72);
   border-radius: 0.4vh;
   font-size: 2.6vh;
   line-height: 1;
@@ -438,7 +438,7 @@
   order: -1;
   flex-basis: 100%;
   height: 0.9vh;
-  background: rgba(13, 8, 32, 0.6);
+  background: rgba(var(--line-rgb), 0.6);
   border-radius: 0.45vh;
   overflow: hidden;
 }
@@ -467,7 +467,7 @@
   display: none;
 }
 .kn-banner.fin {
-  background: rgba(13, 8, 32, 0.82);
+  background: rgba(var(--line-rgb), 0.82);
   color: var(--yellow);
   box-shadow: 0 0 0 0.4vh var(--yellow);
 }
@@ -491,7 +491,7 @@
 .kn-clock,
 .kn-racechip {
   font-size: 2.8vh;
-  background: rgba(13, 8, 32, 0.82);
+  background: rgba(var(--line-rgb), 0.82);
 }
 .kn-clock.urgent {
   color: var(--red);
@@ -514,7 +514,7 @@
   font-size: 16vh;
   color: #fff;
   text-shadow:
-    0 0.8vh 0 #0d0820,
+    0 0.8vh 0 var(--line),
     0 0 3vh rgba(0, 0, 0, 0.6);
   pointer-events: none;
   animation: pop-in 0.35s steps(5);
@@ -557,7 +557,7 @@
   transform: translateX(-50%);
   padding: 0.3vh 0.8vh;
   background: var(--team);
-  color: #0d0820;
+  color: var(--line);
   font-family: var(--title);
   font-size: 1.1vh;
   white-space: nowrap;

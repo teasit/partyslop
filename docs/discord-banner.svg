@@ -5,17 +5,17 @@
   -->
   <defs>
     <style>
-      .bg { fill: #1a1033; }
-      .star { fill: #a99cd6; opacity: .35; }
-      .wm { font: 44px 'PressStart', monospace; fill: #ffd23f; letter-spacing: 2px; }
-      .wm-pink { fill: #ff4f9a; }
-      .wm-line { fill: #0d0820; }
-      .tagline { font: 28px 'VT323', monospace; fill: #f4f0ff; }
-      .tagline .hl { fill: #3ee0d0; }
-      .frame-fill { fill: #2e2157; }
-      .frame-edge { fill: #0d0820; }
+      .bg { fill: #0a2125; }
+      .star { fill: #a4cfca; opacity: .35; }
+      .wm { font: 44px 'PressStart', monospace; fill: #ffcf3a; letter-spacing: 2px; }
+      .wm-pink { fill: #ff6f59; }
+      .wm-line { fill: #031012; }
+      .tagline { font: 28px 'VT323', monospace; fill: #f4fbf3; }
+      .tagline .hl { fill: #62efd9; }
+      .frame-fill { fill: #12363c; }
+      .frame-edge { fill: #031012; }
       .icon { font: 18px 'Noto Color Emoji', 'Apple Color Emoji', 'Segoe UI Emoji', sans-serif; text-anchor: middle; }
-      .chip { font: 22px 'VT323', monospace; fill: #f4f0ff; }
+      .chip { font: 22px 'VT323', monospace; fill: #f4fbf3; }
     </style>
 
     <pattern id="stars" width="120" height="120" patternUnits="userSpaceOnUse">
@@ -43,21 +43,21 @@
 
   <!-- chips, bottom right: Discord's avatar covers the bottom left -->
   <g id="chips">
-    <g transform="translate(194 176)" style="color: #ffd23f"> <!-- 22 games -->
+    <g transform="translate(194 176)" style="color: #ffcf3a"> <!-- 22 games -->
       <path class="frame-edge" d="M4 0H123V4H127V36H123V40H4V36H0V4H4Z"/>
       <rect class="frame-fill" x="4" y="4" width="119" height="32"/>
       <rect x="4" y="4" width="6" height="32" fill="currentColor"/>
       <text class="icon" x="26" y="27">🎮</text>
       <text class="chip" x="42" y="27">22 games</text>
     </g>
-    <g transform="translate(331 176)" style="color: #3ee0d0"> <!-- join via QR -->
+    <g transform="translate(331 176)" style="color: #62efd9"> <!-- join via QR -->
       <path class="frame-edge" d="M4 0H149V4H153V36H149V40H4V36H0V4H4Z"/>
       <rect class="frame-fill" x="4" y="4" width="145" height="32"/>
       <rect x="4" y="4" width="6" height="32" fill="currentColor"/>
       <text class="icon" x="26" y="27">📱</text>
       <text class="chip" x="42" y="27">join via QR</text>
     </g>
-    <g transform="translate(494 176)" style="color: #ff4f9a"> <!-- watch the TV -->
+    <g transform="translate(494 176)" style="color: #ff6f59"> <!-- watch the TV -->
       <path class="frame-edge" d="M4 0H158V4H162V36H158V40H4V36H0V4H4Z"/>
       <rect class="frame-fill" x="4" y="4" width="154" height="32"/>
       <rect x="4" y="4" width="6" height="32" fill="currentColor"/>

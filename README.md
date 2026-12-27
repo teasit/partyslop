@@ -112,6 +112,13 @@ docker run -d --name partyslop \
   ghcr.io/teasit/partyslop:latest
 ```
 
+To give your party another look, pick a [theme](docs/configuration.md#look): add `THEME` to the
+command, here with the blue one (without it you get the default, `bildroehre`):
+
+```bash
+  -e THEME=nachtblau \
+```
+
 > [!IMPORTANT]
 > On first run, open the admin page `http://localhost:8081` on the server
 > and create a **VIP** profile. VIP level is required to host a lobby!
@@ -157,6 +164,7 @@ see [Development](docs/development.md#running-without-docker).
 | Variable               | Default         | Description                                                                                                                                                                                            |
 | ---------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `GAME_LANG`            | `de`            | Currently only English `en` and German `de` are available, see [Languages](#languages) for what is translated.                                                                                         |
+| `THEME`                | `bildroehre`    | Colours of the TV, phones and admin page: `bildroehre`, `nachtblau`, `violett` or `kohle`; your own colours: [Look](docs/configuration.md#look).                                                       |
 | `PUBLIC_URL`           | –               | Address phones use to reach the player port, e.g. `https://party.example.com`. Used for the QR code. If unset, it is derived from the address the host screen was opened with.                         |
 | `HTTPS_PORT`           | `0` (off)       | Serves the player app on this port over HTTPS as well; the QR code then points there.                                                                                                                  |
 | `TLS_CERT` / `TLS_KEY` | –               | Own certificate + key (PEM files). Without them a self-signed certificate is created once in `/data/tls`.                                                                                              |

@@ -379,7 +379,7 @@
 /* the shell, the sides (left-handed: swapped) and the ⚙ panel: shared-player.css (.pp-pad …) */
 .kt-pad {
   --pp-accent: var(--kt-gold);
-  --pp-panel: #1d1338;
+  --pp-panel: var(--bg2);
   --pp-pad-bg: #0e0820;
 }
 .kt-hud {
@@ -740,7 +740,7 @@ pp-button.kt-rearbtn {
 }
 .kt-garage {
   --pp-accent: var(--kt-gold);
-  --pp-panel: #1d1338;
+  --pp-panel: var(--bg2);
   position: absolute;
   inset: 0;
   display: grid;
@@ -911,7 +911,7 @@ pp-button.kt-rearbtn {
   gap: 1vw;
   min-width: 0;
   padding: 1.2vh 1vw;
-  background: #1d1338;
+  background: var(--panel);
   border: 3px solid rgba(255, 255, 255, 0.12);
   border-left: 8px solid var(--c);
 }

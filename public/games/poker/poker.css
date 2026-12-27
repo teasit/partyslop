@@ -231,7 +231,7 @@
   padding: 0.6vh 1vw;
 }
 .pk-pot > div:last-child {
-  background: rgba(13, 8, 32, 0.55);
+  background: rgba(var(--line-rgb), 0.55);
   padding: 0.5vh 0.7vw;
   box-shadow: 0 0 0 calc(var(--px) * 0.5) rgba(255, 236, 170, 0.25);
 }
@@ -735,7 +735,7 @@
 .pk-fly {
   position: absolute;
   transform: translate(-50%, -50%);
-  filter: drop-shadow(2px 2px 0 rgba(13, 8, 32, 0.7));
+  filter: drop-shadow(2px 2px 0 rgba(var(--line-rgb), 0.7));
 }
 .pk-seat.pk-cashin .pk-chips {
   animation: pk-cashin 0.9s steps(6);
