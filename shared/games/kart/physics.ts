@@ -24,14 +24,14 @@
  *   boost is on
  * - tricks: the drift button in the air (or on the lip) – a boost on landing
  * - barriers bounce, kart against kart bounce (each side pushes itself → no server round trip)
- * - in the air: ballistic in world space until the kart meets the ribbon again; the barriers hold it
- *   there, too, however high it flies (not over the hole of a shortcut's jump, not out of a loop)
+ * - in the air: ballistic in world space until the kart meets the ribbon again; it bounces off a
+ *   barrier it touches, higher up it flies over it and comes down beside the track: a fall
  * - with the afterburner none of that: on rails along the middle of the road (`ride`)
  *
  * SI units: metres, seconds, kilograms, radians.
  */
 import { JET_OUT, JET_S, jetAt } from './jet.ts';
-import { CUT, DS, F_GAP, F_LOOP, newFrame, type Frame, type Track } from './track.ts';
+import { CUT, DS, F_GAP, F_LOOP, GROUND_UNDER, newFrame, type Frame, type Track } from './track.ts';
 
 export const DT = 1 / 240;
 export const G = 9.81;
@@ -734,10 +734,13 @@ function takeOff(t: Track, k: Kart, f: Frame, us: number, ud: number) {
   }
 }
 
+/** this far beyond a barrier (m) a kart in the air has left the track: its place on it stays */
+const GONE = 3;
+
 /**
- * In the air: follows the place on the road under the kart (`lastS`, `d`) and keeps it between the
- * barriers. Whoever drops out of a loop, or misses the far side of a shortcut's jump, still falls.
- * Returns the height over the road (NaN: there is none under the kart).
+ * In the air: follows the place on the road under the kart (`lastS`, `d`) and lets it bounce off a
+ * barrier it touches. Whoever is higher than the barrier flies over it and comes down beside the
+ * track. Returns the height over the road (NaN: there is none under the kart).
  */
 function followRoad(t: Track, k: Kart): number {
   if (t.flagsAt(k.lastS) & F_LOOP) return NaN;
@@ -758,9 +761,9 @@ function followRoad(t: Track, k: Kart): number {
     const along = x * f.tx + y * f.ty + z * f.tz;
     s = t.wrap(s + clamp(along / Math.max(0.2, 1 - f.kg * d - f.kn * h), -DS, DS));
   }
-  const was = Math.abs(k.d) - (t.wallAt(k.lastS) - KART_R * 0.7);
-  k.lastS = s;
   k.d = d;
+  if (Math.abs(d) > t.wallAt(s) + GONE) return NaN;
+  k.lastS = s;
   const onto = beside(t, s, d);
   if (onto) {
     k.lastS = onto.s;
@@ -768,22 +771,26 @@ function followRoad(t: Track, k: Kart): number {
     return h;
   }
   if (t.flagsAt(s) & F_GAP) return NaN;
-  const over = Math.abs(d) - (t.wallAt(s) - KART_R * 0.7);
-  if (over <= 0) return h;
-  if (was > 0.01) return NaN;
   const side = Math.sign(d);
+  /** from the barrier outwards (m) */
+  const past = Math.abs(d) - t.wallAt(s);
+  const over = past > 0 ? NaN : h;
+  if (Math.abs(past) >= KART_R * 0.7 || h > t.wallHeightAt(s) || h < -SINK_MAX) return over;
+  // it touches the barrier: back to the side it is on
+  const away = past > 0 ? side : -side;
   const b = [f.bx, f.by, f.bz];
-  k.d -= side * over;
-  for (let i = 0; i < 3; i++) p[i] -= b[i] * side * over;
+  const move = away * (KART_R * 0.7 - Math.abs(past));
+  k.d += move;
+  for (let i = 0; i < 3; i++) p[i] += b[i] * move;
   const ud = v[0] * b[0] + v[1] * b[1] + v[2] * b[2];
-  if (ud * side <= 0) return h;
+  if (ud * away >= 0) return over;
   const keep = hitWall(k, ud, false);
   // (only the speed along the road: the fall goes on)
   const us = v[0] * f.tx + v[1] * f.ty + v[2] * f.tz;
   const T = [f.tx, f.ty, f.tz];
   for (let i = 0; i < 3; i++) v[i] -= T[i] * us * (1 - keep) + b[i] * ud * (1 + WALL_BOUNCE);
   k.r *= 0.5;
-  return h;
+  return over;
 }
 
 /** this far below the road (m) a kart in the air is put back onto it; further down it fell past it */
@@ -837,8 +844,13 @@ function stepAir(t: Track, k: Kart, steer: number, btn: boolean) {
       return;
     }
   }
+  // over the barrier: down to the ground beside the track
+  const off =
+    Math.abs(k.d) > t.wallAt(k.lastS) &&
+    !(t.flagsAt(k.lastS) & F_LOOP) &&
+    p[1] < t.minY - GROUND_UNDER;
   // (off a loop it falls past the track for a while, under a shortcut's jump there is nothing)
-  if (p[1] < t.minY - (t.cutOf(k.lastS) ? 3 : 18) || k.airT > 6) {
+  if (off || p[1] < t.minY - (t.cutOf(k.lastS) ? 3 : 18) || k.airT > 6) {
     k.fallT = FALL_T;
     k.ev |= EV_FALL;
   }

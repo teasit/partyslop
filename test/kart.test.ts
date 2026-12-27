@@ -2,7 +2,15 @@
 import { test, describe, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { getTrack, TRACK_IDS } from '../shared/games/kart/tracks.ts';
-import { CUT, DS, F_LOOP, newFrame, type Track } from '../shared/games/kart/track.ts';
+import {
+  CUT,
+  DS,
+  F_LOOP,
+  GROUND_UNDER,
+  newFrame,
+  type Track,
+  WALL_H,
+} from '../shared/games/kart/track.ts';
 import {
   bump,
   DT,
@@ -58,7 +66,7 @@ import {
   rush,
   screech,
 } from '../shared/games/kart/noise.ts';
-import { decorOf, GROUND_UNDER, MOUND_SLOPE } from '../shared/games/kart/decor.ts';
+import { decorOf, MOUND_SLOPE } from '../shared/games/kart/decor.ts';
 import { buildModel, mergePlaced } from '../shared/models/model.ts';
 import kart from '../server/games/kart/index.ts';
 import { createBotBrain, type BotMsg } from '../server/botbrain.ts';
@@ -322,7 +330,8 @@ test('kart: a fast kart flies over the crest and lands', () => {
   assert.equal(ev & EV_FALL, 0, 'never off the track');
 });
 
-test('kart: after a jump it lands on the road or bounces off the barrier, it never falls through', () => {
+test('kart: after a jump it lands on the road, bounces off the barrier or flies over it', () => {
+  const f = newFrame();
   for (const id of TRACK_IDS) {
     const t = getTrack(id);
     // every crest that can throw a kart into the air
@@ -332,7 +341,8 @@ test('kart: after a jump it lands on the road or bounces off the barrier, it nev
         crests.push(i * DS);
     assert.ok(crests.length, `${id}: a crest`);
     let flights = 0,
-      walls = 0;
+      walls = 0,
+      falls = 0;
     for (const s of crests)
       for (const v of [25, 35, 45])
         for (const d of [-7, 0, 7])
@@ -346,17 +356,52 @@ test('kart: after a jump it lands on the road or bounces off the barrier, it nev
               // (with a turbo)
               k.boostT = 3;
               const what = `${id}: ${v} m/s, d ${d}, ψ ${psi}, steering ${steer}`;
+              /** how high over the road it left the track */
+              let over = NaN;
               for (let i = 0; i < 4 / DT; i++) {
                 const air = k.air;
                 step(t, k, { ...GAS, steer });
                 if (k.ev & EV_TAKEOFF) flights++;
                 if (air && k.ev & EV_WALL) walls++;
-                assert.ok(!(k.ev & EV_FALL), `${what}: fell off the track`);
+                if (k.air && Number.isNaN(over) && Math.abs(k.d) > t.wallAt(k.lastS)) {
+                  t.frame(k.lastS, f);
+                  over = (k.p[0] - f.x) * f.ux + (k.p[1] - f.y) * f.uy + (k.p[2] - f.z) * f.uz;
+                }
+                if (k.ev & EV_FALL) {
+                  falls++;
+                  assert.ok(over > WALL_H, `${what}: fell, but left the track at ${over} m`);
+                  // on the ground beside the track, not through it
+                  assert.ok(k.p[1] > t.minY - GROUND_UNDER - 0.5, `${what}: sank to ${k.p[1]}`);
+                  break;
+                }
                 k.ev = 0;
               }
             }
     assert.ok(flights > 20 && walls > 5, `${id}: ${flights} flights, ${walls} into a barrier`);
+    assert.ok(falls > 0, `${id}: some fly over the barrier`);
   }
+});
+
+test('kart: in the air the barrier is as high as it looks, from both sides', () => {
+  const t = getTrack('sonnenring');
+  /** flies sideways at the barrier, its wheels `h` m over the road */
+  const fly = (h: number, d: number, side: number) => {
+    const k = new Kart();
+    placeKart(k, 10, d);
+    const f = t.frame(10, newFrame());
+    k.air = true;
+    k.p = [f.x + f.bx * d, f.y + h, f.z + f.bz * d];
+    k.v = [f.bx * side, 2, f.bz * side];
+    k.f = [f.tx, f.ty, f.tz];
+    const ev = run(t, k, 0.25, GAS);
+    return { k, ev };
+  };
+  const low = fly(0.3, 7, 8);
+  assert.ok(low.ev & EV_WALL && Math.abs(low.k.d) < t.wall, 'low: it bounces off');
+  const high = fly(1.2, 7, 8);
+  assert.ok(!(high.ev & EV_WALL) && high.k.d > t.wall + 0.5, 'high: it flies over');
+  const back = fly(0.3, t.wall + 1.2, -8);
+  assert.ok(back.ev & EV_WALL && back.k.d > t.wall, 'from outside it does not come through');
 });
 
 test('kart: a turbo or a pad gets a kart going again after a hit', () => {
