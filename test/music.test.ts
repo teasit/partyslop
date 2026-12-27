@@ -398,6 +398,34 @@ test('music: the party and podium tracks play through, the same at any intensity
   for (const name of Object.keys(playlists)) assert.ok(!songs[name], `${name}: song and playlist`);
 });
 
+test('music: every race track of Vollgas has its own tunes, faster from lap to lap', async () => {
+  const { TRACK_IDS, getTrack } = await import('../shared/games/kart/tracks.ts');
+  const { KART_SONGS } = await import('../client/js/common/music-kart.ts');
+  const lists = TRACK_IDS.map((id) => getTrack(id).def.music);
+  assert.equal(new Set(lists).size, TRACK_IDS.length, 'no two tracks share a playlist');
+  const all = lists.flatMap((name) => {
+    assert.ok(playlists[name], `unknown playlist ${name}`);
+    assert.ok(playlists[name].tracks.length >= 3, `${name}: a change from race to race`);
+    return playlists[name].tracks;
+  });
+  assert.equal(new Set(all).size, all.length, 'every tune belongs to one track');
+  for (const key of all) {
+    const song = songs[key];
+    // the menu and the start of a race play it as it is written, the last lap is faster
+    assert.equal(song.bpm(0.45), song.bpm(0), `${key}: starts at its own tempo`);
+    assert.ok(song.bpm(0.95) > song.bpm(0) * 1.05, `${key}: the last lap`);
+  }
+  for (const key of Object.keys(KART_SONGS)) {
+    assert.ok(all.includes(key), `${key} is played`);
+    const { perBar, total, seconds } = puzzle(key);
+    assert.ok(seconds > 75 && seconds < 200, `${key}: ${Math.round(seconds)} s`);
+    // the last bar may only ring out
+    for (let b = 0; b < perBar.length - 1; b++)
+      assert.ok(perBar[b] > 0, `${key}: silent in bar ${b}`);
+    assert.equal(puzzle(key, 1).total, total, `${key}: the same notes at any intensity`);
+  }
+});
+
 test('music: chord symbols, voicings and melodies of the puzzle tracks', async () => {
   const { parseChord, parseChart, voicing, phrase } =
     await import('../client/js/common/audio/arranger.ts');

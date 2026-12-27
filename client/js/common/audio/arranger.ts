@@ -1,8 +1,8 @@
 /**
  * The arranger: tracks written out bar by bar with chord symbols ('Dm9 G13 | Cmaj9') and melodies as
  * text (see phrase) for a band of instruments, drum patterns, comping and bass figures. The smooth
- * music of the puzzle games (../music-puzzle.ts) and the party music of the lobby and the podium
- * (../music-party.ts) are written with it.
+ * music of the puzzle games (../music-puzzle.ts), the party music of the lobby and the podium
+ * (../music-party.ts) and the race music of Vollgas (../music-kart.ts) are written with it.
  *
  * It is part of the music's input hash: a change here renders every track again.
  */
@@ -635,6 +635,73 @@ const VOICES = {
       bus: a.room,
     });
   },
+
+  // ----- the road band (music-kart.ts)
+  /** an electric guitar with a clean, bright pick and a little tremolo (surf, western) */
+  twang(a, n, t, dur, v) {
+    const freq = midi(n);
+    a.synth({
+      freq,
+      from: freq * 1.012,
+      glide: 0.05,
+      t,
+      dur: dur + 0.3,
+      wave: a.pulse25,
+      attack: 0.002,
+      hold: 0.15,
+      detune: 4,
+      cutoff: 4600,
+      cutoffEnd: 1100,
+      q: 1.6,
+      vibrato: dur > 0.3 ? 16 : 0,
+      vol: 0.085 * v,
+      bus: a.room,
+    });
+    a.synth({
+      freq,
+      t,
+      dur: dur + 0.2,
+      wave: 'triangle',
+      attack: 0.002,
+      hold: 0.1,
+      cutoff: 2400,
+      vol: 0.05 * v,
+      bus: a.room,
+    });
+  },
+  /** a banjo: a hard pick, gone at once */
+  banjo(a, n, t, _dur, v) {
+    const freq = midi(n);
+    a.synth({
+      freq,
+      t,
+      dur: 0.22,
+      wave: a.pulse12,
+      attack: 0.001,
+      hold: 0,
+      cutoff: 6000,
+      cutoffEnd: 1300,
+      q: 1.2,
+      vol: 0.085 * v,
+      bus: a.room,
+    });
+    a.noise({ t, dur: 0.008, vol: 0.012 * v, hp: 3500, bus: a.room });
+  },
+  /** a distorted guitar: a power chord on the note (root, fifth, octave) – write it as a bass line */
+  fuzz(a, n, t, dur, v) {
+    for (const up of [0, 7, 12])
+      a.synth({
+        freq: midi(n + up),
+        t,
+        dur: dur + 0.03,
+        attack: 0.003,
+        hold: 0.6,
+        detune: 8,
+        cutoff: dur > 0.2 ? 2600 : 1500,
+        vol: 0.045 * v,
+        bus: a.driveBus,
+      });
+  },
 } satisfies Record<string, Voice>;
 export type VoiceName = keyof typeof VOICES;
 
@@ -1192,6 +1259,76 @@ const PATTERNS = {
     [12, 'snare', 0.6],
     ...every(4, 0, 'soft', 1),
   ],
+
+  // ----- the road band
+  // a train on the prairie: the snare rolls along in sixteenths
+  train: [
+    [0, 'kick', 0.9],
+    [8, 'kick', 0.9],
+    ...every(1, 0, 'brush', 0.7),
+    ...every(4, 2, 'snare', 0.55),
+    ...every(4, 0, 'hat', 0.6),
+  ],
+  // surf: the snare answers twice
+  surf: [
+    [0, 'kick', 1],
+    [8, 'kick', 0.9],
+    [10, 'kick', 0.7],
+    [4, 'snare', 0.9],
+    [6, 'snare', 0.7],
+    [12, 'snare', 1],
+    ...every(2, 0, 'ride', 0.9),
+  ],
+  surfFill: [
+    [0, 'kick', 1],
+    [8, 'kick', 0.9],
+    [4, 'snare', 0.9],
+    [6, 'snare', 0.7],
+    ...every(1, 0, 'snare', 0.4).slice(8, 12),
+    ...every(1, 0, 'tom', 0.8).slice(12),
+  ],
+  rock: [
+    [0, 'kick', 1],
+    [6, 'kick', 0.7],
+    [8, 'kick', 0.9],
+    [4, 'snare', 1.2],
+    [12, 'snare', 1.2],
+    ...every(2, 0, 'hat', 0.9),
+    [14, 'open', 0.8],
+  ],
+  // big drums at a gallop
+  gallop: [
+    ...every(4, 0, 'tom', 0.8),
+    ...every(4, 2, 'tom', 0.4),
+    ...every(4, 3, 'tom', 0.5),
+    [0, 'kick', 1],
+    [8, 'kick', 0.9],
+    [4, 'gate', 0.6],
+    [12, 'gate', 0.8],
+    ...every(2, 0, 'tamb', 0.5),
+  ],
+  // drum & bass: a broken beat, twice as fast as the tune
+  breaks: [
+    [0, 'kick', 1],
+    [10, 'kick', 1],
+    [4, 'snare', 1.2],
+    [7, 'snare', 0.3],
+    [9, 'snare', 0.3],
+    [12, 'snare', 1.2],
+    ...every(2, 0, 'hat', 0.9),
+    [6, 'open', 0.6],
+  ],
+  breaksFill: [
+    [0, 'kick', 1],
+    [6, 'kick', 0.8],
+    [10, 'kick', 1],
+    [4, 'snare', 1.2],
+    [9, 'snare', 0.4],
+    [12, 'snare', 1],
+    [14, 'snare', 0.7],
+    [15, 'snare', 0.9],
+    ...every(2, 0, 'hat', 0.9),
+  ],
   // the last chord of a track
   crash: [
     [0, 'crash', 1],
@@ -1343,7 +1480,8 @@ export type BassStyle =
   | 'funk'
   | 'reggae'
   | 'tumbao'
-  | 'samba';
+  | 'samba'
+  | 'gallop';
 
 export interface PartOptions {
   voice?: VoiceName;
@@ -1666,6 +1804,11 @@ export function track(o: TrackOptions, write: (b: Arranger) => number): Song {
             [15, 0, 1, 0.7],
           ],
           waltz: [[0, 0, 4, 1]],
+          gallop: [0, 4, 8, 12].flatMap((x): [number, number, number, number][] => [
+            [x, 0, 1.8, 1],
+            [x + 2, 0, 0.9, 0.7],
+            [x + 3, 0, 0.9, 0.8],
+          ]),
         };
         for (let k = 0; k * S < end; k++)
           for (const [x, iv, len, lvl] of figure[style]) {
