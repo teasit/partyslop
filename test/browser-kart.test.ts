@@ -1,4 +1,5 @@
-// 🏎️ Vollgas on a phone in a real browser: a race with the controls, and the sound of the karts.
+// 🏎️ Vollgas in a real browser: on a phone a race with the controls and the sound of the karts, on the TV
+// the flight over the track.
 // test-impact: browser
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -248,5 +249,51 @@ test('browser: without automatic gas the kart waits for the thumb', { skip }, as
     assert.deepEqual(errors, []);
   } finally {
     await ctx.close();
+  }
+});
+
+test('browser: no names float in the flight over the track', { skip }, async () => {
+  // pixi writes a name to a 2D canvas when it is first in the picture: was that in the flight?
+  const { page, errors, close } = await b.open(
+    '/preview.html?game=kart&fixture=fly&nosettle',
+    undefined,
+    (p) =>
+      p.addInitScript(() => {
+        const w = window as unknown as { written: { text: string; flight: boolean }[] };
+        w.written = [];
+        for (const c of [CanvasRenderingContext2D, OffscreenCanvasRenderingContext2D]) {
+          const { fillText } = c.prototype;
+          c.prototype.fillText = function (this: CanvasRenderingContext2D, text: string, ...at) {
+            w.written.push({ text, flight: !!document.querySelector('.kt-play.fly') });
+            return fillText.call(this, text, ...at);
+          } as typeof fillText;
+        }
+      }),
+  );
+  try {
+    await page.locator('.kt-play.fly').waitFor({ timeout: 20_000 });
+    // the arrow under a name: only the tags over the karts have it
+    const arrows = () =>
+      page.evaluate(() =>
+        (window as unknown as { written: { text: string; flight: boolean }[] }).written.filter(
+          (x) => x.text === '▼',
+        ),
+      );
+    // the flight is over: now the names are over the karts on the grid
+    await page.waitForFunction(
+      () =>
+        !document.querySelector('.kt-play.fly') &&
+        (window as unknown as { written: { text: string }[] }).written.some((x) => x.text === '▼'),
+      undefined,
+      { timeout: 30_000 },
+    );
+    assert.deepEqual(
+      (await arrows()).filter((x) => x.flight),
+      [],
+      'no name in the flight',
+    );
+    assert.deepEqual(errors, []);
+  } finally {
+    await close();
   }
 });
