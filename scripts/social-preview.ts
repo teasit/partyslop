@@ -54,29 +54,34 @@ export const ACCENTS = [
 ] as const;
 export type Accent = (typeof ACCENTS)[number];
 
-/** Feature tiles, row by row on a 4×3 grid. Titles fit ~16 characters, subtitles ~20. */
-const TILES: { icon: string; title: string; sub: string; accent: Accent }[] = [
-  { icon: '📱', title: 'Phones = pads', sub: 'join via QR, no app', accent: 'cyan' },
-  { icon: '🎮', title: `${STABLE_GAMES} games`, sub: 'quiz, draw, cards …', accent: 'yellow' },
-  { icon: '👾', title: 'Pixel avatars', sub: 'your selfie, 9 moods', accent: 'pink' },
-  { icon: '🎩', title: 'Gold & shop', sub: 'win gold, buy hats', accent: 'orange' },
-  { icon: '🏆', title: 'Achievements', sub: 'stats for everyone', accent: 'green' },
-  { icon: '🎵', title: 'Chiptune', sub: '8-bit music, live', accent: 'purple' },
-  { icon: '🎙️', title: 'AI moderator', sub: 'Claude/OpenAI voice', accent: 'red' },
-  { icon: '🕹️', title: 'Arcade', sub: 'while you wait', accent: 'blue' },
-  { icon: '⭐', title: 'VIP remote', sub: 'TV from your phone', accent: 'yellow' },
-  { icon: '👥', title: 'Teams & fans', sub: 'or just watch along', accent: 'cyan' },
-  { icon: '💬', title: 'Discord bot', sub: 'posts open lobbies', accent: 'purple' },
-  { icon: '🐳', title: 'Self-hosted', sub: 'Docker, arm64 too', accent: 'green' },
+/**
+ * Feature tiles, one array per row; each row fills the full width. A poster, not a feature list:
+ * an icon and one or two words, nothing else. Titles fit 16 characters in a row of three, 12 in a
+ * row of four.
+ */
+const TILES: { icon: string; title: string; accent: Accent }[][] = [
+  [
+    { icon: '📱', title: 'Play with phones', accent: 'cyan' },
+    { icon: '🎮', title: `${STABLE_GAMES} games`, accent: 'yellow' },
+    { icon: '😎', title: 'Avatars', accent: 'pink' },
+  ],
+  [
+    { icon: '🏆', title: 'Achievements', accent: 'green' },
+    { icon: '🎙️', title: 'AI moderator', accent: 'red' },
+    { icon: '💬', title: 'Discord bot', accent: 'purple' },
+    { icon: '🐳', title: 'Self-hosted', accent: 'blue' },
+  ],
 ];
-/** Second half of the tagline, after app.tagline, in cyan. */
+/** Second half of the tagline in the Discord banner and the demo reel, after app.tagline, in cyan. */
 export const TAGLINE_HL = 'phones are the controllers';
 
-// Grid: 4 tiles of 278×92 with 18px gaps, centred → x = 59 + col × 296, y = 300 + row × 108.
+// Rows of tiles, TILES_W wide in total (59px margins) with GAP_X between the tiles of a row.
 const TILE_X0 = 59,
-  TILE_Y0 = 300,
-  TILE_DX = 296,
-  TILE_DY = 108;
+  TILE_Y0 = 304,
+  TILES_W = W - 2 * TILE_X0,
+  TILE_H = 140,
+  GAP_X = 17,
+  GAP_Y = 18;
 
 // Wordmark: like .logo/.wordmark in pixel.css – PressStart (every glyph 1em wide) with
 // letter-spacing .05em, text-shadow 4px pink + 8px line, the 16×16 favicon TV between the words.
@@ -128,22 +133,31 @@ export function wordmark(cx: number, baseline: number, font = FONT, tvScale = TV
   ].join('\n');
 }
 
-function tile(t: (typeof TILES)[number], i: number): string {
-  const x = TILE_X0 + (i % 4) * TILE_DX,
-    y = TILE_Y0 + Math.floor(i / 4) * TILE_DY;
+/** Pixel panel: dark outline with cut corners, accent bar on top (currentColor), icon over title. */
+function tile(t: (typeof TILES)[number][number], x: number, y: number, w: number): string {
+  const h = TILE_H;
   return [
     `    <g class="tile" transform="translate(${x} ${y})"> <!-- ${esc(t.title)} -->`,
-    `      <use href="#tile-frame" class="accent-${t.accent}"/>`,
-    `      <text class="icon" x="40" y="58">${t.icon}</text>`,
-    `      <text class="tile-title" x="70" y="42">${esc(t.title)}</text>`,
-    `      <text class="tile-sub" x="70" y="70">${esc(t.sub)}</text>`,
+    `      <path class="frame-edge" d="M4 0H${w - 4}V4H${w}V${h - 4}H${w - 4}V${h}H4V${h - 4}H0V4H4Z"/>`,
+    `      <rect class="frame-fill" x="4" y="4" width="${w - 8}" height="${h - 8}"/>`,
+    `      <rect class="accent-${t.accent}" x="4" y="4" width="${w - 8}" height="8"/>`,
+    `      <text class="icon" x="${w / 2}" y="77">${t.icon}</text>`,
+    `      <text class="tile-title" x="${w / 2}" y="118">${esc(t.title)}</text>`,
     `    </g>`,
   ].join('\n');
 }
 
+function tileRow(row: (typeof TILES)[number], r: number): string {
+  const w = Math.floor((TILES_W - GAP_X * (row.length - 1)) / row.length);
+  const x0 = Math.round((W - w * row.length - GAP_X * (row.length - 1)) / 2);
+  return row
+    .map((t, i) => tile(t, x0 + i * (w + GAP_X), TILE_Y0 + r * (TILE_H + GAP_Y), w))
+    .join('\n');
+}
+
 export function socialPreviewSvg(): string {
   const en = JSON.parse(fs.readFileSync(path.join(ROOT, 'i18n/en.json'), 'utf8'));
-  const accents = ACCENTS.map((k) => `      .accent-${k} { color: ${C[k]}; }`).join('\n');
+  const accents = ACCENTS.map((k) => `      .accent-${k} { fill: ${C[k]}; }`).join('\n');
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
   <!--
     PARTYSLOP – feature overview, also the repository's social preview (${W}×${H}).
@@ -157,22 +171,12 @@ export function socialPreviewSvg(): string {
       .wm-pink { fill: ${C.pink}; }
       .wm-line { fill: ${C.line}; }
       .tagline { font: 34px 'VT323', monospace; fill: ${C.text}; }
-      .tagline .hl { fill: ${C.cyan}; }
       .frame-fill { fill: ${C.panel}; }
       .frame-edge { fill: ${C.line}; }
-      .icon { font: 34px 'Noto Color Emoji', 'Apple Color Emoji', 'Segoe UI Emoji', sans-serif; text-anchor: middle; }
-      .tile-title { font: 14px 'PressStart', monospace; fill: ${C.text}; }
-      .tile-sub { font: 23px 'VT323', monospace; fill: ${C.muted}; }
+      .icon { font: 52px 'Noto Color Emoji', 'Apple Color Emoji', 'Segoe UI Emoji', sans-serif; text-anchor: middle; }
+      .tile-title { font: 20px 'PressStart', monospace; fill: ${C.text}; text-anchor: middle; }
 ${accents}
     </style>
-
-    <!-- pixel panel: dark outline with cut corners, accent bar on the left (currentColor) -->
-    <g id="tile-frame">
-      <path class="frame-edge" d="M4 0H274V4H278V88H274V92H4V88H0V4H4Z"/>
-      <rect class="frame-fill" x="4" y="4" width="270" height="84"/>
-      <rect x="4" y="4" width="8" height="84" fill="currentColor"/>
-      <rect x="12" y="4" width="262" height="4" fill="currentColor" opacity=".35"/>
-    </g>
 
     <pattern id="stars" width="160" height="160" patternUnits="userSpaceOnUse">
       <rect class="star" x="12" y="20" width="4" height="4"/>
@@ -187,11 +191,11 @@ ${accents}
 
   <!-- PARTY📺SLOP wordmark (client/js/common/brand.ts), TV buddy from shared/tvbuddy.ts -->
 ${wordmark(W / 2, BASELINE)}
-  <text class="tagline" x="${W / 2}" y="262" text-anchor="middle">${esc(en.app.tagline)} · <tspan class="hl">${esc(TAGLINE_HL)}</tspan></text>
+  <text class="tagline" x="${W / 2}" y="262" text-anchor="middle">${esc(en.app.tagline)}</text>
 
   <!-- feature tiles -->
   <g id="tiles">
-${TILES.map(tile).join('\n')}
+${TILES.map(tileRow).join('\n')}
   </g>
 
   <!-- embedded fonts (base64 woff2, latin subset, SIL OFL) -->

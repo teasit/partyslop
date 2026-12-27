@@ -11,29 +11,19 @@
       .wm-pink { fill: #ff4f9a; }
       .wm-line { fill: #0d0820; }
       .tagline { font: 34px 'VT323', monospace; fill: #f4f0ff; }
-      .tagline .hl { fill: #3ee0d0; }
       .frame-fill { fill: #2e2157; }
       .frame-edge { fill: #0d0820; }
-      .icon { font: 34px 'Noto Color Emoji', 'Apple Color Emoji', 'Segoe UI Emoji', sans-serif; text-anchor: middle; }
-      .tile-title { font: 14px 'PressStart', monospace; fill: #f4f0ff; }
-      .tile-sub { font: 23px 'VT323', monospace; fill: #a99cd6; }
-      .accent-cyan { color: #3ee0d0; }
-      .accent-yellow { color: #ffd23f; }
-      .accent-pink { color: #ff4f9a; }
-      .accent-orange { color: #ff9a3c; }
-      .accent-green { color: #6fdc4a; }
-      .accent-purple { color: #b36bff; }
-      .accent-red { color: #ff4057; }
-      .accent-blue { color: #4a8cff; }
+      .icon { font: 52px 'Noto Color Emoji', 'Apple Color Emoji', 'Segoe UI Emoji', sans-serif; text-anchor: middle; }
+      .tile-title { font: 20px 'PressStart', monospace; fill: #f4f0ff; text-anchor: middle; }
+      .accent-cyan { fill: #3ee0d0; }
+      .accent-yellow { fill: #ffd23f; }
+      .accent-pink { fill: #ff4f9a; }
+      .accent-orange { fill: #ff9a3c; }
+      .accent-green { fill: #6fdc4a; }
+      .accent-purple { fill: #b36bff; }
+      .accent-red { fill: #ff4057; }
+      .accent-blue { fill: #4a8cff; }
     </style>
-
-    <!-- pixel panel: dark outline with cut corners, accent bar on the left (currentColor) -->
-    <g id="tile-frame">
-      <path class="frame-edge" d="M4 0H274V4H278V88H274V92H4V88H0V4H4Z"/>
-      <rect class="frame-fill" x="4" y="4" width="270" height="84"/>
-      <rect x="4" y="4" width="8" height="84" fill="currentColor"/>
-      <rect x="12" y="4" width="262" height="4" fill="currentColor" opacity=".35"/>
-    </g>
 
     <pattern id="stars" width="160" height="160" patternUnits="userSpaceOnUse">
       <rect class="star" x="12" y="20" width="4" height="4"/>
@@ -56,81 +46,58 @@
     <text class="wm wm-pink" x="771" y="200">SLOP</text>
     <text class="wm" x="767" y="196">SLOP</text>
   </g>
-  <text class="tagline" x="640" y="262" text-anchor="middle">Friendslop for Parties · <tspan class="hl">phones are the controllers</tspan></text>
+  <text class="tagline" x="640" y="262" text-anchor="middle">Friendslop for Parties</text>
 
   <!-- feature tiles -->
   <g id="tiles">
-    <g class="tile" transform="translate(59 300)"> <!-- Phones = pads -->
-      <use href="#tile-frame" class="accent-cyan"/>
-      <text class="icon" x="40" y="58">📱</text>
-      <text class="tile-title" x="70" y="42">Phones = pads</text>
-      <text class="tile-sub" x="70" y="70">join via QR, no app</text>
+    <g class="tile" transform="translate(59 304)"> <!-- Play with phones -->
+      <path class="frame-edge" d="M4 0H372V4H376V136H372V140H4V136H0V4H4Z"/>
+      <rect class="frame-fill" x="4" y="4" width="368" height="132"/>
+      <rect class="accent-cyan" x="4" y="4" width="368" height="8"/>
+      <text class="icon" x="188" y="77">📱</text>
+      <text class="tile-title" x="188" y="118">Play with phones</text>
     </g>
-    <g class="tile" transform="translate(355 300)"> <!-- 22 games -->
-      <use href="#tile-frame" class="accent-yellow"/>
-      <text class="icon" x="40" y="58">🎮</text>
-      <text class="tile-title" x="70" y="42">22 games</text>
-      <text class="tile-sub" x="70" y="70">quiz, draw, cards …</text>
+    <g class="tile" transform="translate(452 304)"> <!-- 22 games -->
+      <path class="frame-edge" d="M4 0H372V4H376V136H372V140H4V136H0V4H4Z"/>
+      <rect class="frame-fill" x="4" y="4" width="368" height="132"/>
+      <rect class="accent-yellow" x="4" y="4" width="368" height="8"/>
+      <text class="icon" x="188" y="77">🎮</text>
+      <text class="tile-title" x="188" y="118">22 games</text>
     </g>
-    <g class="tile" transform="translate(651 300)"> <!-- Pixel avatars -->
-      <use href="#tile-frame" class="accent-pink"/>
-      <text class="icon" x="40" y="58">👾</text>
-      <text class="tile-title" x="70" y="42">Pixel avatars</text>
-      <text class="tile-sub" x="70" y="70">your selfie, 9 moods</text>
+    <g class="tile" transform="translate(845 304)"> <!-- Avatars -->
+      <path class="frame-edge" d="M4 0H372V4H376V136H372V140H4V136H0V4H4Z"/>
+      <rect class="frame-fill" x="4" y="4" width="368" height="132"/>
+      <rect class="accent-pink" x="4" y="4" width="368" height="8"/>
+      <text class="icon" x="188" y="77">😎</text>
+      <text class="tile-title" x="188" y="118">Avatars</text>
     </g>
-    <g class="tile" transform="translate(947 300)"> <!-- Gold &amp; shop -->
-      <use href="#tile-frame" class="accent-orange"/>
-      <text class="icon" x="40" y="58">🎩</text>
-      <text class="tile-title" x="70" y="42">Gold &amp; shop</text>
-      <text class="tile-sub" x="70" y="70">win gold, buy hats</text>
+    <g class="tile" transform="translate(61 462)"> <!-- Achievements -->
+      <path class="frame-edge" d="M4 0H273V4H277V136H273V140H4V136H0V4H4Z"/>
+      <rect class="frame-fill" x="4" y="4" width="269" height="132"/>
+      <rect class="accent-green" x="4" y="4" width="269" height="8"/>
+      <text class="icon" x="138.5" y="77">🏆</text>
+      <text class="tile-title" x="138.5" y="118">Achievements</text>
     </g>
-    <g class="tile" transform="translate(59 408)"> <!-- Achievements -->
-      <use href="#tile-frame" class="accent-green"/>
-      <text class="icon" x="40" y="58">🏆</text>
-      <text class="tile-title" x="70" y="42">Achievements</text>
-      <text class="tile-sub" x="70" y="70">stats for everyone</text>
+    <g class="tile" transform="translate(355 462)"> <!-- AI moderator -->
+      <path class="frame-edge" d="M4 0H273V4H277V136H273V140H4V136H0V4H4Z"/>
+      <rect class="frame-fill" x="4" y="4" width="269" height="132"/>
+      <rect class="accent-red" x="4" y="4" width="269" height="8"/>
+      <text class="icon" x="138.5" y="77">🎙️</text>
+      <text class="tile-title" x="138.5" y="118">AI moderator</text>
     </g>
-    <g class="tile" transform="translate(355 408)"> <!-- Chiptune -->
-      <use href="#tile-frame" class="accent-purple"/>
-      <text class="icon" x="40" y="58">🎵</text>
-      <text class="tile-title" x="70" y="42">Chiptune</text>
-      <text class="tile-sub" x="70" y="70">8-bit music, live</text>
+    <g class="tile" transform="translate(649 462)"> <!-- Discord bot -->
+      <path class="frame-edge" d="M4 0H273V4H277V136H273V140H4V136H0V4H4Z"/>
+      <rect class="frame-fill" x="4" y="4" width="269" height="132"/>
+      <rect class="accent-purple" x="4" y="4" width="269" height="8"/>
+      <text class="icon" x="138.5" y="77">💬</text>
+      <text class="tile-title" x="138.5" y="118">Discord bot</text>
     </g>
-    <g class="tile" transform="translate(651 408)"> <!-- AI moderator -->
-      <use href="#tile-frame" class="accent-red"/>
-      <text class="icon" x="40" y="58">🎙️</text>
-      <text class="tile-title" x="70" y="42">AI moderator</text>
-      <text class="tile-sub" x="70" y="70">Claude/OpenAI voice</text>
-    </g>
-    <g class="tile" transform="translate(947 408)"> <!-- Arcade -->
-      <use href="#tile-frame" class="accent-blue"/>
-      <text class="icon" x="40" y="58">🕹️</text>
-      <text class="tile-title" x="70" y="42">Arcade</text>
-      <text class="tile-sub" x="70" y="70">while you wait</text>
-    </g>
-    <g class="tile" transform="translate(59 516)"> <!-- VIP remote -->
-      <use href="#tile-frame" class="accent-yellow"/>
-      <text class="icon" x="40" y="58">⭐</text>
-      <text class="tile-title" x="70" y="42">VIP remote</text>
-      <text class="tile-sub" x="70" y="70">TV from your phone</text>
-    </g>
-    <g class="tile" transform="translate(355 516)"> <!-- Teams &amp; fans -->
-      <use href="#tile-frame" class="accent-cyan"/>
-      <text class="icon" x="40" y="58">👥</text>
-      <text class="tile-title" x="70" y="42">Teams &amp; fans</text>
-      <text class="tile-sub" x="70" y="70">or just watch along</text>
-    </g>
-    <g class="tile" transform="translate(651 516)"> <!-- Discord bot -->
-      <use href="#tile-frame" class="accent-purple"/>
-      <text class="icon" x="40" y="58">💬</text>
-      <text class="tile-title" x="70" y="42">Discord bot</text>
-      <text class="tile-sub" x="70" y="70">posts open lobbies</text>
-    </g>
-    <g class="tile" transform="translate(947 516)"> <!-- Self-hosted -->
-      <use href="#tile-frame" class="accent-green"/>
-      <text class="icon" x="40" y="58">🐳</text>
-      <text class="tile-title" x="70" y="42">Self-hosted</text>
-      <text class="tile-sub" x="70" y="70">Docker, arm64 too</text>
+    <g class="tile" transform="translate(943 462)"> <!-- Self-hosted -->
+      <path class="frame-edge" d="M4 0H273V4H277V136H273V140H4V136H0V4H4Z"/>
+      <rect class="frame-fill" x="4" y="4" width="269" height="132"/>
+      <rect class="accent-blue" x="4" y="4" width="269" height="8"/>
+      <text class="icon" x="138.5" y="77">🐳</text>
+      <text class="tile-title" x="138.5" y="118">Self-hosted</text>
     </g>
   </g>
 
