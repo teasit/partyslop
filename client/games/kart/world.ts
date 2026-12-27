@@ -19,7 +19,12 @@ import {
   type Frame,
   type Track,
 } from '/shared/games/kart/track.js';
-import { bigRoom, cutPool, decorOf, MOUND_SLOPE, SHORE } from '/shared/games/kart/decor.js';
+import { decorOf } from '/shared/games/kart/decor.js';
+import { bigRoom, MOUND_SLOPE, poolsOf, SHORE } from '/shared/games/kart/planner.js';
+import { CELL, terrainOf } from '/shared/games/kart/terrain.js';
+import { landOf, type LandCtx, type Mouth } from './lands/index.js';
+import { palm, parasol } from './plants.js';
+import { tunnelShapes } from './tunnels.js';
 import { mergePlaced } from '/shared/models/model.js';
 import { rng } from '/shared/rng.js';
 
@@ -47,6 +52,14 @@ function quad(g: Geo, a: number[], b: number[], c: number[], d: number[], n: num
   else g.idx.push(i, i + 2, i + 1, i, i + 3, i + 2);
 }
 
+/** How high the ground is under a place (null: there is none). */
+const floorOf = (t: Track): ((x: number, z: number) => number) | null => {
+  const { relief } = t.def.theme;
+  if (relief === 'none') return null;
+  if (relief === 'hills') return terrainOf(t).at;
+  return () => t.minY - GROUND_UNDER;
+};
+
 /** Does another part of the track pass under sample i (a bridge)? */
 function roadBelow(t: Track, i: number): boolean {
   for (let j = 0; j < t.n; j += 2) {
@@ -65,9 +78,10 @@ function trackShapes(t: Track): Shape[] {
   const g = new Geo();
   const th = t.def.theme;
   const lit = th.night ? new Geo() : g;
-  const asphalt = rgbOf(th.night ? 0x25213f : 0x37333f),
-    asphalt2 = rgbOf(th.night ? 0x2a2647 : 0x3d3946),
-    grass = rgbOf(th.grass),
+  const asphalt = (th.asphalt ?? (th.night ? [0x25213f, 0x2a2647] : [0x37333f, 0x3d3946])).map(
+    rgbOf,
+  );
+  const grass = rgbOf(th.grass),
     red = rgbOf(0xff4057),
     white = rgbOf(0xf4f0ff),
     wallA = rgbOf(th.wall[0]),
@@ -89,12 +103,16 @@ function trackShapes(t: Track): Shape[] {
   };
   const strip = (i: number, d0: number, d1: number, h: number, col: RGB, to = g) =>
     quad(to, at(i, d0, h), at(i, d1, h), at(i + step, d1, h), at(i + step, d0, h), up(i), col);
+  const floor = floorOf(t);
+  const { ownPillars } = landOf(t) ?? {};
+  const hills = th.relief === 'hills' && !!floor;
+  const earth = shade(rgbOf(th.ground), 0.8);
   const R = t.road,
     K = R + 0.7,
     W = t.wall;
   for (let i = 0; i < n; i += step) {
     const m = (i * DS) | 0;
-    strip(i, -R, R, 0, m % 8 < 4 ? asphalt : asphalt2);
+    strip(i, -R, R, 0, asphalt[(m >> 2) % asphalt.length]);
     // centre line dashes
     if (m % 6 < 3) strip(i, -0.12, 0.12, 0.015, white, lit);
     // kerbs
@@ -109,20 +127,28 @@ function trackShapes(t: Track): Shape[] {
       const d = side * W;
       // open where a shortcut leaves or joins
       if (t.across((i % n) * DS, d, 'wall') || t.across(((i + step) % n) * DS, d, 'wall')) continue;
+      // on a hillside: the bank from the edge of the road down to the ground
+      if (hills) {
+        const [a, b] = [at(i, d, 0), at(i + step, d, 0)];
+        const [ya, yb] = [floor(a[0], a[2]), floor(b[0], b[2])];
+        if (a[1] - ya < 5 && b[1] - yb < 5)
+          g.poly([a, b, [b[0], yb - 0.3, b[2]], [a[0], ya - 0.3, a[2]]], earth);
+      }
       const j = i % n;
       const nn = [-t.bx[j] * side, -t.by[j] * side, -t.bz[j] * side];
       quad(lit, at(i, d, 0), at(i + step, d, 0), at(i + step, d, WALL_H), at(i, d, WALL_H), nn, wc);
       strip(i, d - 0.25 * side, d + 0.25 * side, WALL_H, shade(wc, 0.8), lit);
     }
     // pillars under raised road (not in loops)
-    if (m % 12 === 0 && !(t.flags[i % n] & F_LOOP)) {
+    if (floor && !ownPillars && m % 12 === 0 && !(t.flags[i % n] & F_LOOP)) {
       const p = at(i, 0, -0.2);
-      const ground = t.minY - 0.4;
+      const ground = floor(p[0], p[2]);
       if (p[1] - ground > 1.2 && !roadBelow(t, i % n))
         g.box(p[0] - 0.5, ground, p[2] - 0.5, p[0] + 0.5, p[1], p[2] + 0.5, pillar);
     }
   }
   for (const c of t.cuts) cutRibbon(t, c, g, lit);
+  tunnelShapes(t, g, lit);
   // start line
   for (let r = 0; r < 2; r++)
     for (let c = 0; c < 8; c++) {
@@ -236,13 +262,21 @@ function cutRibbon(t: Track, c: Cut, g: Geo, lit: Geo) {
   const s0 = CUT * (c.i + 1);
   const at = (m: number, d: number, h: number) =>
     onRoad(t, f, s0 + Math.max(0, Math.min(c.len, m)), d, h);
-  const mud = [rgbOf(0x7a5230), rgbOf(0x6b4628), rgbOf(0x8a6038)];
+  const mud = (landOf(t)?.mud ?? [0x7a5230, 0x6b4628, 0x8a6038]).map((x) => rgbOf(x));
   const stone = th.night ? [rgbOf(0x4a3a50), rgbOf(0x54425a)] : [rgbOf(0x6a6570), rgbOf(0x74707a)];
   const grass = rgbOf(th.grass),
     earth = shade(rgbOf(th.ground), 0.7),
     gold = rgbOf(0xffd23f),
     dark = rgbOf(0x140c1c);
-  const floor = t.minY - 0.4;
+  const under = t.def.cuts![c.i].pier ? null : floorOf(t);
+  /** the point under a place on the ground (nothing there: the slab the road is) */
+  const down = (p: number[]) => [
+    p[0],
+    under ? Math.min(p[1], under(p[0], p[2])) : p[1] - 0.8,
+    p[2],
+  ];
+  // (a secret one looks like the track's own barriers and grass)
+  const [wallA, wallB] = c.secret ? th.wall.map((x) => rgbOf(x)) : [gold, dark];
   const rnd = rng(c.i + 7);
   /** is this point inside the track's own road and kerbs / barriers? */
   const inside = (m: number, d: number, how: 'road' | 'wall') => {
@@ -255,6 +289,14 @@ function cutRibbon(t: Track, c: Cut, g: Geo, lit: Geo) {
   const left = (away.x - from.x) * from.bx + (away.z - from.z) * from.bz > 0 ? 1 : -1;
   /** where the fork ends: the first piece of barrier towards the track */
   let fork = 0;
+  /** … and the last one (for the curtains of a secret one) */
+  let merge = c.len;
+  if (c.secret) {
+    const alone = (m: number) => !inside(m, c.wall, 'wall') && !inside(m, -c.wall, 'wall');
+    while (fork < c.len / 2 && !alone(fork)) fork++;
+    while (merge > c.len / 2 && !alone(merge)) merge--;
+  }
+  const hidden = (m: number) => c.secret && (m < fork + 2 || m > merge - 2);
   for (let m = 0; m < c.len; m++) {
     if (t.flagsAt(s0 + m) & F_GAP) continue;
     const flat = (d0: number, d1: number, h: number, col: RGB, to = g) =>
@@ -264,7 +306,17 @@ function cutRibbon(t: Track, c: Cut, g: Geo, lit: Geo) {
       const d0 = -c.road + (k * 2 * c.road) / cols,
         d1 = d0 + (2 * c.road) / cols;
       if (inside(m + 0.5, (d0 + d1) / 2, 'road')) continue;
-      flat(d0, d1, 0.02, c.mud ? mud[Math.floor(rnd() * 3)] : stone[Math.floor(m / 4) % 2]);
+      // (the grass of a hidden mouth: no corner of it on the asphalt or a kerb)
+      const bare = () =>
+        [m, m + 1].every((x) =>
+          [d0, d1].every((d) => {
+            const on = t.across(s0 + Math.min(c.len, x), d, 'wall');
+            return !on || Math.abs(on.d) > t.road + 0.7;
+          }),
+        );
+      if (hidden(m)) {
+        if (bare()) flat(d0, d1, 0.01, grass);
+      } else flat(d0, d1, 0.02, c.mud ? mud[Math.floor(rnd() * 3)] : stone[Math.floor(m / 4) % 2]);
     }
     for (const side of [1, -1]) {
       const [r, w] = [side * c.road, side * c.wall];
@@ -273,8 +325,8 @@ function cutRibbon(t: Track, c: Cut, g: Geo, lit: Geo) {
       if (side !== left) fork ||= m;
       // a low bank of earth down to the ground, and the barrier
       const [a, b] = [at(m, w, 0), at(m + 1, w, 0)];
-      g.poly([a, b, [b[0], floor, b[2]], [a[0], floor, a[2]]], earth);
-      const wc = Math.floor(m / 3) % 2 ? gold : dark;
+      g.poly([a, b, down(b), down(a)], earth);
+      const wc = Math.floor(m / 3) % 2 ? wallA : wallB;
       lit.poly([a, b, at(m + 1, w, CUT_WALL_H), at(m, w, CUT_WALL_H)], wc);
       flat(w - 0.18 * side, w + 0.18 * side, CUT_WALL_H, shade(wc, 0.8), lit);
     }
@@ -312,8 +364,17 @@ function cutRibbon(t: Track, c: Cut, g: Geo, lit: Geo) {
         at(m === land ? m : lip - 0.1, -c.wall, 0),
         at(m === land ? m : lip - 0.1, c.wall, 0),
       ];
-      g.poly([a, b, [b[0], floor, b[2]], [a[0], floor, a[2]]], earth);
+      g.poly([a, b, down(b), down(a)], earth);
     }
+  }
+  if (c.secret) {
+    const curtain = landOf(t)?.curtain ?? leaves;
+    for (const [m, way] of [
+      [fork + 3, 1],
+      [merge - 3, -1],
+    ])
+      curtain({ g, glow: lit, t, rnd, half: c.wall, at: (x, d, h) => at(m + way * x, d, h) });
+    return;
   }
   // the sign in the fork: a board with an arrow into the shortcut
   const m = fork + 5,
@@ -342,6 +403,21 @@ function cutRibbon(t: Track, c: Cut, g: Geo, lit: Geo) {
   const a = (x: number, y: number) => on(x * left, y, 0.1);
   lit.poly([a(-0.95, 1.6), a(0.1, 1.6), a(0.1, 1.9), a(-0.95, 1.9)], dark);
   lit.poly([a(0.05, 1.28), a(0.95, 1.75), a(0.05, 2.22)], dark);
+}
+
+/** The default curtain of a secret shortcut: strips of leaves that hang down to the road. */
+function leaves({ g, t, at, half, rnd }: Mouth) {
+  const green = rgbOf(t.def.theme.grass);
+  const W = 0.55;
+  for (let row = 0; row < 2; row++)
+    for (let d = -half; d < half; d += W) {
+      const low = 0.1 + rnd() * 0.5,
+        m = row * 0.7 + rnd() * 0.3;
+      g.poly(
+        [at(m, d, 4.2), at(m, d + W * 1.1, 4.2), at(m, d + W * 0.8, low), at(m, d + W * 0.3, low)],
+        shade(green, 0.55 + rnd() * 0.4),
+      );
+    }
 }
 
 /** The pieces of the world are about this wide (m): what is out of the picture is not drawn. */
@@ -379,71 +455,41 @@ function fillPool(g: Geo, rows: [number[], number[]][], y: number, c: RGB, c2: R
   }
 }
 
-function palm(g: Geo, x: number, y: number, z: number, s: number, rnd: () => number) {
-  const trunk = rgbOf(0xa9743c),
-    leaves = [rgbOf(0x3f9e2c), rgbOf(0x58c23c)];
-  const lean = rnd() * Math.PI * 2;
-  const top = [x + Math.cos(lean) * 1.1 * s, y + 4.4 * s, z + Math.sin(lean) * 1.1 * s];
-  const N = 4;
-  for (let k = 0; k < N; k++) {
-    // the trunk bends: short pieces, each a bit further out
-    const at = (u: number) => [x + (top[0] - x) * u * u, y + 4.4 * s * u, z + (top[2] - z) * u * u];
-    const p = at(k / N),
-      q = at((k + 1) / N);
-    const r = 0.24 * s * (1 - k * 0.12);
-    for (let i = 0; i < 5; i++) {
-      const c = (a: number, o: number[]) => [o[0] + Math.cos(a) * r, o[1], o[2] + Math.sin(a) * r];
-      const a0 = (i / 5) * Math.PI * 2,
-        a1 = ((i + 1) / 5) * Math.PI * 2;
-      g.poly(
-        [c(a0, p), c(a0, q), c(a1, q), c(a1, p)],
-        shade(trunk, 0.8 + 0.12 * (k % 2) + 0.05 * i),
-      );
-    }
-  }
-  const turn = rnd() * 6;
-  for (let i = 0; i < 7; i++) {
-    const a = turn + (i / 7) * Math.PI * 2;
-    const p = (out: number, up: number, side: number) => [
-      top[0] + (Math.cos(a) * out - Math.sin(a) * side) * s,
-      top[1] + up * s,
-      top[2] + (Math.sin(a) * out + Math.cos(a) * side) * s,
-    ];
-    g.poly([p(0, 0, 0), p(1.1, 0.35, -0.4), p(1.3, 0.45, 0), p(1.1, 0.35, 0.4)], leaves[i % 2]);
-    g.poly([p(1.1, 0.35, -0.4), p(2.5, -0.5, 0), p(1.1, 0.35, 0.4)], shade(leaves[i % 2], 0.85));
-  }
-  for (let i = 0; i < 3; i++) {
-    const a = turn + i * 2.1;
-    const [cx, cz] = [top[0] + Math.cos(a) * 0.25 * s, top[2] + Math.sin(a) * 0.25 * s];
-    g.box(
-      cx - 0.13,
-      top[1] - 0.35,
-      cz - 0.13,
-      cx + 0.13,
-      top[1] - 0.08,
-      cz + 0.13,
-      rgbOf(0x6b4628),
-    );
-  }
-}
-
-function parasol(g: Geo, x: number, y: number, z: number, rnd: () => number) {
-  const c = rgbOf([0xff4057, 0x4a8cff, 0xffd23f, 0xff4f9a][Math.floor(rnd() * 4)]),
-    white = rgbOf(0xf4f0ff);
-  g.box(x - 0.05, y, z - 0.05, x + 0.05, y + 2.3, z + 0.05, white);
-  for (let i = 0; i < 8; i++) {
-    const p = (k: number) => [
-      x + Math.cos((k / 8) * Math.PI * 2) * 1.6,
-      y + 1.9,
-      z + Math.sin((k / 8) * Math.PI * 2) * 1.6,
-    ];
-    g.poly([p(i), [x, y + 2.6, z], p(i + 1)], i % 2 ? white : c);
-  }
-  g.box(x + 0.6, y, z - 1, x + 1.6, y + 0.12, z + 1.2, c);
-}
-
 /** the ground reaches this far beyond the track (m): to where the haze hides its edge */
 const LAND = 260;
+
+/** The hills under the road, and the flat land around them. */
+function hillShapes(
+  t: Track,
+  g: Geo,
+  far: number,
+  plane: (x0: number, z0: number, x1: number, z1: number, h: number, c: RGB) => void,
+) {
+  const { x0, z0, nx, nz, h } = terrainOf(t);
+  const base = t.minY - GROUND_UNDER;
+  const b = t.box;
+  const ground = rgbOf(t.def.theme.ground);
+  const paint = landOf(t)?.hill ?? ((_y: number, steep: number) => shade(ground, 1 - steep * 0.4));
+  const rnd = rng(9);
+  const [x1, z1] = [x0 + (nx - 1) * CELL, z0 + (nz - 1) * CELL];
+  plane(b.x0 - far, b.z0 - far, b.x1 + far, z0, base, ground);
+  plane(b.x0 - far, z1, b.x1 + far, b.z1 + far, base, ground);
+  plane(b.x0 - far, z0, x0, z1, base, ground);
+  plane(x1, z0, b.x1 + far, z1, base, ground);
+  const point = (i: number, j: number) => [x0 + i * CELL, h[j * nx + i], z0 + j * CELL];
+  for (let j = 0; j + 1 < nz; j++)
+    for (let i = 0; i + 1 < nx; i++) {
+      const [a, e] = [point(i, j), point(i + 1, j + 1)];
+      for (const m of [point(i + 1, j), point(i, j + 1)]) {
+        const ys = [a[1], m[1], e[1]];
+        const steep = Math.min(1, (Math.max(...ys) - Math.min(...ys)) / CELL);
+        g.poly(
+          m[0] > a[0] ? [a, e, m] : [a, m, e],
+          paint((ys[0] + ys[1] + ys[2]) / 3, steep, rnd()),
+        );
+      }
+    }
+}
 
 /** Ground, plants, rocks, water and lava around the track; what glows goes into `glow`. */
 function landShapes(t: Track, lean: boolean): Shape[] {
@@ -465,7 +511,10 @@ function landShapes(t: Track, lean: boolean): Shape[] {
       ],
       c,
     );
-  plane(b.x0 - M, b.z0 - M, b.x1 + M, b.z1 + M, y, rgbOf(th.ground));
+  const own = landOf(t);
+  const floor = floorOf(t);
+  if (th.relief === 'hills') hillShapes(t, g, M, plane);
+  else if (floor) plane(b.x0 - M, b.z0 - M, b.x1 + M, b.z1 + M, y, rgbOf(th.ground));
   const rnd = rng(t.L | 0);
   /** no road within `r` metres? */
   const far = (x: number, z: number, r: number) => {
@@ -477,7 +526,7 @@ function landShapes(t: Track, lean: boolean): Shape[] {
       }
     return true;
   };
-  const pools = t.cuts.map((c) => cutPool(t, c));
+  const pools = poolsOf(t);
   /** things already there, that nothing may grow into */
   const taken = decor.keep.map((o) => ({ ...o, r: o.r + 1.5 }));
   const free = (x: number, z: number, r: number) =>
@@ -624,6 +673,24 @@ function landShapes(t: Track, lean: boolean): Shape[] {
       );
       g.cone(x, y + 1 * s, z, 1.6 * s, 0, 3.6 * s, 6, leaf[k % 3], rnd() * 3);
     });
+  }
+  own?.shapes?.({ t, g, glow, y, rnd, lean, free, scatter, floor: floor ?? (() => y) } as LandCtx);
+  // the rocks that float under what stands beside a road without a ground
+  const rock = rgbOf(th.ground);
+  for (const m of decor.rafts) {
+    const N = 7;
+    const ring = (q: number, h: number) =>
+      Array.from({ length: N }, (_, i) => {
+        const a = m.x - (i / N) * Math.PI * 2;
+        return [m.x + Math.cos(a) * m.r * q, m.y + h, m.z + Math.sin(a) * m.r * q];
+      });
+    const [top, mid] = [ring(1.05, 0), ring(0.75, -m.r * 0.35)];
+    g.poly(top, rock);
+    for (let i = 0; i < N; i++) {
+      const j = (i + 1) % N;
+      g.poly([top[i], top[j], mid[j], mid[i]], shade(rock, 0.7 + 0.08 * (i % 3)));
+      g.poly([mid[i], mid[j], [m.x, m.y - m.r * 0.8, m.z]], shade(rock, 0.5 + 0.08 * (i % 3)));
+    }
   }
   // what stands beside a road above the ground: on a hill of earth
   const earth = shade(rgbOf(th.ground), 0.86);

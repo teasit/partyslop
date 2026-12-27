@@ -1324,7 +1324,19 @@
       "palmSlalom": "Palmenslalom",
       "lavaRun": "Lavaritt",
       "dragonFlight": "Drachenflug",
-      "magmaBreaks": "Magma-Breaks"
+      "magmaBreaks": "Magma-Breaks",
+      "sleighDash": "Schlittenflitzer",
+      "auroraDrive": "Polarlicht",
+      "summitMarch": "Gipfelmarsch",
+      "jungleDrums": "Dschungeltrommeln",
+      "templeHunt": "Tempeljagd",
+      "reefShanty": "Riff-Shanty",
+      "deepDive": "Tauchgang",
+      "rushHour": "Feierabendverkehr",
+      "lastTrain": "Letzte Bahn",
+      "cosmicDisco": "Weltraumdisco",
+      "starAnthem": "Sternenhymne",
+      "wormholeBreaks": "Wurmloch-Breaks"
     }
   },
   "sound": {

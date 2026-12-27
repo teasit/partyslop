@@ -1330,7 +1330,19 @@
       "palmSlalom": "Palm Slalom",
       "lavaRun": "Lava Run",
       "dragonFlight": "Dragon Flight",
-      "magmaBreaks": "Magma Breaks"
+      "magmaBreaks": "Magma Breaks",
+      "sleighDash": "Sleigh Dash",
+      "auroraDrive": "Aurora Drive",
+      "summitMarch": "Summit March",
+      "jungleDrums": "Jungle Drums",
+      "templeHunt": "Temple Hunt",
+      "reefShanty": "Reef Shanty",
+      "deepDive": "Deep Dive",
+      "rushHour": "Rush Hour",
+      "lastTrain": "Last Train",
+      "cosmicDisco": "Cosmic Disco",
+      "starAnthem": "Star Anthem",
+      "wormholeBreaks": "Wormhole Breaks"
     }
   },
   "sound": {

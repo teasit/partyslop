@@ -66,7 +66,8 @@ import {
   rush,
   screech,
 } from '../shared/games/kart/noise.ts';
-import { decorOf, MOUND_SLOPE } from '../shared/games/kart/decor.ts';
+import { decorOf } from '../shared/games/kart/decor.ts';
+import { MOUND_SLOPE } from '../shared/games/kart/planner.ts';
 import { buildModel, mergePlaced } from '../shared/models/model.ts';
 import kart from '../server/games/kart/index.ts';
 import { createBotBrain, type BotMsg } from '../server/botbrain.ts';
@@ -371,7 +372,10 @@ test('kart: after a jump it lands on the road, bounces off the barrier or flies 
                   falls++;
                   assert.ok(over > WALL_H, `${what}: fell, but left the track at ${over} m`);
                   // on the ground beside the track, not through it
-                  assert.ok(k.p[1] > t.minY - GROUND_UNDER - 0.5, `${what}: sank to ${k.p[1]}`);
+                  assert.ok(
+                    k.p[1] > t.lostBelow(k.lastS, false) - 0.5,
+                    `${what}: sank to ${k.p[1]}`,
+                  );
                   break;
                 }
                 k.ev = 0;

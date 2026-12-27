@@ -207,6 +207,7 @@ const laserGrid = party({
 
 const mirrorBall = party({
   bpm: 118,
+  rush: 12,
   seed: 111,
   intro: 'Am7 | Am7 | Dm7 | E7',
   a: [
@@ -386,6 +387,7 @@ const islandBus = party({
 
 const barefoot = party({
   bpm: 72,
+  rush: 12,
   seed: 124,
   swing16: 0.2,
   intro: 'D | A | G | A',
@@ -457,6 +459,7 @@ const cabanaNights = party({
 
 const carnivalParade = party({
   bpm: 104,
+  rush: 12,
   seed: 133,
   intro: 'D6 | D6 | Em7 | A7',
   a: [
