@@ -741,6 +741,11 @@ test(
       assert.match(text, /2–16 Spieler/);
       assert.match(text, /Mindestens 2 Spieler nötig/);
       assert.equal(await picked.locator('.emoji').count(), 1);
+      // tiles fill the columns row by row; a two-line name makes only its own tile taller
+      const tile = async (n: string) =>
+        (await page.locator('.game-card', { hasText: n }).boundingBox())!;
+      const [one, two] = [await tile('Pointen Duell'), await tile('Deine Mutter Battle')];
+      assert.ok(two.x > one.x && two.height > one.height, JSON.stringify([one, two]));
       // the band keeps its height, whichever game is picked: the list doesn't jump
       const height = async () =>
         (await page.locator('.pick-panel .dock-row').boundingBox())!.height;

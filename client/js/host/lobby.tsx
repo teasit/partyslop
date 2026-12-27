@@ -131,7 +131,9 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
   );
 
   // ----------------------------------------------------- middle, step 1: pick a game
-  const picker = h('div.game-picker');
+  // columns of their own, filled row by row: a two-line name makes only its own tile taller
+  const pickerCols = Array.from({ length: 4 }, () => h('div.game-col'));
+  const picker = h('div.game-picker', ...pickerCols);
   // the tiles show icon and name only: the selected game's tagline and players are down here
   const picked = h('div.picked');
   const nextHint = h('span.picked-hint');
@@ -331,11 +333,17 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
   function renderPicker() {
     if (!room) return;
     const r = room;
-    setChildren(picker, r.games.map(gameCard));
+    const tiles = r.games.map(gameCard);
+    pickerCols.forEach((col, c) =>
+      setChildren(
+        col,
+        tiles.filter((_, i) => i % pickerCols.length === c),
+      ),
+    );
     cards.keep(new Set(r.games.map((g) => g.id)));
     selectedCard = null;
     r.games.forEach((g, i) => {
-      const card = picker.children[i] as HTMLElement;
+      const card = tiles[i];
       const selected = g.id === r.selectedGame;
       card.classList.toggle('selected', selected);
       if (selected) selectedCard = card;
