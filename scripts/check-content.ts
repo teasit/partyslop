@@ -95,6 +95,12 @@ const checks: Check[] = [
 ];
 
 let bad = 0;
+/**
+ * Hints that help nobody at the poker table: "eine runde Zahl", "eine gerade Zahl", "dreistellig".
+ * Compare with something people know instead: "So viele Tasten hat ein Klavier."
+ */
+const EMPTY_HINT =
+  /\brunde (Jahres)?zahl|\bgerade zahl|(ein|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn)stellig\b|\b(round|even|odd) number\b|\b(single|double|two|three|four|five|six|seven|eight|nine) digits?\b/i;
 // built-in estimation questions need two hand-written hints (Quiz Poker) that do not state the answer
 for (const s of checks[0].sets) {
   // test/unit.test.ts requires at least 10 questions per built-in set
@@ -125,6 +131,11 @@ for (const s of checks[0].sets) {
       hundert: 100,
       tausend: 1000,
     };
+    for (const h of q.hints || [])
+      if (EMPTY_HINT.test(h)) {
+        bad++;
+        console.log(`  ✗ ${path.basename(s.file)}: Nichtssagender Hinweis „${h}“ – ${q.q}`);
+      }
     for (const h of q.hints || [])
       for (const w of h.toLocaleLowerCase('de').split(/[^\p{L}]+/u))
         if (w in WORDS) nums.push(WORDS[w]);
