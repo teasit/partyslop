@@ -784,6 +784,7 @@
     "notEnoughPlayers": "At least {n} players needed!",
     "startFailed": "Couldn't start the game: {msg}",
     "generic": "Something went wrong.",
+    "partyNoGame": "No game of the pool fits you right now. Tick more games.",
     "notEnoughForTeams": "The teams need at least {n} players!",
     "untranslated": "This game hasn't been translated to {language} yet. Want to help? Contribute on GitHub: {url}",
     "needPhone": "Phones first: {names} – open the lobby on your phone and pick your profile."
@@ -828,7 +829,8 @@
       "lobby": "Lobby",
       "game": "Game",
       "podium": "Award ceremony",
-      "stats": "Stats"
+      "stats": "Stats",
+      "party": "Slop party"
     }
   },
   "drawing": {
