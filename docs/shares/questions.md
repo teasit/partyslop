@@ -20,7 +20,10 @@ Wie lange brauchte Usain Bolt für 100 m? | 9,58 | Sekunden
   is a thousands separator (`2.962` = 2962). `161.5` also works. Spaces are ignored.
 - **Year questions**: no unit, a whole number and "Jahr" in the question – shown as a year.
 - **Hints** (Quiz Poker): without them, ranges are generated from the answer (see
-  [Quiz Poker](../games/quiz-poker.md#hints)).
+  [Quiz Poker](../games/quiz-poker.md#hints)). Good hints compare the number with one from
+  somewhere else ("So viele Tasten hat ein Klavier" for 88). "Eine runde Zahl", "eine gerade
+  Zahl" or "dreistellig" help nobody; `node scripts/check-content.ts` rejects them in the
+  built-in sets.
 - The file name is used as the title if there is no `@titel`.
 - Questions asked recently are only reused once all others have been played.
 

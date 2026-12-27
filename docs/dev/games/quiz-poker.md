@@ -59,6 +59,9 @@ answer (the answer sits between 15 % and 85 % of it, never in the middle), hint 
 inside it or the first digit. `answerBounds` derives natural limits from unit and question
 (percent ≤ 100, hours per day ≤ 24 …) so a range never says nothing.
 
+The hints in the built-in files narrow the number down with a comparison from another field.
+`scripts/check-content.ts` rejects empty ones ("eine runde Zahl", "dreistellig").
+
 ## Achievements
 
 `bluff`, `all_in_win`, `bullseye`, `big_pot`, `poker_champ`, `comeback`, `folded_winner` (folded
