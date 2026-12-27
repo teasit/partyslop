@@ -124,7 +124,8 @@ own rocket or oil did.
 
 Sliding wheels leave **skid marks** on the road that fade after a while, a rainbow leaves its colours.
 
-Barriers and other karts bounce you off, barriers in the middle of a jump, too – a hard crash into a barrier costs up to half the speed; the grass beside the road slows you down. A drift
+Barriers and other karts bounce you off, in the middle of a jump, too, if you touch the barrier. Whoever
+flies over it lands beside the track and is put back on it, as after a fall. A hard crash into a barrier costs up to half the speed; the grass beside the road slows you down. A drift
 over grass, sand or mud slows you down even more, and the mini turbo does not charge there: a slide
 through the sand is no short cut.
 

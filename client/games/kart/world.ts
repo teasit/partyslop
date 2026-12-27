@@ -8,22 +8,18 @@ import { Geo, rgbOf, shade, type Geometry3D, type RGB } from '/js/common/3d/inde
 import { faceted, type Shape } from './lowpoly.js';
 import {
   CUT,
+  CUT_WALL_H,
   DS,
   F_GAP,
   F_LOOP,
+  GROUND_UNDER,
   newFrame,
+  WALL_H,
   type Cut,
   type Frame,
   type Track,
 } from '/shared/games/kart/track.js';
-import {
-  bigRoom,
-  cutPool,
-  decorOf,
-  GROUND_UNDER,
-  MOUND_SLOPE,
-  SHORE,
-} from '/shared/games/kart/decor.js';
+import { bigRoom, cutPool, decorOf, MOUND_SLOPE, SHORE } from '/shared/games/kart/decor.js';
 import { mergePlaced } from '/shared/models/model.js';
 import { rng } from '/shared/rng.js';
 
@@ -115,8 +111,8 @@ function trackShapes(t: Track): Shape[] {
       if (t.across((i % n) * DS, d, 'wall') || t.across(((i + step) % n) * DS, d, 'wall')) continue;
       const j = i % n;
       const nn = [-t.bx[j] * side, -t.by[j] * side, -t.bz[j] * side];
-      quad(lit, at(i, d, 0), at(i + step, d, 0), at(i + step, d, 0.9), at(i, d, 0.9), nn, wc);
-      strip(i, d - 0.25 * side, d + 0.25 * side, 0.9, shade(wc, 0.8), lit);
+      quad(lit, at(i, d, 0), at(i + step, d, 0), at(i + step, d, WALL_H), at(i, d, WALL_H), nn, wc);
+      strip(i, d - 0.25 * side, d + 0.25 * side, WALL_H, shade(wc, 0.8), lit);
     }
     // pillars under raised road (not in loops)
     if (m % 12 === 0 && !(t.flags[i % n] & F_LOOP)) {
@@ -279,8 +275,8 @@ function cutRibbon(t: Track, c: Cut, g: Geo, lit: Geo) {
       const [a, b] = [at(m, w, 0), at(m + 1, w, 0)];
       g.poly([a, b, [b[0], floor, b[2]], [a[0], floor, a[2]]], earth);
       const wc = Math.floor(m / 3) % 2 ? gold : dark;
-      lit.poly([a, b, at(m + 1, w, 0.7), at(m, w, 0.7)], wc);
-      flat(w - 0.18 * side, w + 0.18 * side, 0.7, shade(wc, 0.8), lit);
+      lit.poly([a, b, at(m + 1, w, CUT_WALL_H), at(m, w, CUT_WALL_H)], wc);
+      flat(w - 0.18 * side, w + 0.18 * side, CUT_WALL_H, shade(wc, 0.8), lit);
     }
   }
   if (c.gap[1]) {
