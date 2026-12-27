@@ -1320,7 +1320,17 @@
       "brassParade": "Brass Parade",
       "discoChampion": "Disco Champion",
       "sambaTrophy": "Samba Trophy",
-      "swingKing": "Swing King"
+      "swingKing": "Swing King",
+      "haySprint": "Hay Wagon Sprint",
+      "waveRider": "Summer Wave",
+      "loopingDuel": "Duel at the Loop",
+      "cactusBoogie": "Cactus Boogie",
+      "openHighway": "Open Highway",
+      "neonOverdrive": "Neon Overdrive",
+      "palmSlalom": "Palm Slalom",
+      "lavaRun": "Lava Run",
+      "dragonFlight": "Dragon Flight",
+      "magmaBreaks": "Magma Breaks"
     }
   },
   "sound": {

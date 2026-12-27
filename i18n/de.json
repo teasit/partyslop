@@ -1314,7 +1314,17 @@
       "brassParade": "Blechparade",
       "discoChampion": "Disco-Champion",
       "sambaTrophy": "Siegersamba",
-      "swingKing": "Swingkönig"
+      "swingKing": "Swingkönig",
+      "haySprint": "Heuwagen-Sprint",
+      "waveRider": "Sommerwelle",
+      "loopingDuel": "Duell am Looping",
+      "cactusBoogie": "Kaktus-Boogie",
+      "openHighway": "Freie Landstraße",
+      "neonOverdrive": "Neon-Turbo",
+      "palmSlalom": "Palmenslalom",
+      "lavaRun": "Lavaritt",
+      "dragonFlight": "Drachenflug",
+      "magmaBreaks": "Magma-Breaks"
     }
   },
   "sound": {
