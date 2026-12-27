@@ -6,39 +6,39 @@
 @reihenfolge: 11
 
 # Technik, Computer, Internet und Verkehr
-Wie viele Bit hat ein Byte? | 8 | Bit | Ein Bit ist eine einzelne 0 oder 1. | Einstellig. | Eine Zweierpotenz.
+Wie viele Bit hat ein Byte? | 8 | Bit | Ein Bit ist eine einzelne 0 oder 1. | Eine Zweierpotenz. | So viele Nachbarländer hat Österreich.
 Wie viele Megabyte passten auf eine 3,5-Zoll-Diskette (HD)? | 1,44 | MB | Das Diskettensymbol ist bis heute das „Speichern“-Zeichen. | Weniger als zwei Megabyte. | Mehr als ein Megabyte.
 Wie viele Minuten Musik passen auf eine normale Audio-CD? | 74 | Minuten | Angeblich, damit Beethovens Neunte komplett draufpasst. | Angeblich wegen Beethovens Neunter. | Mehr als 70 Minuten.
-Wie viele Megabyte passen ungefähr auf eine CD-ROM? | 700 | MB | Frühe Rohlinge hatten 650 MB. | Dreistellig. | Weniger als ein Gigabyte.
-Wie viele Gigabyte passen auf eine einseitige, einlagige DVD? | 4,7 | GB | Doppellagig sind es 8,5 GB. | Weniger als fünf Gigabyte. | Mehr als vier Gigabyte.
-Wie viele Gigabyte passen auf eine einlagige Blu-ray Disc? | 25 | GB | Doppelschichtig sind es 50 GB. | Mehr als fünfmal so viel wie eine DVD. | Zweistellig.
+Wie viele Megabyte passen ungefähr auf eine CD-ROM? | 700 | MB | Frühe Rohlinge hatten 650 MB. | Weniger als ein Gigabyte. | Damit bekommt man rund 80 Minuten Musik auf die Scheibe.
+Wie viele Gigabyte passen auf eine einseitige, einlagige DVD? | 4,7 | GB | Doppellagig sind es 8,5 GB. | Weniger als fünf Gigabyte. | So viele Zoll hatte der Bildschirm des iPhone 6.
+Wie viele Gigabyte passen auf eine einlagige Blu-ray Disc? | 25 | GB | Doppelschichtig sind es 50 GB. | Mehr als fünfmal so viel wie eine DVD. | So viele Cent ist ein US-Quarter wert.
 In welchem Jahr kam die erste Version von Windows auf den Markt? | 1985 | | Windows 1.0 war noch eine grafische Oberfläche für MS-DOS. | Mitte der 1980er. | Im selben Jahr erschien Super Mario Bros.
 In welchem Jahr wurde Google gegründet? | 1998 | | Von Larry Page und Sergey Brin in einer Garage in Kalifornien. | Ende der 1990er. | Zwei Jahre vor der Jahrtausendwende.
 In welchem Jahr ging Facebook online? | 2004 | | Zuerst nur für Studierende der Harvard-Universität. | Mitte der 2000er. | Drei Jahre vor dem ersten iPhone.
 In welchem Jahr wurde das erste YouTube-Video hochgeladen? | 2005 | | „Me at the zoo“ – 19 Sekunden vor dem Elefantengehege. | Mitte der 2000er. | Zwei Jahre vor dem ersten iPhone.
 Wie viele Sekunden dauert das erste YouTube-Video „Me at the zoo“? | 19 | Sekunden | Hochgeladen von Mitgründer Jawed Karim. | Weniger als eine halbe Minute. | Knapp unter 20.
 In welchem Jahr wurde die erste SMS verschickt? | 1992 | | Der Text lautete „Merry Christmas“. | Anfang der 1990er. | Der Inhalt war ein Weihnachtsgruß.
-Wie viele Zeichen darf eine klassische SMS lang sein? | 160 | Zeichen | Längere Nachrichten werden in mehrere SMS aufgeteilt. | Mehr als ein ursprünglicher Tweet (140). | Dreistellig.
+Wie viele Zeichen darf eine klassische SMS lang sein? | 160 | Zeichen | Längere Nachrichten werden in mehrere SMS aufgeteilt. | Mehr als ein ursprünglicher Tweet (140). | Ungefähr so viele Meter hoch ist der Kölner Dom.
 In welchem Jahr wurde die erste E-Mail in Deutschland empfangen? | 1984 | | Am 3. August in Karlsruhe – sie kam aus den USA. | Mitte der 1980er. | Im selben Jahr kam der erste Apple Macintosh heraus.
 In welchem Jahr kam der erste Commodore C64 auf den Markt? | 1982 | | Der meistverkaufte Heimcomputer aller Zeiten. | Anfang der 1980er. | Im selben Jahr wie „Thriller“.
 Wie viele Kilobyte Arbeitsspeicher hatte der Commodore 64? | 64 | KB | Der Name verrät es. | Steht im Namen. | Eine Zweierpotenz.
-Wie viele Exemplare wurden vom Commodore 64 ungefähr verkauft (in Millionen)? | 15 | Millionen | Je nach Quelle 12,5 bis 17 Millionen. | Zweistellig. | Weniger als 20 Millionen.
-Wie viele Smartphones werden weltweit ungefähr pro Jahr verkauft (in Milliarden)? | 1,2 | Milliarden | Der Markt wächst seit Jahren kaum noch. | Mehr als eine Milliarde. | Weniger als zwei Milliarden.
+Wie viele Exemplare wurden vom Commodore 64 ungefähr verkauft (in Millionen)? | 15 | Millionen | Je nach Quelle 12,5 bis 17 Millionen. | Weniger als 20 Millionen. | So viele Spieler hat ein klassisches Rugbyteam.
+Wie viele Smartphones werden weltweit ungefähr pro Jahr verkauft (in Milliarden)? | 1,2 | Milliarden | Der Markt wächst seit Jahren kaum noch. | Mehr als eine Milliarde. | Rund vierzehnmal so viele, wie Deutschland Einwohner hat.
 Wie viele Menschen nutzen ungefähr das Internet (Stand 2024, in Milliarden)? | 5,5 | Milliarden | Laut ITU rund zwei Drittel der Weltbevölkerung. | Etwa zwei Drittel der Menschheit. | Mehr als fünf Milliarden.
-Wie viele Suchanfragen verarbeitet Google ungefähr pro Tag (in Milliarden)? | 14 | Milliarden | Laut Google über 5 Billionen pro Jahr. | Zweistellig. | Mehr als 10 Milliarden.
-Wie viele E-Mails werden weltweit ungefähr pro Tag verschickt (in Milliarden)? | 360 | Milliarden | Ein großer Teil davon ist Spam. | Dreistellig. | Mehr als 300 Milliarden.
-Wie viele Transistoren hatte der erste Mikroprozessor Intel 4004 (1971)? | 2300 | Transistoren | Heutige Chips haben über 100 Milliarden. | Vierstellig. | Weniger als 2.500.
-Wie viele Windräder an Land gibt es in Deutschland ungefähr (Stand 2024)? | 28000 | Windräder | Dazu kommen rund 1.600 Windräder auf See. | Fünfstellig. | Zwischen 25.000 und 30.000.
+Wie viele Suchanfragen verarbeitet Google ungefähr pro Tag (in Milliarden)? | 14 | Milliarden | Laut Google über 5 Billionen pro Jahr. | Mehr als 10 Milliarden. | Ab diesem Alter ist man in Deutschland strafmündig.
+Wie viele E-Mails werden weltweit ungefähr pro Tag verschickt (in Milliarden)? | 360 | Milliarden | Ein großer Teil davon ist Spam. | Mehr als 300 Milliarden. | Ungefähr so viele Kilometer lang ist der Neckar.
+Wie viele Transistoren hatte der erste Mikroprozessor Intel 4004 (1971)? | 2300 | Transistoren | Heutige Chips haben über 100 Milliarden. | Weniger als 2.500. | Ungefähr so viele Räume hat das Schloss Versailles.
+Wie viele Windräder an Land gibt es in Deutschland ungefähr (Stand 2024)? | 28000 | Windräder | Dazu kommen rund 1.600 Windräder auf See. | Zwischen 25.000 und 30.000. | Ungefähr so viele Orchideenarten gibt es weltweit.
 Wie viele Meter Durchmesser hat der Rotor einer großen modernen Windkraftanlage an Land ungefähr? | 160 | m | Die Spitzen erreichen damit über 250 Meter Höhe. | Länger als ein Fußballfeld. | Mehr als 150 Meter.
 Wie viel Prozent des deutschen Stroms kamen 2024 ungefähr aus erneuerbaren Energien? | 59 | % | Wind war die wichtigste Quelle. | Mehr als die Hälfte. | Weniger als 60 Prozent.
-Wie viele GPS-Satelliten braucht ein Empfänger mindestens für eine genaue 3D-Position? | 4 | Satelliten | Drei für die Position, einer für die genaue Uhrzeit. | Einer kümmert sich um die Uhrzeit. | Einstellig.
+Wie viele GPS-Satelliten braucht ein Empfänger mindestens für eine genaue 3D-Position? | 4 | Satelliten | Drei für die Position, einer für die genaue Uhrzeit. | Einer kümmert sich um die Uhrzeit. | So viele Monde des Jupiter entdeckte Galileo Galilei.
 Wie viele Minuten Laufzeit hatte eine VHS-Kassette (E-180) im Normalmodus? | 180 | Minuten | Im Longplay-Modus doppelt so lang. | Steht auf der Kassette. | Mehr als zwei Stunden.
 In welchem Jahr kam der Sony Walkman auf den Markt? | 1979 | | Musik zum Mitnehmen wurde zum Massenphänomen. | Ende der 1970er. | Zwei Jahre nach dem ersten „Star Wars“-Film.
-Wie viele Songs passten laut Apple auf den ersten iPod (2001)? | 1000 | Songs | „1.000 Songs in deiner Tasche“ – auf 5 GB. | Der Werbeslogan nannte eine runde Zahl. | Vierstellig.
+Wie viele Songs passten laut Apple auf den ersten iPod (2001)? | 1000 | Songs | „1.000 Songs in deiner Tasche“ – auf 5 GB. | Mehr, als der Bundestag Sitze hat, aber weniger, als ein Tag Minuten hat. | So viele Meter hat ein Kilometer.
 Wie viele Pixel hat ein Full-HD-Bild ungefähr (in Millionen)? | 2,07 | Millionen | 1.920 × 1.080 Pixel. | Etwas mehr als zwei Millionen. | 1.920 mal 1.080.
 Wie viele Pixel hat ein 4K-Bild (UHD) ungefähr (in Millionen)? | 8,3 | Millionen | 3.840 × 2.160 – genau viermal Full HD. | Viermal so viele wie Full HD. | Mehr als acht Millionen.
-Wie viele Zeichen kennt der Unicode-Standard ungefähr (Version 16, 2024)? | 155000 | Zeichen | Darunter rund 3.800 Emojis. | Sechsstellig. | Mehr als 150.000.
-Wie viele Emojis gibt es ungefähr im Unicode-Standard (Stand 2025)? | 3800 | Emojis | Hautfarben und Kombinationen mitgezählt. | Vierstellig. | Weniger als 4.000.
+Wie viele Zeichen kennt der Unicode-Standard ungefähr (Version 16, 2024)? | 155000 | Zeichen | Darunter rund 3.800 Emojis. | Mehr als 150.000. | Ungefähr so viele Einwohner hat Heidelberg.
+Wie viele Emojis gibt es ungefähr im Unicode-Standard (Stand 2025)? | 3800 | Emojis | Hautfarben und Kombinationen mitgezählt. | Weniger als 4.000. | Ungefähr so viele Meter hoch ist der Fuji in Japan.
 
 # Wann wurde was erfunden?
 In welchem Jahr meldete Thomas Edison seine Glühbirne zum Patent an? | 1879 | | Es gab schon vorher Glühlampen – seine hielt aber lange genug. | Ende des 19. Jahrhunderts. | Kurz vor 1880.
@@ -67,7 +67,7 @@ In welchem Jahr erschien das erste Android-Smartphone? | 2008 | | Das HTC Dream.
 In welchem Jahr kam das erste iPad auf den Markt? | 2010 | | Steve Jobs stellte es im Januar vor. | Im Jahr der Fußball-WM in Südafrika. | Drei Jahre nach dem ersten iPhone.
 In welchem Jahr wurde ChatGPT veröffentlicht? | 2022 | | Nach fünf Tagen hatte es eine Million Nutzer. | In den 2020ern. | Zwei Jahre nach Beginn der Corona-Pandemie.
 In welchem Jahr wurde das Fahrrad (Laufmaschine) von Karl Drais erfunden? | 1817 | | Noch ohne Pedale – man stieß sich mit den Füßen ab. | Anfang des 19. Jahrhunderts. | Zwei Jahre nach der Schlacht von Waterloo.
-In welchem Jahr erfand Johannes Gutenberg den Buchdruck mit beweglichen Lettern ungefähr? | 1450 | | Seine berühmte Bibel war um 1454 fertig. | Mitte des 15. Jahrhunderts. | Eine runde Jahreszahl.
+In welchem Jahr erfand Johannes Gutenberg den Buchdruck mit beweglichen Lettern ungefähr? | 1450 | | Seine berühmte Bibel war um 1454 fertig. | Mitte des 15. Jahrhunderts. | Rund 40 Jahre vor der Landung von Kolumbus in Amerika.
 In welchem Jahr baute Galileo Galilei sein erstes Fernrohr? | 1609 | | Damit entdeckte er die Monde des Jupiter. | Anfang des 17. Jahrhunderts. | Kurz nach 1600.
 In welchem Jahr erfand Benjamin Franklin den Blitzableiter? | 1752 | | Angeblich ließ er dafür einen Drachen im Gewitter steigen. | Mitte des 18. Jahrhunderts. | 24 Jahre vor der US-Unabhängigkeit.
 In welchem Jahr erfand James Watt seine verbesserte Dampfmaschine (Patent)? | 1769 | | Nach ihm ist die Einheit Watt benannt. | Im 18. Jahrhundert. | 20 Jahre vor der Französischen Revolution.
@@ -82,7 +82,7 @@ In welchem Jahr wurde das Streichholz (Reibezündholz) erfunden? | 1826 | | Der 
 In welchem Jahr stand die erste Verkehrsampel der Welt in London? | 1868 | | Sie wurde mit Gas betrieben – und explodierte nach wenigen Wochen. | Im 19. Jahrhundert. | Drei Jahre vor der deutschen Reichsgründung.
 In welchem Jahr erfand Josephine Cochrane die Geschirrspülmaschine (Patent)? | 1886 | | Sie wollte, dass ihr Porzellan nicht mehr von Dienstboten zerbrochen wird. | Ende des 19. Jahrhunderts. | Im selben Jahr wie das Automobil von Benz.
 In welchem Jahr wurde der Kronkorken erfunden? | 1892 | | Anfangs mit 24 Zacken, heute mit 21. | Ende des 19. Jahrhunderts. | Zwischen 1890 und 1895.
-Wie viele Zacken hat ein Kronkorken? | 21 | Zacken | Die ersten Kronkorken von 1892 hatten noch 24. | Zweistellig. | Etwas mehr als 20.
+Wie viele Zacken hat ein Kronkorken? | 21 | Zacken | Die ersten Kronkorken von 1892 hatten noch 24. | Etwas mehr als 20. | So viele Buchstaben hat das italienische Alphabet.
 In welchem Jahr brachte Gillette die Rasierklinge zum Wegwerfen auf den Markt (Patent)? | 1904 | | King Camp Gillette verschenkte anfangs die Rasierer und verkaufte die Klingen. | Anfang des 20. Jahrhunderts. | Ein Jahr nach dem ersten Motorflug.
 In welchem Jahr kam die Hautcreme Nivea auf den Markt? | 1911 | | Von Beiersdorf in Hamburg – der Name kommt von lateinisch „nix“ (Schnee). | Anfang des 20. Jahrhunderts. | Drei Jahre vor dem Ersten Weltkrieg.
 In welchem Jahr kam das „Tempo“-Taschentuch auf den Markt? | 1929 | | Aus Nürnberg – der Markenname wurde zum Gattungsbegriff. | Ende der 1920er. | Im Jahr des großen Börsencrashs.
@@ -91,9 +91,9 @@ In welchem Jahr ließ László Bíró den Kugelschreiber patentieren? | 1938 | |
 In welchem Jahr wurde die erste Parkuhr aufgestellt? | 1935 | | In Oklahoma City in den USA. | Mitte der 1930er. | Ein Jahr vor den Olympischen Spielen in Berlin.
 In welchem Jahr wurde der Einkaufswagen erfunden? | 1937 | | Ein Supermarktbesitzer aus Oklahoma wollte, dass Kunden mehr kaufen. | Ende der 1930er. | Zwei Jahre vor dem Zweiten Weltkrieg.
 In welchem Jahr wurde der Klettverschluss patentiert? | 1955 | | Erfunden nach einem Spaziergang, bei dem Kletten am Hund hängen blieben. | Mitte der 1950er. | Ein Jahr nach dem „Wunder von Bern“.
-In welchem Jahr gab es die erste Kreditkarte (Diners Club)? | 1950 | | Ein Geschäftsmann hatte im Restaurant seine Brieftasche vergessen. | Mitte des 20. Jahrhunderts. | Eine runde Jahreszahl.
+In welchem Jahr gab es die erste Kreditkarte (Diners Club)? | 1950 | | Ein Geschäftsmann hatte im Restaurant seine Brieftasche vergessen. | Mitte des 20. Jahrhunderts. | Im selben Jahr wurde Thomas Gottschalk geboren.
 In welchem Jahr wurde der erste Geldautomat aufgestellt? | 1967 | | In London – für Schecks mit leichter Radioaktivität. | Ende der 1960er. | Zwei Jahre vor der Mondlandung.
-In welchem Jahr kamen die gelben Post-it-Zettel auf den Markt? | 1980 | | Ein Kleber, der eigentlich misslungen war, wurde zum Welterfolg. | Ein Jahr nach dem ersten Walkman. | Eine runde Jahreszahl.
+In welchem Jahr kamen die gelben Post-it-Zettel auf den Markt? | 1980 | | Ein Kleber, der eigentlich misslungen war, wurde zum Welterfolg. | Ein Jahr nach dem ersten Walkman. | Im selben Jahr wurde John Lennon erschossen.
 In welchem Jahr erschien das erste Navigationsgerät fürs Auto in Serie (Deutschland, BMW)? | 1994 | | Im BMW 7er – mit CD-ROM-Karten. | Mitte der 1990er. | Ein Jahr vor Windows 95.
 In welchem Jahr wurde der Teebeutel (aus Seide) erfunden? | 1908 | | Ein New Yorker Teehändler verschickte Proben in Säckchen. | Anfang des 20. Jahrhunderts. | Im selben Jahr wie Melittas Kaffeefilter.
 In welchem Jahr wurde Hansaplast auf den Markt gebracht? | 1922 | | Ebenfalls von Beiersdorf aus Hamburg. | In den 1920ern. | Im selben Jahr wie die Goldbären.
@@ -101,7 +101,7 @@ In welchem Jahr kam der erste Toaster mit automatischem Auswurf auf den Markt? |
 In welchem Jahr wurde die Zahnpasta in der Tube erfunden? | 1892 | | Vorher gab es Zahnpulver oder Pasten im Glas. | Ende des 19. Jahrhunderts. | Im selben Jahr wie der Kronkorken.
 In welchem Jahr wurde die Glühbirne mit Wolframdraht eingeführt? | 1906 | | Sie hielt viel länger als die Kohlefaden-Lampe. | Anfang des 20. Jahrhunderts. | Zwei Jahre vor dem Kaffeefilter.
 In welchem Jahr wurde das Fahrrad mit Kettenantrieb (Sicherheitsrad) erfunden? | 1885 | | Vorher fuhr man Hochräder. | Ende des 19. Jahrhunderts. | Ein Jahr vor dem Benz-Automobil.
-In welchem Jahr kam der erste Fernseher mit Fernbedienung auf den Markt? | 1950 | | Die Fernbedienung „Lazy Bones“ hing noch an einem Kabel. | Mitte des 20. Jahrhunderts. | Eine runde Jahreszahl.
+In welchem Jahr kam der erste Fernseher mit Fernbedienung auf den Markt? | 1950 | | Die Fernbedienung „Lazy Bones“ hing noch an einem Kabel. | Mitte des 20. Jahrhunderts. | Im selben Jahr wurde Stevie Wonder geboren.
 
 # Deutsche Erfindungen und ihre Jahreszahlen
 In welchem Jahr ließ Artur Fischer den Spreizdübel patentieren? | 1958 | | Er meldete in seinem Leben über 1.000 Patente an. | Ende der 1950er. | Kurz vor 1960.
@@ -137,34 +137,34 @@ In welchem Jahr entwarf Shigetaka Kurita die ersten 176 Emojis? | 1999 | | Für 
 In welchem Jahr ging Wikipedia online? | 2001 | | Die deutsche Version startete im selben Jahr. | Anfang der 2000er. | Kurz nach der Jahrtausendwende.
 In welchem Jahr startete Gmail? | 2004 | | Am 1. April – viele hielten es für einen Aprilscherz. | Mitte der 2000er. | Im selben Jahr wie Facebook.
 In welchem Jahr startete Google Maps? | 2005 | | Street View kam zwei Jahre später. | Mitte der 2000er. | Im selben Jahr wie YouTube.
-Für wie viele Milliarden Dollar kaufte Google YouTube im Jahr 2006? | 1,65 | Milliarden $ | Damals war YouTube gerade einmal 18 Monate alt. | Weniger als zwei Milliarden. | Mehr als 1,5 Milliarden.
+Für wie viele Milliarden Dollar kaufte Google YouTube im Jahr 2006? | 1,65 | Milliarden $ | Damals war YouTube gerade einmal 18 Monate alt. | Weniger als zwei Milliarden. | Mit dieser Zahl in Metern wäre man so groß wie eine durchschnittliche Frau.
 In welchem Jahr wurde der erste Tweet verschickt? | 2006 | | „just setting up my twttr“ von Jack Dorsey. | Mitte der 2000er. | Im Jahr der Fußball-WM in Deutschland.
-Wie viele Zeichen darf ein Tweet seit 2017 haben (ohne Abo)? | 280 | Zeichen | Vorher waren es 140. | Dreistellig. | Doppelt so viele wie früher.
+Wie viele Zeichen darf ein Tweet seit 2017 haben (ohne Abo)? | 280 | Zeichen | Vorher waren es 140. | Doppelt so viele wie früher. | So viele Tage dauert eine Schwangerschaft, wie Ärzte sie zählen.
 In welchem Jahr startete Spotify (in Schweden)? | 2008 | | Gegründet wurde die Firma schon 2006. | Ende der 2000er. | Im Jahr der Finanzkrise.
 In welchem Jahr wurde WhatsApp gegründet? | 2009 | | Von zwei ehemaligen Yahoo-Mitarbeitern. | Ende der 2000er. | Ein Jahr vor dem ersten iPad.
 In welchem Jahr startete Instagram? | 2010 | | Am ersten Tag meldeten sich 25.000 Menschen an. | Im Jahr der Fußball-WM in Südafrika. | Im selben Jahr wie das erste iPad.
-Für wie viele Milliarden Dollar kaufte Facebook im Jahr 2012 Instagram? | 1 | Milliarde $ | Damals hatte Instagram nur 13 Mitarbeiter. | Einstellig. | Eine runde Zahl.
-Für wie viele Milliarden Dollar kaufte Facebook im Jahr 2014 WhatsApp? | 19 | Milliarden $ | Die bis dahin teuerste Übernahme eines Start-ups. | Zweistellig. | Fast 20 Milliarden.
+Für wie viele Milliarden Dollar kaufte Facebook im Jahr 2012 Instagram? | 1 | Milliarde $ | Damals hatte Instagram nur 13 Mitarbeiter. | Weniger, als ein Auto Räder hat. | So viele Monde hat die Erde.
+Für wie viele Milliarden Dollar kaufte Facebook im Jahr 2014 WhatsApp? | 19 | Milliarden $ | Die bis dahin teuerste Übernahme eines Start-ups. | Fast 20 Milliarden. | So heißt das Debütalbum von Adele.
 In welchem Jahr ging Facebook an die Börse? | 2012 | | Mit einem Wert von über 100 Milliarden Dollar. | Anfang der 2010er. | Im Jahr der Olympischen Spiele in London.
 In welchem Jahr wurde Twitter in „X“ umbenannt? | 2023 | | Ein Jahr nach der Übernahme durch Elon Musk. | In den 2020ern. | Ein Jahr nach dem Kauf durch Musk.
 In welchem Jahr startete TikTok außerhalb Chinas (international)? | 2017 | | In China heißt die App „Douyin“. | Ende der 2010er. | Im selben Jahr kam die Nintendo Switch.
-Wie viele Nutzer hatte ChatGPT nach zwei Monaten ungefähr (in Millionen)? | 100 | Millionen | Damals die am schnellsten wachsende App der Geschichte. | Dreistellig. | Eine runde Zahl.
-Wie viele Websites gibt es ungefähr (in Milliarden, registriert)? | 1,1 | Milliarden | Aber nur ein Bruchteil davon ist aktiv. | Mehr als eine Milliarde. | Weniger als 1,5 Milliarden.
+Wie viele Nutzer hatte ChatGPT nach zwei Monaten ungefähr (in Millionen)? | 100 | Millionen | Damals die am schnellsten wachsende App der Geschichte. | Mehr, als ein Schachbrett Felder hat, aber weniger, als die Bibel Psalmen hat. | So viele Jahre Einsamkeit stehen im Romantitel von Gabriel García Márquez.
+Wie viele Websites gibt es ungefähr (in Milliarden, registriert)? | 1,1 | Milliarden | Aber nur ein Bruchteil davon ist aktiv. | Mehr als eine Milliarde. | Auf jeden siebten bis achten Menschen kommt eine.
 Wie viel Prozent des Internetverkehrs sind ungefähr Videos? | 65 | % | Allen voran Streaming-Dienste und YouTube. | Fast zwei Drittel. | Mehr als 60 Prozent.
 
 # Energie, Recycling und Umwelt in Zahlen
 In welchem Jahr begann in der EU das schrittweise Verbot klassischer Glühbirnen? | 2009 | | Zuerst traf es die 100-Watt-Birnen. | Ende der 2000er. | Im selben Jahr wurde Barack Obama US-Präsident.
-Wie viele Solaranlagen gibt es in Deutschland ungefähr (in Millionen, 2025)? | 5 | Millionen | Darunter viele Balkonkraftwerke. | Einstellig. | Mehr als drei Millionen.
-Wie viele Watt darf ein Balkonkraftwerk in Deutschland seit 2024 einspeisen? | 800 | Watt | Vorher lag die Grenze bei 600 Watt. | Dreistellig. | Mehr als 600.
+Wie viele Solaranlagen gibt es in Deutschland ungefähr (in Millionen, 2025)? | 5 | Millionen | Darunter viele Balkonkraftwerke. | Mehr als drei Millionen. | So viele Ecken hat das Pentagon.
+Wie viele Watt darf ein Balkonkraftwerk in Deutschland seit 2024 einspeisen? | 800 | Watt | Vorher lag die Grenze bei 600 Watt. | Mehr als 600. | Ungefähr so viele Meter hoch ist der Burj Khalifa.
 Wie viel Prozent des Stroms in Frankreich kommt ungefähr aus Atomkraft? | 65 | % | So viel wie in kaum einem anderen Land. | Fast zwei Drittel. | Mehr als 60 Prozent.
-Wie viele Atomkraftwerke (Reaktoren) sind weltweit ungefähr in Betrieb? | 415 | Reaktoren | Die meisten in den USA, Frankreich und China. | Dreistellig. | Mehr als 400.
+Wie viele Atomkraftwerke (Reaktoren) sind weltweit ungefähr in Betrieb? | 415 | Reaktoren | Die meisten in den USA, Frankreich und China. | Mehr als 400. | Ungefähr so viele Kilometer über der Erde kreist die Raumstation ISS.
 
 # Briefe, Telegramme, Radio und Zeitungen
-In welchem Jahr erschien die erste Briefmarke der Welt, die „Penny Black“? | 1840 | | In Großbritannien – mit dem Porträt von Königin Victoria. | Mitte des 19. Jahrhunderts. | Eine runde Jahreszahl.
+In welchem Jahr erschien die erste Briefmarke der Welt, die „Penny Black“? | 1840 | | In Großbritannien – mit dem Porträt von Königin Victoria. | Mitte des 19. Jahrhunderts. | Im selben Jahr heiratete Königin Victoria ihren Albert.
 In welchem Jahr wurde das Morsealphabet erfunden (erste Version)? | 1838 | | Samuel Morse und Alfred Vail entwickelten es. | Im 19. Jahrhundert. | Zwei Jahre vor der ersten Briefmarke.
-Aus wie vielen Zeichen besteht das Notsignal SOS im Morsecode? | 9 | Zeichen | Drei kurz, drei lang, drei kurz. | Einstellig. | Weniger als zehn.
+Aus wie vielen Zeichen besteht das Notsignal SOS im Morsecode? | 9 | Zeichen | Drei kurz, drei lang, drei kurz. | Weniger als zehn. | So viele Leben hat eine Katze im englischen Sprichwort.
 In welchem Jahr wurde das letzte Telegramm in Deutschland verschickt? | 2022 | | Die Deutsche Post stellte den Dienst nach über 150 Jahren ein. | In den 2020ern. | Im Jahr der Fußball-WM in Katar.
-Wie viele öffentliche Telefonzellen und -säulen gab es in Deutschland 1997 ungefähr (in Tausend)? | 165 | Tausend | Anfang 2023 wurden die letzten abgeschaltet. | Dreistellig. | Mehr als 150.000.
+Wie viele öffentliche Telefonzellen und -säulen gab es in Deutschland 1997 ungefähr (in Tausend)? | 165 | Tausend | Anfang 2023 wurden die letzten abgeschaltet. | Mehr als 150.000. | Ungefähr so viele Zeichen passen in eine SMS.
 In welchem Jahr wurden die letzten öffentlichen Telefonzellen in Deutschland abgeschaltet? | 2023 | | Zuletzt funktionierten sie nur noch mit Karte. | Anfang der 2020er. | Ein Jahr nach der Fußball-WM in Katar.
 In welchem Jahr ging in Deutschland die erste Rundfunksendung über den Äther? | 1923 | | Aus dem Berliner Vox-Haus. | Anfang der 1920er. | Im Jahr der großen Inflation.
 In welchem Jahr wurde in Deutschland das UKW-Radio eingeführt? | 1949 | | Deutschland war das erste Land mit regelmäßigem UKW-Betrieb. | Ende der 1940er. | Im Gründungsjahr der Bundesrepublik.
@@ -174,39 +174,39 @@ In welchem Jahr erschien die erste Ausgabe des „Spiegel“? | 1947 | | Gegrün
 In welchem Jahr wurde die erste Fax-Maschine patentiert (Alexander Bain)? | 1843 | | Noch vor dem Telefon! | Mitte des 19. Jahrhunderts. | Drei Jahre nach der ersten Briefmarke.
 
 # Fotografie, Kameras und Bilder in Zahlen
-Wie viele Stunden dauerte die Belichtung des ältesten erhaltenen Fotos ungefähr (mindestens)? | 8 | Stunden | Es zeigt den Blick aus einem Fenster in Burgund. | Einstellig. | Mehr als sieben.
+Wie viele Stunden dauerte die Belichtung des ältesten erhaltenen Fotos ungefähr (mindestens)? | 8 | Stunden | Es zeigt den Blick aus einem Fenster in Burgund. | Mehr als sieben. | So viele Karten jeder Farbe gibt es beim Skat.
 In welchem Jahr stellte Louis Daguerre sein Fotoverfahren öffentlich vor? | 1839 | | Daguerreotypien waren Unikate – man konnte sie nicht vervielfältigen. | Im 19. Jahrhundert. | Ein Jahr vor der ersten Briefmarke.
 In welchem Jahr brachte Kodak die erste einfache Rollfilmkamera auf den Markt? | 1888 | | Werbespruch: „Sie drücken den Knopf, wir erledigen den Rest.“ | Ende des 19. Jahrhunderts. | Im Dreikaiserjahr.
 In welchem Jahr kam die erste Sofortbildkamera von Polaroid auf den Markt? | 1948 | | Die Idee kam von einem Kind, das nicht warten wollte. | Ende der 1940er. | Ein Jahr vor Gründung der Bundesrepublik.
-Wie viele Bilder passten auf einen klassischen Kleinbildfilm? | 36 | Bilder | Es gab auch Filme mit 24 oder 12 Aufnahmen. | Zweistellig. | Mehr als 30.
-Wie viele Millimeter breit ist ein klassischer Kleinbildfilm? | 35 | mm | Daher der Name „35-mm-Film“. | Zweistellig. | Mehr als 30.
+Wie viele Bilder passten auf einen klassischen Kleinbildfilm? | 36 | Bilder | Es gab auch Filme mit 24 oder 12 Aufnahmen. | Mehr als 30. | So viele „Ansichten des Berges Fuji“ malte Hokusai laut Titel.
+Wie viele Millimeter breit ist ein klassischer Kleinbildfilm? | 35 | mm | Daher der Name „35-mm-Film“. | Mehr als 30. | So alt muss man mindestens sein, um US-Präsident zu werden.
 In welchem Jahr baute ein Kodak-Ingenieur die erste Digitalkamera? | 1975 | | Sie wog vier Kilogramm und hatte 0,01 Megapixel. | Mitte der 1970er. | Kurz nach der ersten Mondlandung – aber noch vor 1980.
 In welchem Jahr kam das erste Handy mit eingebauter Kamera in Japan auf den Markt? | 2000 | | Die Auflösung lag bei 0,11 Megapixel. | Um die Jahrtausendwende. | Vor der Einführung des Euro-Bargelds (2002).
-Wie viele Fotos werden weltweit ungefähr pro Tag gemacht (in Milliarden)? | 5 | Milliarden | Die allermeisten mit dem Smartphone. | Einstellig. | Mehr als drei.
+Wie viele Fotos werden weltweit ungefähr pro Tag gemacht (in Milliarden)? | 5 | Milliarden | Die allermeisten mit dem Smartphone. | Mehr als drei. | So viele schwarze Tasten hat eine Oktave auf dem Klavier.
 
 # Verschiedenes
 Wie viele Zeichen durfte ein Tweet ursprünglich lang sein? | 140 | Zeichen | | Das Limit orientierte sich an der SMS mit ihren 160 Zeichen. | 2017 wurde das Limit verdoppelt.
 In welchem Jahr wurde das erste iPhone vorgestellt? | 2007 | | Steve Jobs präsentierte es im Januar auf der Macworld. | Im ersten Jahrzehnt der 2000er. | Ein Jahr vor der Finanzkrise 2008.
 Wie viele Gigabyte Speicher hatte das teuerste Modell des ersten iPhones? | 8 | GB | Das Einstiegsmodell hatte 4 GB. | Weniger als 10 GB. | Doppelt so viel wie das kleinste Modell.
 In welchem Jahr ging die erste Website der Welt online? | 1991 | | Tim Berners-Lee veröffentlichte sie am CERN. | Anfang der 1990er. | Zwei Jahre nach dem Mauerfall.
-Wie viele Kilogramm wog der erste Laptop „Osborne 1“ von 1981 ungefähr? | 11 | kg | Er hatte einen 5-Zoll-Bildschirm. | Mehr als 10 kg. | Weniger als 15 kg.
+Wie viele Kilogramm wog der erste Laptop „Osborne 1“ von 1981 ungefähr? | 11 | kg | Er hatte einen 5-Zoll-Bildschirm. | Mehr als 10 kg. | An diesem Tag des Monats beginnt im November der Karneval.
 Wie viele Meter flog die Wright Flyer beim ersten Motorflug der Brüder Wright? | 37 | m | Der Flug dauerte 12 Sekunden. | Weniger als 50 m. | Kürzer als die Spannweite einer Boeing 747 (64 m).
-Welche Abonnentenzahl knackte „MrBeast“ im Juni 2025 als erster YouTuber (in Millionen)? | 400 | Millionen | Der Kanal mit den meisten Abonnenten der Welt. | Mehr als 300 Millionen. | Dreistellig und rund.
-Wie viele Stunden Video werden pro Minute ungefähr auf YouTube hochgeladen? | 500 | Stunden | Diese Zahl nennt YouTube seit etwa 2019. | Mehr als ein Mensch in einem Monat anschauen könnte. | Dreistellig und rund.
+Welche Abonnentenzahl knackte „MrBeast“ im Juni 2025 als erster YouTuber (in Millionen)? | 400 | Millionen | Der Kanal mit den meisten Abonnenten der Welt. | Mehr als 300 Millionen. | So viele Kilometer lang ist die Spree.
+Wie viele Stunden Video werden pro Minute ungefähr auf YouTube hochgeladen? | 500 | Stunden | Diese Zahl nennt YouTube seit etwa 2019. | Mehr als ein Mensch in einem Monat anschauen könnte. | So viele Blatt Papier sind in einer normalen Packung.
 Wie oft schaut ein Mensch durchschnittlich pro Tag ungefähr auf sein Smartphone? | 80 | Mal | Je nach Studie 50- bis 150-mal am Tag. | Mehr als 50-mal. | Weniger als 100-mal.
-Wie viele Tasten hat eine normale deutsche PC-Tastatur ungefähr? | 105 | Tasten | Mit Ziffernblock. | Dreistellig. | Etwas mehr als 100.
-Wie viele Megapixel hatte die Kamera des ersten iPhones? | 2 | Megapixel | Heute haben Smartphones oft 48 Megapixel und mehr. | Einstellig. | Weniger als drei.
-Wie viele Stunden hält ein Smartphone-Akku ungefähr bei normaler Nutzung? | 24 | Stunden | Etwa einen Tag. | Zweistellig. | Weniger als 48 Stunden.
-Wie viele Ladezyklen hält ein Smartphone-Akku ungefähr, bis er merklich schwächer wird? | 500 | Zyklen | Danach hat er meist noch rund 80 Prozent der Kapazität. | Dreistellig. | Eine runde Zahl.
-Wie schnell breitet sich ein Gerücht in sozialen Netzwerken aus – Studien sagen: Wie viel Mal schneller als die Wahrheit? | 6 | -mal | Eine MIT-Studie von 2018 untersuchte Millionen Tweets. | Einstellig. | Mehr als fünfmal.
-Wie viele Gramm wiegt ein Smartphone ungefähr? | 190 | g | Große Modelle wiegen über 220 Gramm. | Dreistellig. | Weniger als 200 Gramm.
+Wie viele Tasten hat eine normale deutsche PC-Tastatur ungefähr? | 105 | Tasten | Mit Ziffernblock. | Etwas mehr als 100. | So viele Meter lang ist ein Fußballfeld bei Länderspielen.
+Wie viele Megapixel hatte die Kamera des ersten iPhones? | 2 | Megapixel | Heute haben Smartphones oft 48 Megapixel und mehr. | Weniger als drei. | So viele Wasserstoffatome stecken in einem Wassermolekül.
+Wie viele Stunden hält ein Smartphone-Akku ungefähr bei normaler Nutzung? | 24 | Stunden | Etwa einen Tag. | Weniger als 48 Stunden. | So viele Karat hat reines Gold.
+Wie viele Ladezyklen hält ein Smartphone-Akku ungefähr, bis er merklich schwächer wird? | 500 | Zyklen | Danach hat er meist noch rund 80 Prozent der Kapazität. | Mehr, als das Jahr Tage hat, aber weniger, als der Bundestag Sitze hat. | Ungefähr so viele Kilometer sind es Luftlinie von Berlin nach München.
+Wie schnell breitet sich ein Gerücht in sozialen Netzwerken aus – Studien sagen: Wie viel Mal schneller als die Wahrheit? | 6 | -mal | Eine MIT-Studie von 2018 untersuchte Millionen Tweets. | Mehr als fünfmal. | So viele Beine hat eine Ameise.
+Wie viele Gramm wiegt ein Smartphone ungefähr? | 190 | g | Große Modelle wiegen über 220 Gramm. | Weniger als 200 Gramm. | Ungefähr so viele Mitgliedsstaaten haben die Vereinten Nationen.
 Wie viele Kilogramm wiegt ein normaler Laptop ungefähr? | 1,5 | kg | Gaming-Laptops wiegen oft über 2,5 Kilogramm. | Mehr als ein Kilogramm. | Weniger als zwei Kilogramm.
-Wie viele Zentimeter misst die Diagonale eines 55-Zoll-Fernsehers ungefähr? | 140 | cm | Ein Zoll sind 2,54 Zentimeter. | Dreistellig. | Weniger als 150 cm.
-Wie viele Patente hielt Thomas Edison ungefähr? | 1093 | Patente | Darunter die Glühbirne und der Phonograph. | Vierstellig. | Etwas mehr als 1.000.
+Wie viele Zentimeter misst die Diagonale eines 55-Zoll-Fernsehers ungefähr? | 140 | cm | Ein Zoll sind 2,54 Zentimeter. | Weniger als 150 cm. | So viele Zeichen durfte ein Tweet am Anfang haben.
+Wie viele Patente hielt Thomas Edison ungefähr? | 1093 | Patente | Darunter die Glühbirne und der Phonograph. | Etwas mehr als 1.000. | Ungefähr so viele Kilometer lang ist die Elbe.
 In welchem Jahr kam das Nokia 3310 auf den Markt? | 2000 | | Fast unzerstörbar – mit dem Spiel „Snake II“. | Um die Jahrtausendwende. | Im Jahr der Olympischen Spiele in Sydney.
-Wie viele Exemplare des Nokia 3310 wurden ungefähr verkauft (in Millionen)? | 126 | Millionen | Eines der meistverkauften Handys aller Zeiten. | Dreistellig. | Mehr als 120 Millionen.
+Wie viele Exemplare des Nokia 3310 wurden ungefähr verkauft (in Millionen)? | 126 | Millionen | Eines der meistverkauften Handys aller Zeiten. | Mehr als 120 Millionen. | Ungefähr so viele Millionen Einwohner hat Japan.
 In welchem Jahr startete der Messenger ICQ? | 1996 | | Der Name klingt wie „I seek you“. | Mitte der 1990er. | In der zweiten Hälfte der 1990er.
-Wie viele Minuten Musik passten auf eine klassische Kassette (C90)? | 90 | Minuten | 45 Minuten pro Seite. | Zweistellig. | Eine runde Zahl.
+Wie viele Minuten Musik passten auf eine klassische Kassette (C90)? | 90 | Minuten | 45 Minuten pro Seite. | Mehr, als ein Schachbrett Felder hat, aber weniger, als die Bibel Psalmen hat. | Diesen Geburtstag feiert Miss Sophie in „Dinner for One“.
 In welchem Jahr endete die Produktion des letzten Videorekorders (Funai)? | 2016 | | Er war über 40 Jahre lang das Heimkino schlechthin. | Mitte der 2010er. | Im Jahr der Fußball-EM in Frankreich.
 In welchem Jahr kam der erste Discman (Sony D-50) auf den Markt? | 1984 | | Er war kaum größer als die CD selbst. | Mitte der 1980er. | Ein Jahr vor „Zurück in die Zukunft“.
 In welchem Jahr wurde MySpace gegründet? | 2003 | | Vor Facebook das größte soziale Netzwerk. | Anfang der 2000er. | Ein Jahr vor Facebook.

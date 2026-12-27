@@ -6,10 +6,10 @@
 @icon: 🐘
 @order: 1
 
-How many hearts does an octopus have? | 3 | hearts | Two gill hearts and one main heart. | Octopus blood is blue – pumping it is such hard work that the main heart gets help. | Single digit – and more than one.
+How many hearts does an octopus have? | 3 | hearts | Two gill hearts and one main heart. | Octopus blood is blue – pumping it is such hard work that the main heart gets help. | As many as the musketeers in the title of Dumas's novel.
 How many stomach compartments does a cow have? | 4 | compartments | Rumen, reticulum, omasum and abomasum. | Cows are ruminants – their food passes through several chambers more than once. | Two of them are called omasum and abomasum.
 How many eyes does a honeybee have? | 5 | eyes | Two large compound eyes and three small simple eyes on top of the head. | Bees have two different kinds of eyes. | You see the two big ones at once – the others are tiny, on the forehead.
-How many teeth does an adult dog normally have? | 42 | teeth | | A dog has more teeth than an adult human (32). | It's an even number below 50.
+How many teeth does an adult dog normally have? | 42 | teeth | | A dog has more teeth than an adult human (32). | The answer to life, the universe and everything.
 How many hours a day does a koala sleep, roughly? | 20 | hours | Depending on the source 18 to 22 hours – eucalyptus makes you sluggish. | Eucalyptus is toxic and gives almost no energy – koalas save wherever they can. | A koala is awake for just a few hours – far less than a working day.
 How many days does an African elephant's pregnancy last, roughly? | 660 | days | About 22 months – the longest of any land animal. | Longer than any other land animal – more than twice as long as a human's (about 270 days). | Almost two years.
 How many kilograms does a blue whale's heart weigh, roughly? | 180 | kg | In 2014 a blue whale heart of about 180 kg was measured. | A blue whale weighs up to 150 tonnes – the heart is less than one percent of that. | Heavier than an adult human, lighter than a piano (about 250 kg).
@@ -21,7 +21,7 @@ How fast can a cheetah run at most? | 110 | km/h | Figures range from 100 to 120
 How many litres of water can a thirsty camel drink in about 15 minutes? | 100 | litres | | Camels don't store water in their humps but fat – they drink in advance. | About half a bathtub.
 How many neck vertebrae does a giraffe have? | 7 | vertebrae | Exactly as many as a human – they're just up to 25 cm long each. | Almost all mammals have the same number of neck vertebrae, whatever their neck. | Same number as you.
 How many grams does a newborn giant panda weigh, roughly? | 100 | g | Usually 90 to 130 g – about 1/900 of its mother's weight. | One of the smallest newborns compared with its mother of any mammal. | About as heavy as a bar of chocolate.
-How many eggs can a honeybee queen lay per day at most? | 2000 | eggs | In high summer up to about 2000 eggs a day – more than her own body weight. | In summer a colony grows to tens of thousands of bees. | Four digits.
+How many eggs can a honeybee queen lay per day at most? | 2000 | eggs | In high summer up to about 2000 eggs a day – more than her own body weight. | In summer a colony grows to tens of thousands of bees. | As many as the kilograms in two tonnes.
 How fast was the fastest measured dive of a peregrine falcon? | 389 | km/h | Measured at 389 km/h – the fastest animal on Earth. | Faster than a Formula 1 car on the straight. | Between 300 and 400 km/h.
 How many arms does a common starfish have? | 5 | arms | Most species have five – some have up to 40. | A shape that reminds you of a star. | Fewer than an octopus.
 How many years can a Greenland shark live, by the best estimate? | 400 | years | A 2016 study estimated an age of about 400 years for the oldest animal examined. | The longest-living vertebrate known. | It could have been born before Isaac Newton (1643).
