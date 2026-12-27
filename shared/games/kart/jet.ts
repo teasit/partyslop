@@ -15,8 +15,10 @@ export const JET_OUT = 4.95;
 export const JET_S = JET_OUT + 1.3;
 /** how often a box holds it for the last one on the road: right behind the first, and JET_FAR (m) or more */
 export const JET_MIN = 0.25;
-export const JET_MAX = 0.75;
+export const JET_MAX = 0.5;
 export const JET_FAR = 600;
+/** it carries nobody past the first: it burns out so early that the kart rolls out this far in front (m) */
+export const JET_LEAD = 3;
 
 export interface Jet {
   /** the drum pops up behind the seat: 0 folded away … 1 (a bit over 1 while it snaps into place) */
@@ -37,6 +39,23 @@ export interface Jet {
 }
 
 const OFF: Jet = { drum: 0, pipes: 0, bell: 0, burn: 0, flash: 0, zoom: 0, v: 28, pull: 1 };
+
+/** the speed and the pull while it folds away */
+const ROLL_V = 29;
+const ROLL_PULL = 4;
+
+/** Is it burning (thrust, and nobody should stand in the way)? `left`: Kart.jetT */
+export const jetBurns = (left: number) => left > JET_S - JET_OUT && left <= JET_S - JET_FIRE;
+
+/**
+ * How far behind the first (m) it has to go out, so that the kart rolls out right in front of them:
+ * `v` its speed, `first` the first kart's.
+ */
+export const jetStopGap = (v: number, first: number) => {
+  const s = JET_S - JET_OUT;
+  const roll = ROLL_V * s + ((v - ROLL_V) / ROLL_PULL) * (1 - Math.exp(-ROLL_PULL * s));
+  return roll - first * s - JET_LEAD;
+};
 
 const part = (t: number, a: number, b: number) => Math.max(0, Math.min(1, (t - a) / (b - a)));
 /** springs out and a little too far */
@@ -61,7 +80,7 @@ export function jetAt(t: number): Jet {
     flash: t < JET_FIRE ? 0 : 1 - part(t, JET_FIRE, JET_FIRE + 0.3),
     zoom: smooth(part(t, 0.1, 0.6)) * (1 - smooth(part(t, JET_OUT, JET_OUT + 1.1))),
     // it holds its breath, fires, and rolls out at the kart's own top speed
-    v: on ? JET_V : t < JET_FIRE ? 20 : 29,
-    pull: on ? 5 : t < JET_FIRE ? 1.5 : 4,
+    v: on ? JET_V : t < JET_FIRE ? 20 : ROLL_V,
+    pull: on ? 5 : t < JET_FIRE ? 1.5 : ROLL_PULL,
   };
 }

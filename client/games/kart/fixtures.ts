@@ -45,6 +45,8 @@ function raceView(ctx: PreviewCtx, track: string, goIn: number, teams: RaceTeam[
     boxes: {},
     hazards: [],
     strike: null,
+    skips: [],
+    skipsNeeded: 2,
     scores: {},
     teamScores: Object.fromEntries(teams.map((tm, i) => [tm.id, 13 + i])),
   };
@@ -149,6 +151,11 @@ export const fixtures: Fixtures<KartTypes> = {
     players: 6,
     view: (ctx) => raceView(ctx, 'looping', 3500),
     events: (ctx) => [tick(ctx, 'looping', 3500, 0)],
+  },
+  fly: {
+    title: 'The flight over the track before the countdown (Vulkan)',
+    players: 4,
+    view: (ctx) => ({ ...raceView(ctx, 'vulkan', 12_000), skips: [ctx.players[0].id] }),
   },
   race: {
     title: 'Racing (Sonnenring)',
@@ -291,6 +298,10 @@ export const phone: PhoneFixtures<KartTypes> = {
       me: ctx.players[0].id,
       car: { ...DEFAULT_CAR, cls: 'fast' as const },
     }),
+  },
+  fly: {
+    title: 'The flight over the track before the countdown',
+    view: phoneRace('touch', 'vulkan', 12_000),
   },
   race: {
     title: 'The race, touch stick',

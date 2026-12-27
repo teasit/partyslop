@@ -32,7 +32,9 @@ import { cleanRow, coast, packKart, unpackKart } from '../shared/games/kart/remo
 import {
   cleanCar,
   DEFAULT_CAR,
+  COUNTDOWN_MS,
   FINISH_SHOW_MS,
+  FLY_MS,
   finishMood,
   hazardHits,
   Laps,
@@ -848,6 +850,17 @@ describe('kart over the network', () => {
       say(ben, { a: 'ready', on: true });
       const race = await host.game('race', () => true, 5000);
       assert.deepEqual(race.fast, [ada.pid]);
+      // the flight over the track, until more than half have skipped it
+      const left = () => race.goAt - Date.now() - COUNTDOWN_MS;
+      assert.ok(left() > FLY_MS - 1500 && left() <= FLY_MS, `${left()} ms`);
+      assert.deepEqual([race.skips, race.skipsNeeded], [[], 2]);
+      say(ada, { a: 'skip' });
+      say(ada, { a: 'skip' });
+      const one = await ben.ws.game('race', (g: Msg) => g.skips.length > 0);
+      assert.deepEqual([one.skips, one.goAt], [[ada.pid], race.goAt], 'one of two: it goes on');
+      say(ben, { a: 'skip' });
+      const down = await host.game('race', (g: Msg) => g.goAt < race.goAt);
+      assert.ok(Math.abs(down.goAt - Date.now() - COUNTDOWN_MS) < 500, 'the countdown');
       const mine = await ada.ws.game('race');
       assert.deepEqual(mine.car, { steer: 'tilt', autoGas: true, assist: true, cls: 'fast' });
       assert.deepEqual((await ben.ws.game('race')).car, DEFAULT_CAR);

@@ -110,7 +110,7 @@
     },
     "jet": {
       "name": "Afterburner",
-      "desc": "A giant engine shoots you forward. Mostly for the last one.",
+      "desc": "A giant engine shoots you forward, up to the first one at most. Mostly for the last one.",
       "got": "Afterburner – 400 km/h, drives itself"
     }
   },
@@ -174,7 +174,8 @@
       "keys": "Hit the gas (↑) at the 2!",
       "drift": "Press DRIFT at the 2!",
       "space": "Press space at the 2!"
-    }
+    },
+    "jetFirst": "You are already in front – the afterburner stays in the kart!"
   },
   "board": {
     "race": "Race {n}/{total}",
@@ -226,5 +227,11 @@
       "name": "Sharpshooter",
       "desc": "Got three karts with rockets or oil in one race."
     }
+  },
+  "fly": {
+    "skip": "Skip",
+    "skipped": "Skipped: {n}/{of}",
+    "tv": "Skip on your phone",
+    "laps": "{n} laps"
   }
 }

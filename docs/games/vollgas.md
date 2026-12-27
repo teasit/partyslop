@@ -61,6 +61,10 @@ map of the track. Up to eight pictures; bots drive along in them and only get pi
 - **Slipstream**: stay close behind another kart for a good second and you are pulled past it.
 - **The looping** only holds you with enough speed – too slow and you drop off (back on the track
   a moment later, a bit behind). Whoever hangs in it for 7 seconds drops off, too.
+- **The flight over the track**: when everybody is ready, the camera flies once round the track in 7
+  seconds, on the TV and on every phone, with its name. **Überspringen** ends it as soon as more than
+  half of the players have pressed it (space on a keyboard; "Weiter" on the TV works, too). Then the
+  countdown starts.
 - **Rocket start**: the engine already runs on the grid. Step on the gas when the countdown shows the
   **2** and stay on it: with the revs in the green area of the speedometer at GO you shoot off. Too
   early floods the engine: you stand for a moment. With automatic gas DRIFT does it (space on a
@@ -99,14 +103,16 @@ helps, only a rainbow (or an afterburner) at the right moment. The leader never 
 right behind hardly ever, and there is only one at a time. A strike that finds nobody stays in the kart.
 
 **The afterburner** comes from the boxes like every other item, by distance: the last one on the road
-gets it from **at least every fourth box** (25 % right behind the first, rising evenly to 75 % at 600 m),
+gets it from **at least every fourth box** (25 % right behind the first, rising evenly to 50 % at 600 m),
 the others only now and then when they are far behind (about 4 % from 150 m), the leader never. A kart
 holds one at a time. It takes about 6 seconds: the engine unfolds
 (drum, pipes, nozzle, two side engines), the camera drops back to three times the distance, and the
 kart rides along the middle of the road as if on rails, at four times its own top speed. It steers
 by itself, takes no shortcut, drives through no item box, and nothing hurts it. Then the engine folds
-away and you drive on. That makes up about 350 m on the
-leader (a third to a bit over half a lap, depending on the track), so whoever was closer than that comes out in front. Whoever is in its way is thrown into the air (a shield or a
+away and you drive on. That makes up about 350 m at most (a third to a bit over half a lap, depending
+on the track), but it **carries nobody past the first**: it goes out so early that you roll out right
+in front of them, without throwing them into the air. Whoever leads already cannot light it: it stays
+in the kart. Whoever is in its way is thrown into the air (a shield or a
 rainbow takes it): when you hear it roar up behind you, leave the middle of the road. The TV says
 who fired it.
 
@@ -130,13 +136,13 @@ moment (not during the countdown).
 
 ## Tracks
 
-| Track         |                                                                          |
-| ------------- | ------------------------------------------------------------------------ |
-| Sonnenring    | wide and fast, with a long hairpin and a jump                            |
-| Looping-Allee | a loop you only make with enough speed                                   |
-| Neon-Acht     | a figure of eight at night: over a bridge across the start straight      |
-| Palmenbucht   | a beach: the road swings round a bay, a muddy track goes straight across |
-| Vulkan        | at night round a volcano: a ramp jumps straight over the lava lake       |
+| Track         |                                                                                                              |
+| ------------- | ------------------------------------------------------------------------------------------------------------ |
+| Sonnenring    | wide and fast, with a long hairpin and a jump                                                                |
+| Looping-Allee | a loop you only make with enough speed                                                                       |
+| Neon-Acht     | a figure of eight at night: over a bridge across the start straight                                          |
+| Palmenbucht   | a beach: the road swings round a bay, a muddy track goes straight across                                     |
+| Vulkan        | at night round a volcano: a ramp jumps straight over the lava lake, the way round has two rows of item boxes |
 
 Every track has its own sky and its own land: grandstands with a bobbing crowd and a score board
 at the start, arrow boards round the outside of every bend, billboards along the straights – and
@@ -239,6 +245,9 @@ The game is built for real party Wi-Fi with high and jittery ping:
 - **Classes and bonus**: `topSpeed(fast, clean)` and the `FAST_*` and `CLEAN_*` numbers in `physics.ts`.
   The drive assist is `assist.ts`, a filter between the thumb and the kart; the rocket start is in
   `racer.ts` (`REV_*`, `START_*`).
+- **The flight** belongs to the race screen, so nothing loads twice: the start signal (`goAt`) lies
+  `FLY_MS` further away, and skipping moves it. `flight.ts` says how far it is, `KartScene.flyover()`
+  places the camera; the TV shows it as one big picture (`MultiView.solo`).
 - **Drifting** leaves the tyre model: the kart runs on an arc (`DRIFT_G` sideways, the thumb adds
   or takes `DRIFT_G_STEER`) with a fixed slip angle, which only depends on the thumb – the same at
   every speed. It opens from `DRIFT_WIDE` within `DRIFT_OPEN` seconds, and `DRIFT_SCRUB` brakes it

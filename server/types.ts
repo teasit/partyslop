@@ -319,6 +319,8 @@ export interface GameCtx<G = {}> {
    */
   viewAge(pid: string, renderDelay?: number): number;
   profile(pid: string): PublicProfile | null;
+  /** A lobby bot plays (nobody to wait for, nobody to ask). */
+  isBot(pid: string): boolean;
   /** Set the current TV view (re-sent on reconnect). */
   host(data: GamePart<G, 'host'>): void;
   /** Set the view of one phone. */
