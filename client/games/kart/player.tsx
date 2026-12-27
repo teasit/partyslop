@@ -49,7 +49,6 @@ import {
   HIT_BLOCKED,
   HIT_HURT,
   HIT_TOW,
-  HIT_FIRST,
   HIT_USE,
 } from '/shared/games/kart/racer.js';
 import { Driver } from '/shared/games/kart/driver.js';
@@ -92,7 +91,6 @@ const HURT_TEXT = {
   rocket: 'kart.hud.hurtRocket',
   oil: 'kart.hud.hurtOil',
   rainbow: 'kart.hud.hurtRainbow',
-  jet: 'kart.hud.hurtJet',
   shock: 'kart.hud.hurtShock',
   orbital: 'kart.hud.hurtOrbital',
 } as const;
@@ -471,7 +469,6 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
     const it = racer.item;
     racer.useItem(now());
     drawItem();
-    if (racer.ev & HIT_FIRST) say(t('kart.hud.jetFirst'));
     if (!it || !(racer.ev & HIT_USE)) return;
     vibrate(20);
     if (it === 'rocket') {

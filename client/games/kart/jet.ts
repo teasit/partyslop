@@ -31,6 +31,11 @@ const FRONT = -0.62;
 const PIPE_1 = 0.95;
 const PIPE_2 = 1.75;
 const PETALS = 12;
+/** the wings: small ones in front, bigger ones at the back */
+const WINGS = [
+  { x: 0.3, y: 0.24, z: 0.62, size: 0.62 },
+  { x: 0.36, y: 0.26, z: -0.3, size: 1.45 },
+];
 const THROAT = 0.44;
 /** the nozzle's petals: turned in when closed, out when open (rad) */
 const SHUT = -0.28;
@@ -163,6 +168,48 @@ function sideGeometry() {
   return faceted([{ mesh: g }])[0];
 }
 
+/** A wing, its root at 0, out to `side` (+x left): swept back, a red tip that points up. */
+function wingGeometry(side: number) {
+  const g = new Geo();
+  // from the root to the tip: how far out, up, the front edge, the back edge, how thick
+  const ribs = [
+    [0, 0, 0.42, -0.42, 0.06],
+    [0.78, 0.08, 0.06, -0.5, 0.035],
+    [0.98, 0.12, -0.08, -0.54, 0.03],
+    [1.08, 0.36, -0.3, -0.62, 0.015],
+  ];
+  const colors = [WHITE, YELLOW, RED];
+  for (let i = 0; i + 1 < ribs.length; i++) {
+    const [x0, y0, f0, b0, h0] = ribs[i],
+      [x1, y1, f1, b1, h1] = ribs[i + 1];
+    const c = colors[i];
+    const p = (x: number, y: number, z: number) => [x * side, y, z];
+    const face = (
+      a: number,
+      b: number,
+      za0: number,
+      za1: number,
+      zb0: number,
+      zb1: number,
+      col: RGB,
+    ) =>
+      g.poly(
+        [
+          p(x0, y0 + a * h0, za0),
+          p(x1, y1 + a * h1, za1),
+          p(x1, y1 + b * h1, zb1),
+          p(x0, y0 + b * h0, zb0),
+        ],
+        col,
+      );
+    face(1, 1, f0, f1, b0, b1, c);
+    face(-1, -1, f0, f1, b0, b1, shade(c, 0.75));
+    face(1, -1, f0, f1, f0, f1, STEEL);
+    face(1, -1, b0, b1, b0, b1, DARK);
+  }
+  return faceted([{ mesh: g }])[0];
+}
+
 /** Cones into each other, 1 m long, the tip at the back. */
 function flameGeometry(cones: [r: number, len: number, c: number][]) {
   const g = new Geo();
@@ -191,7 +238,18 @@ function flameGeometry(cones: [r: number, len: number, c: number][]) {
 }
 
 type Shape =
-  'drum' | 'pipe1' | 'pipe2' | 'petal' | 'side' | 'arm' | 'glow' | 'core' | 'fire' | 'halo';
+  | 'drum'
+  | 'pipe1'
+  | 'pipe2'
+  | 'petal'
+  | 'side'
+  | 'arm'
+  | 'left'
+  | 'right'
+  | 'glow'
+  | 'core'
+  | 'fire'
+  | 'halo';
 /** the fire: opaque, and the two veils around it */
 type Fire = 'hot' | 'fire' | 'haze';
 export interface JetShapes {
@@ -218,6 +276,8 @@ export function jetShapes(metal: LowPolyMaterial): JetShapes {
     pipe2: pipeGeometry(0.46, 0.95, rgbOf(0x8a84a0)),
     petal: petalGeometry(),
     side: sideGeometry(),
+    left: wingGeometry(1),
+    right: wingGeometry(-1),
     arm: faceted([{ mesh: arm }])[0],
     glow: flameGeometry([[THROAT, 0.3, 0xfff3a0]]),
     // white-hot inside, orange around it, red at the edge
@@ -230,6 +290,9 @@ export function jetShapes(metal: LowPolyMaterial): JetShapes {
 
 export class JetModel {
   node = new Container3D();
+  /** the little wings where the wheels were (on the kart, not on the engine) */
+  wings = new Container3D();
+  private blades: { mesh: Mesh3D; side: number; size: number }[] = [];
   private pipe1: Mesh3D;
   private pipe2: Mesh3D;
   private bell = new Container3D();
@@ -277,12 +340,29 @@ export class JetModel {
       this.sides.push({ node, arm, x });
     }
     flame(this.node, MOUTH - FRONT, 0.95, 7.5);
+    for (const [side, geo] of [
+      [1, g.left],
+      [-1, g.right],
+    ] as const)
+      for (const w of WINGS) {
+        const mesh = part(geo);
+        mesh.position.set(side * w.x, w.y, w.z);
+        this.wings.addChild(mesh);
+        this.blades.push({ mesh, side, size: w.size });
+      }
     this.node.position.set(0, AXIS, FRONT);
-    this.node.visible = false;
+    this.node.visible = this.wings.visible = false;
   }
 
   /** Every frame; `pitch`: how far the kart's nose is up (the engine stays level with the road). */
   set(j: Jet, pitch: number) {
+    this.wings.visible = j.wings > 0.02;
+    if (this.wings.visible)
+      for (const { mesh, side, size } of this.blades) {
+        // they swing out from along the side of the kart
+        mesh.rotation.y = side * (1 - j.wings) * 1.35;
+        mesh.scale.set(size * (0.25 + 0.75 * j.wings), size, size);
+      }
     const out = j.drum > 0.01;
     this.node.visible = out;
     if (!out) return;

@@ -91,7 +91,7 @@ map of the track. Up to eight pictures; bots drive along in them and only get pi
 | 💥 Shockwave      | throws every rival within 13 m aside and blows up rockets that are coming                     |
 | 🛰️ Orbital strike | three lasers circle in on the first kart, then a beam burns its driver to the bones           |
 | 🌈 Rainbow        | 6 seconds: faster, nothing hurts you, and who touches you spins out                           |
-| ☄️ Afterburner    | a giant rocket engine unfolds from the kart and shoots it along the road at 400 km/h          |
+| ☄️ Afterburner    | a giant rocket engine unfolds from the kart and shoots it over the others at 400 km/h         |
 
 The rainbow never comes to the leader, and hardly to those right behind.
 
@@ -105,16 +105,13 @@ right behind hardly ever, and there is only one at a time. A strike that finds n
 **The afterburner** comes from the boxes like every other item, by distance: the last one on the road
 gets it from **at least every fourth box** (25 % right behind the first, rising evenly to 50 % at 600 m),
 the others only now and then when they are far behind (about 4 % from 150 m), the leader never. A kart
-holds one at a time. It takes about 6 seconds: the engine unfolds
-(drum, pipes, nozzle, two side engines), the camera drops back to three times the distance, and the
-kart rides along the middle of the road as if on rails, at four times its own top speed. It steers
-by itself, takes no shortcut, drives through no item box, and nothing hurts it. Then the engine folds
-away and you drive on. That makes up about 350 m at most (a third to a bit over half a lap, depending
-on the track), but it **carries nobody past the first**: it goes out so early that you roll out right
-in front of them, without throwing them into the air. Whoever leads already cannot light it: it stays
-in the kart. Whoever is in its way is thrown into the air (a shield or a
-rainbow takes it): when you hear it roar up behind you, leave the middle of the road. The TV says
-who fired it.
+holds one at a time. It takes about 4 seconds: the engine unfolds
+(drum, pipes, nozzle, two side engines), the kart takes off, folds in its wheels like a plane and swings
+out little wings, the camera drops back to three times the
+distance, and it shoots along above the middle of the road as if on rails, at four times its own top
+speed. It **flies over the others** and touches nobody. It steers by itself, takes no shortcut, flies
+over item boxes and oil, and nothing hurts it. Then engine and wings fold away, the wheels come out, the kart touches down and you
+drive on. That makes up about 180 m. The TV says who fired it.
 
 **A rocket is after you?** The edges of your phone blink red, a sign shows how far it still is, and
 it beeps faster and faster. A shield, a rainbow or an afterburner takes it, a shockwave blows it up; so does a hard swerve at the last
@@ -266,8 +263,8 @@ The game is built for real party Wi-Fi with high and jittery ping:
   and sets the launch 550 ms after the button; the bazooka's movement is `bazookaAt()`. The victim's
   phone decides about the hit and reports it, also when a shield took it.
 - **Afterburner**: `shared/games/kart/jet.ts` has everything about it as numbers over time (parts,
-  flame, camera, speed), `ride()` in `physics.ts` moves the kart – on its own phone and, through
-  `coast()`, on every other screen. The server decides who gets it (`lapsBehind()`), and only
+  wheels, wings, flame, camera, height, speed), `ride()` in `physics.ts` moves the kart – on its own phone and, through
+  `coast()`, on every other screen. The server decides who gets it (`lastBy()`), and only
   believes the speed while it is on. Look at it with
   `node scripts/scene3d.ts kart jetside jet jetloop2`.
 - **Team points**: `shared/games/kart/teams.ts`.

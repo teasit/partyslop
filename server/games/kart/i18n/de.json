@@ -110,7 +110,7 @@
     },
     "jet": {
       "name": "Nachbrenner",
-      "desc": "Ein Riesentriebwerk schießt dich nach vorn, höchstens bis zum Ersten. Vor allem für den Letzten.",
+      "desc": "Ein Riesentriebwerk schießt dich über die anderen hinweg nach vorn. Vor allem für den Letzten.",
       "got": "Nachbrenner – 400 km/h, fährt von selbst"
     }
   },
@@ -166,7 +166,6 @@
       "orbital": "{name} ist nur noch ein Skelett!"
     },
     "jet": "Festhalten!",
-    "hurtJet": "{name} donnert mit dem Nachbrenner durch!",
     "speedo": "Tacho",
     "revHint": {
       "touch": "Bei der 2 den Stick hochschieben!",
@@ -174,8 +173,7 @@
       "keys": "Bei der 2 das Gas (↑) drücken!",
       "drift": "Bei der 2 DRIFT drücken!",
       "space": "Bei der 2 die Leertaste drücken!"
-    },
-    "jetFirst": "Du führst schon – der Nachbrenner bleibt im Kart!"
+    }
   },
   "board": {
     "race": "Rennen {n}/{total}",
