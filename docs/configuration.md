@@ -21,6 +21,8 @@ listed in the [README](../README.md#environment-variables).
 | `HOST_ALLOW`                                         | `private`                                                     | Who may open the admin port: `private` (RFC1918, loopback, link-local, CGNAT/Tailscale), `any`, or IPs/CIDRs, comma-separated (may include `private`).                                                                                                                                                                               |
 | `TRUST_PROXY`                                        | `0`                                                           | Set to `1` when a reverse proxy sits in front of the player port (uses `X-Forwarded-For/-Proto`, sets `Secure` cookies on HTTPS).                                                                                                                                                                                                    |
 | `GAME_LANG`                                          | `de`                                                          | Language of UI and built-in content (`de`, `en`). Games without content in that language are greyed out.                                                                                                                                                                                                                             |
+| `THEME`                                              | `bildroehre`                                                  | Colours of all pages: `bildroehre`, `nachtblau`, `violett` or `kohle`, see [Look](#look).                                                                                                                                                                                                                                            |
+| `THEME_BASE` / `THEME_PRIMARY` / `THEME_ACCENT`      | –                                                             | Colours of your own on top of `THEME`, see [Look](#look).                                                                                                                                                                                                                                                                            |
 | `MUSIC_MODE`                                         | `auto`                                                        | Song Quiz audio source: `download`, `stream` or `auto`, see [Song Quiz](games/song-quiz.md#music-music).                                                                                                                                                                                                                             |
 | `MUSIC_PRELOAD`                                      | `0`                                                           | `1` = download/resolve all songs of all lists in the background (heavy on a small CPU). `0` = fetch when a Song Quiz starts.                                                                                                                                                                                                         |
 | `YTDLP_UPDATE`                                       | `0`                                                           | `1` runs `yt-dlp -U` on every start – recommended, YouTube changes often.                                                                                                                                                                                                                                                            |
@@ -44,6 +46,34 @@ listed in the [README](../README.md#environment-variables).
 | `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `MODERATOR_*` | –                                                             | The optional [AI moderator](ai-moderator.md#environment-variables).                                                                                                                                                                                                                                                                  |
 | `PIPER_PYTHON`                                       | set in the image                                              | Python with `piper-tts` for the moderator's [own voices](shares/voices.md).                                                                                                                                                                                                                                                          |
 | `POCKET_TTS_PATH`                                    | set in the image                                              | The program `pocket-tts`, speaks the Pocket TTS [own voices](shares/voices.md). Empty = none of them.                                                                                                                                                                                                                                |
+
+## Look
+
+`THEME` picks the colours of the TV, the phones and the admin page:
+
+| `THEME`      | Look                                                         |
+| ------------ | ------------------------------------------------------------ |
+| `bildroehre` | Teal and yellow, the colours of the TV in the logo (default) |
+| `nachtblau`  | Night blue with stars                                        |
+| `violett`    | Dark grey with violet tiles                                  |
+| `kohle`      | Neutral dark grey, the colour comes from the games           |
+
+Three more variables replace single colours of the theme, written as `#rrggbb`:
+
+| Variable        | Colours                                                                               |
+| --------------- | ------------------------------------------------------------------------------------- |
+| `THEME_BASE`    | The boxes; background, tiles, edges and grey text are derived from it. A dark colour. |
+| `THEME_PRIMARY` | Main button, selection and headings. A bright colour.                                 |
+| `THEME_ACCENT`  | Switches that are on, progress and hints. A bright colour.                            |
+
+```yaml
+environment:
+  THEME: nachtblau
+  THEME_PRIMARY: '#ffb03a'
+```
+
+The quotes matter: without them `#` starts a comment in YAML. A colour that would make text hard to read is ignored, the log says so. The colours of players and
+teams, and the drawn worlds of the games (Bowling, Zivtenalarm …), stay the same in every theme.
 
 ## Mount folders
 

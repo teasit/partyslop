@@ -363,7 +363,7 @@
   font: inherit;
   font-size: 4.2vh;
   color: #fff;
-  background: #3a3260;
+  background: var(--panel2);
   box-shadow: 0 0.8vh 0 rgba(0, 0, 0, 0.45);
   touch-action: manipulation;
 }
@@ -526,7 +526,7 @@
   border-radius: 6px;
   font: inherit;
   color: #fff;
-  background: #2e2458;
+  background: var(--panel2);
   touch-action: manipulation;
 }
 .ep-rolecard.on {
@@ -659,7 +659,7 @@
   height: 54px;
   flex-direction: row;
   justify-content: space-between;
-  background: #4a3a8a;
+  background: var(--panel3);
 }
 .ep-pad .ep-btn.ageup {
   background: #a0701a;
@@ -709,7 +709,7 @@
   line-height: 1.1;
 }
 .ep-pad .ep-btn.tur {
-  background: #4a3a8a;
+  background: var(--panel3);
 }
 .ep-pad .ep-bar {
   flex: none;

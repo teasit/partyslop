@@ -441,7 +441,7 @@ body.admin #app {
 .admin-training td {
   text-align: left;
   padding: 3px 8px;
-  border-bottom: 1px solid var(--panel2, #3b2a6b);
+  border-bottom: 1px solid var(--panel2);
 }
 
 /* AI moderator panel */
@@ -472,7 +472,7 @@ body.admin #app {
 .admin-table td {
   text-align: left;
   padding: 3px 8px;
-  border-bottom: 1px solid var(--panel2, #3b2a6b);
+  border-bottom: 1px solid var(--panel2);
   vertical-align: top;
 }
 .admin-table th {

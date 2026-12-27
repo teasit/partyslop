@@ -116,7 +116,7 @@
   align-items: center;
   justify-content: center;
   gap: 2vh;
-  background: rgba(13, 8, 32, 0.82);
+  background: rgba(var(--line-rgb), 0.82);
   font-family: var(--title);
   font-size: 1rem;
   color: var(--yellow);

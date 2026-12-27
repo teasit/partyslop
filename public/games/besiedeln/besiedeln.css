@@ -173,7 +173,7 @@
 }
 .bs-dicebox .bs-dice {
   padding: 1vh 1vw;
-  background: rgba(13, 8, 32, 0.7);
+  background: rgba(var(--line-rgb), 0.7);
 }
 .bs-dicebox .bs-die {
   --d: 5.5vh;
@@ -196,7 +196,7 @@
   font-family: var(--title);
   font-size: 1.3rem;
   color: var(--yellow);
-  background: rgba(13, 8, 32, 0.85);
+  background: rgba(var(--line-rgb), 0.85);
   box-shadow: 0 0 0 var(--px) var(--yellow);
 }
 .bs-side {
@@ -609,7 +609,7 @@
 .bsp-rbtn.on,
 .bsp-pick.on .bsp-rbtn {
   box-shadow: 0 0 0 3px var(--yellow);
-  background: #4a3a80;
+  background: var(--panel3);
 }
 .bsp-rbtn:disabled {
   opacity: 0.3;
@@ -786,7 +786,7 @@
 }
 .bsp-piece.on {
   box-shadow: 0 0 0 3px var(--yellow);
-  background: #4a3a80;
+  background: var(--panel3);
 }
 .bsp-piece:disabled {
   opacity: 0.35;

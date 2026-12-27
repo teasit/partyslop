@@ -372,7 +372,7 @@ h3 {
   content: '';
   position: absolute;
   inset: 0;
-  background: rgba(13, 8, 32, 0.7);
+  background: rgba(var(--line-rgb), 0.7);
   transform-origin: bottom;
   animation: emote-cool var(--cd, 5s) linear forwards;
   pointer-events: none;
@@ -426,7 +426,7 @@ h3 {
 }
 .emote-panel-shade {
   flex: 1;
-  background: rgba(13, 8, 32, 0.6);
+  background: rgba(var(--line-rgb), 0.6);
   opacity: 0;
   transition: opacity 0.25s;
 }
@@ -555,7 +555,7 @@ h3 {
 .sheet-bg {
   position: fixed;
   inset: 0;
-  background: rgba(13, 8, 32, 0.8);
+  background: rgba(var(--line-rgb), 0.8);
   z-index: 100;
   display: flex;
   align-items: flex-end;
@@ -589,7 +589,7 @@ h3 {
   border: 4px solid var(--line);
   border-radius: 50%;
   background: var(--yellow);
-  box-shadow: 0 4px 0 rgba(13, 8, 32, 0.6);
+  box-shadow: 0 4px 0 rgba(var(--line-rgb), 0.6);
   cursor: pointer;
   /* a drag moves it, never the page */
   touch-action: none;
@@ -1000,7 +1000,7 @@ h3 {
   z-index: 2;
   display: flex;
   align-items: flex-end;
-  background: rgba(13, 8, 32, 0.7);
+  background: rgba(var(--line-rgb), 0.7);
 }
 .p-page-sheet {
   width: 100%;
@@ -1045,7 +1045,7 @@ h3 {
   display: flex;
   justify-content: space-between;
   padding: 8px 10px 6px;
-  background: linear-gradient(180deg, #2a1c55, #3e2d72);
+  background: linear-gradient(180deg, var(--panel), var(--panel2));
 }
 .shop-slots {
   flex: none;
@@ -1070,7 +1070,7 @@ h3 {
 }
 .p-page .shop-slot.on {
   color: var(--yellow);
-  background: #33245f;
+  background: var(--panel);
   box-shadow: 0 0 0 3px var(--yellow);
 }
 .shop-slot.empty img {
@@ -1413,8 +1413,8 @@ h3 {
   color: var(--yellow);
 }
 .p-page .album-badge:is(.open, .secret) {
-  background: #1f1440;
-  color: #7463ab;
+  background: var(--bg2);
+  color: var(--panel3);
 }
 .album-badge.open img,
 .album-big.open img {
@@ -1440,7 +1440,7 @@ h3 {
   place-items: center;
   font-size: 56px;
   line-height: 1;
-  color: #7463ab;
+  color: var(--panel3);
   background: var(--line);
 }
 .album-card .grow {
@@ -1579,7 +1579,7 @@ h3 {
   gap: 16px;
   padding: 16px;
   text-align: center;
-  background: rgba(13, 8, 32, 0.75);
+  background: rgba(var(--line-rgb), 0.75);
 }
 .arcade-paused h2 {
   margin: 0;
@@ -1629,7 +1629,7 @@ h3 {
   position: absolute;
   inset: 14%;
   outline: 4px solid var(--yellow);
-  box-shadow: 0 0 0 999px rgba(13, 8, 32, 0.45);
+  box-shadow: 0 0 0 999px rgba(var(--line-rgb), 0.45);
   pointer-events: none;
 }
 .qr-status {
@@ -2103,7 +2103,7 @@ body.pc .arcade-bg {
   position: fixed;
   inset: 0;
   z-index: 219;
-  background: rgba(13, 8, 32, 0.8);
+  background: rgba(var(--line-rgb), 0.8);
 }
 @keyframes slide-in-right {
   from {

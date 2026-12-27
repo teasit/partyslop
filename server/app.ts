@@ -55,6 +55,7 @@ const TV_PATH = /^\/tv(\/[A-Za-z]{5})?$/;
  */
 export function createApp(role: 'player' | 'host', deps: Deps) {
   web.setI18n(deps.i18n.bundle());
+  web.setTheme(deps.config.theme);
   if (role === 'host') return createAdminApp(deps, { web, notFound });
   const { config, media, auth } = deps;
   /** the device entered the code of a lobby that is still open */

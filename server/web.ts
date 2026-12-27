@@ -5,9 +5,10 @@
  * - /assets/… are the hashed build files: `Cache-Control: immutable`, served from their
  *   precompressed .br/.gz siblings. A new build has new names, so nothing is ever stale.
  * - The pages (host.html, player.html …) get the import map of the build (logical URL → hashed
- *   file), hashed stylesheets and <link rel="modulepreload"> for their chunks. They are
+ *   file), hashed stylesheets, the colours of the theme (THEME, shared/themes.ts) and
+ *   <link rel="modulepreload"> for their chunks. They are
  *   revalidated on every load (ETag → 304), so a refresh picks up a new build at once.
- * - Every page carries the version it was made from (`ps-version`: build + translations); every
+ * - Every page carries the version it was made from (`ps-version`: build + translations + theme); every
  *   websocket connection tells the server's (server/ws.ts). A page of an older build than the
  *   running server asks for a refresh (client/js/common/update.ts).
  * - Everything else (public/img, the logical URLs of old pages) is served with an ETag and
@@ -22,6 +23,7 @@ import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { allGames } from './games/index.ts';
 import { sendAudio } from './music.ts';
+import { DEFAULT_THEME, THEMES, themeCss, type Theme } from '../shared/themes.ts';
 import { MUSIC_MANIFEST, MUSIC_URL } from '../shared/music-manifest.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -263,6 +265,16 @@ export class WebApp {
   #pages = new Map<string, Body>();
   #i18n: Body | null = null;
   #i18nUrl = '/i18n.json';
+  #theme: Theme = THEMES[DEFAULT_THEME];
+  /** a hash of the theme's colours, for `version` */
+  #look = '';
+
+  /** The look written into every page (config.theme). */
+  setTheme(theme: Theme) {
+    this.#theme = theme;
+    this.#look = crypto.createHash('sha1').update(themeCss(theme)).digest('hex').slice(0, 8);
+    this.#pages.clear();
+  }
 
   /** The translations (constant while the server runs): served under a hashed URL. */
   setI18n(dict: unknown) {
@@ -296,13 +308,13 @@ export class WebApp {
   }
 
   /**
-   * What a page load delivers right now: the build (code, stylesheets, pictures) and the
-   * translations. Written into every page (`ps-version`) and told on every websocket connection –
+   * What a page load delivers right now: the build (code, stylesheets, pictures), the
+   * translations and the theme. Written into every page (`ps-version`) and told on every websocket connection –
    * a page whose own differs was loaded before the server was updated (and restarted), see
    * client/js/common/update.ts. '' without a build.
    */
   version(m = this.manifest()): string {
-    return m ? `${m.build}.${this.#i18n?.etag.slice(1, -1) ?? ''}` : '';
+    return m ? `${m.build}.${this.#i18n?.etag.slice(1, -1) ?? ''}.${this.#look}` : '';
   }
 
   /** The import map of the pages: logical URLs (and vendor prefixes) → hashed files. */
@@ -319,6 +331,9 @@ export class WebApp {
     const hit = this.#pages.get(key);
     if (hit) return hit;
     let html = fs.readFileSync(file, 'utf8');
+    html = html
+      .replace(/(<meta name="theme-color" content=")[^"]*/, `$1${this.#theme.bg}`)
+      .replace(/<\/head>/, `  <style>${themeCss(this.#theme)}</style>\n  </head>`);
     if (m) {
       // the page's own import map (if any) is replaced by the build's
       html = html.replace(/\s*<script type="importmap">[\s\S]*?<\/script>/, '');
@@ -396,6 +411,12 @@ export class WebApp {
         JSON.stringify({ games: this.previews(), unpausable, models: this.models() }),
         MIME['.json'],
       ).send(req, res);
+      return true;
+    }
+    if (rel === '/manifest.webmanifest') {
+      const app = JSON.parse(fs.readFileSync(path.join(PUBLIC, rel), 'utf8'));
+      app.background_color = app.theme_color = this.#theme.bg;
+      new Body(JSON.stringify(app), MIME['.webmanifest']).send(req, res);
       return true;
     }
     if (rel.startsWith('/assets/')) {

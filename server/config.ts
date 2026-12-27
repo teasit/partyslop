@@ -1,5 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
+import { themeFrom } from '../shared/themes.ts';
 
 const env = process.env;
 const list = (v: string | undefined, d: string) =>
@@ -215,6 +216,8 @@ export const config = {
    * from the mounted folders counts for every language).
    */
   lang: (env.GAME_LANG || 'de').trim().toLowerCase(),
+  /** Colours of the pages (THEME, THEME_BASE, THEME_PRIMARY, THEME_ACCENT), see shared/themes.ts. */
+  theme: themeFrom(env, (m) => console.warn(`[partyslop] ${m}`)),
   dataDir: path.resolve(env.DATA_DIR || 'data'),
   questionsDir: path.resolve(env.QUESTIONS_DIR || 'mounts/questions'),
   emotesDir: path.resolve(env.EMOTES_DIR || 'mounts/emotes'),
