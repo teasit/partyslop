@@ -118,7 +118,9 @@ test('browser: the phone hears the race once its sound is turned on', { skip }, 
     await page.locator('.kt-emotes.cool').waitFor({ timeout: 3000 });
     // the look back, with the same second finger: only while it is held
     const back = (await page.locator('.kt-rearbtn').boundingBox())!;
-    assert.ok(Math.abs(back.x + back.width / 2 - 844 / 2) < 2 && back.y < 20, 'top middle');
+    const drift = (await page.locator('.kt-drift').boundingBox())!;
+    assert.ok(back.x > 844 / 2, 'under the right thumb');
+    assert.ok(drift.y - (back.y + back.height) >= 30, 'not hit by accident from DRIFT');
     await fingers('touchStart', [thumb]);
     await fingers('touchStart', [
       thumb,
@@ -136,6 +138,8 @@ test('browser: the phone hears the race once its sound is turned on', { skip }, 
     await page.locator('.pp-pad-settings').waitFor({ state: 'hidden' });
     const at = await middle();
     assert.ok(at.x > 844 / 2, 'the stick is on the right now');
+    const moved = (await page.locator('.kt-rearbtn').boundingBox())!;
+    assert.ok(moved.x + moved.width < 844 / 2, 'the look back went to the left thumb');
     const slower = (kmh: number) =>
       page.waitForFunction(
         (max) => parseInt(document.querySelector('.kt-speed')?.textContent || '999') <= max,
