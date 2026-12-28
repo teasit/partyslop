@@ -866,6 +866,7 @@ export { KartGame, rankScores };
 const kart: GameDef<KartSettings, KartTypes> = {
   id: 'kart',
   order: 197,
+  public: true,
   demo: {
     races: 1,
     laps: 1,

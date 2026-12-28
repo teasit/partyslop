@@ -188,6 +188,11 @@ export const config = {
     env.BETA_GAMES !== undefined && env.BETA_GAMES !== ''
       ? env.BETA_GAMES === '1'
       : channel === 'beta',
+  /**
+   * A server for everybody on the internet (PUBLIC_SERVER=1): only the games released for that
+   * (`GameDef.public`), no music library, and new lobbies start family-friendly. Off for self-hosted servers.
+   */
+  publicServer: env.PUBLIC_SERVER === '1' || env.PUBLIC_SERVER === 'true',
   /** show `version` in grey in the lobby's top-left corner: SHOW_VERSION=1/0 overrides, otherwise only in the beta channel */
   showVersion:
     env.SHOW_VERSION !== undefined && env.SHOW_VERSION !== ''

@@ -852,6 +852,7 @@ const rap: GameDef<RapSettings, RapTypes> = {
   id: 'rap',
   bot: rapBot,
   order: 180,
+  public: true,
   demo: { rounds: 1, wordTime: 20, writeTime: 45, voteTime: 10, voice: false },
   moderator: {
     talk: 0.5,

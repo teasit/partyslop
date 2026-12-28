@@ -322,6 +322,7 @@ const durak: GameDef<DurakSettings, DurakTypes> = {
   id: 'durak',
   bot: durakBot,
   order: 100,
+  public: true,
   demo: { cheating: true, schieben: true, actionTime: 10 },
   moderator: {
     talk: 0.25,

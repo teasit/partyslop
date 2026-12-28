@@ -548,6 +548,7 @@ const poker: GameDef<PokerSettings, PokerTypes> = {
   id: 'poker',
   bot: pokerBot,
   order: 20,
+  public: true,
   demo: { startChips: 1000, bigBlind: 100, blindEvery: 1, guessTime: 10, actionTime: 5 },
   moderator: {
     talk: 0.3,

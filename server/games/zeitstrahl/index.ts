@@ -413,6 +413,7 @@ class Zeitstrahl extends RoundGame<ZeitTypes, ZeitSettings> {
 const zeitstrahl: GameDef<ZeitSettings, ZeitTypes> = {
   id: 'zeitstrahl',
   order: 35,
+  public: true,
   demo: { rounds: 4, target: 4, answerTime: 12 },
   moderator: {
     talk: 0.6,

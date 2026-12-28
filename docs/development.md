@@ -312,6 +312,20 @@ items don't disappear; only the picker, demo mode and everything else that uses 
 leave it out. New games start with the flag. When a game is ready, remove the flag and add its id
 to `STABLE` in `test/channels.test.ts` – it ships with the next release.
 
+## Public server
+
+`PUBLIC_SERVER=1` is for a server that strangers use. It only offers the games with `public: true`
+in their `GameDef`; new games are off until somebody has checked them. The questions:
+
+- Do we have the rights to everything the game shows and plays (pictures, songs, texts)?
+- Are its name and look clearly our own?
+- Does it name real people or companies in a way they could object to?
+
+Not released: Song Quiz (songs from YouTube), Besiedeln (close to a known board game) and
+Tretstart (names real companies and how they failed). New lobbies also start family-friendly (the
+host can switch to 18+), and there is no music library. Self-hosted servers don't set the variable
+and keep everything.
+
 ## Commits & releases
 
 Commits on `main` follow [Conventional Commits](https://www.conventionalcommits.org/), with the

@@ -34,6 +34,7 @@ Several games are often developed in parallel branches. Everything a game needs 
 | TV and phone preview                                  | `client/games/<id>/fixtures.ts`                                              |
 | pixel-art icon                                        | `scripts/game-icons/<id>.ts`, then `node scripts/game-icons.ts`              |
 | beta                                                  | `beta: true` – new games start in beta                                       |
+| offered on a public server                            | `public: true` – later, see [Public servers](#public-servers)                |
 
 Don't add the game to shared lists: the README's games table and the "N games" in
 `docs/partyslop.svg` only count released games, and `STABLE` in `test/channels.test.ts` only
@@ -501,6 +502,12 @@ games without one – get the phone layout with the TV picture beside it.
 offered in the beta channel (`:beta`, dev checkouts) or with `BETA_GAMES=1`, with a **BETA** badge
 in the game selection. Remove the flag once the game is ready. See
 [docs/development.md](../../docs/development.md#beta-games).
+
+### Public servers
+
+`public: true` in the definition offers the game on a server for everybody on the internet
+(`PUBLIC_SERVER=1`), too. Leave it out in a new game: it is set once somebody checked that the game
+may be offered to strangers. See [docs/development.md](../../docs/development.md#public-server).
 
 ### Pause
 

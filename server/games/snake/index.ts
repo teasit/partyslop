@@ -365,6 +365,7 @@ class Snake extends RoundGame<SnakeTypes, SnakeSettings> {
 const snake: GameDef<SnakeSettings, SnakeTypes> = {
   id: 'snake',
   order: 195,
+  public: true,
   demo: { rounds: 1, roundTime: 60, food: 'lots' },
   moderator: {
     talk: 0.3,

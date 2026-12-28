@@ -30,7 +30,12 @@ const all: GameDef[] = (
 /** Every game, beta ones included: texts and achievements (earned titles stay visible). */
 export const allGames = new Map(all.map((g) => [g.id, g]));
 
-/** The games players can pick: without the `beta` ones unless beta games are on (config.betaGames). */
-export function enabledGames(betaGames: boolean): Map<string, GameDef> {
-  return new Map(all.filter((g) => betaGames || !g.beta).map((g) => [g.id, g]));
+/**
+ * The games players can pick: without the `beta` ones unless beta games are on (config.betaGames),
+ * on a public server (config.publicServer) only those released for it (`public`).
+ */
+export function enabledGames(betaGames: boolean, publicServer = false): Map<string, GameDef> {
+  return new Map(
+    all.filter((g) => (betaGames || !g.beta) && (!publicServer || g.public)).map((g) => [g.id, g]),
+  );
 }

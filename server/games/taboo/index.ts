@@ -341,6 +341,7 @@ const taboo: GameDef<TabooSettings, TabooTypes> = {
   id: 'taboo',
   bot: tabooBot,
   order: 80,
+  public: true,
   demo: { rounds: 1, turnTime: 30, skipPenalty: false },
   moderator: {
     talk: 0.4,

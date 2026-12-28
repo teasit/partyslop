@@ -48,7 +48,7 @@ const i18n = new I18n(config.lang, allGames);
 const auth = new Auth(store, config);
 const achievements = buildRegistry(allGames, i18n.t);
 // beta games only in the beta channel (or with BETA_GAMES=1), see config.channel
-const games = enabledGames(config.betaGames);
+const games = enabledGames(config.betaGames, config.publicServer);
 const deps: Deps = { config, store, media, i18n, auth, games, achievements };
 deps.shop = new Shop(deps);
 deps.moderator = new ModeratorService(config.moderator, store);
@@ -58,8 +58,11 @@ if (store.data.version < 2) {
   store.data.version = 2;
   store.save();
 }
-const music = new MusicLibrary(config, () => deps.rooms?.settingsChanged('songs'));
-deps.music = music;
+// no music library on a public server: it would hand the songs on to strangers
+const music = config.publicServer
+  ? null
+  : new MusicLibrary(config, () => deps.rooms?.settingsChanged('songs'));
+if (music) deps.music = music;
 // every TV opens its own lobby (see server/rooms.ts)
 deps.rooms = new RoomManager(deps);
 // emotes edited on the admin page reach the open lobbies at once
@@ -74,7 +77,7 @@ if (config.discord.enabled) {
     console.error('[discord] Bot konnte nicht gestartet werden:', e);
   }
 }
-music.init().catch((e) => console.error('[music]', e));
+music?.init().catch((e) => console.error('[music]', e));
 
 const servers: (http.Server | https.Server)[] = [];
 for (const [role, port] of [
@@ -106,6 +109,8 @@ console.log(
 console.log(
   `[partyslop] Kanal ${config.channel}, Beta-Spiele ${config.betaGames ? 'an' : 'aus'} (BETA_GAMES)`,
 );
+if (config.publicServer)
+  console.log(`[partyslop] Öffentlicher Server (PUBLIC_SERVER): ${games.size} Spiele freigegeben`);
 
 function shutdown() {
   console.log('[partyslop] Beende…');
