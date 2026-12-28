@@ -21,6 +21,7 @@ import {
   MAX_BOTS,
   type GameInfo,
   type HostToServer,
+  type Phase,
   type PlayerRoomMsg,
   type PlayerToServer,
   type Rating,
@@ -70,6 +71,8 @@ export function createRemote({
   let lastGame: string | null = null;
   let lastPaused = false;
   let lastLocked = false;
+  /** the room's phase in the last room message, also while the remote is closed */
+  let roomPhase: Phase | null = null;
   /** the lobby's rating the cached settings belong to (18+ sets come and go, kids sets are selected or not) */
   let lastRating: Rating | null = null;
   /** main panel or the AI moderator submenu */
@@ -469,8 +472,11 @@ export function createRemote({
         lastGame = null;
       }
       if (r?.vip) lastRating = r.vip.rating;
+      const started = r?.phase === 'game' && roomPhase !== 'game';
+      roomPhase = r?.phase ?? null;
       if (!sheet) return;
-      if (!r?.vip) return close();
+      // a game starts: the phone is needed to play (the button opens the remote again)
+      if (!r?.vip || started) return close();
       updateSound();
       const key = roomKey(r);
       if (key === lastRoomKey) return;
