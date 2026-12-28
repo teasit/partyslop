@@ -12,7 +12,7 @@
     "rule2": "Hold your phone sideways: with the joystick on the left you walk and turn, the camera always looks ahead. Pull it back for a moment to turn round.",
     "rule3": "Hold the shutter: you stand still and look through the camera. Let go to snap, then the flash recharges for {cooldown} seconds.",
     "rule4": "The closer, the more central and best of all from the front: up to 100 points per person. Your best photo of each player counts.",
-    "rule5": "Whoever gets snapped is dazzled for 3 seconds and safe for 3 more. Whoever catches somebody runs faster for 3 seconds: get away!",
+    "rule5": "Whoever catches somebody runs faster for 3 seconds: get away! Whoever gets snapped only sees a short flash and runs on.",
     "time": "{n} seconds"
   },
   "label": "{n} points",
@@ -40,7 +40,6 @@
     "got": "Got them! 📸 {names}",
     "snapped": "{name} snapped you!",
     "snappedFront": "{name} caught you from the front!",
-    "dazzled": "Dazzled!",
     "done": "Time's up – watch the TV!",
     "shutter": "Shutter",
     "stick": "Walk and turn",
@@ -52,9 +51,7 @@
     "final": "Final standings – watch the TV!",
     "rating": "+{n} points",
     "noBetter": "{names}: you already have a better photo",
-    "isSafe": "{names}: safe right now",
-    "fast": "Turbo!",
-    "safe": "Safe"
+    "fast": "Turbo!"
   },
   "stats": {
     "played": "Snapshot played",

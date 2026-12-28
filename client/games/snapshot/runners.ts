@@ -33,9 +33,7 @@ export class RunnerTicks {
       yaw: wrapDeg(a[2] + wrapDeg(b[2] - a[2]) * k),
       moving: b[3] === 1,
       aiming: b[5] === 1,
-      dazzled: b[6] === 1,
-      safe: b[7] === 1,
-      fast: b[8] === 1,
+      fast: b[6] === 1,
     };
   }
 }

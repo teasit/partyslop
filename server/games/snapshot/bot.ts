@@ -103,7 +103,7 @@ export function snapshotBot(kit: BotKit): GameBot {
     let bestD = Infinity;
     snap.order.forEach((pid, j) => {
       const r = snap.rows![j];
-      if (pid === snap.me || !r || r[7] || (snap.album[pid] ?? 0) >= GOOD) return;
+      if (pid === snap.me || !r || (snap.album[pid] ?? 0) >= GOOD) return;
       // sight() measures sideways in half fields of view
       const s = sight(snap.maze!, eye, mover(r), PERIPHERAL / FOV_H);
       if (!s || s.dist >= bestD) return;
@@ -132,15 +132,14 @@ export function snapshotBot(kit: BotKit): GameBot {
     const now = Date.now();
     const me = mover(row);
     let h = walker.heading(me, now, () => goal(maze));
-    if (row[6]) snap.aim = null;
-    else if (!snap.aim && now >= snap.readyAt && row[4]) {
+    if (!snap.aim && now >= snap.readyAt && row[4]) {
       const pid = spot(row, h);
       if (pid) snap.aim = { pid, since: now, off: (Math.random() * 2 - 1) * snap.sloppy };
     }
     const a = snap.aim;
     if (a) {
       const r = snap.rows![snap.order.indexOf(a.pid)];
-      if (!r || r[7] || now - a.since > AIM_MAX_MS) snap.aim = null;
+      if (!r || now - a.since > AIM_MAX_MS) snap.aim = null;
       else {
         h = bearing(me, mover(r)) + a.off;
         if (now - a.since >= AIM_MS) {

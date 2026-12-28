@@ -12,7 +12,7 @@
     "rule2": "Halte dein Handy quer: Mit dem Joystick links läufst du und drehst dich, die Kamera schaut immer nach vorn. Zieh ihn kurz nach hinten, um dich umzudrehen.",
     "rule3": "Auslöser gedrückt halten: Du bleibst stehen und schaust durch die Kamera. Loslassen knipst, danach lädt der Blitz {cooldown} Sekunden.",
     "rule4": "Je näher, je mittiger und am besten von vorne: bis zu 100 Punkte pro Person. Von jedem Mitspieler zählt dein bestes Foto.",
-    "rule5": "Wer geknipst wird, ist 3 Sekunden geblendet und danach 3 Sekunden geschützt. Wer jemanden erwischt, rennt 3 Sekunden schneller: nichts wie weg!",
+    "rule5": "Wer jemanden erwischt, rennt 3 Sekunden schneller: nichts wie weg! Wer geknipst wird, sieht nur kurz einen Blitz und läuft weiter.",
     "time": "{n} Sekunden"
   },
   "label": "{n} Punkte",
@@ -40,7 +40,6 @@
     "got": "Erwischt! 📸 {names}",
     "snapped": "{name} hat dich geknipst!",
     "snappedFront": "{name} hat dich von vorne erwischt!",
-    "dazzled": "Geblendet!",
     "done": "Zeit um – schau auf den Fernseher!",
     "shutter": "Auslöser",
     "stick": "Laufen und drehen",
@@ -52,9 +51,7 @@
     "final": "Endstand – schau auf den Fernseher!",
     "rating": "+{n} Punkte",
     "noBetter": "{names}: Du hast schon ein besseres Foto",
-    "isSafe": "{names}: gerade geschützt",
-    "fast": "Turbo!",
-    "safe": "Geschützt"
+    "fast": "Turbo!"
   },
   "stats": {
     "played": "Schnappschuss gespielt",

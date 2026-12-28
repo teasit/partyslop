@@ -90,9 +90,6 @@
   color: var(--yellow);
   font-size: 1.8vh;
 }
-.sn-cell[data-status='safe'] .sn-cell-status {
-  color: #8fe0ff;
-}
 .sn-cell-status:empty {
   display: none;
 }
@@ -123,16 +120,7 @@
 }
 .sn-cell.snapped .sn-cell-flash {
   background: #fffbe0;
-  animation: sn-cell-snapped 1.2s ease-out;
-}
-.sn-cell-dazzle {
-  position: absolute;
-  inset: 0;
-  display: none;
-}
-.sn-cell.dazzled .sn-cell-dazzle {
-  display: block;
-  backdrop-filter: brightness(1.5) saturate(0.4);
+  animation: sn-cell-snapped 0.8s ease-out;
 }
 @keyframes sn-cell-snapped {
   0% {
@@ -531,9 +519,6 @@
 .sn-status {
   color: var(--yellow);
 }
-.sn-status.safe {
-  color: #8fe0ff;
-}
 .sn-palbum {
   display: flex;
   align-items: center;
@@ -687,37 +672,6 @@
   box-shadow: none;
 }
 
-.sn-dazzle {
-  position: absolute;
-  inset: 0;
-  z-index: 4;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  background: rgba(255, 255, 240, 0.55);
-  font-family: var(--title);
-  font-size: 16px;
-  color: #b02a2a;
-  pointer-events: none;
-}
-.sn-dazzle.pop {
-  animation: sn-dazzle 3s ease-out;
-}
-.sn-dazzle.hidden {
-  display: none;
-}
-@keyframes sn-dazzle {
-  0% {
-    background: rgba(255, 255, 255, 1);
-  }
-  15% {
-    background: rgba(255, 255, 240, 0.8);
-  }
-  100% {
-    background: rgba(255, 255, 240, 0.25);
-  }
-}
-
 .sn-pflash {
   position: absolute;
   inset: 0;
@@ -728,6 +682,10 @@
 }
 .sn-pflash.on {
   animation: sn-flash 0.35s ease-out;
+}
+/* somebody's flash in my face: a little longer than my own */
+.sn-pflash.snapped.on {
+  animation-duration: 0.8s;
 }
 @keyframes sn-flash {
   0% {

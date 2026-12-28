@@ -10,10 +10,8 @@ import {
   sumGain,
   sumPts,
   BOOST_MS,
-  DAZZLE_MS,
   MAZE_SIZES,
   POINTS,
-  SAFE_MS,
   SPEED_BOOST,
   TICK_MS,
   type Album,
@@ -57,10 +55,6 @@ interface Runner extends Mover {
   shots: number;
   /** how often this player was on a photo of somebody else */
   seen: number;
-  /** photographed: no moving, no photos until then … */
-  dazzledUntil: number;
-  /** … and not on another photo until then */
-  safeUntil: number;
   /** caught somebody: faster until then */
   fastUntil: number;
 }
@@ -123,8 +117,6 @@ class Snapshot extends RoundGame<SnapTypes, SnapSettings> {
         album: {},
         shots: 0,
         seen: 0,
-        dazzledUntil: 0,
-        safeUntil: 0,
         fastUntil: 0,
       });
       this.scores.set(pid, 0);
@@ -158,8 +150,8 @@ class Snapshot extends RoundGame<SnapTypes, SnapSettings> {
 
   tick(dt: number, now = Date.now()) {
     for (const r of this.runners.values()) {
-      // a player whose phone dropped stands still, a dazzled one too
-      const active = this.ctx.isOnline(r.pid) && now >= r.dazzledUntil;
+      // a player whose phone dropped stands still
+      const active = this.ctx.isOnline(r.pid);
       // holding the shutter: looking through the camera (the TV shows it)
       r.aiming = active && !!(r.pad.b & 1);
       if (active)
@@ -179,16 +171,13 @@ class Snapshot extends RoundGame<SnapTypes, SnapSettings> {
   rows(now = Date.now()): TickRow[] {
     return this.order.map((pid) => {
       const r = this.runners.get(pid)!;
-      const dazzled = now < r.dazzledUntil;
       return [
         r2(r.x),
         r2(r.y),
         Math.round(r.yaw),
         +r.moving,
-        +(now >= r.readyAt && !dazzled),
+        +(now >= r.readyAt),
         +r.aiming,
-        +dazzled,
-        +(now < r.safeUntil),
         +(now < r.fastUntil),
       ];
     });
@@ -199,7 +188,7 @@ class Snapshot extends RoundGame<SnapTypes, SnapSettings> {
   shoot(pid: string) {
     const r = this.runners.get(pid);
     const now = Date.now();
-    if (!r || this.phase !== 'play' || now < r.readyAt || now < r.dazzledUntil) return;
+    if (!r || this.phase !== 'play' || now < r.readyAt) return;
     r.readyAt = now + this.s.cooldown * 1000;
     r.shots++;
     const { ctx } = this;
@@ -208,8 +197,8 @@ class Snapshot extends RoundGame<SnapTypes, SnapSettings> {
     const seen = now - Math.min(REWIND_MS, ctx.viewAge(pid, TICK_MS));
     const others = [...this.runners.values()]
       .filter((t) => t !== r)
-      .map((t) => ({ ...t, ...this.poses.at(t.pid, seen), safe: now < t.safeUntil }));
-    const { caught, safe } = photo(this.maze, r, others, r.album);
+      .map((t) => ({ ...t, ...this.poses.at(t.pid, seen) }));
+    const caught = photo(this.maze, r, others, r.album);
     const gain = sumGain(caught);
     ctx.stat(pid, 'photos');
     if (caught.length) {
@@ -218,9 +207,6 @@ class Snapshot extends RoundGame<SnapTypes, SnapSettings> {
     }
     for (const c of caught) {
       const t = this.runners.get(c.pid)!;
-      t.dazzledUntil = now + DAZZLE_MS;
-      t.safeUntil = t.dazzledUntil + SAFE_MS;
-      t.aiming = false;
       t.seen++;
       r.album[c.pid] = Math.max(r.album[c.pid] ?? 0, c.pts);
       ctx.playerEvent(c.pid, { e: 'snapped', by: pid, front: c.front });
@@ -245,7 +231,7 @@ class Snapshot extends RoundGame<SnapTypes, SnapSettings> {
     this.photos.push(info);
     ctx.hostEvent({ e: 'photo', ...info });
     ctx.broadcastEvent({ e: 'flash', pid });
-    ctx.playerEvent(pid, { e: 'shot', caught, safe });
+    ctx.playerEvent(pid, { e: 'shot', caught });
     this.broadcast();
   }
 

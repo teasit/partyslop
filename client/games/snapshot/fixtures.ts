@@ -47,7 +47,7 @@ function shot(
     moving: false,
   }));
   const [x, y, yaw] = [FX + cam[0], FY + cam[1], cam[2]];
-  const { caught } = photo(maze, { x, y, yaw, moving: false }, others, album);
+  const caught = photo(maze, { x, y, yaw, moving: false }, others, album);
   return {
     id,
     pid: pid(ctx, by),
@@ -81,15 +81,15 @@ const close = (ctx: PreviewCtx, id = 1) => shot(ctx, id, 2, [-2.6, 2.4, 0], [[0.
 
 /**
  * Where everybody stands for the TV's views (a tick): some around the fountain – the first one
- * aims at the group, one runs off after a photo, one is dazzled – the rest in the maze.
+ * aims at the group, one runs off after a photo – the rest in the maze.
  */
 function tick(ctx: PreviewCtx): TickRow[] {
-  // x, y (from the fountain), yaw, moving, ready, aiming, dazzled, safe, fast
+  // x, y (from the fountain), yaw, moving, ready, aiming, fast
   const spots: TickRow[] = [
-    [-2.8, -2.4, 40, 0, 1, 1, 0, 0, 0],
-    [2.4, 1.4, 215, 0, 1, 0, 0, 0, 0],
-    [0.6, 2.6, 240, 0, 1, 0, 1, 1, 0],
-    [2.8, -0.6, 60, 1, 0, 0, 0, 0, 1],
+    [-2.8, -2.4, 40, 0, 1, 1, 0],
+    [2.4, 1.4, 215, 0, 1, 0, 0],
+    [0.6, 2.6, 240, 0, 1, 0, 0],
+    [2.8, -0.6, 60, 1, 0, 0, 1],
   ];
   return pids(ctx).map((_, i) => {
     if (i < spots.length) {
@@ -97,7 +97,7 @@ function tick(ctx: PreviewCtx): TickRow[] {
       return [FX + x, FY + y, ...rest];
     }
     const { x, y } = maze.spawns[i % maze.spawns.length];
-    return [x, y, i * 90, 1, 1, 0, 0, 0, 0];
+    return [x, y, i * 90, 1, 1, 0, 0];
   });
 }
 
@@ -204,10 +204,10 @@ function play(ctx: PreviewCtx, v: Partial<Play> = {}): Play {
   };
 }
 
-/** where everybody stands (`me`: what the phone's player is: dazzled, safe, fast) */
-const at = (ctx: PreviewCtx, ...me: [number, number, number]) => {
+/** where everybody stands (`fast`: the phone's player just caught somebody) */
+const at = (ctx: PreviewCtx, fast = 0) => {
   const s = tick(ctx);
-  s[0] = [FX - 2, FY - 1.9, 40, 0, 1, 0, ...me];
+  s[0] = [FX - 2, FY - 1.9, 40, 0, 1, 0, fast];
   return { e: 'tick' as const, s };
 };
 
@@ -236,17 +236,17 @@ export const phone: PhoneFixtures<SnapTypes> = {
   play: {
     title: 'On the square of the maze',
     view: (ctx) => play(ctx),
-    events: (ctx) => [at(ctx, 0, 0, 0)],
+    events: (ctx) => [at(ctx)],
   },
   shot: {
     title: 'A photo that counts (the toast), faster for a moment',
     view: (ctx) => play(ctx),
-    events: (ctx) => [at(ctx, 0, 0, 1), { e: 'shot', caught: group(ctx).caught, safe: [] }],
+    events: (ctx) => [at(ctx, 1), { e: 'shot', caught: group(ctx).caught }],
   },
   snapped: {
-    title: 'Snapped from the front: dazzled for a moment',
+    title: 'Snapped from the front: a flash and the toast',
     view: (ctx) => play(ctx),
-    events: (ctx) => [at(ctx, 1, 1, 0), { e: 'snapped', by: pid(ctx, 1), front: true }],
+    events: (ctx) => [at(ctx), { e: 'snapped', by: pid(ctx, 1), front: true }],
   },
   done: { title: 'Time is up', view: (ctx) => play(ctx, { done: true }) },
   show: { title: 'Slideshow: my photo', view: (ctx) => pshow(ctx) },

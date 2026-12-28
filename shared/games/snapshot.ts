@@ -38,10 +38,6 @@ export const TICK_MS = 50;
 /** the dead zone of the stick (each axis) */
 export const STICK_DEAD = 0.15;
 
-/** being photographed dazzles: no walking, no photos … */
-export const DAZZLE_MS = 3000;
-/** … and for so long after it nobody can take another photo of that player */
-export const SAFE_MS = 3000;
 /** whoever caught somebody runs faster for a moment: time to get away */
 export const BOOST_MS = 3000;
 export const SPEED_BOOST = 1.4;
@@ -349,8 +345,8 @@ export function lineOfSight(m: Maze, a: Pt, b: Pt): boolean {
   });
 }
 
-/** Someone who can be on a photo (`safe`: dazzled or just recovered – they don't count). */
-export type Target = Mover & { pid: string; safe?: boolean };
+/** Someone who can be on a photo. */
+export type Target = Mover & { pid: string };
 
 /** Where a target appears in the camera: hx −1 … 1 is inside the frame (+ = right). */
 export interface Sighting {
@@ -395,31 +391,26 @@ export interface Caught {
 }
 
 /**
- * Everybody the camera of `me` catches right now, and who was in the frame but can't be photographed
- * yet. `best`: the points of the best photo of each player so far.
+ * Everybody the camera of `me` catches right now. `best`: the points of the best photo of each player
+ * so far.
  */
 export function photo(
   m: Maze,
   me: Mover,
   others: Target[],
   best: Readonly<Record<string, number>>,
-): { caught: Caught[]; safe: string[] } {
+): Caught[] {
   const caught: Caught[] = [];
-  const safe: string[] = [];
   for (const t of others) {
     const s = sight(m, me, t);
     if (!s) continue;
-    if (t.safe) {
-      safe.push(t.pid);
-      continue;
-    }
     const near = nearPoints(s.dist),
       aim = aimPoints(s.hx);
     const pts = Math.max(1, near + aim + (s.front ? POINTS.front : 0));
     const gain = Math.max(0, pts - (best[t.pid] ?? 0));
     caught.push({ pid: t.pid, near, aim, front: s.front, pts, gain });
   }
-  return { caught, safe };
+  return caught;
 }
 
 export const sumPts = (caught: Caught[]) => caught.reduce((a, c) => a + c.pts, 0);
@@ -448,10 +439,10 @@ export interface MazeRef {
 
 /**
  * A player on the field (tick), in `order`: [x, y, yaw, moving, flash ready, aiming (looking through
- * the camera), dazzled, safe (dazzled or just recovered), fast (just caught somebody)] – 0/1 from
+ * the camera), fast (just caught somebody)] – 0/1 from
  * `moving` on.
  */
-export type TickRow = [number, number, number, number, number, number, number, number, number];
+export type TickRow = [number, number, number, number, number, number, number];
 
 /** Somebody on a photo, as they stood: [pid, x, y, yaw]. */
 export type SceneRow = [string, number, number, number];
@@ -560,8 +551,8 @@ export type SnapPlayerEvent =
   | { e: 'tick'; s: TickRow[] }
   /** somebody's flash went off (every phone shows it in the maze) */
   | { e: 'flash'; pid: string }
-  /** the own photo: who is on it, and who was in the frame but can't be photographed yet */
-  | { e: 'shot'; caught: Caught[]; safe: string[] }
+  /** the own photo: who is on it */
+  | { e: 'shot'; caught: Caught[] }
   | { e: 'snapped'; by: string; front: boolean };
 
 export type SnapTypes = {

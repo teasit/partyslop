@@ -18,8 +18,7 @@ others. The closer you get and the better you hit them, the more points.
   then, for aiming), let go to snap. A bar at the bottom of the frame shows how good the photo would
   be: empty when nobody is in it, then red, orange, yellow, green. It is grey when you already have a
   better photo of everybody in the frame.
-- **Caught:** whoever is on a photo is dazzled for 3 seconds (no walking, no photos) and can't be
-  photographed for another 3 seconds.
+- **Caught:** whoever is on a photo sees a short flash and a message, and runs on.
 - **Turbo:** whoever caught somebody runs 40 % faster for 3 seconds – time to get away.
 - After each photo the flash charges (_Blitz lädt_).
 - Nobody sees through or over a hedge – the fountain and what stands in the dead ends is low enough

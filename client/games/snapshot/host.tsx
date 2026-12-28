@@ -171,7 +171,6 @@ function ViewCell({
   const p = api.player(pid);
   return (
     <div class="sn-cell" style={{ '--c': p.color }} ref={cellRef}>
-      <div class="sn-cell-dazzle" />
       <div class="sn-cell-frame">
         <div class="sn-corner tl" />
         <div class="sn-corner tr" />
@@ -259,12 +258,11 @@ function Field({ data: x, api }: Props<'field'>) {
       stage.looks.forEach((l, i) => {
         const el = cells.current[i];
         if (!el || !l) return;
-        const status = l.fast ? 'fast' : l.safe && !l.dazzled ? 'safe' : '';
-        const now = `${status} ${l.aiming} ${l.dazzled}`;
+        const status = l.fast ? 'fast' : '';
+        const now = `${status} ${l.aiming}`;
         if (now === shown[i]) return;
         shown[i] = now;
         el.classList.toggle('aim', !!l.aiming);
-        el.classList.toggle('dazzled', !!l.dazzled);
         el.dataset.status = status;
         el.querySelector('.sn-cell-status')!.textContent = status
           ? t(`snapshot.player.${status}`)

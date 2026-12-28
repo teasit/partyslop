@@ -24,12 +24,10 @@ import {
   turnRate,
   AIM_TURN,
   BOOST_MS,
-  DAZZLE_MS,
   MAZE_SIZES,
   PLAYER_R,
   POINTS,
   RANGE,
-  SAFE_MS,
   SIZES,
   SPEED,
   SPEED_BOOST,
@@ -186,7 +184,7 @@ test('snapshot: a photo counts how close, how central, and from the front', () =
     const rad = (off * Math.PI) / 180;
     return { ...mover(5 + Math.cos(rad) * d, 10 + Math.sin(rad) * d, yaw), pid: 'B' };
   };
-  const pts = (t: ReturnType<typeof at>) => sumPts(photo(m, me, [t], {}).caught);
+  const pts = (t: ReturnType<typeof at>) => sumPts(photo(m, me, [t], {}));
   assert.equal(pts(at(2)), 100, 'close, in the middle, face to face');
   assert.equal(pts(at(2)) - pts(at(2, 0, 0)), POINTS.front, 'from behind');
   assert.ok(pts(at(4)) > pts(at(8)) && pts(at(8)) > pts(at(16)));
@@ -207,26 +205,20 @@ test('snapshot: a photo counts how close, how central, and from the front', () =
   assert.equal(sight({ ...m, hedges: [hedge] }, me, at(8)), null);
 });
 
-test('snapshot: only the best photo of each player counts, nobody is caught while safe', () => {
+test('snapshot: only the best photo of each player counts', () => {
   const m = field();
   const me = mover(5, 10, 0);
   const B = { ...mover(9, 10, 180), pid: 'B' };
   const C = { ...mover(10, 11, 0), pid: 'C' };
   const both = photo(m, me, [B, C], {});
-  assert.deepEqual(both.caught.map((c) => c.pid).sort(), ['B', 'C']);
-  assert.equal(sumGain(both.caught), sumPts(both.caught), 'the first photos count in full');
-  const b = both.caught.find((c) => c.pid === 'B')!.pts;
+  assert.deepEqual(both.map((c) => c.pid).sort(), ['B', 'C']);
+  assert.equal(sumGain(both), sumPts(both), 'the first photos count in full');
+  const b = both.find((c) => c.pid === 'B')!.pts;
   const better = photo(m, me, [B], { B: b - 7 });
-  assert.equal(sumGain(better.caught), 7, 'a better one adds the difference');
+  assert.equal(sumGain(better), 7, 'a better one adds the difference');
   const worse = photo(m, me, [B], { B: b + 1 });
-  assert.equal(worse.caught.length, 1, 'still on the photo');
-  assert.equal(sumGain(worse.caught), 0);
-  const safe = photo(m, me, [{ ...B, safe: true }, C], {});
-  assert.deepEqual(safe.safe, ['B']);
-  assert.deepEqual(
-    safe.caught.map((c) => c.pid),
-    ['C'],
-  );
+  assert.equal(worse.length, 1, 'still on the photo');
+  assert.equal(sumGain(worse), 0);
 });
 
 test('snapshot: the quality bar – empty without anybody, red → green with the points', () => {
@@ -255,7 +247,7 @@ test('snapshot bots: they find their way through every maze', () => {
     }
 });
 
-test('snapshot bots: they walk, and snap somebody ahead of them (not behind, not safe)', async () => {
+test('snapshot bots: they walk, and snap somebody ahead of them (not behind a hedge)', async () => {
   const sent: BotMsg[] = [];
   const brain = createBotBrain({ send: (m) => sent.push(m), speed: 0.1 });
   const m = buildMaze(5, 'medium');
@@ -289,13 +281,15 @@ test('snapshot bots: they walk, and snap somebody ahead of them (not behind, not
     brain.onMessage({
       t: 'gameEvent',
       game: 'snapshot',
-      data: { e: 'tick', s: [[x, y, 0, 0, 1, 0, 0, 0, 0], other] },
+      data: { e: 'tick', s: [[x, y, 0, 0, 1, 0, 0], other] },
     } as Msg);
-  // somebody safe right in front of everything, then nobody in sight at all
-  const near = [f.x + 2, f.y + 2, 0, 0, 1, 0, 0];
+  // X is somewhere behind the hedges
+  const hidden = freeSpots(m).find(
+    (p) => dist(p, { x, y }) < RANGE && !lineOfSight(m, { x, y }, p),
+  )!;
   view(false);
   for (let i = 0; i < 10; i++) {
-    tick([...near, 1, 0]);
+    tick([hidden.x, hidden.y, 0, 0, 1, 0, 0]);
     await sleep(30);
   }
   const pads = sent.filter((p) => p.a === 'pad');
@@ -310,7 +304,7 @@ test('snapshot bots: they walk, and snap somebody ahead of them (not behind, not
   const spot = [0.6, 1.2, 1.8, 2.4].map((d) => [x + Math.cos(h) * d, y + Math.sin(h) * d]);
   const [tx, ty] = spot.filter(([a, b]) => lineOfSight(m, { x, y }, { x: a, y: b })).at(-1)!;
   for (let i = 0; i < 60 && !sent.some((p) => p.a === 'shoot'); i++) {
-    tick([tx, ty, 0, 0, 1, 0, 0, 0, 0]);
+    tick([tx, ty, 0, 0, 1, 0, 0]);
     await sleep(30);
   }
   assert.ok(
@@ -423,12 +417,6 @@ test('snapshot rules: holding the shutter looks through the camera, standing sti
   r('A').pad = { x: 0, y: 0, p: 0, b: 0 };
   g.tick(0.05);
   assert.equal(row('A')[5], 0);
-  // dazzled: no camera view
-  r('A').pad = { x: 0, y: 0, p: 0, b: 1 };
-  r('A').dazzledUntil = Date.now() + 1000;
-  g.tick(0.05);
-  assert.equal(row('A')[5], 0, 'dazzled players do not aim');
-  r('A').dazzledUntil = 0;
   // far away and dead center makes the telephoto badge
   g.shoot('A');
   const shot = log.hostEvents.find((e) => e.e === 'photo');
@@ -436,7 +424,7 @@ test('snapshot rules: holding the shutter looks through the camera, standing sti
   assert.ok(log.unlocked.some(([pid, id]) => pid === 'A' && id === 'sniper'));
 });
 
-test('snapshot rules: whoever is caught is dazzled, then safe; the photographer runs faster', () => {
+test('snapshot rules: whoever is caught only sees a flash and goes on; the photographer runs faster', () => {
   const { g, r, place, row, log } = fakeGame(['A', 'B', 'C']);
   place('A', 5, 10, 0);
   place('B', 9, 10, 180);
@@ -451,46 +439,37 @@ test('snapshot rules: whoever is caught is dazzled, then safe; the photographer 
   assert.equal(log.host.at(-1).scores.A, first.gain);
   assert.deepEqual(ev.scene.map((s: any) => s[0]).sort(), ['B', 'C']);
   assert.ok(log.playerEvents.some(([p, e]) => p === 'B' && e.e === 'snapped' && e.front));
-  // B: no walking, no photo for a while
-  assert.ok(Math.abs(r('B').dazzledUntil - now - DAZZLE_MS) < 200);
-  assert.ok(Math.abs(r('B').safeUntil - now - DAZZLE_MS - SAFE_MS) < 200);
-  g.shoot('B');
-  assert.equal(g.photos.length, 1, 'no photo while dazzled');
-  r('B').pad = { x: 0, y: -1, p: 0, b: 0 };
-  g.tick(0.05);
-  assert.equal(r('B').x, 9, 'no walking while dazzled');
-  assert.deepEqual(row('B').slice(4), [0, 0, 1, 1, 0]);
-  // A: faster than C
+  // A runs faster than C, B is not held up
   assert.ok(Math.abs(r('A').fastUntil - now - BOOST_MS) < 200);
-  assert.equal(row('A')[8], 1);
-  for (const pid of ['A', 'C']) r(pid).pad = { x: 0, y: -1, p: 0, b: 0, h: 90 };
-  const y0 = [r('A').y, r('C').y];
+  assert.equal(row('A')[6], 1);
+  for (const pid of ['A', 'B', 'C']) r(pid).pad = { x: 0, y: -1, p: 0, b: 0, h: 90 };
+  const y0 = ['A', 'B', 'C'].map((pid) => r(pid).y);
   g.tick(0.05);
-  const ratio = (r('A').y - y0[0]) / (r('C').y - y0[1]);
-  assert.ok(Math.abs(ratio - SPEED_BOOST) < 0.01, `faster by ${ratio}`);
-  // dazzled is over, still safe: B is in the frame, but not on the photo – and can take one
-  r('B').dazzledUntil = Date.now() - 1;
-  r('B').pad = { x: 0, y: 0, p: 0, b: 0 };
-  place('A', 5, 10, 0);
-  r('A').readyAt = 0;
-  r('A').fastUntil = 0;
+  const [a, b, c] = ['A', 'B', 'C'].map((pid, i) => r(pid).y - y0[i]);
+  assert.ok(Math.abs(a / c - SPEED_BOOST) < 0.01, `faster by ${a / c}`);
+  assert.ok(b > 0 && Math.abs(b - c) < 1e-6, 'B walks on as fast as C');
+  // no flash after flash: the camera charges first
   g.shoot('A');
-  assert.equal(g.photos[1].caught.length, 0);
-  assert.deepEqual(log.playerEvents.filter(([p, e]) => p === 'A' && e.e === 'shot').at(-1)![1], {
-    e: 'shot',
-    caught: [],
-    safe: ['B'],
-  });
-  assert.equal(r('A').fastUntil, 0, 'a miss does not make fast');
+  assert.equal(g.photos.length, 1);
+  // B snaps back at once, looking through the camera
+  place('A', 5, 10, 0);
+  place('B', 9, 10, 180);
+  r('B').pad = { x: 0, y: 0, p: 0, b: 1 };
+  g.tick(0.05);
+  assert.equal(row('B')[5], 1);
   g.shoot('B');
-  assert.equal(g.photos[2].caught[0].pid, 'A');
+  assert.equal(g.photos[1].caught[0].pid, 'A');
+  // a miss does not make fast
+  place('C', 9, 25, 90);
+  g.shoot('C');
+  assert.equal(g.photos[2].caught.length, 0);
+  assert.equal(r('C').fastUntil, 0);
 });
 
 test('snapshot rules: the best photo of each player counts, at the end a slideshow with stop', () => {
   const { g, r, place, log } = fakeGame(['A', 'B', 'C']);
   const again = (pid: string) => {
     r(pid).readyAt = 0;
-    for (const o of ['A', 'B', 'C']) r(o).safeUntil = r(o).dazzledUntil = 0;
     g.shoot(pid);
     return g.photos.at(-1);
   };
@@ -592,7 +571,7 @@ describe('snapshot over the network', () => {
       assert.deepEqual(play.maze, tvField.maze);
       const first = await me.ws.event((e) => e.e === 'tick', 3000, 'ticks on the phone');
       const start = first.s[i];
-      assert.equal(start.length, 9);
+      assert.equal(start.length, 7);
       assert.deepEqual(play.others, [phones[1].pid]);
       assert.equal(play.readyAt, 0);
 

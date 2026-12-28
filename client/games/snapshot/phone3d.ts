@@ -119,7 +119,7 @@ export class PhoneStage {
       const l = pid === this.o.me ? null : this.ticks.lookOf(i, k);
       return l ? [{ pid, ...l }] : [];
     });
-    return photo(this.o.maze, this.me, others, album).caught;
+    return photo(this.o.maze, this.me, others, album);
   }
 
   flash(pid: string) {
@@ -137,19 +137,15 @@ export class PhoneStage {
     if (!this.synced) return;
     const g = this.garden;
     const mine = this.ticks.lookOf(this.idx, 1);
-    const still = !!mine?.dazzled;
     // the own player, predicted from the own pad; the heading is ours
     const pad = this.o.pad();
-    const aiming = this.o.aiming() && !still;
+    const aiming = this.o.aiming();
     const turned = this.round.update(pad, dt);
-    if (still || aiming) this.round.stop();
+    if (aiming) this.round.stop();
     else this.me.yaw += turned;
-    if (still) this.me.moving = false;
-    else {
-      this.me.yaw = wrapDeg(this.me.yaw + turnRate(pad.x) * (aiming ? AIM_TURN : 1) * dt);
-      const speed = mine?.fast ? SPEED_BOOST : 1;
-      step(this.o.maze, this.me, { ...pad, h: this.me.yaw }, dt, { speed, aiming });
-    }
+    this.me.yaw = wrapDeg(this.me.yaw + turnRate(pad.x) * (aiming ? AIM_TURN : 1) * dt);
+    const speed = mine?.fast ? SPEED_BOOST : 1;
+    step(this.o.maze, this.me, { ...pad, h: this.me.yaw }, dt, { speed, aiming });
     this.o.heading(this.me.yaw);
     if (this.first && !aiming) this.chase.reset();
     this.first = aiming;

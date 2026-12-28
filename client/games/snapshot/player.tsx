@@ -1,5 +1,5 @@
-import { useComputed, useSignal, type ReadonlySignal } from '@preact/signals';
-import { useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { useComputed, useSignal } from '@preact/signals';
+import { useLayoutEffect, useRef } from 'preact/hooks';
 import { useCss, screenRouter } from '/js/common/ui.js';
 import { joystick, padButton } from '/js/common/controller/index.js';
 import { screen, useGameEvent, type ScreenProps } from '/js/ui/screen.js';
@@ -19,7 +19,6 @@ import {
   qualityStep,
   sumGain,
   sumPts,
-  DAZZLE_MS,
   type Album,
   type SnapPlayerEvent,
   type SnapPlayerView,
@@ -64,20 +63,6 @@ function Play(props: Props<'play'>) {
   return props.data.done ? <Done {...props} /> : <Pad {...props} />;
 }
 
-/** Dazzled by a flash: the seconds until the phone works again (a fresh element per flash). */
-function Dazzle({ api, until, pop }: { api: Api; until: ReadonlySignal<number>; pop: number }) {
-  const n = useComputed(() => {
-    void serverClock.value;
-    const dz = until.value - performance.now();
-    return dz > 0 ? Math.ceil(dz / 1000) : 0;
-  }).value;
-  return (
-    <div key={pop} class={`sn-dazzle${n > 0 ? '' : ' hidden'}${pop ? ' pop' : ''}`}>
-      {n > 0 ? `${api.t('snapshot.player.dazzled')} ${n}` : ''}
-    </div>
-  );
-}
-
 /** The others, in colour once I have a photo of them, with its points. */
 function AlbumFaces({
   api,
@@ -102,6 +87,13 @@ function AlbumFaces({
   );
 }
 
+/** A white flash over the screen (snapshot.css), from the start each time. */
+function blitz(el: HTMLElement) {
+  el.classList.remove('on');
+  void el.offsetWidth;
+  el.classList.add('on');
+}
+
 function Pad({ data: x, api }: Props<'play'>) {
   const { t, vibrate } = api;
   const cur = useRef(x);
@@ -112,6 +104,7 @@ function Pad({ data: x, api }: Props<'play'>) {
   const frame = useRef<HTMLDivElement>(null);
   const quality = useRef<HTMLSpanElement>(null);
   const flash = useRef<HTMLDivElement>(null);
+  const snapped = useRef<HTMLDivElement>(null);
 
   const stick = useWidget(() => joystick({ label: t('snapshot.player.stick') }));
   const shutter = useWidget(() =>
@@ -124,10 +117,8 @@ function Pad({ data: x, api }: Props<'play'>) {
 
   /** the shutter is held: first person, through the camera */
   const aiming = useRef(false);
-  const dazzledUntil = useSignal(0);
-  const [pop, setPop] = useState(0);
-  /** what I am for a moment: fast after a photo, safe after having been on one */
-  const status = useSignal<'fast' | 'safe' | null>(null);
+  /** I caught somebody: faster for a moment */
+  const fast = useSignal(false);
 
   // registered before the controller: the photo goes out before the pad says "let go"
   useListener(shutter, 'hold', (e) => {
@@ -137,13 +128,10 @@ function Pad({ data: x, api }: Props<'play'>) {
     }
     if (!aiming.current) return;
     aiming.current = false;
-    if (!shutter.ready || dazzledUntil.peek() > performance.now()) return;
+    if (!shutter.ready) return;
     api.send({ a: 'shoot' });
     vibrate(35);
-    const f = flash.current!;
-    f.classList.remove('on');
-    void f.offsetWidth;
-    f.classList.add('on');
+    blitz(flash.current!);
     // optimistic; the server's readyAt follows with the view
     shutter.cooldown(cur.current.cooldown * 1000);
   });
@@ -233,19 +221,12 @@ function Pad({ data: x, api }: Props<'play'>) {
     const s = stage.current;
     if (e.e === 'tick') {
       s?.push(e.s);
-      const me = e.s[x.order.indexOf(x.me)];
-      status.value = me?.[8] ? 'fast' : me?.[7] && !me[6] ? 'safe' : null;
+      fast.value = e.s[x.order.indexOf(x.me)]?.[6] === 1;
     } else if (e.e === 'flash') s?.flash(e.pid);
     else if (e.e === 'shot') {
-      const { caught, safe } = e;
+      const { caught } = e;
       const gain = sumGain(caught);
-      if (!caught.length)
-        say(
-          safe.length
-            ? t('snapshot.player.isSafe', { names: names(safe) })
-            : t('snapshot.player.nobody'),
-          'miss',
-        );
+      if (!caught.length) say(t('snapshot.player.nobody'), 'miss');
       else {
         for (const c of caught) s?.stars(c.pid);
         const who = { names: names(caught.map((c) => c.pid)) };
@@ -261,15 +242,13 @@ function Pad({ data: x, api }: Props<'play'>) {
         'snapped',
       );
       vibrate([80, 40, 80]);
-      dazzledUntil.value = performance.now() + DAZZLE_MS;
-      setPop((n) => n + 1);
-      aiming.current = false;
+      // the flash in my face: only to see, one goes on
+      blitz(snapped.current!);
     }
   });
 
-  const st = status.value;
   return (
-    <div class={menu.cls('sn-pad')} data-status={st ?? ''} ref={pad}>
+    <div class={menu.cls('sn-pad')} ref={pad}>
       <div class="sn-3d" ref={view} />
       {/* first person: the photo frame (16:9), dark outside */}
       <div class="sn-fp hidden" ref={fp}>
@@ -285,11 +264,10 @@ function Pad({ data: x, api }: Props<'play'>) {
           </span>
         </div>
       </div>
-      <Dazzle api={api} until={dazzledUntil} pop={pop} />
       <div class="sn-hud">
         <div class="sn-hud-l">
           <span class="chip sn-score">{t('snapshot.player.score', { n: x.score })}</span>
-          {st && <span class={`chip sn-status ${st}`}>{t(`snapshot.player.${st}`)}</span>}
+          {fast.value && <span class="chip sn-status">{t('snapshot.player.fast')}</span>}
         </div>
         <div class="sn-hud-c">
           <span class="chip sn-clock">
@@ -306,6 +284,7 @@ function Pad({ data: x, api }: Props<'play'>) {
       <div class="pp-pad-left sn-left" ref={left} />
       <div class="pp-pad-right sn-right" ref={right} />
       <div class="sn-pflash" ref={flash} />
+      <div class="sn-pflash snapped" ref={snapped} />
       <PadToast toast={toast} />
       {menu.panel}
       <PadKeys text={t('snapshot.player.keys')} />

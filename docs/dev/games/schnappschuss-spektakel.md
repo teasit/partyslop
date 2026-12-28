@@ -12,7 +12,7 @@ their player's view, the TV every player's view side by side (split screen).
 | File                                                                            |                                                                                                                                                                                                  |
 | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | [`shared/games/snapshot.ts`](../../../shared/games/snapshot.ts)                 | **the world**: sizes, `buildMaze(seed, size)`, movement `step()` and `TurnRound`, line of sight, `photo()` and its points, contract (`TickRow`, `PhotoInfo` …) – shared by server, TV and phones |
-| [`server/games/snapshot/index.ts`](../../../server/games/snapshot/index.ts)     | `Snapshot`: the simulation loop, photos, dazzled / safe / fast, slideshow                                                                                                                        |
+| [`server/games/snapshot/index.ts`](../../../server/games/snapshot/index.ts)     | `Snapshot`: the simulation loop, photos, the boost, slideshow                                                                                                                                    |
 | [`server/games/snapshot/bot.ts`](../../../server/games/snapshot/bot.ts)         | the bots: `MazeWalker` goes from place to place, photos of whoever is within 135° ahead                                                                                                          |
 | [`client/games/snapshot/world3d.ts`](../../../client/games/snapshot/world3d.ts) | `Garden3D`: the maze in 3D (hedges, fountain, props, landmarks, players)                                                                                                                         |
 | [`client/games/snapshot/models.ts`](../../../client/games/snapshot/models.ts)   | the models only this game has: fountain, gnome, topiary                                                                                                                                          |
@@ -46,12 +46,12 @@ phones ── PadState { x, y, b, h } ──▶ server tick (50 ms) ──▶ { 
            at once on buttons, 1/s heartbeat)
 ```
 
-- Pads are checked with `cleanPad`. A player whose phone dropped or who is dazzled stands still.
+- Pads are checked with `cleanPad`. A player whose phone dropped stands still.
 - The phone owns the heading: the stick turns it (`turnRate`: a dead zone, slow when pushed lightly,
   `TURN` °/s at the edge, `AIM_TURN` of it while aiming), pulling the stick back turns round
   (`TurnRound`, once per pull). It sends the heading as `h`; without one (tests) the server turns
   from the stick. Walking is always forward.
-- `TickRow` = `[x, y, yaw, moving, flash ready, aiming, dazzled, safe, fast]`.
+- `TickRow` = `[x, y, yaw, moving, flash ready, aiming, fast]`.
 - The phone runs the same `step()` as the server on its own pad (**prediction**), with the same boost.
   The others are drawn one tick behind, interpolated.
 - The TV plays the ticks through a `TickQueue` (jitter buffer) and does not predict.
@@ -74,8 +74,8 @@ hedge in between. The others are taken where the photographer's phone showed the
 
 - points = `nearPoints` + `aimPoints` + `POINTS.front` when the target looks back within ± 60°;
 - `gain` = what it adds: the points beyond the best photo of that player so far (`Runner.album`);
-- everybody caught is dazzled (`DAZZLE_MS`), then safe (`SAFE_MS`); a safe player in the frame is
-  reported to the photographer but doesn't count;
+- everybody caught gets `snapped`: a short flash on the phone and in their view on the TV, nothing
+  else. The photographer's cooldown is what limits the flashes;
 - the photographer is faster for `BOOST_MS`.
 
 While the shutter is held the phone runs the same `photo()` on where the last ticks put everybody
@@ -98,5 +98,5 @@ pending step, so "Weiter" on the TV can't end it.
 
 [`test/snapshot.test.ts`](../../../test/snapshot.test.ts) – the maze (deterministic, connected, few
 dead ends, free starts), walking and turning round, the points of a photo, the bots in every size,
-dazzled / safe / fast, the slideshow, a game over the network. 3D dev scenes:
+the flash and the boost, the slideshow, a game over the network. 3D dev scenes:
 `node scripts/scene3d.ts snapshot [pose …]`.

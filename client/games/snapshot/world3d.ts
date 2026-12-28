@@ -244,9 +244,6 @@ export interface Look {
   moving: boolean;
   /** looking through the camera (the shutter is held) */
   aiming?: boolean;
-  dazzled?: boolean;
-  /** can't be photographed right now */
-  safe?: boolean;
   fast?: boolean;
 }
 
@@ -275,7 +272,6 @@ export class Garden3D {
     flatShading: true,
     doubleSided: true,
   });
-  private clock = 0;
 
   constructor(maze: Maze, stage: Stage3D) {
     this.maze = maze;
@@ -410,8 +406,6 @@ export class Garden3D {
     if (!l) return b.fig.set(null);
     const walked = b.dt;
     b.dt = 0;
-    // safe for a moment: blinking
-    const blink = l.safe && !l.dazzled && Math.floor(this.clock * 7) % 2 === 0;
     b.fig.set({
       x: l.x,
       y: 0.04,
@@ -421,8 +415,6 @@ export class Garden3D {
       moving: l.moving,
       dt: walked,
       pace: l.fast ? 16 : 11,
-      alpha: blink ? 0.35 : 1,
-      tint: l.dazzled ? 0xffffaa : 0xffffff,
     });
   }
 
@@ -448,11 +440,8 @@ export class Garden3D {
     this.flash(x + 2, y);
     this.stars(x + 2, y);
     const [first] = this.bodies.keys();
-    // (a blinking player is see-through: another shader)
-    for (const safe of [false, true]) {
-      if (first) this.setPlayer(first, { x: x + 2, y, yaw: 180, moving: false, safe });
-      render();
-    }
+    if (first) this.setPlayer(first, { x: x + 2, y, yaw: 180, moving: false });
+    render();
     this.fx.update(5);
     if (first) this.setPlayer(first, null);
     // until the first tick: the maze from above
@@ -460,7 +449,6 @@ export class Garden3D {
   }
 
   update(dt: number) {
-    this.clock += dt;
     this.kit.update(dt);
     this.fx.update(dt);
   }
