@@ -114,13 +114,6 @@ docker run -d --name partyslop \
   ghcr.io/teasit/partyslop:latest
 ```
 
-To give your party another look, pick a [theme](docs/configuration.md#look): add `THEME` to the
-command, here with the blue one (without it you get the default, `bildroehre`):
-
-```bash
-  -e THEME=nachtblau \
-```
-
 > [!IMPORTANT]
 > On first run, open the admin page `http://localhost:8081` on the server
 > and create a **VIP** profile. VIP level is required to host a lobby!
@@ -144,6 +137,32 @@ More: [Pairing a TV](docs/features.md#pairing-a-tv).
 
 See [`docker-compose.yml`](docker-compose.yml) for a complete example. To run it without Docker,
 see [Development](docs/development.md#running-without-docker).
+
+## Hardware
+
+A Raspberry Pi is enough: the games are drawn by the TV's browser and the phones, the server only
+keeps them in step. For full lobbies (8 to 16 players) in the busiest games:
+
+| Lobbies at once | Recommended                     | Free storage | … with all songs of the Song Quiz |
+| --------------- | ------------------------------- | ------------ | --------------------------------- |
+| 1               | Raspberry Pi 4, 2 GB RAM        | 5 GB         | 8 GB                              |
+| 2               | Raspberry Pi 4, 2 GB RAM        | 5 GB         | 8 GB                              |
+| 3               | Raspberry Pi 5 (or 4), 2 GB RAM | 5 GB         | 8 GB                              |
+
+Any other 64-bit computer or NAS (amd64 or arm64) with 2 cores and 2 GB RAM does the job as well.
+
+- **System:** a 64-bit one, e.g. Raspberry Pi OS (64-bit); there is no 32-bit image. A 32 GB SD card
+  has room for the system and everything above.
+- **RAM:** the server itself takes about 200 MB, with one lobby or three. Take 4 GB if the same Pi also
+  shows the TV page in its browser (better a Pi 5), or if the AI moderator speaks with
+  [your own Pocket TTS voices](docs/shares/voices.md) (about 650 MB while it speaks).
+- **Storage:** the Docker image is a download of about 900 MB and takes about 2 GB unpacked, twice that
+  during an update. Songs are about 4 MB each, all bundled lists together about 3 GB. They are only
+  downloaded when a Song Quiz needs them, and all lobbies share them.
+- **Network:** connect the server by cable if you can.
+
+These are estimates: measured on a PC with bots (three full lobbies: 7 % of one core) and converted to
+a Pi 4, whose cores are about six times slower. They were not measured on a Pi.
 
 ## Ports & security
 
