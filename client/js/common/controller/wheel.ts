@@ -1,6 +1,6 @@
 /**
- * Kart – the phone as a steering wheel: held sideways in both hands, turning it like a wheel
- * steers. The angle comes from gravity (DeviceMotionEvent `accelerationIncludingGravity`) in the
+ * The phone as a steering wheel (Kart) or a balancing pole (Drahtseilakt): held sideways in both
+ * hands, turned like a wheel. The angle comes from gravity (DeviceMotionEvent `accelerationIncludingGravity`) in the
  * plane of the screen, so it works whether the phone is held upright or leaning back a lot – only
  * the rotation around the axis through the screen counts.
  *
@@ -10,7 +10,7 @@
  * - some browsers report gravity with the opposite sign: the neutral angle then is 180°, which
  *   calibration handles the same way
  */
-import { motionState, probeMotion, requestMotion } from '/js/common/motion.js';
+import { probeMotion, requestMotion } from '/js/common/motion.js';
 
 const FULL = 28;
 const DEAD = 1.5;
@@ -46,10 +46,9 @@ export class Wheel {
     });
   }
 
-  /** iOS: the permission (needs a tap). */
+  /** iOS: the permission (needs a tap). Denied, or allowed and still no events: no sensors. */
   async ask() {
-    const s = await requestMotion();
-    if (s !== 'ok' && motionState() !== 'ask') this.set('none');
+    if ((await requestMotion()) !== 'ok' && this.state !== 'ok') this.set('none');
   }
 
   /** The way the phone is held now is straight ahead. */

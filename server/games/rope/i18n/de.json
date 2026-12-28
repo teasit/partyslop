@@ -1,0 +1,97 @@
+{
+  "name": "Drahtseilakt",
+  "tagline": "Von Dach zu Dach balancieren – und bloß nicht nach unten schauen!",
+  "settings": {
+    "rounds": "Runden",
+    "wind": "Wind",
+    "length": "Seillänge",
+    "control": "Balance halten mit",
+    "how": "Handy quer halten: Es ist deine Balancierstange. Neige es nach links und rechts, 👣 gedrückt halten = gehen. Ohne Sensoren geht es mit dem Stick, am PC mit A/D und der Leertaste. {n} Seile pro Runde."
+  },
+  "wind": {
+    "breeze": "Laues Lüftchen",
+    "windy": "Windig",
+    "storm": "Sturm"
+  },
+  "control": {
+    "free": "Jeder, wie er mag",
+    "tilt": "Handy neigen",
+    "touch": "Stick / Tasten"
+  },
+  "intro": {
+    "rule1tilt": "Dein Handy ist die Balancierstange: Kippst du nach links, neige es nach rechts – und umgekehrt.",
+    "rule1touch": "Der Stick ist deine Balancierstange: Kippst du nach links, drück ihn nach rechts – und umgekehrt.",
+    "rule1free": "Dein Handy ist die Balancierstange: Kippst du nach links, neige es nach rechts – und umgekehrt. Mit ⚙ stellst du auf den Stick um.",
+    "rule2": "👣 gedrückt halten = gehen. Wer stehen bleibt, steht sicherer.",
+    "rule3": "Windböen und ein schlackerndes Seil werden kurz vorher angekündigt.",
+    "rule4": "Abgestürzt? Weiter geht's auf dem letzten Dach. Wer zuerst drüben ist, gewinnt – ohne Sturz gibt es {n} Punkte extra.",
+    "mode": "{rounds} Runden, {ropes} Seile pro Runde"
+  },
+  "howto": {
+    "left": "Nach links neigen",
+    "right": "Nach rechts neigen",
+    "steer": "Linker Daumen: Balance halten",
+    "walk": "Rechter Daumen gedrückt halten: gehen"
+  },
+  "board": {
+    "round": "Runde {n}/{total}",
+    "go": "LOS!",
+    "gustLeft": "Böe von links!",
+    "gustRight": "Böe von rechts!",
+    "shake": "Das Seil schlackert!",
+    "fell": "Aaaaah!",
+    "home": "Platz {n}!",
+    "togo": "{n} m",
+    "place": "{n}."
+  },
+  "break": {
+    "title": "Nach Runde {n}",
+    "ropes": "{n} von {of} Seilen",
+    "clean": "ohne Sturz",
+    "falls": "{n} Stürze",
+    "total": "Gesamt",
+    "next": "Gleich geht's weiter …",
+    "end": "Das war die letzte Runde!",
+    "fall": "1 Sturz"
+  },
+  "player": {
+    "balance": "Balance",
+    "walk": "Gehen",
+    "tilt": "Balance durch Neigen",
+    "straight": "Gerade stellen",
+    "ask": "Sensoren freigeben",
+    "noSensor": "Keine Sensoren gefunden – es geht mit dem Stick.",
+    "keys": "Tastatur: A/D oder ←/→ = Balance, Leertaste halten = gehen",
+    "place": "Platz {n}",
+    "roof": "Sicher auf dem Dach",
+    "fell": "Abgestürzt! Zurück in {n} …",
+    "home": "Drüben! Platz {n}",
+    "look": "Schau auf den großen Bildschirm!",
+    "pts": "+{n} Punkte",
+    "total": "{n} Punkte insgesamt · Platz {rank}"
+  },
+  "stats": {
+    "played": "Drahtseilakt gespielt",
+    "won": "Drahtseilakt gewonnen",
+    "ropes": "Seile überquert",
+    "falls": "Abstürze"
+  },
+  "ach": {
+    "star": {
+      "name": "Star der Manege",
+      "desc": "Drahtseilakt gegen mindestens zwei andere gewonnen."
+    },
+    "brink": {
+      "name": "Auf der Kippe",
+      "desc": "Dich in einer Runde dreimal im letzten Moment gefangen."
+    },
+    "storm": {
+      "name": "Schwindelfrei",
+      "desc": "Bei Sturm ohne einen einzigen Sturz drüben angekommen."
+    },
+    "stubborn": {
+      "name": "Stehaufmännchen",
+      "desc": "In einer Runde fünfmal abgestürzt und trotzdem drüben angekommen."
+    }
+  }
+}

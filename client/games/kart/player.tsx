@@ -15,7 +15,13 @@ import {
 } from '/js/ui/pad.js';
 import { probeMotion } from '/js/common/motion.js';
 import { landscapeOnly } from '/js/common/landscape.js';
-import { joystick, padButton, padSession, type PpJoystick } from '/js/common/controller/index.js';
+import {
+  joystick,
+  padButton,
+  padSession,
+  Wheel,
+  type PpJoystick,
+} from '/js/common/controller/index.js';
 import { pingMeter } from '/js/common/ping.js';
 import { chipSound } from '/js/common/sound-panel.js';
 import { loadSpeedo, saveSpeedo } from './car.js';
@@ -25,7 +31,6 @@ import { ItemLines } from './items.js';
 import { Speedo } from './speedo.js';
 import { driversOf, KartScene } from './scene.js';
 import { KartSound } from './sound.js';
-import { Wheel } from './wheel.js';
 import {
   EMOTE_CD,
   finishMood,

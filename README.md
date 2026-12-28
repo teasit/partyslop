@@ -84,6 +84,7 @@ Playable games count the games of the release image (`:latest`). Missing UI stri
 | <img src="public/img/games/rap.svg" alt="" width="24" height="24">        | Reimschlacht / Rhyme Battle                         | 48    | 50   |
 | <img src="public/img/games/blast.svg" alt="" width="24" height="24">      | Bombenstimmung / Blast Party                        | ✓     | ✓    |
 | <img src="public/img/games/scooter.svg" alt="" width="24" height="24">    | Autoscooter / Bumper Cars (beta)                    | ✓     | ✓    |
+| <img src="public/img/games/rope.svg" alt="" width="24" height="24">       | Drahtseilakt / High Wire (beta)                     | ✓     | ✓    |
 | <img src="public/img/games/horde.svg" alt="" width="24" height="24">      | Hordenalarm / Horde Alert (beta)                    | ✓     | ✓    |
 | <img src="public/img/games/snake.svg" alt="" width="24" height="24">      | Schlangengrube / Snake Pit                          | ✓     | ✓    |
 | <img src="public/img/games/kart.svg" alt="" width="24" height="24">       | Kart                                                | ✓     | ✓    |

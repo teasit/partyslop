@@ -236,7 +236,7 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
       return [pid, { el, place, lap }];
     }),
   );
-  const stageBox = h('div.kt-tv', ...[...cells.values()].map((c) => c.el));
+  const stageBox = h('div.kt-tv.pp-cells', ...[...cells.values()].map((c) => c.el));
   const skipEl = h('span.kt-fly-skip');
   const flyEl = flyTitle(d, api, skipEl);
   const big = h('div.kt-big');
@@ -463,25 +463,9 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
 
   // the grid: as big as the pictures fit (16:9 each), the cells exactly over their parts of the canvas
   const mv = scene.multi!;
-  mv.mount(stageBox);
-  mv.onGrid = (g) => {
-    const px = {
-      cw: g.w,
-      ch: g.h,
-      gx: g.gapX,
-      gy: g.gapY,
-      left: Math.max(0, Math.floor((stageBox.clientWidth - g.width) / 2)),
-      top: Math.max(0, Math.floor((stageBox.clientHeight - g.height) / 2)),
-    };
-    stageBox.style.setProperty('--cols', String(g.cols));
-    for (const [k, v] of Object.entries(px)) stageBox.style.setProperty(`--${k}`, `${v}px`);
+  const unfill = mv.fill(stageBox, GAP, (g) => {
     scene.headZoom = g.h / Math.max(1, window.innerHeight);
-  };
-  const fit = () => mv.fit(stageBox.clientWidth, stageBox.clientHeight, GAP);
-  fit();
-  const sized = new ResizeObserver(fit);
-  // (the grid changes the padding: only the size outside counts, or it would call itself)
-  sized.observe(stageBox, { box: 'border-box' });
+  });
   let alive = true;
   scene.ready.then(() => {
     if (!alive) return;
@@ -565,7 +549,7 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
     },
     destroy() {
       alive = false;
-      sized.disconnect();
+      unfill();
       sound.destroy();
       scene.destroy();
     },

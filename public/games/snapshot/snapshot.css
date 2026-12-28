@@ -37,13 +37,6 @@
   flex: 1;
   min-width: 0;
   height: 100%;
-  display: grid;
-  grid-template-columns: repeat(var(--cols, 2), var(--cw, 40vw));
-  grid-auto-rows: var(--ch, 22vw);
-  gap: var(--gy, 8px) var(--gx, 8px);
-  place-content: start;
-  box-sizing: border-box;
-  padding: var(--top, 0) 0 0 var(--left, 0);
 }
 .sn-map canvas {
   display: block;
