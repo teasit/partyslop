@@ -204,6 +204,9 @@ test(
       await phone.locator('.remote-players-box h3 .btn').click();
       await phone.locator('.remote-dock .btn.yellow', { hasText: 'Weiter' }).click();
       await phone.locator('.remote-dock .btn.yellow', { hasText: 'Spiel starten' }).click();
+      // the game starts: the remote closes by itself, its button opens it again
+      await phone.locator('.remote').waitFor({ state: 'detached', timeout: 10_000 });
+      await phone.click('.remote-fab');
       await phone
         .locator('.remote > .btn.red', { hasText: 'Beenden' })
         .waitFor({ timeout: 10_000 });
@@ -828,6 +831,9 @@ test('browser: the remote pauses a real-time game, 3-2-1 and it goes on', { skip
     await phone.locator('.remote-players-box h3 .btn').click();
     await phone.locator('.remote-dock .btn.yellow', { hasText: 'Weiter' }).click();
     await phone.locator('.remote-dock .btn.yellow', { hasText: 'Spiel starten' }).click();
+    // (the remote closed as the game started)
+    await phone.locator('.remote').waitFor({ state: 'detached', timeout: 10_000 });
+    await phone.click('.remote-fab');
     await phone.locator('.remote > .btn.cyan', { hasText: 'Weiter' }).click();
     const canvas = tv.locator('.snake canvas').first();
     await canvas.waitFor({ timeout: 10_000 });

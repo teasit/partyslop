@@ -321,6 +321,7 @@ a phone connected – the error names who hasn't.
 **Weiter**, docked at the bottom of the phone, leads to the selected game's settings and teams,
 where the docked row has **Zurück** and **Spiel starten**. The step is the room's: the TV and the
 remote always show the same one, and in a team game the players pick their teams in the second.
+When the game starts, the remote closes by itself; its button opens it again.
 
 **Inviting without a TV:** in the lobby the VIP remote shows the lobby code, **Invite**
 (the phone's share sheet – messenger, mail …; where there is none, the link is copied) and 🔳,
