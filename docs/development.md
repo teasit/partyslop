@@ -339,11 +339,17 @@ collects every `feat`/`fix` since the last release, with the next version, `CHAN
 
 ### Auto-merge
 
-The `main` ruleset requires four checks: **Tests passed** (every test job of _Tests_), **PR title**,
-**PR image** and **Core review** (see [below](#core-review)). Press **Enable auto-merge** on a PR
-(or `gh pr merge --auto --squash <number>`) and GitHub merges it as soon as all four pass; if one
-fails, the PR stays open. A PR does not have to be up to date with `main` before it is merged –
-otherwise every merge would hold up all other auto-merging PRs.
+The `main` ruleset requires four checks: **Tests passed** (build and quick tests of _Tests_),
+**PR title**, **PR image** and **Core review** (see [below](#core-review)). They are made to take
+about two minutes. Press **Enable auto-merge** on a PR (or `gh pr merge --auto --squash <number>`)
+and GitHub merges it as soon as all four pass; if one fails, the PR stays open. A PR does not have
+to be up to date with `main` before it is merged – otherwise every merge would hold up all other
+auto-merging PRs.
+
+The long tests run on the PR too (**All tests passed**), but nothing waits for them, and `main`
+runs every test after the merge. So `main` can be red for a while: fix it in a PR of its own. A
+release never is – on the release PR and on Dependabot's PRs **Tests passed** stands for every
+test the change can affect ([what runs when](dev/testing.md#ci)).
 
 The release PR works the same way: enable auto-merge on it, and once its checks pass it is merged –
 the _Docker_ workflow then tags `vX.Y.Z`, publishes the GitHub release, runs every test and builds

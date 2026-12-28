@@ -31,7 +31,7 @@ const EVERYTHING: RegExp[] = [
   /^test\/fixtures\//,
   /^scripts\/test(-impact)?\.ts$/,
   /^scripts\/build-web\.ts$/,
-  /^\.github\/workflows\/(tests|test-file)\.yml$/,
+  /^\.github\/workflows\/tests\.yml$/,
   /^i18n\//,
   /^mounts\//,
   /^types\//,
@@ -430,36 +430,78 @@ export function plan(
   };
 }
 
-export interface MatrixEntry {
-  /** the job's name: the test file without test/ and .test.ts */
-  name: string;
-  file: string;
-  /** false: the change cannot affect it – the job shows up as skipped */
-  run: boolean;
-  /** TEST_GAMES ('' = every game) */
-  limit: string;
-  why: string;
+/**
+ * Measured seconds per test file on GitHub's runners (scripts/test-times.json). Only for planning:
+ * a file that is not listed yet counts as UNKNOWN_S. Refresh: node scripts/test.ts --all --save-times
+ */
+export const TIMES: Record<string, number> = JSON.parse(
+  fs.readFileSync(path.join(ROOT, 'scripts/test-times.json'), 'utf8'),
+);
+const UNKNOWN_S = 10;
+
+/** About how long a file takes, in seconds – less when TEST_GAMES limits it to a few games. */
+export function seconds(file: string, limit?: Set<string>): number {
+  const s = TIMES[file] ?? UNKNOWN_S;
+  return limit ? Math.min(s, 5 + 5 * limit.size) : s;
 }
 
+/** The quick checks run every selected file up to this long … */
+const QUICK_S = 20;
+/** … and up to this many longer ones that are about the change itself, up to OWN_S each. */
+const QUICK_OWN = 4;
+const OWN_S = 75;
+
 /**
- * The CI jobs (.github/workflows/tests.yml): one per test file, every file listed – the ones a
- * change cannot affect with run: false, so GitHub shows them as skipped instead of hiding them.
- * `games` are the tests named after a game (test/snake.test.ts), `platform` all others.
+ * Always part of the quick checks when there is anything to test: bots play every game (demo),
+ * the server delivers its pages, and the rules every game has to keep.
  */
-export function matrix(p: Plan, g: Graph): { games: MatrixEntry[]; platform: MatrixEntry[] } {
-  const out = { games: [] as MatrixEntry[], platform: [] as MatrixEntry[] };
-  for (const file of [...p.every].sort()) {
-    const name = file.replace(/^test\/|\.test\.ts$/g, '');
-    const why = p.run.get(file) ?? [];
-    out[g.games.includes(name) ? 'games' : 'platform'].push({
-      name,
-      file,
-      run: p.run.has(file),
-      limit: [...(p.limit.get(file) ?? [])].join(','),
-      why: why.slice(0, 3).join(', ') + (why.length > 3 ? ` +${why.length - 3}` : ''),
-    });
+const SMOKE = ['demo', 'platform', 'games', 'channels', 'web-build', 'keys'].map(
+  (n) => `test/${n}.test.ts`,
+);
+
+/**
+ * The part of a plan a pull request waits for (the required check "Tests passed"): the smoke
+ * tests, every short test, and the changed games' own and the changed tests even when they are
+ * longer. The rest runs too, but does not hold up the merge – see docs/dev/testing.md.
+ */
+export function quick(p: Plan): Plan {
+  if (!p.run.size) return p;
+  const own = new Set(
+    [...p.run]
+      .filter(
+        ([f, why]) =>
+          why.includes('changed') ||
+          why.some((w) => w.startsWith(`game ${f.replace(/^test\/|\.test\.ts$/g, '')} (`)),
+      )
+      .map(([f]) => f)
+      .filter((f) => seconds(f, p.limit.get(f)) > QUICK_S && seconds(f) <= OWN_S)
+      .slice(0, QUICK_OWN),
+  );
+  const run = new Map(
+    [...p.run].filter(
+      ([f]) => own.has(f) || SMOKE.includes(f) || seconds(f, p.limit.get(f)) <= QUICK_S,
+    ),
+  );
+  for (const f of SMOKE) if (p.every.includes(f) && !run.has(f)) run.set(f, ['smoke test']);
+  return { ...p, run, headline: `${p.headline}; quick checks: ${run.size} files` };
+}
+
+/** Part `index` (1 … count) of the files, split so that all parts take about as long. */
+export function shard(p: Plan, index: number, count: number): string[] {
+  const parts = Array.from({ length: count }, () => ({ s: 0, files: [] as string[] }));
+  const time = (f: string) => seconds(f, p.limit.get(f));
+  for (const f of [...p.run.keys()].sort((a, b) => time(b) - time(a) || (a < b ? -1 : 1))) {
+    const least = parts.reduce((a, b) => (b.s < a.s ? b : a));
+    least.files.push(f);
+    least.s += time(f);
   }
-  return out;
+  return parts[index - 1].files;
+}
+
+/** How many CI jobs the plan is worth: about 5 minutes of tests each, at most 8. */
+export function shardCount(p: Plan): number {
+  const total = [...p.run.keys()].reduce((n, f) => n + seconds(f, p.limit.get(f)), 0);
+  return Math.min(8, Math.ceil(total / 300));
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {
