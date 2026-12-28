@@ -34,7 +34,7 @@
     "rule2": "Eat the glowing orbs and grow longer.",
     "rule3": "Head into another snake or the wall: you turn into food and start small again.",
     "rule3self": "Head into another snake, your own body or the wall: you turn into food and start small again.",
-    "rule4": "At the end of the round the longest snake wins – every kill scores extra.",
+    "rule4": "At the end of the round the longest snake wins – every kill scores extra. Head to head, the longer one survives.",
     "mode": "{rounds} rounds",
     "rule1timed": "Stick = steer, hold ⚡ = boost for up to {n} s (costs a bit of length, recharges when you let go).",
     "rule3wrap": "Head into another snake: you turn into food and start small again. No wall – out one side, in at the other!",
