@@ -6,6 +6,7 @@
 
 = Julius Caesar
 auch: Caesar, Cäsar
+typ: Antike, Mann
 - Ich wurde einmal von Piraten entführt und forderte, dass sie mehr Lösegeld verlangen.
 - Nach mir ist ein Monat benannt.
 - Ich überschritt mit meinem Heer einen kleinen Fluss namens Rubikon.
@@ -13,6 +14,7 @@ auch: Caesar, Cäsar
 - An den Iden des März wurde ich im Senat erstochen – auch von Brutus.
 
 = Karl der Große
+typ: König, Mann
 wiki: en:Charlemagne
 auch: Charlemagne, Karl
 - Ich konnte angeblich kaum schreiben, obwohl ich Bildung sehr förderte.
@@ -23,6 +25,7 @@ auch: Charlemagne, Karl
 
 = Martin Luther
 auch: Luther
+typ: Geistlicher, Mann
 - Auf der Wartburg lebte ich eine Zeit lang unter dem Namen „Junker Jörg“.
 - Ich heiratete eine ehemalige Nonne namens Katharina.
 - Ich übersetzte die Bibel ins Deutsche.
@@ -30,6 +33,7 @@ auch: Luther
 - Nach mir ist eine evangelische Kirche benannt.
 
 = Jeanne d'Arc
+typ: Ritter, Frau
 wiki: en:Joan of Arc
 auch: Johanna von Orléans, Jeanne d Arc, Johanna
 - Ich war die Tochter eines Bauern aus Lothringen.
@@ -40,6 +44,7 @@ auch: Johanna von Orléans, Jeanne d Arc, Johanna
 
 = Abraham Lincoln
 auch: Lincoln
+typ: Politiker, Mann
 - Ich war zeitweise Ringer und wurde in nur einer von rund 300 Kämpfen besiegt.
 - Ich bin in einer Blockhütte in Kentucky aufgewachsen.
 - Mein Gesicht ist auf dem 5-Dollar-Schein und am Mount Rushmore.
@@ -48,6 +53,7 @@ auch: Lincoln
 
 = Winston Churchill
 auch: Churchill
+typ: Politiker, Mann
 - Ich bekam 1953 den Nobelpreis für Literatur.
 - Zigarren gehörten zu meinem Markenzeichen.
 - Ich versprach meinem Volk „Blut, Mühe, Tränen und Schweiß“.
@@ -56,6 +62,7 @@ auch: Churchill
 
 = John F. Kennedy
 auch: Kennedy, JFK
+typ: Politiker, Mann
 - Im Zweiten Weltkrieg rettete ich die Crew meines versenkten Schnellboots.
 - Meine Frau Jacqueline war eine Stilikone.
 - 1963 sagte ich in Berlin einen Satz auf Deutsch, den jeder kennt.
@@ -64,6 +71,7 @@ auch: Kennedy, JFK
 
 = Willy Brandt
 auch: Brandt
+typ: Politiker, Mann
 - Mein Geburtsname war Herbert Frahm.
 - Ich war Regierender Bürgermeister von West-Berlin, als die Mauer gebaut wurde.
 - 1970 kniete ich vor dem Denkmal des Warschauer Ghettos nieder.
@@ -72,6 +80,7 @@ auch: Brandt
 
 = Nelson Mandela
 auch: Mandela, Madiba
+typ: Politiker, Mann
 - Viele sprechen mich liebevoll mit meinem Clannamen an.
 - Ich habe Jura studiert.
 - 27 Jahre lang saß ich im Gefängnis, viele davon auf Robben Island.
@@ -79,6 +88,7 @@ auch: Mandela, Madiba
 - Ich wurde 1994 der erste schwarze Präsident Südafrikas.
 
 = Mutter Teresa
+typ: Geistlicher, Frau
 wiki: en:Mother Teresa
 auch: Mutter Theresa, Teresa
 - Ich wurde in Skopje geboren und hieß eigentlich Anjezë Gonxhe Bojaxhiu.
@@ -88,6 +98,7 @@ auch: Mutter Theresa, Teresa
 - Ich kümmerte mich in Kalkutta um die Ärmsten der Armen.
 
 = Papst Franziskus
+typ: Geistlicher, Mann
 wiki: en:Pope Francis
 auch: Franziskus, Jorge Mario Bergoglio, Bergoglio
 - Als junger Mann arbeitete ich unter anderem als Türsteher.
@@ -98,6 +109,7 @@ auch: Franziskus, Jorge Mario Bergoglio, Bergoglio
 
 = Coco Chanel
 auch: Chanel, Gabrielle Chanel
+typ: Model, Frau
 - Ich bin in einem Waisenhaus aufgewachsen.
 - Ich machte das „kleine Schwarze“ berühmt.
 - Ein Parfum von mir trägt nur eine Nummer.
@@ -106,6 +118,7 @@ auch: Chanel, Gabrielle Chanel
 
 = Walt Disney
 auch: Disney
+typ: Regisseur, Mann
 - Ich wurde in Chicago geboren und war im Ersten Weltkrieg Krankenwagenfahrer.
 - Ich habe mehr Oscars gewonnen als jeder andere Mensch.
 - Ich sprach anfangs selbst die Stimme meiner berühmtesten Figur.
@@ -114,6 +127,7 @@ auch: Disney
 
 = Albert Schweitzer
 auch: Schweitzer
+typ: Forscher, Mann
 - Ich war Theologe, Organist und Arzt zugleich.
 - Ich gründete ein Krankenhaus in Lambaréné im heutigen Gabun.
 - Ich sprach von der „Ehrfurcht vor dem Leben“.
@@ -122,6 +136,7 @@ auch: Schweitzer
 
 = Pablo Picasso
 auch: Picasso
+typ: Maler, Mann
 - Mein vollständiger Name hat über ein Dutzend Vornamen.
 - Ich hatte eine „Blaue Periode“ und eine „Rosa Periode“.
 - Mein Bild „Guernica“ zeigt die Schrecken des Krieges.
@@ -130,6 +145,7 @@ auch: Picasso
 
 = Salvador Dalí
 auch: Dali, Dalí
+typ: Maler, Mann
 - Ich hielt einmal einen Vortrag im Taucheranzug und wäre darin fast erstickt.
 - Mein Schnurrbart war nach oben gezwirbelt.
 - Ich malte zerfließende Uhren.
@@ -138,6 +154,7 @@ auch: Dali, Dalí
 
 = Andy Warhol
 auch: Warhol
+typ: Maler, Mann
 - Ich hatte eine silberne Perücke.
 - Mein Atelier hieß „The Factory“.
 - Ich sagte: In Zukunft wird jeder 15 Minuten berühmt sein.
@@ -146,6 +163,7 @@ auch: Warhol
 
 = Albrecht Dürer
 auch: Dürer, Duerer
+typ: Renaissance, Mann
 - Ich habe mich selbst gemalt, als wäre ich Jesus.
 - Ich lebte in Nürnberg.
 - Mein Hase ist berühmter als viele Könige.
@@ -154,6 +172,7 @@ auch: Dürer, Duerer
 
 = Friedrich Schiller
 auch: Schiller
+typ: Rokoko, Mann
 - Ich habe Medizin studiert und war Regimentsarzt.
 - Ich floh aus Württemberg, nachdem der Herzog mir das Schreiben verbot.
 - Ich schrieb die Worte der Europahymne.
@@ -162,6 +181,7 @@ auch: Schiller
 
 = Anne Frank
 auch: Frank
+typ: Autor, Frau
 - Ich wurde in Frankfurt am Main geboren.
 - Zu meinem 13. Geburtstag bekam ich ein rot-weiß kariertes Büchlein.
 - Ich lebte mit meiner Familie zwei Jahre im Hinterhaus in Amsterdam versteckt.
@@ -170,6 +190,7 @@ auch: Frank
 
 = Sophie Scholl
 auch: Scholl
+typ: Aktivist, Frau
 - Ich studierte Biologie und Philosophie in München.
 - Ich gehörte zur „Weißen Rose“.
 - Mit meinem Bruder verteilte ich Flugblätter in der Universität.
@@ -178,6 +199,7 @@ auch: Scholl
 
 = Otto von Bismarck
 auch: Bismarck
+typ: Feldherr, Mann
 - Ich führte Kranken-, Unfall- und Rentenversicherung ein.
 - Man nannte mich den „Eisernen Kanzler“.
 - Nach mir sind ein Hering und viele Türme benannt.
@@ -186,6 +208,7 @@ auch: Bismarck
 
 = Marlene Dietrich
 auch: Dietrich
+typ: Schauspieler, Frau
 - Ich wurde in Berlin-Schöneberg geboren.
 - Im Zweiten Weltkrieg sang ich für amerikanische Soldaten.
 - Ich trug Hosenanzüge, als das für Frauen noch ein Skandal war.
@@ -194,6 +217,7 @@ auch: Dietrich
 
 = Romy Schneider
 auch: Schneider
+typ: Schauspieler, Frau
 - Ich wurde in Wien geboren.
 - Ich spielte später vor allem in französischen Filmen.
 - Meine Mutter war ebenfalls Schauspielerin und spielte meine Mutter im Film.
@@ -202,6 +226,7 @@ auch: Schneider
 
 = Heinz Rühmann
 auch: Rühmann
+typ: Schauspieler, Mann
 - Ich war auch leidenschaftlicher Pilot.
 - Ich spielte den Hauptmann von Köpenick.
 - Ich sang „Ein Freund, ein guter Freund“.
@@ -210,6 +235,7 @@ auch: Rühmann
 
 = Bruce Lee
 auch: Lee
+typ: Kampfkunst, Mann
 - Ich wurde in San Francisco geboren, wuchs aber in Hongkong auf.
 - Ich entwickelte eine eigene Kampfkunst namens Jeet Kune Do.
 - Ich sagte: „Sei wie Wasser, mein Freund.“
@@ -218,6 +244,7 @@ auch: Lee
 
 = Jackie Chan
 auch: Chan
+typ: Kampfkunst, Mann
 - Ich war Stuntman in Bruce-Lee-Filmen.
 - Ich habe mir bei Stunts fast jeden Knochen gebrochen.
 - Im Abspann meiner Filme zeigt man die misslungenen Szenen.
@@ -226,6 +253,7 @@ auch: Chan
 
 = Sylvester Stallone
 auch: Stallone, Sly
+typ: Schauspieler, Mann
 - Durch eine Komplikation bei der Geburt ist eine Seite meines Gesichts teilweise gelähmt.
 - Das Drehbuch zu meinem Durchbruch schrieb ich selbst in drei Tagen.
 - Ich spielte einen Vietnam-Veteranen namens John.
@@ -234,6 +262,7 @@ auch: Stallone, Sly
 
 = Dwayne Johnson
 auch: The Rock, Johnson
+typ: Schauspieler, Mann
 - Ich spielte in der Uni American Football, bevor mich eine Verletzung stoppte.
 - Ich bin in der Familie eines Wrestlers aufgewachsen.
 - Ich sprach den Halbgott Maui in „Vaiana“.
@@ -242,6 +271,7 @@ auch: The Rock, Johnson
 
 = Brad Pitt
 auch: Pitt
+typ: Schauspieler, Mann
 - Ich jobbte früher als Hühnchen-Maskottchen vor einem Restaurant.
 - Für „Once Upon a Time in Hollywood“ bekam ich einen Oscar.
 - Ich war mit Jennifer Aniston verheiratet.
@@ -250,6 +280,7 @@ auch: Pitt
 
 = Angelina Jolie
 auch: Jolie
+typ: Schauspieler, Frau
 - Mein Vater ist der Schauspieler Jon Voight.
 - Ich ließ mir vorsorglich die Brüste abnehmen und machte das öffentlich.
 - Ich spielte die böse Fee „Maleficent“.
@@ -258,6 +289,7 @@ auch: Jolie
 
 = Meryl Streep
 auch: Streep
+typ: Schauspieler, Frau
 - Ich habe mehr Oscar-Nominierungen als jeder andere Schauspieler.
 - Ich spielte Margaret Thatcher.
 - In „Mamma Mia!“ sang ich ABBA-Songs.
@@ -266,6 +298,7 @@ auch: Streep
 
 = Morgan Freeman
 auch: Freeman
+typ: Schauspieler, Mann
 - Ich wurde erst mit über 50 Jahren richtig berühmt.
 - Ich habe Nelson Mandela gespielt.
 - Ich spielte sogar Gott.
@@ -274,6 +307,7 @@ auch: Freeman
 
 = Robin Williams
 auch: Williams
+typ: Komiker, Mann
 - Ich spielte einen Außerirdischen namens Mork.
 - Ich sprach den Dschinni in Disneys „Aladdin“.
 - Ich spielte einen Lehrer, der „Carpe Diem“ predigt.
@@ -282,6 +316,7 @@ auch: Williams
 
 = Jim Carrey
 auch: Carrey
+typ: Komiker, Mann
 - Ich lebte als Teenager mit meiner Familie zeitweise in einem Kleinbus.
 - Mein Gesicht ist berühmt für seine Grimassen.
 - Ich spielte einen Mann, dessen Leben eine Fernsehshow ist.
@@ -290,6 +325,7 @@ auch: Carrey
 
 = Charlie Sheen
 auch: Sheen
+typ: Schauspieler, Mann
 - Mein Vater spielte den US-Präsidenten in „The West Wing“.
 - Mein Geburtsname ist Carlos Estévez.
 - Ich spielte in „Platoon“ und „Wall Street“.
@@ -298,6 +334,7 @@ auch: Sheen
 
 = Elton John
 auch: Elton
+typ: Sänger, Mann
 - Mein Geburtsname ist Reginald Dwight.
 - Ich trage gern riesige, schrille Brillen.
 - Ich habe die Musik für „Der König der Löwen“ geschrieben.
@@ -306,6 +343,7 @@ auch: Elton
 
 = David Bowie
 auch: Bowie
+typ: Rocker, Mann
 - Meine Pupillen waren nach einem Schlag unterschiedlich groß.
 - Ich nahm in Berlin drei Alben auf.
 - Eine meiner Kunstfiguren hieß Ziggy Stardust.
@@ -314,6 +352,7 @@ auch: Bowie
 
 = Bob Marley
 auch: Marley
+typ: Rocker, Mann
 - Ich hatte einen weißen Vater und eine jamaikanische Mutter.
 - Ich trug Dreadlocks und war Rastafari.
 - Meine Band hieß „The Wailers“.
@@ -322,6 +361,7 @@ auch: Marley
 
 = Kurt Cobain
 auch: Cobain
+typ: Rocker, Mann
 - Ich wuchs in Aberdeen im US-Bundesstaat Washington auf.
 - Meine Frau war Courtney Love.
 - Auf meinem berühmtesten Albumcover schwimmt ein Baby nach einem Dollar.
@@ -330,6 +370,7 @@ auch: Cobain
 
 = Whitney Houston
 auch: Houston
+typ: Sänger, Frau
 - Meine Cousine war Dionne Warwick.
 - Ich spielte neben Kevin Costner in „Bodyguard“.
 - Mein größter Hit war ein Lied von Dolly Parton.
@@ -338,6 +379,7 @@ auch: Houston
 
 = Tina Turner
 auch: Turner
+typ: Sänger, Frau
 - Mein Geburtsname ist Anna Mae Bullock.
 - Ich lebte zuletzt am Zürichsee in der Schweiz.
 - Mit meinem Ex-Mann Ike stand ich jahrelang auf der Bühne.
@@ -345,6 +387,7 @@ auch: Turner
 - Man nannte mich die „Queen of Rock 'n' Roll“.
 
 = Shakira
+typ: Sänger, Frau
 - In „Zoomania“ sprach ich die Popsängerin Gazelle.
 - Ich komme aus Barranquilla in Kolumbien.
 - Ich war lange mit dem Fußballer Gerard Piqué zusammen.
@@ -353,6 +396,7 @@ auch: Turner
 
 = Justin Bieber
 auch: Bieber
+typ: Sänger, Mann
 - Ich komme aus Kanada.
 - Ich wurde durch YouTube-Videos entdeckt.
 - Meine Fans nennen sich „Beliebers“.
@@ -361,6 +405,7 @@ auch: Bieber
 
 = Billie Eilish
 auch: Eilish
+typ: Sänger, Frau
 - Mein Bruder Finneas produziert meine Musik.
 - Ich trug lange extrem weite Kleidung.
 - Ich habe einen Bond-Song gesungen.
@@ -369,6 +414,7 @@ auch: Eilish
 
 = Herbert Grönemeyer
 auch: Grönemeyer
+typ: Sänger, Mann
 - Ich spielte den Leutnant Werner in „Das Boot“.
 - Ich bin in Bochum aufgewachsen.
 - Ich sang „Mensch“ nach dem Tod meiner Frau.
@@ -377,6 +423,7 @@ auch: Grönemeyer
 
 = Peter Maffay
 auch: Maffay
+typ: Rocker, Mann
 - Ich wurde in Rumänien geboren.
 - Ich habe einen kleinen grünen Drachen erfunden.
 - Mein Drache heißt Tabaluga.
@@ -385,6 +432,7 @@ auch: Maffay
 
 = Udo Jürgens
 auch: Jürgens
+typ: Sänger, Mann
 - Ich habe den Eurovision Song Contest 1966 für Österreich gewonnen.
 - Am Ende meiner Konzerte trug ich einen Bademantel.
 - Ich sang über das Leben mit 66 Jahren.
@@ -393,6 +441,7 @@ auch: Jürgens
 
 = Roland Kaiser
 auch: Kaiser
+typ: Sänger, Mann
 - Ich wurde in Berlin geboren und wuchs bei einer Pflegemutter auf.
 - Ich hatte eine Lungentransplantation.
 - Ich sang ein Duett mit Maite Kelly: „Warum hast du nicht nein gesagt“.
@@ -401,6 +450,7 @@ auch: Kaiser
 
 = Jürgen Klopp
 auch: Klopp, Kloppo
+typ: Fußballer, Mann
 - Ich spielte meine ganze Profikarriere bei Mainz 05.
 - Ich bezeichnete mich als „The Normal One“.
 - Mit Dortmund wurde ich zweimal Meister.
@@ -409,6 +459,7 @@ auch: Klopp, Kloppo
 
 = Thomas Müller
 auch: Müller
+typ: Fußballer, Mann
 - Ich wuchs in Pähl in Oberbayern auf.
 - Ich nenne mich selbst einen „Raumdeuter“.
 - Bei der WM 2010 wurde ich Torschützenkönig.
@@ -417,6 +468,7 @@ auch: Müller
 
 = Manuel Neuer
 auch: Neuer
+typ: Torwart, Mann
 - Ich bin in Gelsenkirchen geboren und spielte für Schalke.
 - Ich spiele oft weit vor meinem Tor, wie ein Libero.
 - Ich wurde 2014 Weltmeister.
@@ -425,6 +477,7 @@ auch: Neuer
 
 = Boris Becker
 auch: Becker, Bum-Bum-Boris
+typ: Tennis, Mann
 - Ich komme aus Leimen bei Heidelberg.
 - Wegen meines harten Aufschlags bekam ich einen lautmalerischen Spitznamen.
 - 2022 saß ich in London im Gefängnis.
@@ -433,6 +486,7 @@ auch: Becker, Bum-Bum-Boris
 
 = Sebastian Vettel
 auch: Vettel
+typ: Rennfahrer, Mann
 - Ich komme aus Heppenheim.
 - Ich gab meinen Rennautos Frauennamen.
 - Ich fuhr für Red Bull, Ferrari und Aston Martin.
@@ -441,6 +495,7 @@ auch: Vettel
 
 = Serena Williams
 auch: Williams
+typ: Tennis, Frau
 - Meine Schwester ist ebenfalls eine Tennislegende.
 - Ich gewann ein Grand-Slam-Turnier, während ich schwanger war.
 - Ich gewann 23 Grand-Slam-Titel im Einzel.
@@ -449,6 +504,7 @@ auch: Williams
 
 = Michael Phelps
 auch: Phelps
+typ: Schwimmer, Mann
 - Als Kind wurde bei mir ADHS diagnostiziert.
 - Meine Armspannweite ist größer als meine Körpergröße.
 - Man nannte mich den „Baltimore Bullet“.
@@ -457,6 +513,7 @@ auch: Phelps
 
 = Mark Twain
 auch: Twain, Samuel Clemens
+typ: Autor, Mann
 - Mein echter Name war Samuel Langhorne Clemens.
 - Ich arbeitete als Lotse auf dem Mississippi.
 - Mein Pseudonym ist ein Ruf der Flusslotsen.
@@ -465,6 +522,7 @@ auch: Twain, Samuel Clemens
 
 = J. K. Rowling
 auch: Rowling, Joanne K. Rowling, JK Rowling
+typ: Autor, Frau
 - Ich hatte die Idee zu meiner berühmtesten Figur in einem verspäteten Zug.
 - Meine ersten Manuskripte wurden von zwölf Verlagen abgelehnt.
 - Ich schrieb Krimis unter dem Namen Robert Galbraith.
@@ -473,6 +531,7 @@ auch: Rowling, Joanne K. Rowling, JK Rowling
 
 = Astrid Lindgren
 auch: Lindgren
+typ: Autor, Frau
 - Ich arbeitete als Sekretärin, bevor ich berühmt wurde.
 - Meine berühmteste Figur erfand ich für meine kranke Tochter.
 - Ich schrieb über „Die Kinder aus Bullerbü“.

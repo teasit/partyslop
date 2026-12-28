@@ -5,6 +5,7 @@
 
 = Angela Merkel
 auch: Angie
+typ: Politiker, Frau
 - Ich bin in Hamburg geboren, aber in der DDR aufgewachsen.
 - Ich habe in Physik promoviert.
 - In meiner Partei nannte man mich anfangs „Kohls Mädchen“.
@@ -12,6 +13,7 @@ auch: Angie
 - „Wir schaffen das“ – sagte ich 2015 als Bundeskanzlerin.
 
 = Barack Obama
+typ: Politiker, Mann
 ausschnitt: 0.49 0.04 0.34
 - Ich bin auf Hawaii geboren und habe als Kind einige Jahre in Indonesien gelebt.
 - Ich habe an der Harvard Law School studiert.
@@ -20,6 +22,7 @@ ausschnitt: 0.49 0.04 0.34
 - Ich war der erste schwarze Präsident der USA.
 
 = Albert Einstein
+typ: Forscher, Mann
 - Ich bin 1879 in Ulm geboren.
 - Ich arbeitete als Prüfer im Patentamt in Bern.
 - Den Nobelpreis bekam ich für die Erklärung des photoelektrischen Effekts.
@@ -27,6 +30,7 @@ ausschnitt: 0.49 0.04 0.34
 - E = mc² ist meine berühmteste Formel.
 
 = Elizabeth II.
+typ: König, Frau
 wiki: en:Elizabeth II
 auch: Queen Elizabeth, Queen Elizabeth II, Königin Elisabeth, Elisabeth II, Elizabeth, The Queen, die Queen
 - Im Zweiten Weltkrieg wurde ich als Fahrerin und Mechanikerin ausgebildet.
@@ -36,6 +40,7 @@ auch: Queen Elizabeth, Queen Elizabeth II, Königin Elisabeth, Elisabeth II, Eli
 - Nach meinem Tod 2022 wurde mein Sohn Charles König.
 
 = Napoleon Bonaparte
+typ: Feldherr, Mann
 ausschnitt: 0.51 0.06 0.22
 auch: Napoleon, Napoléon
 - Ich bin auf Korsika geboren.
@@ -45,6 +50,7 @@ auch: Napoleon, Napoléon
 - Ich starb in der Verbannung auf der Insel St. Helena.
 
 = Kleopatra
+typ: Antike, Frau
 wiki: en:Cleopatra
 auch: Cleopatra
 - Ich war die letzte Herrscherin einer griechischen Dynastie.
@@ -54,6 +60,7 @@ auch: Cleopatra
 - Ich war Königin von Ägypten – der Legende nach starb ich durch einen Schlangenbiss.
 
 = Martin Luther King
+typ: Politiker, Mann
 wiki: en:Martin Luther King Jr.
 auch: MLK, Martin Luther King Jr., Martin Luther King Junior
 nachname: nein
@@ -64,6 +71,7 @@ nachname: nein
 - Meine berühmteste Rede ist als „I have a dream“ bekannt.
 
 = Helmut Kohl
+typ: Politiker, Mann
 - Ich bin in Ludwigshafen am Rhein geboren.
 - Pfälzer Saumagen servierte ich gern auch Staatsgästen.
 - In Verdun hielt ich François Mitterrand die Hand.
@@ -71,6 +79,7 @@ nachname: nein
 - Man nennt mich den „Kanzler der Einheit“.
 
 = Donald Trump
+typ: Politiker, Mann
 - Mein Großvater stammte aus Kallstadt in der Pfalz.
 - In einer Reality-Show sagte ich gern „You're fired!“
 - Hochhäuser und Golfplätze tragen meinen Namen.
@@ -79,6 +88,7 @@ nachname: nein
 
 = Mahatma Gandhi
 auch: Gandhi, Mohandas Gandhi
+typ: Aktivist, Mann
 - Ich habe in London Jura studiert.
 - In Südafrika kämpfte ich zuerst gegen Rassendiskriminierung.
 - Mit einem langen Salzmarsch protestierte ich gegen die britische Kolonialherrschaft.
@@ -86,6 +96,7 @@ auch: Gandhi, Mohandas Gandhi
 - Ich gelte als Vater der indischen Unabhängigkeit.
 
 = Marie Curie
+typ: Forscher, Frau
 - Ich bin in Warschau geboren.
 - Ich habe zwei chemische Elemente entdeckt – eines benannte ich nach meiner Heimat.
 - Ich war die erste Frau, die einen Nobelpreis bekam.
@@ -93,6 +104,7 @@ auch: Gandhi, Mohandas Gandhi
 - Zusammen mit meinem Mann Pierre erforschte ich die Radioaktivität.
 
 = Wladimir Putin
+typ: Politiker, Mann
 wiki: en:Vladimir Putin
 auch: Putin, Vladimir Putin
 - In den 80ern arbeitete ich als Geheimdienstler in Dresden.
@@ -102,6 +114,7 @@ auch: Putin, Vladimir Putin
 - Seit über 20 Jahren bin ich der mächtigste Mann Russlands.
 
 = Greta Thunberg
+typ: Aktivist, Frau
 - Ich komme aus Stockholm.
 - Ich segelte über den Atlantik, um nicht fliegen zu müssen.
 - „How dare you!“ – rief ich den Vereinten Nationen zu.

@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { useCss, screenRouter } from '/js/common/ui.js';
 import { screen, useOnce, type ScreenProps } from '/js/ui/screen.js';
 import { Avatar, PlayerIntro } from '/js/ui/components.js';
@@ -6,6 +6,7 @@ import { useTimeLeft } from '/js/ui/time.js';
 import type { GamePart } from '/shared/protocol.js';
 import type { PlayerApi } from '/js/common/api.js';
 import type { WhoAmIPlayerView, WhoAmITypes } from '/shared/games/whoami.js';
+import { figureLook } from './figure.js';
 
 type Api = PlayerApi<WhoAmITypes>;
 /** Fire-and-forget events of the game. */
@@ -184,6 +185,7 @@ function Reveal({ data: d, api }: Props<'reveal'>) {
     if (d.won) vibrate([80, 40, 80, 40, 200]);
   });
   const winner = d.winner ? api.player(d.winner) : null;
+  const figure = useMemo(() => figureLook(d.look, d.color, d.face), [d.key]);
   return (
     <div class="p-center wap-reveal">
       {d.won && (
@@ -191,12 +193,7 @@ function Reveal({ data: d, api }: Props<'reveal'>) {
           {d.first ? t('whoami.player.firstOf') : t('whoami.player.correct')}
         </div>
       )}
-      <Avatar
-        p={{ color: d.color, avatar: d.face }}
-        pose={d.won ? 'happy' : 'idle'}
-        scale={5}
-        hd={4}
-      />
+      <Avatar p={figure} pose={d.won ? 'happy' : 'idle'} scale={5} hd={4} />
       <div class="wap-name">{d.name}</div>
       {d.won ? (
         <div class="big">{t('whoami.player.youWon', { n: d.points })}</div>

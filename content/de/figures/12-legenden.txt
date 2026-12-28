@@ -5,6 +5,7 @@
 @reihenfolge: 12
 
 = Pelé
+typ: Fußballer, Mann
 - Mein richtiger Name ist Edson Arantes do Nascimento.
 - Ich spielte fast meine ganze Karriere beim FC Santos.
 - Am Ende meiner Karriere spielte ich für Cosmos New York.
@@ -13,6 +14,7 @@
 
 = Diego Maradona
 auch: Maradona
+typ: Fußballer, Mann
 - Ich wuchs in einem Armenviertel von Buenos Aires auf.
 - Mit dem SSC Neapel wurde ich zweimal italienischer Meister.
 - 1986 erzielte ich ein Tor mit der „Hand Gottes“.
@@ -21,6 +23,7 @@ auch: Maradona
 
 = Zinédine Zidane
 auch: Zidane, Zizou
+typ: Fußballer, Mann
 - Meine Eltern stammen aus Algerien.
 - Ich war Trainer von Real Madrid und gewann dreimal in Folge die Champions League.
 - Im WM-Finale 2006 sah ich nach einem Kopfstoß die Rote Karte.
@@ -29,6 +32,7 @@ auch: Zidane, Zizou
 
 = David Beckham
 auch: Beckham
+typ: Fußballer, Mann
 - Meine Frau war Mitglied der Spice Girls.
 - Ich spielte für Manchester United, Real Madrid und LA Galaxy.
 - Ein Film über ein Mädchen, das Fußball liebt, trägt meinen Namen im Titel.
@@ -37,6 +41,7 @@ auch: Beckham
 
 = Rafael Nadal
 auch: Nadal, Rafa
+typ: Tennis, Mann
 - Ich komme von der Insel Mallorca.
 - Ich spiele mit links, obwohl ich Rechtshänder bin.
 - Ich biss nach jedem Turniersieg in den Pokal.
@@ -45,6 +50,7 @@ auch: Nadal, Rafa
 
 = Novak Djokovic
 auch: Djokovic, Nole
+typ: Tennis, Mann
 - Ich komme aus Belgrad.
 - Als Kind trainierte ich während Bombenangriffen.
 - Ich habe mehr Grand-Slam-Titel als jeder andere Mann.
@@ -53,6 +59,7 @@ auch: Djokovic, Nole
 
 = Tiger Woods
 auch: Woods
+typ: Champion, Mann
 - Mein richtiger Vorname ist Eldrick.
 - Mit zwei Jahren spielte ich schon im Fernsehen Golf.
 - Am Finaltag trage ich immer ein rotes Shirt.
@@ -61,6 +68,7 @@ auch: Woods
 
 = LeBron James
 auch: LeBron, King James
+typ: Basketball, Mann
 - Ich komme aus Akron in Ohio.
 - Ich spielte für Cleveland, Miami und die Los Angeles Lakers.
 - Ich bin der beste Punktesammler in der Geschichte der NBA.
@@ -69,6 +77,7 @@ auch: LeBron, King James
 
 = Ayrton Senna
 auch: Senna
+typ: Rennfahrer, Mann
 - Ich komme aus São Paulo.
 - Im Regen war ich fast unschlagbar.
 - Mein größter Rivale war Alain Prost.
@@ -77,6 +86,7 @@ auch: Senna
 
 = Niki Lauda
 auch: Lauda
+typ: Rennfahrer, Mann
 - Ich gründete später eine eigene Fluggesellschaft.
 - Ich trug immer eine rote Kappe.
 - 1976 überlebte ich einen schweren Feuerunfall am Nürburgring.
@@ -85,6 +95,7 @@ auch: Lauda
 
 = Mike Tyson
 auch: Tyson
+typ: Boxer, Mann
 - Ich wuchs in Brooklyn auf und war früh in Schwierigkeiten.
 - Mit 20 Jahren wurde ich jüngster Schwergewichtsweltmeister.
 - Mein Gesicht hat eine Tätowierung neben dem linken Auge.
@@ -93,6 +104,7 @@ auch: Tyson
 
 = Wladimir Klitschko
 auch: Klitschko
+typ: Boxer, Mann
 - Ich habe einen Doktortitel – man nennt mich „Dr. Steelhammer“.
 - 1996 wurde ich Olympiasieger im Superschwergewicht.
 - Ich war über neun Jahre lang ununterbrochen Weltmeister.
@@ -101,6 +113,7 @@ auch: Klitschko
 
 = Tom Brady
 auch: Brady
+typ: Champion, Mann
 - Ich wurde erst in der sechsten Runde des Drafts ausgewählt – als Nummer 199.
 - Ich spielte 20 Jahre für die New England Patriots.
 - Mit Tampa Bay gewann ich meinen siebten Titel.
@@ -109,6 +122,7 @@ auch: Brady
 
 = Kobe Bryant
 auch: Kobe, Bryant
+typ: Basketball, Mann
 - Ich verbrachte einen Teil meiner Kindheit in Italien.
 - Ich spielte meine ganze Karriere für die Los Angeles Lakers.
 - In einem Spiel erzielte ich 81 Punkte.
@@ -117,6 +131,7 @@ auch: Kobe, Bryant
 
 = Alexander der Große
 auch: Alexander
+typ: Antike, Mann
 wiki: en:Alexander the Great
 - Mein Lehrer war der Philosoph Aristoteles.
 - Ich zähmte als Junge das wilde Pferd Bukephalos.
@@ -126,6 +141,7 @@ wiki: en:Alexander the Great
 
 = Dschingis Khan
 auch: Temüdschin, Dschingis
+typ: Ritter, Mann
 wiki: en:Genghis Khan
 - Mein Vater wurde vergiftet, als ich noch ein Kind war.
 - Ich wuchs in den Steppen Zentralasiens auf.
@@ -134,6 +150,7 @@ wiki: en:Genghis Khan
 - Ich war der Gründer des Mongolischen Reiches.
 
 = Marco Polo
+typ: Renaissance, Mann
 - Ich war ein Kaufmann aus Venedig.
 - Ich lebte viele Jahre am Hof von Kublai Khan.
 - Meinen Reisebericht diktierte ich in einem Gefängnis in Genua.
@@ -141,6 +158,7 @@ wiki: en:Genghis Khan
 - Ein Schwimmbad-Spiel mit geschlossenen Augen trägt meinen Namen.
 
 = Marie Antoinette
+typ: Rokoko, Frau
 wiki: en:Marie Antoinette
 - Ich wurde in Wien geboren – als Tochter von Maria Theresia.
 - Mit 14 Jahren wurde ich mit dem französischen Thronfolger verheiratet.
@@ -150,6 +168,7 @@ wiki: en:Marie Antoinette
 
 = Ludwig II.
 auch: Ludwig der Zweite, König Ludwig
+typ: König, Mann
 wiki: en:Ludwig II of Bavaria
 - Ich war ein großer Bewunderer von Richard Wagner.
 - Ich ließ Herrenchiemsee nach dem Vorbild von Versailles bauen.
@@ -159,6 +178,7 @@ wiki: en:Ludwig II of Bavaria
 
 = Kaiserin Elisabeth
 auch: Sisi, Sissi, Elisabeth
+typ: König, Frau
 wiki: en:Empress Elisabeth of Austria
 - Ich wurde in München geboren.
 - Ich war besessen von meiner schlanken Figur und meinen langen Haaren.
@@ -168,6 +188,7 @@ wiki: en:Empress Elisabeth of Austria
 
 = Friedrich der Große
 auch: Friedrich II., Der Alte Fritz, Alter Fritz
+typ: Rokoko, Mann
 wiki: en:Frederick the Great
 - Ich spielte Querflöte und komponierte selbst.
 - Ich korrespondierte mit dem Philosophen Voltaire.
@@ -177,6 +198,7 @@ wiki: en:Frederick the Great
 
 = Michail Gorbatschow
 auch: Gorbatschow, Gorbi
+typ: Politiker, Mann
 wiki: en:Mikhail Gorbachev
 - Ich hatte ein auffälliges Muttermal auf der Stirn.
 - Ich führte „Glasnost“ und „Perestroika“ ein.
@@ -186,6 +208,7 @@ wiki: en:Mikhail Gorbachev
 
 = Che Guevara
 auch: Che, Ernesto Guevara
+typ: Aktivist, Mann
 - Ich war ausgebildeter Arzt aus Argentinien.
 - Ich fuhr mit einem Motorrad quer durch Südamerika.
 - Ich kämpfte mit Fidel Castro in der Kubanischen Revolution.
@@ -194,6 +217,7 @@ auch: Che, Ernesto Guevara
 
 = König Charles III.
 auch: Charles, Prinz Charles, Charles III
+typ: König, Mann
 wiki: en:Charles III
 - Ich war der am längsten wartende Thronfolger der britischen Geschichte.
 - Ich interessiere mich sehr für Umweltschutz und biologische Landwirtschaft.
@@ -203,6 +227,7 @@ wiki: en:Charles III
 
 = Prinz Harry
 auch: Harry, Prince Harry
+typ: König, Mann
 wiki: en:Prince Harry, Duke of Sussex
 - Ich diente als Soldat in Afghanistan.
 - Ich gründete die Invictus Games für verwundete Soldaten.
@@ -212,6 +237,7 @@ wiki: en:Prince Harry, Duke of Sussex
 
 = Joe Biden
 auch: Biden
+typ: Politiker, Mann
 - Ich habe als Kind gestottert.
 - Ich war acht Jahre Vizepräsident unter Barack Obama.
 - Ich war über 35 Jahre Senator für Delaware.

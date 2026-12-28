@@ -4,6 +4,7 @@
 @reihenfolge: 4
 
 = Harry Potter
+typ: Zauberer, Mann
 wiki: en:Harry Potter (character)
 - Ich bin bei meiner Tante und meinem Onkel im Schrank unter der Treppe aufgewachsen.
 - An meinem elften Geburtstag erfuhr ich, wer ich wirklich bin.
@@ -13,6 +14,7 @@ wiki: en:Harry Potter (character)
 
 = Homer Simpson
 auch: Homer
+typ: Monster
 - Ich arbeite im Sicherheitsbereich eines Atomkraftwerks.
 - Am liebsten trinke ich Duff-Bier in Moe's Taverne.
 - Ich habe drei Kinder und eine Frau mit blauer Turmfrisur.
@@ -20,6 +22,7 @@ auch: Homer
 - Ich bin gelb, mag Donuts und lebe in Springfield.
 
 = Darth Vader
+typ: Schurke, Mann
 ausschnitt: 0.47 0.02 0.32
 auch: Vader, Anakin Skywalker, Anakin
 - Ich wurde auf einem Wüstenplaneten von meiner Mutter allein großgezogen.
@@ -30,6 +33,7 @@ auch: Vader, Anakin Skywalker, Anakin
 
 = Sherlock Holmes
 auch: Sherlock
+typ: Detektiv, Mann
 - Ich wohne in der Baker Street 221b.
 - Ich spiele Geige und rauche Pfeife.
 - Mein Erzfeind ist Professor Moriarty.
@@ -37,6 +41,7 @@ auch: Sherlock
 - Ich bin der berühmteste Detektiv Londons.
 
 = Pippi Langstrumpf
+typ: Kind, Frau
 wiki: en:Pippi Longstocking
 auch: Pippi, Pippi Longstocking
 - Ich wohne ganz allein in der Villa Kunterbunt.
@@ -46,6 +51,7 @@ auch: Pippi, Pippi Longstocking
 - Ich habe rote, abstehende Zöpfe und mache mir die Welt, wie sie mir gefällt.
 
 = Mario
+typ: Handwerker, Mann
 wiki: en:Mario
 auch: Super Mario
 - Eigentlich bin ich Klempner.
@@ -56,6 +62,7 @@ auch: Super Mario
 
 = James Bond
 auch: Bond, 007
+typ: Agent, Mann
 - Ich arbeite für den britischen Auslandsgeheimdienst.
 - Mein Vorgesetzter heißt nur „M“.
 - Meine Gadgets bekomme ich von Q.
@@ -63,8 +70,8 @@ auch: Bond, 007
 - Ich habe die Lizenz zum Töten.
 
 = Batman
-bild: keins
 auch: Bruce Wayne
+typ: Superheld, Mann
 - Meine Eltern wurden vor meinen Augen erschossen.
 - Ich bin Milliardär und lebe in einem Herrenhaus.
 - Mein Butler heißt Alfred.
@@ -72,6 +79,7 @@ auch: Bruce Wayne
 - Ich beschütze Gotham City als dunkler Ritter.
 
 = SpongeBob Schwammkopf
+typ: Tier
 wiki: en:SpongeBob SquarePants (character)
 auch: SpongeBob, Spongebob Squarepants, Sponge Bob
 nachname: nein
@@ -82,6 +90,7 @@ nachname: nein
 - Ich bin ein gelber, viereckiger Schwamm.
 
 = Rotkäppchen
+typ: Kind, Frau
 wiki: en:Little Red Riding Hood
 auch: Rotkaeppchen, Little Red Riding Hood
 - Die Brüder Grimm haben meine Geschichte aufgeschrieben.
@@ -91,6 +100,7 @@ auch: Rotkaeppchen, Little Red Riding Hood
 - Ich trage immer eine rote Kappe.
 
 = Pikachu
+typ: Tier
 - Ich bin ein Elektro-Wesen.
 - Ich wohne nicht gern in meinem Ball – lieber laufe ich neben meinem Trainer her.
 - Mein Trainer heißt Ash.
@@ -98,7 +108,7 @@ auch: Rotkaeppchen, Little Red Riding Hood
 - Ich bin eine gelbe Maus mit roten Backen und das bekannteste Pokémon.
 
 = Gandalf
-bild: keins
+typ: Zauberer, Mann
 - Ich rauche gern Pfeife und mache prächtige Feuerwerke.
 - Ich habe einen Hobbit auf ein großes Abenteuer mit dreizehn Zwergen geschickt.
 - Erst war ich „der Graue“, später „der Weiße“.
@@ -106,6 +116,7 @@ bild: keins
 - Ich bin der Zauberer aus „Der Herr der Ringe“.
 
 = Asterix
+typ: Wikinger, Mann
 wiki: en:Asterix (character)
 - Ich lebe in einem kleinen Dorf, das nicht aufhört, Widerstand zu leisten.
 - Wir schreiben das Jahr 50 v. Chr.

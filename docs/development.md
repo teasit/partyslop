@@ -202,7 +202,6 @@ server/            Node.js server (no framework): HTTP, WebSockets (ws), JSON st
   text.ts          cleaning, profanity filter and forgiving matching of typed answers
   cards.ts         decks, hands and cheat tracking for card games
   geo.ts           pixel maps (Natural Earth) and distances for Kartenraten
-  wikiimg.ts       cached Wikipedia pictures (faces)
   items.ts         the item catalog: built-in (content/shop/) and own items, pictures → cache
   botbrain.ts      bot players (scripts/bots.ts, demo mode): every game brings its own (GameDef.bot)
   discord/         optional Discord bot, see docs/discord-bot.md

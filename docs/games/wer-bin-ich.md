@@ -4,7 +4,7 @@
 
 | Players | Teams | Audience | Pause |
 | ------- | ----- | -------- | ----- |
-| 1–24    | –     | –        | ✔    |
+| 1–24    | –     | –        | ✔     |
 
 ## How to play
 
@@ -18,7 +18,8 @@ hint by hint while a question-mark avatar waits on the TV.
 - After the last hint the name is shown as initials (`F______ M______`) and the remaining letters
   pop in one at a time – one last try per player. If the name is complete and nobody got it,
   nobody scores.
-- At the end the figure's face is revealed on the avatar.
+- At the end the figure is revealed: a generic person of its kind in costume – a baroque wig and
+  a frock coat for Newton, a microphone for a singer – not a portrait.
 
 Small typos, the surname alone (5+ letters) and aliases count.
 
@@ -50,17 +51,80 @@ UTF-8 text files (`*.txt`) in `/figures`, one block per figure, hints from hard 
 
 = Michael Jackson                 name (shown letter by letter in the last round)
 auch: Jacko, MJ                   optional: other accepted answers
-wiki: en:Michael Jackson          optional: Wikipedia article for the face (default: en:<name>)
-bild: mj.png                      optional: image file next to the .txt, an https URL, or "keins"
+typ: Sänger, Mann                 optional: the costume at the reveal, then Mann or Frau
+bild: mj.png                      optional: image file next to the .txt, shown as the face
 ausschnitt: 0.5 0.1 0.6           optional face crop: centre x, top y, size (fractions)
 - Ich habe schon als Kind …       hints (at least 2)
 - …
 ```
 
-**Faces** come from the figure's Wikipedia article (cropped to the head: a square of 70 % of the
-width, a little below the top – `ausschnitt` overrides it) or from a picture next to the file.
-They are looked up once and cached in `/data/cache/faces`. `FACE_LOOKUP=0` switches the Wikipedia
-lookup off; figures without a local picture then get a plain head.
+**Types** (`typ:`, English key `type:`; the second word, `Mann` / `man` or `Frau` / `woman`, may be
+missing):
+
+| German         | English       |
+| -------------- | ------------- |
+| Sänger         | `singer`      |
+| Rocker         | `rocker`      |
+| Rapper         | `rapper`      |
+| DJ             | `dj`          |
+| Komponist      | `composer`    |
+| Schauspieler   | `actor`       |
+| Regisseur      | `director`    |
+| Showmaster     | `host`        |
+| Komiker        | `comedian`    |
+| Model          | `model`       |
+| Influencer     | `influencer`  |
+| Politiker      | `politician`  |
+| Unternehmer    | `boss`        |
+| König          | `monarch`     |
+| Feldherr       | `general`     |
+| Aktivist       | `activist`    |
+| Antike         | `ancient`     |
+| Renaissance    | `renaissance` |
+| Barock         | `baroque`     |
+| Rokoko         | `rococo`      |
+| Gelehrter      | `scholar`     |
+| Forscher       | `scientist`   |
+| Autor          | `writer`      |
+| Maler          | `painter`     |
+| Geistlicher    | `cleric`      |
+| Astronaut      | `astronaut`   |
+| Pilot          | `pilot`       |
+| Abenteurer     | `adventurer`  |
+| Fußballer      | `footballer`  |
+| Torwart        | `keeper`      |
+| Tennis         | `tennis`      |
+| Basketball     | `basketball`  |
+| Rennfahrer     | `racer`       |
+| Boxer          | `boxer`       |
+| Schwimmer      | `swimmer`     |
+| Wintersport    | `winter`      |
+| Champion       | `champion`    |
+| Kampfkunst     | `fighter`     |
+| Zauberer       | `wizard`      |
+| Superheld      | `superhero`   |
+| Detektiv       | `detective`   |
+| Agent          | `agent`       |
+| Pirat          | `pirate`      |
+| Cowboy         | `cowboy`      |
+| Ritter         | `knight`      |
+| Wikinger       | `viking`      |
+| Prinzessin     | `princess`    |
+| Räuber         | `outlaw`      |
+| Sternenkrieger | `spacefarer`  |
+| Vampir         | `vampire`     |
+| Monster        | `monster`     |
+| Schurke        | `villain`     |
+| Roboter        | `robot`       |
+| Tier           | `animal`      |
+| Kind           | `kid`         |
+| Handwerker     | `handyman`    |
+| Koch           | `chef`        |
+
+**Own pictures:** `bild:` names a picture next to the file. It is cropped to the head (a square of
+70 % of the width, a little below the top – `ausschnitt` overrides it) and becomes the figure's
+face; of the costume it then keeps what is below the head. A figure with neither gets a plain head.
+Nothing is loaded from the internet; the `wiki:` lines of older files are ignored.
 
 Header lines and comments work like in all content files, see
 [Content files](../shares/content.md#common-format). Example:

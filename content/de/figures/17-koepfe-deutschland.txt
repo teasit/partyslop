@@ -6,6 +6,7 @@
 
 = Hildegard von Bingen
 auch: Hildegard
+typ: Geistlicher, Frau
 wiki: en:Hildegard of Bingen
 - Ich lebte im 12. Jahrhundert.
 - Ich war Äbtissin eines Klosters am Rhein.
@@ -15,6 +16,7 @@ wiki: en:Hildegard of Bingen
 
 = Friedrich Barbarossa
 auch: Barbarossa, Friedrich I.
+typ: König, Mann
 wiki: en:Frederick Barbarossa
 - Ich war im 12. Jahrhundert Kaiser des Heiligen Römischen Reiches.
 - Ich ertrank auf einem Kreuzzug in einem Fluss.
@@ -24,6 +26,7 @@ wiki: en:Frederick Barbarossa
 
 = Kaiser Wilhelm II.
 auch: Wilhelm II., Wilhelm der Zweite
+typ: Feldherr, Mann
 wiki: en:Wilhelm II
 - Ich war der letzte deutsche Kaiser.
 - Mein Schnurrbart war an den Enden steil nach oben gezwirbelt.
@@ -33,6 +36,7 @@ wiki: en:Wilhelm II
 
 = Robert Koch
 auch: Koch
+typ: Gelehrter, Mann
 wiki: en:Robert Koch
 - Ich war Landarzt, bevor ich berühmt wurde.
 - Ich entdeckte den Erreger der Tuberkulose.
@@ -42,6 +46,7 @@ wiki: en:Robert Koch
 
 = Lise Meitner
 auch: Meitner
+typ: Forscher, Frau
 wiki: en:Lise Meitner
 - Ich wurde 1878 in Wien geboren.
 - Ich forschte jahrzehntelang mit Otto Hahn in Berlin.
@@ -51,6 +56,7 @@ wiki: en:Lise Meitner
 
 = Max Planck
 auch: Planck
+typ: Forscher, Mann
 wiki: en:Max Planck
 - Ich gelte als Begründer der Quantentheorie.
 - Ich bekam 1918 den Physik-Nobelpreis.
@@ -60,6 +66,7 @@ wiki: en:Max Planck
 
 = Clara Schumann
 auch: Clara Wieck
+typ: Komponist, Frau
 wiki: en:Clara Schumann
 - Ich war schon als Kind eine gefeierte Pianistin.
 - Ich heiratete gegen den Willen meines Vaters.
@@ -69,6 +76,7 @@ wiki: en:Clara Schumann
 
 = Rosa Luxemburg
 auch: Luxemburg
+typ: Politiker, Frau
 wiki: en:Rosa Luxemburg
 - Ich wurde in Polen geboren.
 - Ich war eine sozialistische Politikerin und Theoretikerin.
@@ -78,6 +86,7 @@ wiki: en:Rosa Luxemburg
 
 = Heinrich Heine
 auch: Heine
+typ: Autor, Mann
 wiki: en:Heinrich Heine
 - Ich wurde 1797 in Düsseldorf geboren.
 - Ich lebte lange im Exil in Paris.
@@ -87,6 +96,7 @@ wiki: en:Heinrich Heine
 
 = Bertolt Brecht
 auch: Brecht
+typ: Autor, Mann
 wiki: en:Bertolt Brecht
 - Ich wurde in Augsburg geboren.
 - Ich gründete das Berliner Ensemble.
@@ -96,6 +106,7 @@ wiki: en:Bertolt Brecht
 
 = Hannah Arendt
 auch: Arendt
+typ: Autor, Frau
 wiki: en:Hannah Arendt
 - Ich wurde 1906 in Linden bei Hannover geboren.
 - Ich floh vor den Nazis in die USA.
@@ -105,6 +116,7 @@ wiki: en:Hannah Arendt
 
 = Gottlieb Daimler
 auch: Daimler
+typ: Gelehrter, Mann
 wiki: en:Gottlieb Daimler
 - Ich wurde 1834 in Schorndorf geboren.
 - Ich baute 1885 den „Reitwagen“, das erste Motorrad.
@@ -114,6 +126,7 @@ wiki: en:Gottlieb Daimler
 
 = Alexander Gerst
 auch: Gerst
+typ: Astronaut, Mann
 wiki: en:Alexander Gerst
 - Ich bin Geophysiker und Vulkanologe.
 - Ich war zweimal auf der Internationalen Raumstation.
@@ -123,6 +136,7 @@ wiki: en:Alexander Gerst
 
 = Kaiserin Maria Theresia
 auch: Maria Theresia
+typ: König, Frau
 wiki: en:Maria Theresa
 - Ich lebte im 18. Jahrhundert in Wien.
 - Ich bekam 16 Kinder.
@@ -132,6 +146,7 @@ wiki: en:Maria Theresa
 
 = Hildegard Knef
 auch: Knef
+typ: Sänger, Frau
 wiki: en:Hildegard Knef
 - Ich wurde in Ulm geboren und wuchs in Berlin auf.
 - Mein Film „Die Sünderin“ löste 1951 einen Skandal aus.

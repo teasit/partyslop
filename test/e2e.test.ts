@@ -87,7 +87,7 @@ before(async () => {
       );
       fs.writeFileSync(
         path.join(tmp, 'figures', 'b.txt'),
-        '@titel: Testfiguren B\n= Ida Ix\nbild: keins\n- Erster Hinweis\n- Zweiter Hinweis\n',
+        '@titel: Testfiguren B\n= Ida Ix\ntyp: Sänger, Frau\n- Erster Hinweis\n- Zweiter Hinweis\n',
       );
       // a tiny song library with local WAV files (no YouTube needed in tests)
       for (const s of SONGS) fs.writeFileSync(path.join(tmp, 'music', s.file), wav(0.5));
@@ -951,6 +951,7 @@ test(
     const rv2 = (await host.view('reveal', 5000)).view.data;
     assert.equal(rv2.winner, null);
     assert.equal(rv2.face, null);
+    assert.deepEqual(rv2.look, { type: 'singer', gender: 'female' });
     const pod2 = await host.view('podium', 15000);
     assert.equal(pod2.view.noWinner, true);
     assert.ok(pod2.view.ranking.every((r) => r.pose === 'disappointed'));

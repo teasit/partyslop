@@ -1,15 +1,21 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   parseFigureFile,
+  parseLook,
   loadFigureSets,
   matchesFigure,
   nameMask,
   maskView,
   answerVariants,
 } from '../server/games/whoami/figures.ts';
+import { ARCHETYPES, type Archetype } from '../shared/games/whoami.ts';
+import { SLOT_FOLDERS, type Slot } from '../shared/items.ts';
+import { COSTUMES } from '../client/games/whoami/costumes.ts';
+import { PIECES, isPiece } from '../client/games/whoami/costume-art.ts';
 import { pointsFor, speedBonus } from '../server/games/whoami/index.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -19,7 +25,9 @@ test('figure file parsing', () => {
 @icon: 🧪
 = Angela Merkel
 auch: Angie, Mutti
+typ: Politiker, Frau
 wiki: de:Angela Merkel
+bild: angela.png
 ausschnitt: 0.5 0.1 0.6
 - Hinweis eins
 - Hinweis zwei
@@ -33,9 +41,32 @@ foo: bar
   assert.equal(r.title, 'Test');
   assert.equal(r.figures.length, 2);
   assert.deepEqual(r.figures[0].aliases, ['Angie', 'Mutti']);
-  assert.equal(r.figures[0].wiki, 'de:Angela Merkel');
+  assert.deepEqual(r.figures[0].look, { type: 'politician', gender: 'female' });
+  assert.equal(r.figures[0].image, 'angela.png');
+  assert.equal(r.figures[1].look, null);
   assert.deepEqual(r.figures[0].crop, [0.5, 0.1, 0.6]);
   assert.equal(r.errors.length, 2, 'too few hints + unknown field');
+});
+
+test('the type of a figure: German or English, the gender is optional', () => {
+  assert.deepEqual(parseLook('Barock, Mann'), { type: 'baroque', gender: 'male' });
+  assert.deepEqual(parseLook('singer, woman'), { type: 'singer', gender: 'female' });
+  assert.deepEqual(parseLook('TIER'), { type: 'animal' });
+  for (const bad of ['', 'Newton', 'Barock, Perücke', 'Barock, Mann, Frau', 'constructor'])
+    assert.equal(parseLook(bad), null, bad);
+  const r = parseFigureFile(
+    '= A\ntyp: Quatsch\n- x\n- y\n= B\nbild: https://example.com/b.png\n- x\n- y\n',
+  );
+  assert.equal(r.errors.length, 2, 'unknown type + address instead of a file');
+  assert.equal(r.figures[1].image, null);
+});
+
+test('built-in figures have a type', () => {
+  for (const lang of ['de', 'en'])
+    for (const s of loadFigureSets(path.join(ROOT, 'content', lang, 'figures'), null)) {
+      assert.deepEqual(s.errors, [], s.file);
+      for (const f of s.figures) assert.ok(f.look, `${f.name}: typ is missing`);
+    }
 });
 
 test('built-in figures are valid', () => {
@@ -113,4 +144,22 @@ test('points go down with every hint', () => {
   assert.equal(pointsFor(5, 5), 2);
   assert.equal(pointsFor(6, 5), 1);
   assert.deepEqual([0, 1, 2, 3].map(speedBonus), [3, 2, 1, 0]);
+});
+
+test('every costume is made of pieces and shop items that exist, each in its slot', () => {
+  const slots = Object.entries(SLOT_FOLDERS) as [Slot, string][];
+  for (const type of Object.keys(ARCHETYPES) as Archetype[]) {
+    const { woman, color: _color, skin: _skin, ...worn } = COSTUMES[type];
+    for (const pieces of [worn, woman ?? {}])
+      for (const [slot, folder] of slots) {
+        const name = pieces[slot];
+        if (!name) continue;
+        if (isPiece(name)) assert.equal(PIECES[name].slot, slot, `${type}: ${name}`);
+        else {
+          const file = path.join(ROOT, 'content/shop', folder, `${name}.json`);
+          assert.ok(fs.existsSync(file), `${type}: ${name} is not a ${slot}`);
+          assert.ok(!JSON.parse(fs.readFileSync(file, 'utf8')).nsfw, `${name} is 18+`);
+        }
+      }
+  }
 });

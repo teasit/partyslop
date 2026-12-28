@@ -2,6 +2,8 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { isYes, loadTextSets, pickFresh, type ParseError } from '../../content.ts';
 import type { ContentTrack } from '../../tracking.ts';
+import type { Gender } from '../../../shared/items.ts';
+import { ARCHETYPES, type Archetype, type FigureLook } from '../../../shared/games/whoami.ts';
 import { norm, similarity } from '../songs/match.ts';
 
 export interface Figure {
@@ -10,9 +12,10 @@ export interface Figure {
   aliases: string[];
   /** from hard to easy */
   hints: string[];
-  wiki: string | null;
+  /** how the reveal dresses the figure (`typ:`) */
+  look: FigureLook | null;
+  /** a picture file next to the .txt, shown as the face */
   image: string | null;
-  noImage?: boolean;
   /** face crop: centre x, top y, size (fractions) */
   crop: number[] | null;
   /** the last name alone counts as an answer */
@@ -36,6 +39,28 @@ export interface FigureFile {
   errors: ParseError[];
 }
 
+const TYPES = new Map(
+  Object.entries(ARCHETYPES).flatMap(([id, de]) =>
+    [id, de.toLowerCase()].map((word) => [word, id as Archetype] as const),
+  ),
+);
+const GENDER_WORDS: Record<string, Gender> = {
+  mann: 'male',
+  man: 'male',
+  frau: 'female',
+  woman: 'female',
+};
+
+/** "Sänger, Frau" or "singer, woman" (the second word may be missing); null: not known. */
+export function parseLook(value: string): FigureLook | null {
+  const [word, who, ...rest] = value.split(',').map((x) => x.trim().toLowerCase());
+  const type = TYPES.get(word);
+  if (!type || rest.length) return null;
+  if (who === undefined) return { type };
+  const gender = GENDER_WORDS[who];
+  return gender ? { type, gender } : null;
+}
+
 /**
  * Figure file format (UTF-8, *.txt). One block per figure, hints from hard to easy:
  *
@@ -45,8 +70,9 @@ export interface FigureFile {
  *
  *   = Michael Jackson                 name (shown letter by letter in the last round)
  *   auch: Jacko, MJ                   optional: other accepted answers
- *   wiki: en:Michael Jackson          optional: Wikipedia article for the face (default: en:<name>)
- *   bild: mj.png                      optional: image file next to the .txt, an https URL, or "keins"
+ *   typ: Sänger, Mann                 optional: how the reveal dresses the figure (ARCHETYPES in
+ *                                     shared/games/whoami.ts), then Mann or Frau
+ *   bild: mj.png                      optional: image file next to the .txt, shown as the face
  *   ausschnitt: 0.5 0.1 0.6           optional face crop: centre x, top y, size (fractions)
  *   - Ich habe schon als Kind …       hints (at least 2)
  *   - …
@@ -83,7 +109,7 @@ export function parseFigureFile(text: string, fallbackTitle = 'Figuren'): Figure
             name,
             aliases: [],
             hints: [],
-            wiki: null,
+            look: null,
             image: null,
             crop: null,
             surname: true,
@@ -116,12 +142,19 @@ export function parseFigureFile(text: string, fallbackTitle = 'Figuren'): Figure
               .filter(Boolean),
           );
           break;
+        case 'typ':
+        case 'type':
+          cur.look = parseLook(value);
+          if (!cur.look) errors.push({ line: i + 1, msg: `Unbekannter Typ "${value}"` });
+          break;
         case 'wiki':
-          cur.wiki = value;
+          // files from before 0.25: pictures from Wikipedia are gone, the field is ignored
           break;
         case 'bild':
         case 'image':
-          if (/^(keins|kein|none|-)$/i.test(value)) cur.noImage = true;
+          if (/^(keins|kein|none|-)$/i.test(value)) break;
+          if (/^https?:/i.test(value))
+            errors.push({ line: i + 1, msg: 'bild: eine Datei neben dieser Datei, keine Adresse' });
           else cur.image = value;
           break;
         case 'ausschnitt':

@@ -5,6 +5,7 @@
 @reihenfolge: 16
 
 = Zendaya
+typ: Schauspieler, Frau
 wiki: en:Zendaya
 - Ich wurde 1996 in Oakland geboren.
 - Ich war ein Star beim Disney Channel.
@@ -14,6 +15,7 @@ wiki: en:Zendaya
 
 = Timothée Chalamet
 auch: Chalamet
+typ: Schauspieler, Mann
 wiki: en:Timothée Chalamet
 - Ich habe die amerikanische und die französische Staatsbürgerschaft.
 - Ich spielte den jungen Willy Wonka.
@@ -22,6 +24,7 @@ wiki: en:Timothée Chalamet
 - Ich wurde mit „Call Me by Your Name“ berühmt.
 
 = Bad Bunny
+typ: Sänger, Mann
 wiki: en:Bad Bunny
 - Ich komme aus Puerto Rico.
 - Ich singe fast nur auf Spanisch.
@@ -30,6 +33,7 @@ wiki: en:Bad Bunny
 - Mein Künstlername bedeutet „Böser Hase“.
 
 = Olivia Rodrigo
+typ: Sänger, Frau
 wiki: en:Olivia Rodrigo
 - Ich wurde in einer Disney-Serie über ein High-School-Musical bekannt.
 - Mein erster Hit handelte vom Führerschein.
@@ -38,6 +42,7 @@ wiki: en:Olivia Rodrigo
 - Ich sang „Drivers License“.
 
 = The Weeknd
+typ: Sänger, Mann
 wiki: en:The Weeknd
 - Ich komme aus Toronto.
 - Mein bürgerlicher Name ist Abel Tesfaye.
@@ -47,6 +52,7 @@ wiki: en:The Weeknd
 
 = Ariana Grande
 auch: Ariana
+typ: Sänger, Frau
 wiki: en:Ariana Grande
 - Ich begann in einer Nickelodeon-Serie.
 - Ich trage fast immer einen hohen Pferdeschwanz.
@@ -56,6 +62,7 @@ wiki: en:Ariana Grande
 
 = Kylian Mbappé
 auch: Mbappé
+typ: Fußballer, Mann
 wiki: en:Kylian Mbappé
 - Ich wurde 1998 in Paris geboren.
 - Mit 19 Jahren wurde ich Weltmeister.
@@ -65,6 +72,7 @@ wiki: en:Kylian Mbappé
 
 = Erling Haaland
 auch: Haaland
+typ: Fußballer, Mann
 wiki: en:Erling Haaland
 - Ich wurde in England geboren, bin aber Norweger.
 - Ich spielte für Borussia Dortmund.
@@ -74,6 +82,7 @@ wiki: en:Erling Haaland
 
 = Max Verstappen
 auch: Verstappen
+typ: Rennfahrer, Mann
 wiki: en:Max Verstappen
 - Mein Vater war ebenfalls Formel-1-Fahrer.
 - Ich war mit 17 Jahren der jüngste Fahrer der Formel-1-Geschichte.
@@ -83,6 +92,7 @@ wiki: en:Max Verstappen
 
 = Lewis Hamilton
 auch: Hamilton
+typ: Rennfahrer, Mann
 wiki: en:Lewis Hamilton
 - Ich bin der erste schwarze Formel-1-Fahrer.
 - Ich wurde siebenmal Weltmeister – gleich oft wie Michael Schumacher.
@@ -92,6 +102,7 @@ wiki: en:Lewis Hamilton
 
 = Simone Biles
 auch: Biles
+typ: Champion, Frau
 wiki: en:Simone Biles
 - Ich bin nur 1,42 Meter groß.
 - Mehrere Turnelemente sind nach mir benannt.
@@ -101,6 +112,7 @@ wiki: en:Simone Biles
 
 = MrBeast
 auch: Mr. Beast, Jimmy Donaldson
+typ: Influencer, Mann
 wiki: en:MrBeast
 - Ich verschenke in meinen Videos riesige Geldbeträge.
 - Ich bezahlte 1.000 Menschen eine Augenoperation.
@@ -110,6 +122,7 @@ wiki: en:MrBeast
 
 = Pedro Pascal
 auch: Pascal
+typ: Schauspieler, Mann
 wiki: en:Pedro Pascal
 - Ich wurde in Chile geboren.
 - Ich spielte Oberyn Martell in „Game of Thrones“.
@@ -119,6 +132,7 @@ wiki: en:Pedro Pascal
 
 = Jamal Musiala
 auch: Musiala
+typ: Fußballer, Mann
 wiki: en:Jamal Musiala
 - Ich wurde 2003 in Stuttgart geboren.
 - Ich wuchs teilweise in England auf und spielte für englische Jugendteams.
@@ -128,6 +142,7 @@ wiki: en:Jamal Musiala
 
 = Alexander Zverev
 auch: Zverev, Sascha Zverev
+typ: Tennis, Mann
 wiki: en:Alexander Zverev
 - Ich wurde 1997 in Hamburg geboren.
 - Meine Eltern waren Tennisprofis aus Russland.

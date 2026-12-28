@@ -5,6 +5,7 @@
 @reihenfolge: 20
 
 = Sarah Connor
+typ: Sänger, Frau
 wiki: en:Sarah Connor (singer)
 - Ich komme aus Delmenhorst.
 - Ich sang früher auf Englisch, inzwischen auf Deutsch.
@@ -14,6 +15,7 @@ wiki: en:Sarah Connor (singer)
 
 = Mark Forster
 auch: Forster
+typ: Sänger, Mann
 wiki: en:Mark Forster (singer)
 - Ich trage fast immer eine Kappe.
 - Ich war Coach bei „The Voice Kids“.
@@ -23,6 +25,7 @@ wiki: en:Mark Forster (singer)
 
 = Campino
 auch: Andreas Frege
+typ: Rocker, Mann
 wiki: en:Campino (singer)
 - Ich bin in Düsseldorf aufgewachsen.
 - Ich bin großer Fan des FC Liverpool.
@@ -32,6 +35,7 @@ wiki: en:Campino (singer)
 
 = Marius Müller-Westernhagen
 auch: Westernhagen
+typ: Rocker, Mann
 wiki: en:Marius Müller-Westernhagen
 - Ich spielte in den 1980ern den Fernfahrer „Theo“ im Kino.
 - Ich wurde mit dünnen Beinen und Sonnenbrille berühmt.
@@ -41,6 +45,7 @@ wiki: en:Marius Müller-Westernhagen
 
 = H. P. Baxxter
 auch: HP Baxxter, Hans Peter Geerdes
+typ: DJ, Mann
 wiki: en:H.P. Baxxter
 - Ich habe platinblonde Haare.
 - Mein Lieblingsruf ist „How much is the fish?“
@@ -50,6 +55,7 @@ wiki: en:H.P. Baxxter
 
 = Felix Jaehn
 auch: Jaehn
+typ: DJ, Mann
 wiki: en:Felix Jaehn
 - Ich wurde mit einem Remix weltbekannt.
 - Mein Remix von „Cheerleader“ war in den USA auf Platz eins.
@@ -59,6 +65,7 @@ wiki: en:Felix Jaehn
 
 = Robin Schulz
 auch: Schulz
+typ: DJ, Mann
 wiki: en:Robin Schulz
 - Ich komme aus Osnabrück.
 - Mein Remix von „Prayer in C“ wurde ein Welthit.
@@ -68,6 +75,7 @@ wiki: en:Robin Schulz
 
 = Nina Chuba
 auch: Chuba
+typ: Sänger, Frau
 wiki: en:Nina Chuba
 - Ich war als Kind Schauspielerin in einer Kinderserie.
 - Ich komme aus Wedel bei Hamburg.
@@ -77,6 +85,7 @@ wiki: en:Nina Chuba
 
 = Tim Bendzko
 auch: Bendzko
+typ: Sänger, Mann
 wiki: en:Tim Bendzko
 - Ich komme aus Berlin.
 - Ich wollte eigentlich Fußballprofi werden.
@@ -86,6 +95,7 @@ wiki: en:Tim Bendzko
 
 = Andrea Berg
 auch: Berg
+typ: Sänger, Frau
 wiki: en:Andrea Berg
 - Ich war früher Krankenschwester.
 - Ich habe ein Hotel in Aspach.
@@ -95,6 +105,7 @@ wiki: en:Andrea Berg
 
 = Thomas Anders
 auch: Anders, Bernd Weidung
+typ: Sänger, Mann
 wiki: en:Thomas Anders
 - Ich wurde in Münstermaifeld in der Eifel geboren.
 - Ich trug in den 1980ern oft eine Halskette mit „Nora“.
@@ -104,6 +115,7 @@ wiki: en:Thomas Anders
 
 = Shirin David
 auch: Shirin
+typ: Rapper, Frau
 wiki: en:Shirin David
 - Ich wurde als YouTuberin bekannt.
 - Ich saß in der Jury von „Deutschland sucht den Superstar“.

@@ -5,6 +5,7 @@
 
 = Arnold Schwarzenegger
 auch: Arnie, Arnold
+typ: Schauspieler, Mann
 - Ich bin in einem kleinen Dorf in der Steiermark aufgewachsen.
 - Bevor ich Schauspieler wurde, war ich mehrfach Mister Universum.
 - Ich war Gouverneur von Kalifornien.
@@ -12,6 +13,7 @@ auch: Arnie, Arnold
 - Als Terminator sagte ich: „I'll be back.“
 
 = Marilyn Monroe
+typ: Schauspieler, Frau
 - Ich hieß eigentlich Norma Jeane.
 - Ich war mit einem Baseballstar und mit einem berühmten Schriftsteller verheiratet.
 - Für Präsident Kennedy sang ich „Happy Birthday, Mr. President“.
@@ -20,6 +22,7 @@ auch: Arnie, Arnold
 
 = Leonardo DiCaprio
 auch: Leo DiCaprio, Di Caprio
+typ: Schauspieler, Mann
 - Ich bin in Los Angeles aufgewachsen – meine Mutter stammt aus Deutschland.
 - Ich setze mich stark für den Klimaschutz ein.
 - In „Catch Me If You Can“ spielte ich einen jungen Hochstapler.
@@ -27,6 +30,7 @@ auch: Leo DiCaprio, Di Caprio
 - Ich stand mit Kate Winslet am Bug der „Titanic“.
 
 = Charlie Chaplin
+typ: Komiker, Mann
 - Ich wurde 1889 in London geboren und wuchs in großer Armut auf.
 - Ich habe meine Filme nicht nur gespielt, sondern auch geschrieben, inszeniert und vertont.
 - In „Der große Diktator“ habe ich Hitler parodiert.
@@ -34,6 +38,7 @@ auch: Leo DiCaprio, Di Caprio
 - Meine bekannteste Figur ist „der Tramp“ mit dem kleinen Schnurrbart.
 
 = Til Schweiger
+typ: Schauspieler, Mann
 - Ich bin in Freiburg im Breisgau geboren.
 - Bekannt wurde ich in der „Lindenstraße“.
 - In Hollywood spielte ich in „Inglourious Basterds“ einen Nazijäger.
@@ -41,6 +46,7 @@ auch: Leo DiCaprio, Di Caprio
 - Meine Filme heißen „Keinohrhasen“ und „Zweiohrküken“.
 
 = Tom Hanks
+typ: Schauspieler, Mann
 - Ich habe zwei Jahre hintereinander den Oscar als bester Hauptdarsteller gewonnen.
 - In einem Film redete ich jahrelang mit einem Volleyball namens Wilson.
 - Ich habe Cowboy Woody in „Toy Story“ die Stimme geliehen.
@@ -48,6 +54,7 @@ auch: Leo DiCaprio, Di Caprio
 - „Das Leben ist wie eine Schachtel Pralinen“ – sagte ich als Forrest Gump.
 
 = Audrey Hepburn
+typ: Schauspieler, Frau
 - Ich wurde in Brüssel geboren und erlebte den Zweiten Weltkrieg in den Niederlanden.
 - Eigentlich wollte ich Balletttänzerin werden.
 - Später war ich Sonderbotschafterin für UNICEF.
@@ -55,6 +62,7 @@ auch: Leo DiCaprio, Di Caprio
 - Mit schwarzem Kleid und langer Zigarettenspitze war ich in „Frühstück bei Tiffany“ zu sehen.
 
 = Jennifer Aniston
+typ: Schauspieler, Frau
 - Mein Vater spielte jahrzehntelang in einer US-Seifenoper mit.
 - Ich war mit Brad Pitt verheiratet.
 - Eine Frisur wurde nach meiner Serienfigur benannt: „The Rachel“.
@@ -63,6 +71,7 @@ auch: Leo DiCaprio, Di Caprio
 
 = Johnny Depp
 auch: Depp
+typ: Schauspieler, Mann
 - Meine Karriere begann in der Polizeiserie „21 Jump Street“.
 - Mit Regisseur Tim Burton habe ich viele schräge Figuren gespielt.
 - In einem Film hatte ich Scheren statt Händen.
@@ -70,6 +79,7 @@ auch: Depp
 - Als Captain Jack Sparrow segelte ich durch die Karibik.
 
 = Bud Spencer
+typ: Schauspieler, Mann
 - Ich war italienischer Meister im Schwimmen und nahm an Olympischen Spielen teil.
 - Mein bürgerlicher Name war Carlo Pedersoli.
 - Meine Filmfiguren lösten jedes Problem mit einem Schlag auf den Kopf.
@@ -78,6 +88,7 @@ auch: Depp
 
 = Will Smith
 auch: Smith
+typ: Schauspieler, Mann
 - Ich bin in Philadelphia aufgewachsen.
 - In einem Film spielte ich den Boxer Muhammad Ali.
 - In „Men in Black“ jagte ich Außerirdische.
@@ -85,6 +96,7 @@ auch: Smith
 - Bekannt wurde ich als „Der Prinz von Bel-Air“.
 
 = Keanu Reeves
+typ: Schauspieler, Mann
 - Ich bin im Libanon geboren und in Kanada aufgewachsen.
 - Mein Vorname bedeutet auf Hawaiianisch „kühle Brise über den Bergen“.
 - Im Internet gelte ich als der netteste Star Hollywoods.
@@ -93,6 +105,7 @@ auch: Smith
 
 = Rowan Atkinson
 auch: Mr. Bean, Mister Bean
+typ: Komiker, Mann
 - Ich habe Elektrotechnik studiert und in Oxford einen Master gemacht.
 - Ich spielte den tollpatschigen Agenten Johnny English.
 - Ich war der intrigante Edmund in „Blackadder“.

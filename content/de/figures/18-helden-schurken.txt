@@ -6,6 +6,7 @@
 
 = Joker
 auch: Der Joker
+typ: Schurke, Mann
 wiki: en:Joker (character)
 - Ich habe grüne Haare und ein breites, rotes Grinsen.
 - Ich liebe Spielkarten.
@@ -14,6 +15,7 @@ wiki: en:Joker (character)
 - Ich bin der Erzfeind von Batman.
 
 = Thanos
+typ: Schurke, Mann
 wiki: en:Thanos
 - Ich bin ein riesiger, lilafarbener Titan.
 - Ich sammle sechs besondere Steine.
@@ -23,6 +25,7 @@ wiki: en:Thanos
 
 = Hannibal Lecter
 auch: Hannibal, Lecter
+typ: Schurke, Mann
 wiki: en:Hannibal Lecter
 - Ich bin ein hochintelligenter Psychiater.
 - Ich habe eine Vorliebe für klassische Musik und feines Essen.
@@ -32,6 +35,7 @@ wiki: en:Hannibal Lecter
 
 = Terminator
 auch: T-800
+typ: Roboter
 wiki: en:Terminator (character)
 - Ich wurde aus der Zukunft zurückgeschickt.
 - Unter meiner Haut steckt ein Metallskelett.
@@ -41,6 +45,7 @@ wiki: en:Terminator (character)
 
 = Rocky Balboa
 auch: Rocky
+typ: Boxer, Mann
 wiki: en:Rocky Balboa
 - Ich komme aus Philadelphia.
 - Ich trainiere, indem ich auf rohes Fleisch einschlage.
@@ -50,6 +55,7 @@ wiki: en:Rocky Balboa
 
 = E.T.
 auch: ET, E. T., der Außerirdische
+typ: Monster
 wiki: en:E.T. the Extra-Terrestrial (character)
 - Ich bin auf der Erde gestrandet.
 - Ich liebe Schokoladenbonbons.
@@ -59,6 +65,7 @@ wiki: en:E.T. the Extra-Terrestrial (character)
 
 = King Kong
 auch: Kong
+typ: Monster
 wiki: en:King Kong
 - Ich lebe auf einer geheimnisvollen Insel.
 - Ich werde nach New York verschleppt.
@@ -68,6 +75,7 @@ wiki: en:King Kong
 
 = Frankensteins Monster
 auch: Frankenstein, Monster, Frankenstein-Monster
+typ: Monster
 wiki: en:Frankenstein's monster
 - Ich wurde aus Leichenteilen zusammengesetzt.
 - Ein Blitz hat mich zum Leben erweckt.
@@ -76,6 +84,7 @@ wiki: en:Frankenstein's monster
 - Mein Schöpfer ist ein junger Wissenschaftler.
 
 = Zorro
+typ: Räuber, Mann
 wiki: en:Zorro
 - Ich lebe im spanischen Kalifornien.
 - Tagsüber bin ich ein reicher Adeliger.
@@ -85,6 +94,7 @@ wiki: en:Zorro
 
 = Robin Hood
 auch: Robin
+typ: Räuber, Mann
 wiki: en:Robin Hood
 - Ich lebe im Sherwood Forest.
 - Mein Gegenspieler ist der Sheriff von Nottingham.
@@ -93,6 +103,7 @@ wiki: en:Robin Hood
 - Ich bestehle die Reichen und gebe den Armen.
 
 = Tarzan
+typ: Abenteurer, Mann
 wiki: en:Tarzan
 - Ich wuchs im Dschungel bei Affen auf.
 - Ich schwinge mich an Lianen durch den Wald.
@@ -102,6 +113,7 @@ wiki: en:Tarzan
 
 = Mary Poppins
 auch: Poppins
+typ: Zauberer, Frau
 wiki: en:Mary Poppins (character)
 - Ich komme mit einem Regenschirm angeflogen.
 - Ich bin Kindermädchen in London.
@@ -111,6 +123,7 @@ wiki: en:Mary Poppins (character)
 
 = Willy Wonka
 auch: Wonka
+typ: Zauberer, Mann
 wiki: en:Willy Wonka
 - Ich trage einen Zylinder und einen lila Mantel.
 - In meiner Fabrik arbeiten Umpa-Lumpas.
@@ -120,6 +133,7 @@ wiki: en:Willy Wonka
 
 = Captain Hook
 auch: Kapitän Hook, Hook
+typ: Pirat, Mann
 wiki: en:Captain Hook
 - Ich bin ein Piratenkapitän.
 - Statt einer Hand habe ich einen Haken.
@@ -129,6 +143,7 @@ wiki: en:Captain Hook
 
 = Cruella de Vil
 auch: Cruella
+typ: Schurke, Frau
 wiki: en:Cruella de Vil
 - Meine Haare sind halb schwarz und halb weiß.
 - Ich liebe Pelzmäntel.
@@ -138,6 +153,7 @@ wiki: en:Cruella de Vil
 
 = Marty McFly
 auch: Marty
+typ: Abenteurer, Mann
 wiki: en:Marty McFly
 - Ich fahre gern Skateboard.
 - Mein bester Freund ist ein verrückter Wissenschaftler namens Doc.
@@ -147,6 +163,7 @@ wiki: en:Marty McFly
 
 = Neo
 auch: Thomas Anderson
+typ: Agent, Mann
 wiki: en:Neo (The Matrix)
 - Ich arbeite tagsüber als Programmierer.
 - Ich schluckte die rote Pille.

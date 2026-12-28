@@ -6,6 +6,7 @@
 
 = Philipp Lahm
 auch: Lahm
+typ: Fußballer, Mann
 wiki: en:Philipp Lahm
 - Ich bin nur 1,70 Meter groß.
 - Ich spielte fast meine ganze Karriere beim FC Bayern.
@@ -15,6 +16,7 @@ wiki: en:Philipp Lahm
 
 = Miroslav Klose
 auch: Klose
+typ: Fußballer, Mann
 wiki: en:Miroslav Klose
 - Ich wurde in Polen geboren.
 - Ich bin gelernter Zimmermann.
@@ -24,6 +26,7 @@ wiki: en:Miroslav Klose
 
 = Toni Kroos
 auch: Kroos
+typ: Fußballer, Mann
 wiki: en:Toni Kroos
 - Ich wurde in Greifswald geboren.
 - Ich gewann die Champions League fünfmal mit Real Madrid.
@@ -33,6 +36,7 @@ wiki: en:Toni Kroos
 
 = Robert Lewandowski
 auch: Lewandowski
+typ: Fußballer, Mann
 wiki: en:Robert Lewandowski
 - Ich spielte für Borussia Dortmund und den FC Bayern.
 - Ich schoss einmal fünf Tore in neun Minuten.
@@ -42,6 +46,7 @@ wiki: en:Robert Lewandowski
 
 = Alexandra Popp
 auch: Popp
+typ: Fußballer, Frau
 wiki: en:Alexandra Popp
 - Ich habe eine Ausbildung zur Tierpflegerin gemacht.
 - Ich spielte lange beim VfL Wolfsburg.
@@ -51,6 +56,7 @@ wiki: en:Alexandra Popp
 
 = Timo Boll
 auch: Boll
+typ: Tennis, Mann
 wiki: en:Timo Boll
 - Ich komme aus dem Odenwald.
 - Ich spiele mit links.
@@ -60,6 +66,7 @@ wiki: en:Timo Boll
 
 = Nico Rosberg
 auch: Rosberg
+typ: Rennfahrer, Mann
 wiki: en:Nico Rosberg
 - Mein Vater Keke war ebenfalls Formel-1-Weltmeister.
 - Mein Teamkollege bei Mercedes war Lewis Hamilton.
@@ -69,6 +76,7 @@ wiki: en:Nico Rosberg
 
 = Henry Maske
 auch: Maske
+typ: Boxer, Mann
 wiki: en:Henry Maske
 - Ich bin in der DDR aufgewachsen.
 - Ich wurde 1988 Olympiasieger.
@@ -78,6 +86,7 @@ wiki: en:Henry Maske
 
 = Regina Halmich
 auch: Halmich
+typ: Boxer, Frau
 wiki: en:Regina Halmich
 - Ich komme aus Karlsruhe.
 - Ich war jahrelang Weltmeisterin im Fliegengewicht.
@@ -87,6 +96,7 @@ wiki: en:Regina Halmich
 
 = Maria Höfl-Riesch
 auch: Maria Riesch, Höfl-Riesch
+typ: Wintersport, Frau
 wiki: en:Maria Höfl-Riesch
 - Ich komme aus Garmisch-Partenkirchen.
 - Ich gewann dreimal olympisches Gold.
@@ -96,6 +106,7 @@ wiki: en:Maria Höfl-Riesch
 
 = Sven Hannawald
 auch: Hannawald
+typ: Wintersport, Mann
 wiki: en:Sven Hannawald
 - Ich wurde in Erlabrunn im Erzgebirge geboren.
 - 2002 gewann ich als Erster alle vier Springen der Vierschanzentournee.
@@ -105,6 +116,7 @@ wiki: en:Sven Hannawald
 
 = Kristin Otto
 auch: Otto
+typ: Schwimmer, Frau
 wiki: en:Kristin Otto
 - Ich bin in Leipzig geboren.
 - Ich gewann 1988 in Seoul sechs Goldmedaillen.
@@ -114,6 +126,7 @@ wiki: en:Kristin Otto
 
 = Laura Dahlmeier
 auch: Dahlmeier
+typ: Wintersport, Frau
 wiki: en:Laura Dahlmeier
 - Ich wuchs in Garmisch-Partenkirchen auf.
 - Bei der WM 2017 gewann ich fünfmal Gold.

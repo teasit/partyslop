@@ -96,7 +96,6 @@ export async function startServer(
       FIGURES_DIR: path.join(tmp, 'figures'),
       CONTENT_DIR: path.join(tmp, 'content'),
       VOICES_DIR: path.join(tmp, 'voices'),
-      FACE_LOOKUP: '0',
       YTDLP_PATH: '/nonexistent/yt-dlp',
       MUSIC_PRELOAD: '0',
       AUTH_LIMIT: '40',

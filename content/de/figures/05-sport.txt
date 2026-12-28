@@ -5,6 +5,7 @@
 
 = Michael Schumacher
 auch: Schumi
+typ: Rennfahrer, Mann
 - Ich bin bei Köln aufgewachsen – auf der Kartbahn, die mein Vater betreute.
 - Mein jüngerer Bruder fuhr ebenfalls Formel 1.
 - Ich wurde siebenmal Weltmeister, fünfmal davon mit Ferrari.
@@ -13,6 +14,7 @@ auch: Schumi
 
 = Lionel Messi
 auch: Messi, Leo Messi
+typ: Fußballer, Mann
 - Ich bin in Rosario, Argentinien, geboren.
 - Als Kind brauchte ich eine Hormonbehandlung, um zu wachsen.
 - Ich habe den Ballon d'Or öfter gewonnen als jeder andere.
@@ -21,6 +23,7 @@ auch: Messi, Leo Messi
 
 = Muhammad Ali
 auch: Ali, Cassius Clay
+typ: Boxer, Mann
 - 1960 gewann ich olympisches Gold in Rom.
 - Ich verweigerte den Kriegsdienst in Vietnam und verlor dafür meinen Titel.
 - Mein Kampf gegen George Foreman in Kinshasa hieß „Rumble in the Jungle“.
@@ -28,6 +31,7 @@ auch: Ali, Cassius Clay
 - „Schwebe wie ein Schmetterling, stich wie eine Biene.“
 
 = Usain Bolt
+typ: Champion, Mann
 ausschnitt: 0.66 0.03 0.24
 auch: Bolt
 - Ich komme aus Jamaika.
@@ -38,6 +42,7 @@ auch: Bolt
 
 = Franz Beckenbauer
 auch: Kaiser, Der Kaiser, Kaiser Franz
+typ: Fußballer, Mann
 - Ich bin in München-Giesing aufgewachsen.
 - Ich habe die Rolle des Liberos geprägt.
 - Ich wurde als Spieler und als Teamchef Weltmeister.
@@ -46,6 +51,7 @@ auch: Kaiser, Der Kaiser, Kaiser Franz
 
 = Cristiano Ronaldo
 auch: Ronaldo, CR7
+typ: Fußballer, Mann
 - Ich bin auf der Insel Madeira geboren.
 - Ich habe für Manchester United, Real Madrid und Juventus gespielt.
 - Ich habe mehr Länderspieltore geschossen als jeder andere Mann.
@@ -54,6 +60,7 @@ auch: Ronaldo, CR7
 
 = Michael Jordan
 auch: Air Jordan
+typ: Basketball, Mann
 - Ich bin in Brooklyn geboren und in North Carolina aufgewachsen.
 - Zwischendurch versuchte ich mich als Baseballprofi.
 - Mit den Chicago Bulls gewann ich sechs Meisterschaften.
@@ -62,6 +69,7 @@ auch: Air Jordan
 
 = Steffi Graf
 auch: Graf
+typ: Tennis, Frau
 - Ich bin in Mannheim geboren und in Brühl aufgewachsen.
 - Ich bin mit Andre Agassi verheiratet.
 - 1988 gewann ich alle vier Grand-Slam-Turniere und Olympiagold.
@@ -69,6 +77,7 @@ auch: Graf
 - Ich bin die erfolgreichste deutsche Tennisspielerin.
 
 = Roger Federer
+typ: Tennis, Mann
 - Ich bin in Basel aufgewachsen und war Balljunge bei meinem Heimturnier.
 - Ich habe achtmal Wimbledon gewonnen.
 - Meine Rivalität mit Rafael Nadal ist legendär.
@@ -76,6 +85,7 @@ auch: Graf
 - Ich bin der berühmteste Tennisspieler der Schweiz.
 
 = Dirk Nowitzki
+typ: Basketball, Mann
 - Ich bin in Würzburg geboren.
 - Meine ganze NBA-Karriere habe ich bei einem einzigen Team verbracht.
 - Mein Wurf auf einem Bein nach hinten ist berühmt.

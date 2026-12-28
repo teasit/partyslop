@@ -5,6 +5,7 @@
 @reihenfolge: 1
 
 = Michael Jackson
+typ: Sänger, Mann
 ausschnitt: 0.46 0.03 0.4
 auch: Jacko, MJ
 - Ich bin in Gary, Indiana, geboren und war das achte von zehn Kindern.
@@ -14,6 +15,7 @@ auch: Jacko, MJ
 - Man nennt mich den „King of Pop“ – berühmt ist mein Moonwalk.
 
 = Madonna
+typ: Sänger, Frau
 - Ich wurde 1958 in Bay City, Michigan, geboren.
 - Ich habe mich im Lauf meiner Karriere ständig neu erfunden und gern provoziert.
 - In einem Musicalfilm spielte ich Eva Perón.
@@ -21,6 +23,7 @@ auch: Jacko, MJ
 - Man nennt mich die „Queen of Pop“ – ein Hit von mir heißt „Like a Virgin“.
 
 = Elvis Presley
+typ: Sänger, Mann
 ausschnitt: 0.5 0.02 0.22
 auch: Elvis
 - Ich bin in Tupelo, Mississippi, geboren – mein Zwillingsbruder starb bei der Geburt.
@@ -30,6 +33,7 @@ auch: Elvis
 - Man nennt mich den „King of Rock 'n' Roll“.
 
 = Helene Fischer
+typ: Sänger, Frau
 - Ich wurde in Sibirien geboren und kam als kleines Kind nach Rheinland-Pfalz.
 - Ich habe eine Musicalschule in Frankfurt am Main besucht.
 - Bei meinen Shows schwebe ich gern akrobatisch hoch über dem Publikum.
@@ -37,6 +41,7 @@ auch: Elvis
 - Mein größter Hit heißt „Atemlos durch die Nacht“.
 
 = Freddie Mercury
+typ: Sänger, Mann
 - Ich wurde auf der Insel Sansibar geboren.
 - Mein eigentlicher Name war Farrokh Bulsara.
 - Ich war gelernter Grafikdesigner und habe das Wappen meiner Band selbst entworfen.
@@ -44,6 +49,7 @@ auch: Elvis
 - Ich war der Sänger von Queen und schrieb „Bohemian Rhapsody“.
 
 = Taylor Swift
+typ: Sänger, Frau
 - Ich bin auf einer Weihnachtsbaumfarm in Pennsylvania aufgewachsen.
 - Angefangen habe ich als junge Country-Sängerin in Nashville.
 - Ich habe viele meiner alten Alben neu aufgenommen, um die Rechte daran zurückzubekommen.
@@ -52,6 +58,7 @@ auch: Elvis
 
 = Beyoncé
 auch: Beyonce, Queen B, Beyonce Knowles
+typ: Sänger, Frau
 - Ich bin in Houston, Texas, aufgewachsen.
 - Berühmt wurde ich mit der Girlgroup Destiny's Child.
 - Ich bin mit dem Rapper Jay-Z verheiratet.
@@ -59,6 +66,7 @@ auch: Beyonce, Queen B, Beyonce Knowles
 - Hits von mir: „Crazy in Love“ und „Single Ladies“.
 
 = Udo Lindenberg
+typ: Rocker, Mann
 - Ich bin in Gronau in Westfalen geboren.
 - Ich wohne seit Jahrzehnten in einem Hotel in Hamburg.
 - Ohne Hut und Sonnenbrille sieht man mich praktisch nie.
@@ -67,6 +75,7 @@ auch: Beyonce, Queen B, Beyonce Knowles
 
 = Rihanna
 auch: Robyn Fenty, Rihanna Fenty
+typ: Sänger, Frau
 - Ich stamme von der Karibikinsel Barbados.
 - Ich habe die Kosmetikmarke Fenty Beauty gegründet.
 - 2023 trat ich schwanger in der Halbzeitshow des Super Bowl auf.
@@ -75,6 +84,7 @@ auch: Robyn Fenty, Rihanna Fenty
 
 = Eminem
 auch: Marshall Mathers, Slim Shady
+typ: Rapper, Mann
 - Ich bin in Detroit aufgewachsen.
 - Ich bin einer der wenigen weißen Rapper, die zu Weltstars wurden.
 - Der Film „8 Mile“ erzählt lose meine eigene Geschichte.
@@ -83,6 +93,7 @@ auch: Marshall Mathers, Slim Shady
 
 = Lady Gaga
 auch: Gaga, Stefani Germanotta
+typ: Sänger, Frau
 - Ich komme aus New York und habe als Kind klassisches Klavier gelernt.
 - Bei einer Preisverleihung trug ich ein Kleid aus rohem Fleisch.
 - Meine Fans nennen sich „Little Monsters“.
@@ -90,6 +101,7 @@ auch: Gaga, Stefani Germanotta
 - Mein Durchbruch kam mit „Just Dance“ und „Poker Face“.
 
 = Ed Sheeran
+typ: Sänger, Mann
 - Ich bin in England aufgewachsen und habe als Straßenmusiker angefangen.
 - Meine Alben heißen wie mathematische Zeichen.
 - Ich hatte einen Gastauftritt bei „Game of Thrones“.
@@ -98,6 +110,7 @@ auch: Gaga, Stefani Germanotta
 
 = Nena
 auch: Gabriele Kerner
+typ: Sänger, Frau
 - Ich komme aus Hagen in Westfalen.
 - In den 80ern war ich das Gesicht der Neuen Deutschen Welle.
 - Ich saß in der Jury von „The Voice of Germany“.
