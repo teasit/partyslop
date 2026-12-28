@@ -981,3 +981,36 @@ test(
     }
   },
 );
+
+test(
+  "browser: the TV's ✕ signs a player out although the row changes between the two clicks",
+  { skip },
+  async () => {
+    const { cookie } = await newHost(b.srv, 'KickHost');
+    const { page, errors, close } = await b.open('/?host', cookie);
+    await page.waitForURL(/\/tv\/[A-Z]{5}$/, { timeout: 10_000 });
+    const code = page.url().slice(-5);
+    const guest = new Client(
+      `ws://127.0.0.1:${b.srv.PP}/ws?room=${code}`,
+      await guestOf(code, 'KickGast'),
+    );
+    try {
+      const row = page.locator('.player-row', { hasText: 'KickGast' });
+      await row.waitFor({ timeout: 10_000 });
+      await row.evaluate((el) => el.setAttribute('data-old', ''));
+      await row.locator('.kick').click();
+      // the phone reports its motion sensors: the row is drawn anew
+      guest.ws.send(JSON.stringify({ t: 'caps', motion: 'none' }));
+      await page
+        .locator('.player-row:not([data-old])', { hasText: 'KickGast' })
+        .waitFor({ timeout: 5_000 });
+      await row.locator('.kick').click();
+      await row.waitFor({ state: 'detached', timeout: 5_000 });
+      assert.equal(await guest.closed, 4002);
+      assert.deepEqual(errors, []);
+    } finally {
+      guest.ws.close();
+      await close();
+    }
+  },
+);
