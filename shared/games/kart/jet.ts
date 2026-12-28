@@ -1,5 +1,5 @@
 /**
- * Vollgas – the afterburner: a giant rocket engine that unfolds from the kart, mostly of whoever
+ * Kart – the afterburner: a giant rocket engine that unfolds from the kart, mostly of whoever
  * is last, and shoots it along the road as if on rails, over the heads of the others. Here as numbers over time: the physics
  * takes the speed from them (`ride` in ./physics.ts – the same on every screen, so nobody waits for
  * the network), the picture the unfolding, the flames and the camera

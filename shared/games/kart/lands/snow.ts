@@ -1,5 +1,5 @@
 /**
- * Vollgas – Frostgipfel: a snowy mountain at night. Down in the valley a ski village round a frozen
+ * Kart – Frostgipfel: a snowy mountain at night. Down in the valley a ski village round a frozen
  * lake, a lift up to the summit, where a yeti holds a snowball over its head, and between them a
  * spur of rock with a crevasse and an ice cave. The shapes are drawn in client/games/kart/lands/snow.ts.
  */

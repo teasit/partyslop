@@ -57,12 +57,12 @@
       <text class="icon" x="188" y="77">📱</text>
       <text class="tile-title" x="188" y="118">Play with phones</text>
     </g>
-    <g class="tile" transform="translate(452 304)"> <!-- 22 games -->
+    <g class="tile" transform="translate(452 304)"> <!-- 23 games -->
       <path class="frame-edge" d="M4 0H372V4H376V136H372V140H4V136H0V4H4Z"/>
       <rect class="frame-fill" x="4" y="4" width="368" height="132"/>
       <rect class="accent-yellow" x="4" y="4" width="368" height="8"/>
       <text class="icon" x="188" y="77">🎮</text>
-      <text class="tile-title" x="188" y="118">22 games</text>
+      <text class="tile-title" x="188" y="118">23 games</text>
     </g>
     <g class="tile" transform="translate(845 304)"> <!-- Avatars -->
       <path class="frame-edge" d="M4 0H372V4H376V136H372V140H4V136H0V4H4Z"/>

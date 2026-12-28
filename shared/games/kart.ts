@@ -1,5 +1,5 @@
 /**
- * Vollgas (game id `kart`): a kart race for up to 8, steered with the phone – with a touch
+ * Kart (game id `kart`): a kart race for up to 8, steered with the phone – with a touch
  * stick, or tilted like a steering wheel (the lobby host decides for everybody). Each phone shows
  * its own kart from behind in 3D; the TV shows the race.
  *

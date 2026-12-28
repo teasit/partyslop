@@ -1,5 +1,5 @@
 /**
- * Vollgas – a kart that revs on the grid, as numbers over time (the scene moves it by them:
+ * Kart – a kart that revs on the grid, as numbers over time (the scene moves it by them:
  * client/games/kart/scene.ts). The brakes hold the front wheels, the engine already turns the rear
  * ones: they spin on the spot, and the tail sways a little from side to side. Only for the eye.
  */

@@ -1,5 +1,5 @@
 /**
- * Vollgas – the afterburner, far too big for the kart: a drum that pops up behind the seat, pipes
+ * Kart – the afterburner, far too big for the kart: a drum that pops up behind the seat, pipes
  * that slide out of it, a nozzle that opens like a flower, two side engines that swing out, and the
  * flames. It moves by the numbers of shared/games/kart/jet.ts. +z forward, +y up, like the kart.
  */

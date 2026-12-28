@@ -1,5 +1,5 @@
 /**
- * Vollgas – the drive assist, for whoever wants it (an option of each player): it takes the foot off
+ * Kart – the drive assist, for whoever wants it (an option of each player): it takes the foot off
  * the gas and brakes when the next corner is too fast, and leans against the wheel before the kart
  * leaves the road. The player still drives: in the middle of the road, in a drift that fits, on the way into a
  * shortcut it does nothing. It only changes the inputs of the own phone, the kart is the same.

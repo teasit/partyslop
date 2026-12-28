@@ -1,4 +1,4 @@
-// Vollgas: the track model, the driving physics, laps, the network rows and a race with bots.
+// Kart: the track model, the driving physics, laps, the network rows and a race with bots.
 import { test, describe, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { getTrack, TRACK_IDS } from '../shared/games/kart/tracks.ts';

@@ -1,4 +1,4 @@
-// 🏎️ Vollgas in a real browser: on a phone a race with the controls and the sound of the karts, on the TV
+// 🏎️ Kart in a real browser: on a phone a race with the controls and the sound of the karts, on the TV
 // the flight over the track.
 // test-impact: browser
 import { test } from 'node:test';

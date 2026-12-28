@@ -356,7 +356,7 @@ Useful parts of `api` (`client/js/common/api.ts`): `send(msg)` (phone → `onPla
 `api.game(msg)` → `onHost`), `player(pid)`, `t`, `fmt`, `points`, `serverNow()` (for timers),
 `audio` (chiptune engine with `playMusic('tension')`, `setIntensity(0..1)`, `ding()`, `fanfare()` …
 – the TV plays a game's sound; a phone only what belongs to its own player, with its sound effects
-off until the player turns them on: Vollgas' `sound.ts` hears the race from the own kart),
+off until the player turns them on: Kart's `sound.ts` hears the race from the own kart),
 `avatarEl`, `faceEl`, `emojiImg`, `crownEl`, `vibrate` (phone), `audience` (phone: watching instead
 of playing). `avatarEl(p, { hd: 4, head: 'mystery' })` draws a higher-res head (for real faces) or a question-mark head (see `client/games/whoami`).
 
@@ -414,7 +414,7 @@ up later) must be named: `screenRouter(…, { keepOut: '.xy-board, .xy-feed' })`
 (`/preview.html?game=<id>&emotes=1`) or the demo (`/demo.html?game=<id>&emotes=1`): red is kept
 free, yellow shows where a burst of emotes would land. `onEmote(pid, emote)` returning true shows
 an emote in the game itself instead (Bombenstimmung: over the player). A game whose phones show the
-players sets `phoneEmotes: true`: then every phone's `onEmote` gets them as well (Vollgas). A PC playing a game in its
+players sets `phoneEmotes: true`: then every phone's `onEmote` gets them as well (Kart). A PC playing a game in its
 own PC layout (`WideFrame`) has no TV picture to show them: its page shows them itself – in its
 empty space, else over the stage – so a game does nothing for it.
 
@@ -516,7 +516,7 @@ phone holds during the countdown counts from the first step on (`whileHeld`). Wh
   into class instances by itself. Private `#fields` stay out of reach.
 - `onResume()`: `super.onResume()`, then its full views – the last ones may be from the start of the
   round.
-- A phone that simulates by itself (Vollgas) needs its state in the view (`mine`) and a clock that
+- A phone that simulates by itself (Kart) needs its state in the view (`mine`) and a clock that
   waits for the end of the countdown (`at`).
 
 ### Phone as a game pad (`/js/common/controller/`)

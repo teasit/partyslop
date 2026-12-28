@@ -1,5 +1,5 @@
 /**
- * Vollgas – the own kart of a phone (or of a bot, which is a virtual phone): steps the physics at
+ * Kart – the own kart of a phone (or of a bot, which is a virtual phone): steps the physics at
  * a fixed rate from the frame time, bumps into the other karts, drives through item boxes, gets
  * hit by rockets, oil and karts with a rainbow, gets pulled along in a slipstream, uses items,
  * counts its own laps (for the display – the server counts the ones that matter) and sends its row

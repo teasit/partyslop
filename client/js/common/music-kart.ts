@@ -1,5 +1,5 @@
 /**
- * The race music of Vollgas: a playlist for every race track, in the spirit of its landscape, and one
+ * The race music of Kart: a playlist for every race track, in the spirit of its landscape, and one
  * for the garage. Each mixes tunes of its own with the party music that fits (music-party.ts):
  *
  * - Sonnenring (a farm in the sun): bluegrass and surf, disco

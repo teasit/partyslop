@@ -2282,7 +2282,7 @@ const RAVE = [
  * thinking = calm background while players answer,
  * stakes = poker (one track per hand), countdown = a quiz question (one track per question),
  * rave = techno for the action games (Bombenstimmung, Hordenalarm, Schlangengrube, Panzerschlacht),
- * kart… = Vollgas: the garage and one list per race track (see music-kart.ts),
+ * kart… = Kart: the garage and one list per race track (see music-kart.ts),
  * nordic = slow Nordic ambience for Besiedeln (ten tracks),
  * mars = slow electric ambience for Besiedeln on Mars (ten tracks, see music-mars.ts),
  * puzzle = smooth thinking music for the calm board and puzzle games (Mühle, Pärchenjagd, Kritzeln):
@@ -2352,7 +2352,7 @@ export const PLAYLISTS: Record<string, Playlist> = {
   medieval: { tracks: AGE_PLAYLISTS.medieval, bars: AGE_BARS },
   gunpowder: { tracks: AGE_PLAYLISTS.gunpowder, bars: AGE_BARS },
   modern: { tracks: AGE_PLAYLISTS.modern, bars: AGE_BARS },
-  // Vollgas: the garage and every race track (music-kart.ts; every tune has its own length)
+  // Kart: the garage and every race track (music-kart.ts; every tune has its own length)
   ...Object.fromEntries(
     Object.entries(KART_PLAYLISTS).map(([name, tracks]) => [name, { tracks, bars: 48 }]),
   ),

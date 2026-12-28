@@ -1,5 +1,5 @@
 /**
- * Vollgas – what a kart sounds like, without making a sound: the engine's tone, the tyres and the
+ * Kart – what a kart sounds like, without making a sound: the engine's tone, the tyres and the
  * wind, how loud it is from where, and what just happened to it. The screens play it
  * (client/games/kart/sound.ts).
  */

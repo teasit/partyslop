@@ -1,5 +1,5 @@
 /**
- * Vollgas – what stands around a track: the models of shared/models/ (grandstands, signs, farms,
+ * Kart – what stands around a track: the models of shared/models/ (grandstands, signs, farms,
  * huts, boats, neon, ruins …) placed beside the road and in the land around it, the same on every
  * screen. Only a list: the scene (client/games/kart/world.ts) makes meshes of it.
  *

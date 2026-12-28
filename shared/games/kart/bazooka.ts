@@ -1,5 +1,5 @@
 /**
- * Vollgas – the bazooka that unfolds from a kart, as numbers over time (the model moves by them:
+ * Kart – the bazooka that unfolds from a kart, as numbers over time (the model moves by them:
  * client/games/kart/model.ts). It fires at ROCKET_LOAD_MS, exactly when the rocket's flight starts.
  */
 import { ROCKET_LOAD_MS } from '../kart.ts';

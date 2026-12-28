@@ -1,5 +1,5 @@
 {
-  "name": "Vollgas",
+  "name": "Kart",
   "tagline": "Driften, springen, Looping – das Handy ist dein Lenkrad!",
   "label": "{n} Punkte",
   "teamLabel": "{team} · {n} Punkte",
@@ -215,8 +215,8 @@
     "teamPts": "+{n} fürs Team"
   },
   "stats": {
-    "played": "Vollgas gespielt",
-    "won": "Vollgas gewonnen",
+    "played": "Kart gespielt",
+    "won": "Kart gewonnen",
     "wins": "Rennen gewonnen",
     "races": "Rennen gefahren",
     "hits": "Treffer mit Rakete & Öl"

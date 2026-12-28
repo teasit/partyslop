@@ -1,5 +1,5 @@
 /**
- * Vollgas – the planner that places models round a track (decor.ts and lands/ say which): beside the
+ * Kart – the planner that places models round a track (decor.ts and lands/ say which): beside the
  * road, along it or somewhere in the land, never on a road, in a tunnel or in each other.
  */
 import { rng } from '../../rng.ts';

@@ -1,5 +1,5 @@
 /**
- * Vollgas – karts over the network.
+ * Kart – karts over the network.
  *
  * Every phone sends its own kart ~20 times a second as a row of numbers (`packKart`), stamped
  * with the server clock of the moment it was measured. The server passes the rows on. Whoever

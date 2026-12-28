@@ -113,7 +113,7 @@ describe('pads: the ⚙ menu in the browser', { skip }, () => {
         );
         await page.mouse.up();
         const last = sent.filter((s) => 'x' in s || 'mx' in s).at(-1);
-        // (Vollgas sends its kart, not the stick: see browser-kart.test.ts)
+        // (Kart sends its kart, not the stick: see browser-kart.test.ts)
         if (game !== 'kart') {
           assert.ok(last, 'the stick was sent');
           assert.ok((last.x ?? last.mx) < -0.2, 'left / right inverted');

@@ -1,5 +1,5 @@
 /**
- * Vollgas – the 3D scene, shared by the phones (chase camera behind the own kart) and the TV (a
+ * Kart – the 3D scene, shared by the phones (chase camera behind the own kart) and the TV (a
  * split screen: a chase camera behind every player, `views`): the static world (world.ts) under a
  * sky, what stands and moves around the track (shared/games/kart/decor.ts), item boxes, rockets,
  * oil, skid marks (skid.ts) and the karts (model.ts) with their drivers: the players' pixel avatars,

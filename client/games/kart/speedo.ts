@@ -1,5 +1,5 @@
 /**
- * Vollgas – the speedometer: a needle over a dial that ends where the kart's top speed is. Beyond it
+ * Kart – the speedometer: a needle over a dial that ends where the kart's top speed is. Beyond it
  * lies the red area: it grows along the dial and outwards the longer somebody drives without a
  * mistake, as far as their top speed grows. On the grid it shows the revs, green where the rocket
  * start is.

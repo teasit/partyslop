@@ -1,5 +1,5 @@
 /**
- * Vollgas – hills that carry the road (`relief: 'hills'`): a grid of heights made from the track
+ * Kart – hills that carry the road (`relief: 'hills'`): a grid of heights made from the track
  * alone. Near a road the ground lies just under it, between two roads somewhere between them, and
  * far out it goes down to the level of the lowest road. Where one road crosses over another the
  * lower one wins, so the upper one becomes a bridge. It does not rise to a road on posts (`piers`).

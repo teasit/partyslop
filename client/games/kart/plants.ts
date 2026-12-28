@@ -1,4 +1,4 @@
-/** Vollgas – plants and beach things as cheap shapes, for the lands that need many of them. */
+/** Kart – plants and beach things as cheap shapes, for the lands that need many of them. */
 import { rgbOf, shade, type Geo } from '/js/common/3d/index.js';
 
 /** A palm that leans, `s` times 4.4 m high (about 90 triangles). */

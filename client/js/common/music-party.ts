@@ -5,7 +5,7 @@
  *
  * A track is data (PartyTrack): a tune in two parts with its chords, and the band that plays it. They
  * all go intro, A A B A, a solo or the B part once more, A, a last chord. Written with the arranger
- * (audio/arranger.ts); every intensity plays the same notes. A track with a `rush` (those that Vollgas
+ * (audio/arranger.ts); every intensity plays the same notes. A track with a `rush` (those that Kart
  * plays, too, see music-kart.ts) gets faster above intensity 0.5, which the menu never reaches.
  */
 import {

@@ -1,5 +1,5 @@
 /**
- * Vollgas – the sound of the race, made live on the page's sound effect bus: the karts near the
+ * Kart – the sound of the race, made live on the page's sound effect bus: the karts near the
  * camera with their engines, screeching tyres, grass and wind, and short sounds for what happens
  * to them. The TV hears the karts it shows from its camera, a phone the own kart and the ones
  * around it.

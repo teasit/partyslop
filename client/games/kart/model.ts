@@ -1,5 +1,5 @@
 /**
- * Vollgas – the karts: a low-poly body (nose, side pods, seat, engine, exhausts, rear wing) in the
+ * Kart – the karts: a low-poly body (nose, side pods, seat, engine, exhausts, rear wing) in the
  * driver's colour (in a team race: the team's, with the driver's on nose, seat and wing) and round
  * wheels that roll and steer; the bazooka that unfolds for a rocket, and the item crate. +z forward, +y up, +x left;
  * ~2 m long.

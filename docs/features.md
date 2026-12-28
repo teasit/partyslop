@@ -149,7 +149,7 @@ jazz & café, lo-fi and ambient. Tick the ones you like in the 🔊 panel on the
 the TV remembers them (at first all but ambient). The podium has six victory tunes and four fanfares
 that take turns.
 
-Vollgas has its own music for every race track, from bluegrass on the farm to metal at the volcano,
+Kart has its own music for every race track, from bluegrass on the farm to metal at the volcano,
 and a relaxed set for the garage. It gets faster lap by lap.
 
 Besiedeln gets ten
@@ -341,7 +341,7 @@ lobby's owner has no ✕. **🤖 +** adds a bot.
    emotes (drag it anywhere, the place is remembered): game selection, settings, start,
    skip, abort, pause, _Nochmal_, sound on the TV, the lobby switches (_Ab 18_, Discord …) – so the
    TV browser needs no mouse. Only the VIP who opened the lobby has the remote: another VIP who
-   joins it plays like everybody else. A paused real-time game (Vollgas, Hordenalarm …) counts down
+   joins it plays like everybody else. A paused real-time game (Kart, Hordenalarm …) counts down
    3 … 2 … 1 on every screen before it goes on; only Karaoke, Bowling, Golf and Kanu-Cup can't be
    paused.
 3. To use the VIP profile on another phone: _Profil wechseln_ → tap the profile with the ⭐ →

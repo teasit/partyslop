@@ -24,7 +24,7 @@
  * It sizes the stick and gives the inverted axes to the controller, so the game never sees them.
  * Buttons scale with `--k` (M = 1). A pad that is not a Preact screen renders `PadGear` and
  * `PadSettings` into two boxes of its own and keeps the settings with `loadPadPrefs` /
- * `savePadPrefs` (Vollgas).
+ * `savePadPrefs` (Kart).
  */
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentChild, RefObject } from 'preact';

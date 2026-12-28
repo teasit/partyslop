@@ -1,4 +1,4 @@
-/** Vollgas – the tunnels over the road: a half-round shell with ribs, by its look. */
+/** Kart – the tunnels over the road: a half-round shell with ribs, by its look. */
 import { Geo, rgbOf, shade, type RGB } from '/js/common/3d/index.js';
 import { newFrame, type Track, type TunnelLook } from '/shared/games/kart/track.js';
 

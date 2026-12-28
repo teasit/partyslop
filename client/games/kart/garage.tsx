@@ -1,5 +1,5 @@
 /**
- * Vollgas – the garage on a phone or PC, before every race: on the left everything a player can set
+ * Kart – the garage on a phone or PC, before every race: on the left everything a player can set
  * up on their kart, on the right the kart with them in it, seen from the front corner. "Ready" when
  * done; the race starts when all are (or when the time is up).
  *

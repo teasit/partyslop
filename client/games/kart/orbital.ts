@@ -1,5 +1,5 @@
 /**
- * Vollgas – the picture of the orbital strike (shared/games/kart/orbital.ts): three lasers with
+ * Kart – the picture of the orbital strike (shared/games/kart/orbital.ts): three lasers with
  * their spots on the road, the build-up, the beam – and what it leaves in the seat: a skeleton.
  */
 import { Container3D, FlatMaterial, Geo, Mesh3D, type Geometry3D } from '/js/common/3d/index.js';
