@@ -41,7 +41,7 @@ export const loopOf = (m: Model): number =>
   (m.parts ?? []).some((p) =>
     [p.motion].flat().some((q) => {
       if (q.kind === 'blink') return false;
-      const n = q.kind === 'spin' ? (q.speed * WALK_PERIOD) / TAU : WALK_PERIOD / q.period;
+      const n = 'speed' in q ? (q.speed * WALK_PERIOD) / TAU : WALK_PERIOD / q.period;
       return Math.abs(n - Math.round(n)) > 1e-6 || Math.round(n) === 0;
     }),
   )

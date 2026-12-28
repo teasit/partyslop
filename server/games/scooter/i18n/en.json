@@ -1,0 +1,81 @@
+{
+  "name": "Bumper Cars",
+  "tagline": "Collect boost, ram, stay on top – the last one on the platform wins!",
+  "label": "{n} points",
+  "settings": {
+    "rounds": "Rounds",
+    "chips": "Ride tokens",
+    "shrink": "Platform shrinks",
+    "how": "Hold your phone sideways: the stick on the left is gas, brake and steering, BOOST on the right fires all your tokens at once. Everybody sees their own car in 3D on their phone, the TV shows the whole platform from above."
+  },
+  "chips": {
+    "few": "Few",
+    "normal": "Normal",
+    "lots": "Lots"
+  },
+  "intro": {
+    "rule1": "Collect glowing ride tokens. BOOST fires all of them at once: the more, the faster.",
+    "rule2": "Hit somebody and they fly while you stop. Miss, and you easily slide over the edge yourself!",
+    "rule3": "The last one on the platform wins the round. Everybody you push off scores an extra point.",
+    "rule4": "After 45 seconds the outer rings fall away. What blinks is about to go!",
+    "mode": "{rounds} rounds"
+  },
+  "howto": {
+    "steer": "Left thumb: gas, brake and steering",
+    "boost": "Right thumb: fire the boost"
+  },
+  "board": {
+    "round": "Round {n}/{total}",
+    "go": "GO!",
+    "fell": "fell off",
+    "wins": "{name} stays on top!",
+    "draw": "It's a draw!",
+    "ring": "Watch out, the edge is falling!"
+  },
+  "break": {
+    "title": "After round {n}",
+    "kicks": "{n} × pushed off",
+    "total": "Total",
+    "next": "Next round in a moment …",
+    "end": "That was the last round!"
+  },
+  "player": {
+    "stick": "Drive",
+    "boost": "BOOST",
+    "rear": "Look back",
+    "axisX": "Steering",
+    "axisY": "Gas / brake",
+    "keys": "Keyboard: WASD/arrows drive, space = boost, R = look back",
+    "left": "{n} still up",
+    "empty": "Collect tokens first!",
+    "ready": "Full boost!",
+    "ring": "Watch out, the edge is falling!",
+    "kick": "{name} goes flying!",
+    "out": "You fell off!",
+    "outBy": "{name} pushed you off!",
+    "watch": "You're out and watching",
+    "late": "You join in the next round",
+    "won": "You stay on top!",
+    "wins": "{name} wins the round",
+    "place": "Place {n}",
+    "pts": "+{n} points",
+    "total": "{n} points in total · place {rank}",
+    "end": "That's it!"
+  },
+  "stats": {
+    "played": "Bumper Cars played",
+    "won": "Bumper Cars won",
+    "wins": "Rounds won",
+    "kicks": "Others pushed off"
+  },
+  "ach": {
+    "sweeper": {
+      "name": "Clean Sweep",
+      "desc": "Pushed three others off the platform in one round."
+    },
+    "gentle": {
+      "name": "No Boost Needed",
+      "desc": "Won a round against at least two others without firing a single boost."
+    }
+  }
+}

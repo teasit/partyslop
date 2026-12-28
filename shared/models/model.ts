@@ -44,6 +44,8 @@ export type Motion =
   | { kind: 'slide'; to: V3; period: number; phase?: number }
   /** grows and shrinks by ± amount (share) */
   | { kind: 'pulse'; amount: number; period: number; phase?: number }
+  /** round a circle (m) without turning, as the cabins of a Ferris wheel (rad / s; `phase`: turns) */
+  | { kind: 'orbit'; axis?: 'x' | 'y' | 'z'; r: number; speed: number; phase?: number }
   /** visible for `on` (share) of every `period` s */
   | { kind: 'blink'; period: number; on?: number; phase?: number };
 
@@ -179,6 +181,15 @@ export function poseAt(motions: Motion[], t: number, out?: PartPose): PartPose {
   for (const m of motions) {
     if (m.kind === 'spin') {
       p[`r${m.axis ?? 'y'}`] += (m.speed * t) % TAU;
+      continue;
+    }
+    if (m.kind === 'orbit') {
+      // the same way round as `spin`: together they look like one thing
+      const a = m.speed * t + (m.phase ?? 0) * TAU;
+      const [c, s] = [Math.cos(a) * m.r, Math.sin(a) * m.r];
+      if (m.axis === 'x') [p.y, p.z] = [p.y + c, p.z + s];
+      else if (m.axis === 'z') [p.x, p.y] = [p.x + c, p.y + s];
+      else [p.z, p.x] = [p.z + c, p.x + s];
       continue;
     }
     const k = t / m.period + (m.phase ?? 0);

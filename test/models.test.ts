@@ -13,6 +13,7 @@ import {
   stillOf,
   C,
   Sculpt,
+  type V3,
 } from '../shared/models/index.ts';
 import { crate, flag } from '../shared/models/packs/basics.ts';
 
@@ -121,4 +122,18 @@ test('poses: motions add up and come round', () => {
   assert.equal(p.visible, false);
   const q = poseAt([{ kind: 'slide', to: [2, 0, 0], period: 3 }], 1.5);
   assert.ok(Math.abs(q.x - 2) < 1e-9);
+});
+
+test('poses: an orbit goes along with what spins on the same axis', () => {
+  const near = (a: number[], b: number[]) =>
+    a.forEach((v, i) => assert.ok(Math.abs(v - b[i]) < 1e-9, `${a} is not ${b}`));
+  // where a corner of the spinning part is that starts at the orbit's first place
+  const starts = { x: [0, 2, 0], y: [0, 0, 2], z: [2, 0, 0] };
+  for (const axis of ['x', 'y', 'z'] as const) {
+    const o = poseAt([{ kind: 'orbit', axis, r: 2, speed: 0.7 }], 1);
+    const corner = new Sculpt();
+    const turned = { x: 'tilt', y: 'turn', z: 'roll' }[axis];
+    corner.put({ [turned]: 0.7 }, () => near([o.x, o.y, o.z], corner.where(starts[axis] as V3)));
+    near([o.rx, o.ry, o.rz], [0, 0, 0]);
+  }
 });
