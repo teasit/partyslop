@@ -34,7 +34,8 @@ circling on the stick, the right one pressing ⚡.
 - **The edge is open** by default: out one side, in at the other. The host can make it a deadly
   wall instead (_Rand der Arena_: _Tödliche Wand_).
 - **Cutting off** is the trick: get your body in front of somebody's head. If they run into you,
-  it's your kill. Two heads that meet both go.
+  it's your kill. When two heads meet, the longer snake lives on and gets the kill;
+  equally long ones both go. A head in a body always loses, however long its snake is.
 - **The TV** shows the whole pit with everybody's name and face next to their head, the ranking by
   length along the bottom and, next to the clock, who cut off whom. Emotes pop up over the snake of
   the player who sent them. The phone shows your length, your place right now and, after a

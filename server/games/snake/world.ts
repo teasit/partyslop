@@ -4,7 +4,8 @@
  *
  * A body is the path the head took: every step the new head position goes in front, and the tail
  * is cut off where the path gets longer than the snake (lengthOf(mass)). A head that touches any
- * point of another body crashes; the dead snake turns into a trail of food along its body. Its own
+ * point of another body crashes; the dead snake turns into a trail of food along its body. When two
+ * heads meet, the longer snake lives on; equally long ones both crash. Its own
  * body is harmless – unless `passthrough` is off: then a head that touches its own body past the
  * neck crashes too.
  *
@@ -438,7 +439,7 @@ export class World {
       }
       if (s.mass > s.peak) s.peak = s.mass;
     }
-    // crash: the wall, other bodies (heads touching: both)
+    // crash: the wall, other bodies, another head (the longer snake lives)
     const dead = new Map<Snake, { by: Snake | null; how: OutHow }>();
     for (const s of this.snakes) {
       if (!s.alive) continue;
@@ -452,21 +453,9 @@ export class World {
       if (now < s.safeUntil) continue;
       for (const o of this.snakes) {
         if (o === s || !o.alive || now < o.safeUntil) continue;
-        const or = widthOf(o.mass) / 2;
-        const reach = (hr + or) * HIT;
-        // quick reject: the body's bounding circle is roughly its length around the head
-        if (Math.hypot(o.pts[0] - hx, o.pts[1] - hy) > lengthOf(o.mass) + reach + 20) continue;
-        let hit = -1;
-        for (let i = 0; i < o.pts.length; i += 2) {
-          const dx = o.pts[i] - hx,
-            dy = o.pts[i + 1] - hy;
-          if (dx * dx + dy * dy < reach * reach) {
-            hit = i;
-            break;
-          }
-        }
-        if (hit < 0) continue;
-        dead.set(s, { by: o, how: hit === 0 ? 'head' : 'snake' });
+        const how = crashInto(s, o);
+        if (!how) continue;
+        dead.set(s, { by: o, how });
         break;
       }
       if (!this.passthrough && !dead.has(s) && this.bitesItself(s))
@@ -612,6 +601,44 @@ export class World {
     for (const { f } of food) t.food.push(Math.round(f.x), Math.round(f.y), f.v);
     return t;
   }
+}
+
+/** Where the head of `s` touches `o`: the index of the nearest point of its body (0: its head), or -1. */
+function touch(s: Snake, o: Snake): number {
+  const hx = s.pts[0],
+    hy = s.pts[1];
+  const reach = ((widthOf(s.mass) + widthOf(o.mass)) / 2) * HIT;
+  // quick reject: the body's bounding circle is roughly its length around the head
+  if (Math.hypot(o.pts[0] - hx, o.pts[1] - hy) > lengthOf(o.mass) + reach + 20) return -1;
+  let hit = -1;
+  let best = reach * reach;
+  for (let i = 0; i < o.pts.length; i += 2) {
+    const dx = o.pts[i] - hx,
+      dy = o.pts[i + 1] - hy;
+    const dd = dx * dx + dy * dy;
+    if (dd < best) {
+      best = dd;
+      hit = i;
+    }
+  }
+  return hit;
+}
+
+/**
+ * How `s` crashes into `o` right now, or null when it doesn't. A head in a body always loses, however
+ * long its snake is. Head to head the longer snake lives on; equally long (as shown), both crash.
+ */
+function crashInto(s: Snake, o: Snake): OutHow | null {
+  const hit = touch(s, o);
+  if (hit < 0) return null;
+  const back = touch(o, s);
+  const reach = ((widthOf(s.mass) + widthOf(o.mass)) / 2) * HIT;
+  const heads = Math.hypot(o.pts[0] - s.pts[0], o.pts[1] - s.pts[1]) < reach;
+  // (heads that slipped past each other within one step are nearest to the other's neck, both)
+  if (heads && (hit === 0) === (back === 0))
+    return Math.round(s.mass) > Math.round(o.mass) ? null : 'head';
+  // only the other one is in a body: it ran into this one
+  return hit === 0 ? null : 'snake';
 }
 
 /** Cuts the path [x, y, …] (head first) to `len` world units. */

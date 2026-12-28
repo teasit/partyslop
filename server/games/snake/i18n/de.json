@@ -34,7 +34,7 @@
     "rule2": "Friss die leuchtenden Kugeln und werde länger.",
     "rule3": "Kopf in eine andere Schlange oder in die Wand: Du zerfällst zu Futter und startest klein neu.",
     "rule3self": "Kopf in eine andere Schlange, in deinen eigenen Körper oder in die Wand: Du zerfällst zu Futter und startest klein neu.",
-    "rule4": "Am Ende der Runde gewinnt die längste Schlange – jeder Abschuss gibt Extrapunkte.",
+    "rule4": "Am Ende der Runde gewinnt die längste Schlange – jeder Abschuss gibt Extrapunkte. Kopf an Kopf überlebt die längere.",
     "mode": "{rounds} Runden",
     "rule1timed": "Stick = lenken, ⚡ gedrückt halten = Turbo für bis zu {n} s (kostet etwas Länge, lädt nach, wenn du loslässt).",
     "rule3wrap": "Kopf in eine andere Schlange: Du zerfällst zu Futter und startest klein neu. Keine Wand – raus auf einer Seite, rein auf der anderen!",

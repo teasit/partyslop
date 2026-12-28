@@ -177,7 +177,7 @@ test('snake: a head in another body crashes – the body turns into food in its 
   assert.ok(a.safeUntil > now);
 });
 
-test('snake: heads together – both go; just respawned – nobody', () => {
+test('snake: equally long, heads together – both go; just respawned – nobody', () => {
   const w = world([
     [-40, 0, 0],
     [40, 0, Math.PI],
@@ -194,6 +194,48 @@ test('snake: heads together – both go; just respawned – nobody', () => {
   for (const s of v.snakes) s.safeUntil = 1e9;
   assert.ok(!run(v, 0, 500).ev.some((e) => e.e === 'out'), 'safe snakes pass through');
   assert.ok(SPAWN_SAFE_MS > 0);
+});
+
+test('snake: head to head the longer one lives on and gets the kill', () => {
+  // straight on, a bit off centre, boosting (past each other within a step), across
+  const meets: [[number, number, number], [number, number, number], boolean][] = [
+    [[-60, 0, 0], [60, 0, Math.PI], false],
+    [[-60, 0, 0], [60, 10, Math.PI], false],
+    [[-60, 0, 0], [60, 10, Math.PI], true],
+    [[-60, 0, 0], [0, -60, Math.PI / 2], false],
+  ];
+  for (const [a, b, boost] of meets) {
+    for (const big of [0, 1]) {
+      const w = world([a, b]);
+      place(w, big, ...[a, b][big], 60);
+      place(w, 1 - big, ...[a, b][1 - big], 40);
+      for (const s of w.snakes) s.boost = boost;
+      const outs = run(w, 0, 600).ev.filter((e) => e.e === 'out');
+      const what = JSON.stringify([a, b, boost, big]);
+      assert.equal(outs.length, 1, what);
+      assert.equal(outs[0].pid, `p${1 - big}`, what);
+      assert.ok(outs[0].e === 'out' && outs[0].how === 'head', what);
+      assert.ok(w.snakes[big].alive);
+      assert.equal(w.snakes[big].kills, 1);
+      assert.equal(w.snakes[big].deaths, 0);
+    }
+  }
+});
+
+test('snake: a long snake in the body of a short one loses – right behind the head too', () => {
+  for (const behind of [12, 30]) {
+    // p1 (short) goes up across the way of p0 (long)
+    const w = world([
+      [-20, 0, 0],
+      [0, -behind, -Math.PI / 2],
+    ]);
+    place(w, 0, -20, 0, 0, 200);
+    const outs = w.step(DT, TICK_MS).filter((e) => e.e === 'out');
+    assert.equal(outs.length, 1, `${behind} behind the head`);
+    assert.ok(outs[0].e === 'out' && outs[0].pid === 'p0' && outs[0].how === 'snake');
+    assert.ok(w.snakes[1].alive, 'the short one lives on');
+    assert.equal(w.snakes[1].kills, 1);
+  }
 });
 
 test('snake: the wall', () => {
