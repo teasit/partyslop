@@ -765,12 +765,12 @@ function showHostPin(p: PublicProfile, code?: string) {
   setTimeout(() => pin.focus(), 100);
 }
 
-// ================================================================= VIP PINs
-// The PIN screens are real forms with the VIP's name as a hidden username, so the browser offers to
-// save the PIN as this VIP's password (and fills it in next time). The lobby code is never part of
+// ===================================================================== PINs
+// The PIN screens are real forms with the player's name as a hidden username, so the browser offers
+// to save the PIN as this profile's password (and fills it in next time). The lobby code is never part of
 // such a form and has autocomplete off – it must not end up in the password manager.
 
-/** A PIN field: `current-password` to log in, `new-password` when the VIP picks a new PIN. */
+/** A PIN field: `current-password` to log in, `new-password` when the player picks a new PIN. */
 function pinInput(autocomplete: 'current-password' | 'new-password') {
   const el = h('input.input.code-input', {
     type: 'password',
@@ -786,7 +786,7 @@ function pinInput(autocomplete: 'current-password' | 'new-password') {
   return el;
 }
 
-/** A form around PIN fields: Enter or the submit button send it, the hidden username names the VIP. */
+/** A form around PIN fields: Enter or the submit button send it, the hidden username names the profile. */
 function pinForm(name: string, submit: () => void | Promise<void>, ...children: Child[]) {
   return h(
     'form.col',
@@ -1011,14 +1011,14 @@ async function showProfilePicker() {
   const r = await call('GET', '/api/profiles/free');
   if (r.status === 401) return showCodeEntry();
   const list = h('div.profile-list');
-  for (const p of (r.profiles || []) as PublicProfile[]) {
+  for (const p of (r.profiles || []) as (PublicProfile & { needsPin?: boolean })[]) {
     list.append(
       h(
         'button.card.profile-item',
         {
           onclick: async () => {
-            // VIP profiles are protected by a PIN
-            if (p.vip) return showVipLogin(p);
+            // a VIP, or a player's own PIN on another phone
+            if (p.needsPin) return showPinLogin(p);
             const c = await call('POST', '/api/profile/claim', { id: p.id });
             if (!c.ok) {
               toast(
@@ -1027,9 +1027,11 @@ async function showProfilePicker() {
                     ? 'player.taken'
                     : c.error === 'vip'
                       ? 'player.vipOnly'
-                      : c.error === 'lobby_locked'
-                        ? 'player.lobbyLocked'
-                        : 'errors.generic',
+                      : c.error === 'pin' || c.error === 'owned'
+                        ? 'player.owned'
+                        : c.error === 'lobby_locked'
+                          ? 'player.lobbyLocked'
+                          : 'errors.generic',
                 ),
                 { cls: 'err' },
               );
@@ -1043,11 +1045,15 @@ async function showProfilePicker() {
         faceEl(p, 44),
         h('span', p.name),
         p.vip ? h('span.vip-star', { title: 'VIP' }, emojiImg('⭐', 18)) : null,
+        p.needsPin && !p.vip
+          ? h('span.vip-star', { title: t('player.pin') }, emojiImg('🔑', 18))
+          : null,
         p.guest ? h('span.chip', t('player.guest')) : null,
       ),
     );
   }
   if (!r.profiles?.length) list.append(h('div.muted', t('player.noFree')));
+  if (r.hidden) list.append(h('div.muted.small-hint', t('player.hiddenProfiles')));
   // the VIP can lock new profiles for a lobby (big parties): existing profiles and guests only
   const canCreate = r.newProfiles !== false && !r.locked;
   const col = h(
@@ -1088,10 +1094,10 @@ async function showProfilePicker() {
   screen(col);
 }
 
-// =============================================================== VIP login
+// =============================================================== PIN login
 
-/** A VIP profile from the list: taken with its PIN. */
-function showVipLogin(p: PublicProfile) {
+/** A profile from the list that has a PIN (a VIP's, or a player's own): taken with it. */
+function showPinLogin(p: PublicProfile) {
   const pin = pinInput('current-password');
   const err = h('div.err');
   const submit = async () => {
@@ -1112,9 +1118,13 @@ function showVipLogin(p: PublicProfile) {
     pinForm(
       p.name,
       submit,
-      h('h2', emojiImg('⭐', 22), ` ${t('player.vipLogin')}`),
+      h(
+        'h2',
+        emojiImg(p.vip ? '⭐' : '🔑', 22),
+        ` ${t(p.vip ? 'player.vipLogin' : 'player.pinLogin')}`,
+      ),
       h('div.vip-who', faceEl(p, 56), h('b', p.name)),
-      h('div.muted', t('player.vipHint')),
+      h('div.muted', t(p.vip ? 'player.vipHint' : 'player.pinLoginHint')),
       h('label.lbl', t('player.pin')),
       pin,
       err,
@@ -1125,8 +1135,12 @@ function showVipLogin(p: PublicProfile) {
   setTimeout(() => pin.focus(), 100);
 }
 
-/** Profile sheet of a VIP: change the own PIN (needs the current one; the admin can still reset it). */
-function changePinSection(name: string, done: () => void) {
+/**
+ * Profile sheet: set a first PIN, or change it (needs the current one; the admin can still reset
+ * it). With it the profile can be taken on another phone.
+ */
+function pinSection({ name, vip, pin }: PublicProfile, done: () => void) {
+  const has = vip || !!pin;
   const current = pinInput('current-password');
   const next = pinInput('new-password');
   const again = pinInput('new-password');
@@ -1149,18 +1163,19 @@ function changePinSection(name: string, done: () => void) {
       vibrate(120);
       return;
     }
-    toast(t('player.pinChanged'), { icon: emojiImg('🔑', 18) });
+    toast(t(has ? 'player.pinChanged' : 'player.pinSet'), { icon: emojiImg('🔑', 18) });
     // closing the sheet removes the form: the browser offers to update the saved PIN
     done();
   };
   return h(
     'details.game-group.pin-change',
-    h('summary', emojiImg('🔑', 20), h('span.grow', t('player.changePin'))),
+    h('summary', emojiImg('🔑', 20), h('span.grow', t(has ? 'player.changePin' : 'player.setPin'))),
     pinForm(
       name,
       submit,
-      h('label.lbl', t('player.currentPin')),
-      current,
+      ...(has
+        ? [h('label.lbl', t('player.currentPin')), current]
+        : [h('div.muted.small-hint', t('player.setPinHint'))]),
       h('label.lbl', t('player.newPin')),
       next,
       h('label.lbl', t('player.newPinAgain')),
@@ -1654,7 +1669,8 @@ async function openProfileSheet() {
           ),
         ),
       ),
-      ...(d.profile.vip ? [changePinSection(d.profile.name, close), ownKeysSection(call)] : []),
+      ...(d.profile.guest ? [] : [pinSection(d.profile, close)]),
+      ...(d.profile.vip ? [ownKeysSection(call)] : []),
       h('h3', t('player.stats')),
       statsSection(d.stats),
     );

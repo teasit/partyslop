@@ -83,6 +83,13 @@ export interface Profile {
   glassesY?: number;
   /** VIP profiles are protected by a PIN */
   vip?: PinHash;
+  /** any other player's own PIN: how the profile gets onto another phone (Auth.mayTake) */
+  pin?: PinHash;
+  /**
+   * The devices this profile belongs to (sha256 of their tokens, newest last): they take it without
+   * a PIN. Unset or empty: nobody's yet, the next phone that picks it gets it.
+   */
+  owners?: string[];
   gold?: number;
   owned?: string[];
   createdAt: number;

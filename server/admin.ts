@@ -320,6 +320,13 @@ export function createAdminApp(deps: Deps, { web, notFound }: StaticHelpers) {
       return sendJson(res, 200, { ok: true });
     }
 
+    const release = p.match(/^\/api\/admin\/profiles\/([\w-]+)\/release$/);
+    if (release && m === 'POST') {
+      const r = rooms.releaseProfile(release[1]);
+      if (r !== 'ok') return sendJson(res, r === 'not_found' ? 404 : 409, { error: r });
+      return sendJson(res, 200, { ok: true });
+    }
+
     // content tracking of a VIP: reset everything or one game (ns)
     if (p === '/api/admin/tracking/reset' && m === 'POST') {
       const body = await readJson(req);

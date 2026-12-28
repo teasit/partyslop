@@ -65,8 +65,15 @@ test('guest profiles: only in their lobby, never saved, gone when the lobby clos
   await req('POST', `${srv.P}/api/profile/release`, { cookie });
   await ws.closed;
   await host.wait((m) => m.t === 'room' && !m.players.some((p: Msg) => p.id === gid && p.online));
-  const free = await req('GET', `${srv.P}/api/profiles/free`, { cookie: other });
+  const free = await req('GET', `${srv.P}/api/profiles/free`, { cookie });
   assert.ok(free.json.profiles.some((p: Msg) => p.id === gid && p.guest));
+  // … and only by its own phone
+  const others = await req('GET', `${srv.P}/api/profiles/free`, { cookie: other });
+  assert.ok(!others.json.profiles.some((p: Msg) => p.id === gid));
+  assert.equal(
+    (await req('POST', `${srv.P}/api/profile/claim`, { cookie: other, body: { id: gid } })).status,
+    403,
+  );
   const host2 = await openHost(srv);
   const room2 = await host2.wait((m) => m.t === 'room');
   const elsewhere = await newDevice(srv, room2.code);
@@ -131,11 +138,10 @@ test('the VIP can lock new profiles for a lobby (guests and existing profiles st
       .status,
     200,
   );
-  const other = await newDevice(srv, room.code);
   assert.equal(
     (
       await req('POST', `${srv.P}/api/profile/claim`, {
-        cookie: other,
+        cookie: first,
         body: { id: saved.json.profile.id },
       })
     ).status,

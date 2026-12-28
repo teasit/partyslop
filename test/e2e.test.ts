@@ -393,7 +393,11 @@ test('full game flow', { timeout: 60_000 }, async () => {
   host.send({ t: 'abort' });
   await ws1.view('lobby');
 
-  // --- lost cookie: new device sees only offline profiles and can claim one
+  // --- lost cookie: new device sees only offline profiles and can take one with its PIN
+  assert.equal(
+    (await req('POST', `${P}/api/profile/pin`, { cookie: c3, body: { pin: '2468' } })).status,
+    200,
+  );
   const c4 = await newDevice(room.code);
   // (the VIP that hosts is listed too – it doesn't play)
   const players = (list: Msg[]) => list.filter((p) => !p.vip);
@@ -410,7 +414,10 @@ test('full game flow', { timeout: 60_000 }, async () => {
     free.map((p) => p.id),
     [p3.id],
   );
-  const claim = await req('POST', `${P}/api/profile/claim`, { cookie: c4, body: { id: p3.id } });
+  const claim = await req('POST', `${P}/api/profile/vip`, {
+    cookie: c4,
+    body: { id: p3.id, pin: '2468' },
+  });
   assert.equal(claim.json.profile.name, 'Cleoscript');
   assert.equal(
     (await req('POST', `${P}/api/profile/claim`, { cookie: c4, body: { id: p1.id } })).status,

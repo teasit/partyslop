@@ -12,6 +12,9 @@ const SAVE_MS = 300;
  */
 const SAVE_EVERY_MS = 5000;
 
+/** So many devices a profile remembers as its own (Profile.owners); the oldest goes first. */
+const MAX_OWNERS = 8;
+
 /**
  * Tiny JSON-file database. Everything lives in memory and is flushed (debounced) to <dataDir>/db.json.
  * Without a folder (dir = null) nothing is ever written – used by the demo rooms.
@@ -44,6 +47,31 @@ export class Store {
         fs.copyFileSync(this.file, backup);
       }
     }
+    // profiles from before they belonged to anybody: the device that plays with one owns it
+    const unowned = new Set(Object.values(this.data.profiles).filter((p) => !p.owners));
+    for (const [hash, d] of Object.entries(this.data.devices)) {
+      const p = d.profileId ? this.data.profiles[d.profileId] : null;
+      if (p && unowned.has(p)) this.own(p, hash);
+    }
+  }
+
+  /** From now on this profile belongs to this device (too). */
+  private own(p: Profile, hash: string) {
+    p.owners = [...(p.owners ?? []).filter((h) => h !== hash), hash].slice(-MAX_OWNERS);
+  }
+
+  /** A profile belongs to this device – its token stays valid as a proof, even signed out. */
+  isOwner(hash: string): boolean {
+    const has = (p: Profile) => !!p.owners?.includes(hash);
+    return Object.values(this.data.profiles).some(has) || [...this.transient.values()].some(has);
+  }
+
+  /** Admin: nobody's profile again (a lost phone, a forgotten PIN) – the next phone gets it. */
+  release(p: Profile) {
+    p.owners = [];
+    delete p.pin;
+    for (const d of Object.values(this.data.devices)) if (d.profileId === p.id) d.profileId = null;
+    this.save();
   }
 
   save() {
@@ -130,16 +158,18 @@ export class Store {
     this.save();
   }
 
-  /** Bind a device to a profile and unbind any other device from it. */
   /**
    * This device plays with this profile (null: none) – the only one, unless `shared`: a PC and
-   * its phone, paired (/api/profile/pair/claim), keep it both.
+   * its phone, paired (/api/profile/pair/claim), keep it both. The profile belongs to it from now
+   * on: check Auth.mayTake (or a PIN) first.
    */
   bindDevice(hash: string, profileId: string | null, shared = false) {
     for (const [h, d] of Object.entries(this.data.devices)) {
       if (!shared && h !== hash && profileId && d.profileId === profileId) d.profileId = null;
     }
     if (this.data.devices[hash]) this.data.devices[hash].profileId = profileId;
+    const p = this.profile(profileId);
+    if (p) this.own(p, hash);
     this.save();
   }
 

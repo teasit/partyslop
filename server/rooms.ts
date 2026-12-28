@@ -222,6 +222,7 @@ export class RoomManager {
       gamesPlayed: p.stats.gamesPlayed,
       gamesWon: p.stats.gamesWon,
       devices: devices.filter((d) => d.profileId === p.id).length,
+      owned: !!(p.vip || p.pin || p.owners?.length),
       lobby: this.roomOf(p.id)?.code ?? null,
       hosting: [...this.rooms.values()].filter((r) => r.owner === p.id).map((r) => r.code),
       content: this.adminContent(p.id),
@@ -310,6 +311,18 @@ export class RoomManager {
     return true;
   }
 
+  /** Frees a profile from its phones and its PIN: the next phone that picks it gets it. */
+  releaseProfile(id: string): 'ok' | 'not_found' | 'vip' {
+    const { store } = this.deps;
+    const p = store.profile(id);
+    if (!p || p.guest) return 'not_found';
+    // a VIP's protection is the PIN the admin gave them
+    if (p.vip) return 'vip';
+    this.disconnectProfile(id, 4001, 'released');
+    store.release(p);
+    return 'ok';
+  }
+
   /** Makes a profile VIP with this PIN (4–8 digits) – or, with null, a normal profile again. */
   setVip(id: string, pin: string | null): 'ok' | 'not_found' | 'bad_pin' {
     const { store, auth } = this.deps;
@@ -319,8 +332,11 @@ export class RoomManager {
       delete p.vip;
       auth.revokeHostSessions(id);
       this.disconnectHosts(id);
-    } else if (PIN_RE.test(String(pin))) p.vip = hashPin(pin);
-    else return 'bad_pin';
+    } else if (PIN_RE.test(String(pin))) {
+      p.vip = hashPin(pin);
+      // the VIP's PIN takes the place of the player's own
+      delete p.pin;
+    } else return 'bad_pin';
     store.save();
     // the ⭐ shows in every lobby list (also offline players), the VIP phone gets its remote
     for (const r of this.rooms.values()) r.broadcastRoom();

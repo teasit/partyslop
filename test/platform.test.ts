@@ -364,11 +364,10 @@ test('VIP profiles: hidden, PIN login, remote control', { timeout: 30_000 }, asy
   );
   assert.equal((await changePin({ current: '2468', pin: '12' })).json.error, 'bad_new_pin');
   assert.equal((await changePin({ current: '2468', pin: '86420' })).status, 200);
-  assert.equal(
-    (await changePin({ current: '1', pin: '1234' }, nils.cookie)).status,
-    403,
-    'only VIPs',
-  );
+  // a player's own first PIN needs no current one – and makes nobody a VIP
+  assert.equal((await changePin({ pin: '1234' }, nils.cookie)).status, 200);
+  const nilsNow = (await req('GET', `${srv.P}/api/me`, { cookie: nils.cookie })).json.profile;
+  assert.deepEqual([nilsNow.vip, nilsNow.pin], [false, true]);
   const dev2 = await newDevice(srv, room.code);
   assert.equal(
     (

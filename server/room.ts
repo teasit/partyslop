@@ -933,6 +933,7 @@ export class Room {
       ...(p.gender ? { gender: p.gender } : {}),
       ...(p.glassesY ? { glassesY: p.glassesY } : {}),
       vip: !!p.vip,
+      ...(p.pin && !p.vip ? { pin: true } : {}),
       ...(p.guest ? { guest: true } : {}),
     };
   }
