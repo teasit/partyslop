@@ -44,5 +44,4 @@ AK −19, `ding` −19, a pistol −21, a submachine gun −27, a casing −34.
 | `explosion`, `nuke`, `sizzle`                                                                 | Bombenstimmung                 |
 | `pistol`, `smg`, `shotgun`, `sniper`, `launcher`, `grenade`, `splat`, `bite`, `monsterRoar`   | Hordenalarm                    |
 | `cannon`, `explosion`, `bigExplosion`, `dirtBurst`, `bounce`, `teleport`, `metalHit`, `laser` | Panzerschlacht                 |
-| `grenade`                                                                                     | Schnappschuss                  |
 | everything else                                                                               | free for new weapons and games |

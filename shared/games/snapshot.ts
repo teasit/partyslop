@@ -1,465 +1,252 @@
 /**
- * Schnappschuss Spektakel – everybody runs through a Black Forest at the same time and tries to
- * take photos of the others. The phone is the camera: the joystick walks and turns (seen from behind),
- * tilting the phone points it up or down – the forest has hills, so a player on the slope above
- * needs the camera tilted up. The shutter flashes, then the flash needs a few seconds to charge.
+ * Schnappschuss Spektakel – everybody runs through a small hedge maze at the same time and tries to
+ * take photos of the others. The stick walks and turns (seen from behind: the camera always looks
+ * where the player walks), the held shutter looks through the camera, letting go takes the photo.
+ * What counts: how close somebody is, how central in the frame, and whether they face the camera.
  *
- * This file is shared by the server (simulation, photos) and the TV (drawing): the map is built
- * from a seed with arithmetic only (no sin/exp in decisions), so both sides get the same forest.
+ * This file is shared by the server (simulation, photos), the phones (prediction) and the TV: the
+ * maze is built from a seed and a size, so all of them get the same one.
  */
-import { stickAxis, type PadMsg } from '../controller.ts';
-import { clamp, segDist, smooth } from '../kit/geom.ts';
+import { stickAxis, wrapDeg, type PadMsg } from '../controller.ts';
+import { clamp, type Box, type Pt } from '../kit/geom.ts';
+import { blockedAt, centreOf, solidTile, type Grid } from '../kit/grid.ts';
+import { farApart } from '../kit/mapgen.ts';
 import { outOfBox, outOfCircle } from '../kit/move.ts';
-import { noise } from '../kit/noise.ts';
 import { rng } from '../rng.ts';
-
-export { rng };
 
 // ------------------------------------------------------------------ sizes (metres, degrees, ms)
 
-export const MAP_W = 120;
-export const MAP_H = 80;
+/** a passage and the hedge next to it: 3 m to walk, 1 m of hedge */
+const PITCH = 4;
+const HEDGE_T = 1;
+/** nobody looks over a hedge */
+export const HEDGE_H = 2.4;
 export const PLAYER_R = 0.45;
-/** camera height above the ground, and the point of a player a photo must see */
+/** camera height above the ground */
 export const EYE = 1.6;
-export const BODY = 1.1;
 /** m/s at full stick */
-export const SPEED = 6.2;
-/** walking backwards is slower */
-export const BACK_SPEED = 0.55;
+export const SPEED = 4.8;
 /** degrees per second the stick turns at full push sideways (see stickAxis for the curve) */
 export const TURN = 150;
-/** field of view of the camera: horizontal, vertical (full angles) and the range */
+/** … and while looking through the camera: fine aiming */
+export const AIM_TURN = 0.45;
+/** field of view of the camera: horizontal, vertical (full angles; the photo is 16:9) and the range */
 export const FOV_H = 56;
-/** the photo is 16:9: the vertical field of view follows */
 export const FOV_V = 32;
 export const RANGE = 24;
 export const TICK_MS = 50;
 /** the dead zone of the stick (each axis) */
 export const STICK_DEAD = 0.15;
 
-// ------------------------------------------------------------------ pickups, items, statuses
-
-/** Boosts take effect at once (a status), items are held (one at a time) and used with the item button. */
-export const BOOSTS = ['speed', 'cloak', 'tiny'] as const;
-export const ITEMS = ['grenade', 'banana', 'claymore'] as const;
-export const PICKUPS = [...BOOSTS, ...ITEMS] as const;
-export type Boost = (typeof BOOSTS)[number];
-export type Item = (typeof ITEMS)[number];
-export type PickupKind = (typeof PICKUPS)[number];
-/** A player has at most one status – while it lasts no other status can start. */
-export const STATUSES = ['speed', 'cloak', 'tiny', 'slip', 'trap', 'down'] as const;
-export type Status = (typeof STATUSES)[number];
-export const STATUS_MS: Record<Status, number> = {
-  speed: 10_000,
-  cloak: 10_000,
-  tiny: 30_000,
-  slip: 2_500,
-  trap: 5_000,
-  /** blown up: lying there, then back at a spawn */
-  down: 3_000,
-};
-/** walking speed factors */
-export const SPEED_BOOST = 1.75;
-export const TINY_SPEED = 0.6;
-/** a tiny player is half the size: lower, and further away on photos */
-export const TINY_SCALE = 0.5;
-/** no walking, no photos */
-export const STUNNED: readonly Status[] = ['slip', 'trap', 'down'];
-/** being photographed dazzles: 3 s without moving or shooting (on top of a status, not one) */
+/** being photographed dazzles: no walking, no photos … */
 export const DAZZLE_MS = 3000;
-export const PICKUP_R = 1.1;
-export const BANANA_R = 0.8;
-export const CLAYMORE_R = 1.8;
-/** a dropped banana / placed claymore is armed after this long */
-export const ARM_MS = { banana: 800, claymore: 1500 } as const;
-export const GRENADE_FUSE = 2600;
-export const GRENADE_BLAST = 3.2;
-export const GRENADE_MAX_CHARGE_MS = 1000;
+/** … and for so long after it nobody can take another photo of that player */
+export const SAFE_MS = 3000;
+/** whoever caught somebody runs faster for a moment: time to get away */
+export const BOOST_MS = 3000;
+export const SPEED_BOOST = 1.4;
 
-/** Where pickups lie (each spot gets a new random pickup some time after it was taken). */
-export const PICKUP_SPOTS: [number, number][] = [
-  [60, 31],
-  [60, 12],
-  [60, 69],
-  [8, 40],
-  [112, 40],
-  [30, 8],
-  [82, 64],
-  [26, 66],
-  [96, 30],
-  [24, 30],
-  [40, 52],
-  [76, 24],
-  [90, 52],
-];
+// ------------------------------------------------------------------ the maze
 
-/** Codes on the wire (0 = none). */
-export const statusCode = (s: Status | null) => (s ? STATUSES.indexOf(s) + 1 : 0);
-export const statusOf = (n: number): Status | null => STATUSES[n - 1] ?? null;
-export const itemCode = (i: Item | null) => (i ? ITEMS.indexOf(i) + 1 : 0);
-export const itemOf = (n: number): Item | null => ITEMS[n - 1] ?? null;
-export const isBoost = (k: string): k is Boost => (BOOSTS as readonly string[]).includes(k);
+/** cells across and down, and how many dead ends stay (the others get a second way out) */
+export const SIZES = {
+  small: { w: 7, h: 5, ends: 3 },
+  medium: { w: 9, h: 7, ends: 5 },
+  large: { w: 12, h: 8, ends: 7 },
+} as const;
+export type MazeSize = keyof typeof SIZES;
+export const MAZE_SIZES = Object.keys(SIZES) as MazeSize[];
+export type MazeSetting = 'auto' | MazeSize;
 
-// ------------------------------------------------------------------ helpers
-
-/** Wraps an angle difference to −180 … 180 degrees. */
-export function wrap180(d: number): number {
-  return ((((d + 180) % 360) + 360) % 360) - 180;
+/** The size a game is played on: as set, or the one that fits the number of players. */
+export function mazeSize(setting: unknown, players: number): MazeSize {
+  if (MAZE_SIZES.includes(setting as MazeSize)) return setting as MazeSize;
+  return players <= 3 ? 'small' : players <= 5 ? 'medium' : 'large';
 }
 
-const polyDist = (x: number, y: number, pts: number[][]) => {
-  let best = Infinity;
-  for (let i = 1; i < pts.length; i++)
-    best = Math.min(best, segDist(x, y, pts[i - 1][0], pts[i - 1][1], pts[i][0], pts[i][1]));
-  return best;
-};
-
-// ------------------------------------------------------------------ the map
-
-export type RectKind = 'mansion' | 'shack' | 'hedge' | 'fence' | 'log' | 'shed';
-export type CircleKind = 'tree' | 'pond' | 'rock' | 'well';
-
-/** An axis-aligned block (x0 < x1, y0 < y1) with its height above the ground. */
-export interface Rect {
-  kind: RectKind;
-  x0: number;
-  y0: number;
-  x1: number;
-  y1: number;
-  h: number;
-}
-
-/** A round obstacle: `r` blocks walking, `rv` blocks the view (a fir's crown is wider than its trunk). */
-export interface Circle {
-  kind: CircleKind;
+/** What stands in the dead ends. */
+export const PROPS = ['bench', 'gnome', 'topiary', 'scarecrow', 'sunflowers'] as const;
+export interface MazeProp {
+  kind: (typeof PROPS)[number];
   x: number;
   y: number;
-  r: number;
-  rv: number;
-  h: number;
-  /** look variant (trees: 0 … 2) */
-  v: number;
+  /** where it looks (degrees, as a yaw) */
+  yaw: number;
 }
 
-/** Flat areas that are only drawn (beds, lawn, courtyard). */
-export interface Patch {
-  kind: 'lawn' | 'court' | 'beds' | 'veg' | 'flowers';
-  x0: number;
-  y0: number;
-  x1: number;
-  y1: number;
-}
-
-export interface SnapMap {
+export interface Maze {
   seed: number;
-  rects: Rect[];
-  circles: Circle[];
-  patches: Patch[];
-  paths: number[][][];
-  creek: number[][];
-  spawns: [number, number][];
-  /** circles by grid cell (CELL m) for quick lookups */
-  grid: Circle[][];
+  size: MazeSize;
+  /** metres */
+  w: number;
+  h: number;
+  /**
+   * The maze in tiles: odd rows and columns are the cells, the ones between them hedge (1) or an
+   * opening (0). The middle of tile (x, y) is at `tileAt`.
+   */
+  grid: Grid;
+  /** the hedges, as long as they are straight: they stop walking and looking */
+  hedges: Box[];
+  /** the fountain in the middle of the square: it stops walking, one looks over it */
+  fountain: Pt & { r: number };
+  /** in the dead ends: they stop walking, one looks over them */
+  props: MazeProp[];
+  blocks: Box[];
+  spawns: Pt[];
 }
 
-export const MANSION = { x: 60, y: 40, w: 18, h: 12 };
-const PLATEAU_H = 5.2;
-export const CREEK: number[][] = [
-  [46, -2],
-  [43, 10],
-  [37, 22],
-  [33, 33],
-  [32, 40],
-];
-export const POND = { x: 31, y: 44, r: 4.6 };
-const CELL = 4;
-const GW = Math.ceil(MAP_W / CELL);
-const GH = Math.ceil(MAP_H / CELL);
-
-/** Shacks around the mansion: position of the middle, size. */
-export const SHACKS: { x: number; y: number; w: number; h: number }[] = [
-  { x: 17, y: 13, w: 5.5, h: 4.5 },
-  { x: 103, y: 14, w: 5.5, h: 4.5 },
-  { x: 15, y: 64, w: 5, h: 4.5 },
-  { x: 104, y: 65, w: 6, h: 4.5 },
-  { x: 42, y: 70, w: 5, h: 4 },
-  { x: 82, y: 9, w: 5, h: 4 },
-];
-
-const SPAWNS: [number, number][] = [
-  [60, 4],
-  [60, 76],
-  [5, 40],
-  [115, 40],
-  [9, 6],
-  [111, 74],
-  [9, 74],
-  [111, 6],
-];
-
-/** The hills (gaussians: x, y, radius, height). */
-const HILLS: [number, number, number, number][] = [
-  [16, 12, 15, 7.5],
-  [100, 15, 13, 6.5],
-  [100, 64, 15, 8.5],
-  [60, 76, 11, 4],
-  [4, 36, 11, 5],
-  [116, 42, 11, 5.5],
-  [82, 26, 8, 3],
-  [36, 64, 9, 4.5],
-  [18, 68, 10, -2.5],
-  [80, 58, 7, 2.5],
-];
-
-/** Height of the ground (m) – rolling hills, a valley along the creek, the mansion on its plateau. */
-export function heightAt(x: number, y: number, seed = 0): number {
-  let h = 0;
-  for (const [hx, hy, r, a] of HILLS) {
-    const d2 = (x - hx) * (x - hx) + (y - hy) * (y - hy);
-    h += a * Math.exp(-d2 / (r * r));
-  }
-  // some bumps that differ from game to game
-  h += (noise(x, y, 11, seed) - 0.5) * 2.2;
-  // the creek runs in a little valley down to the pond
-  const cd = Math.min(polyDist(x, y, CREEK), Math.hypot(x - POND.x, y - POND.y) - POND.r);
-  if (cd < 7) h -= 2.4 * (1 - smooth(clamp(cd / 7, 0, 1)));
-  // the plateau of the mansion (an ellipse with a soft edge)
-  const e = Math.hypot((x - MANSION.x) / 19, (y - MANSION.y) / 14);
-  if (e < 1.7) {
-    const w = 1 - smooth(clamp((e - 1) / 0.7, 0, 1));
-    h = h + (PLATEAU_H - h) * w;
-  }
-  return h;
-}
-
-const box = (kind: RectKind, x0: number, y0: number, x1: number, y1: number, h: number): Rect => ({
-  kind,
-  x0: Math.min(x0, x1),
-  y0: Math.min(y0, y1),
-  x1: Math.max(x0, x1),
-  y1: Math.max(y0, y1),
-  h,
+/** The middle of a tile in metres … */
+export const tileAt = (tx: number, ty: number): Pt => ({
+  x: tx * (PITCH / 2) + HEDGE_T / 2,
+  y: ty * (PITCH / 2) + HEDGE_T / 2,
 });
-
-/** A hedge or fence around a rectangle with gaps (side → gap centre along that side, or null = closed, 'open' = no wall). */
-function enclosure(
-  out: Rect[],
-  kind: 'hedge' | 'fence',
-  x0: number,
-  y0: number,
-  x1: number,
-  y1: number,
-  gaps: Record<'n' | 's' | 'w' | 'e', number | null | 'open'>,
-  gap = 3,
-) {
-  const t = kind === 'hedge' ? 0.9 : 0.3;
-  const h = kind === 'hedge' ? 1.35 : 1.0;
-  const side = (
-    g: number | null | 'open',
-    a0: number,
-    a1: number,
-    make: (s: number, e: number) => Rect,
-  ) => {
-    if (g === 'open') return;
-    if (g === null) return void out.push(make(a0, a1));
-    if (g - gap / 2 > a0) out.push(make(a0, g - gap / 2));
-    if (g + gap / 2 < a1) out.push(make(g + gap / 2, a1));
-  };
-  side(gaps.n, x0, x1, (s, e) => box(kind, s, y0, e, y0 + t, h));
-  side(gaps.s, x0, x1, (s, e) => box(kind, s, y1 - t, e, y1, h));
-  side(gaps.w, y0, y1, (s, e) => box(kind, x0, s, x0 + t, e, h));
-  side(gaps.e, y0, y1, (s, e) => box(kind, x1 - t, s, x1, e, h));
+/** … and the cell (its tile) around a point. */
+export function cellAt(m: Maze, x: number, y: number): [number, number] {
+  const cell = (v: number, n: number) =>
+    2 * clamp(Math.floor((v - HEDGE_T / 2) / PITCH), 0, (n - 3) / 2) + 1;
+  return [cell(x, m.grid.w), cell(y, m.grid.h)];
 }
 
-/** Builds the whole map from a seed (the same on the server and the TV). */
-export function buildMap(seed: number): SnapMap {
-  const rects: Rect[] = [];
-  const circles: Circle[] = [];
-  const patches: Patch[] = [];
-  const M = MANSION;
-  const mx0 = M.x - M.w / 2,
-    my0 = M.y - M.h / 2,
-    mx1 = M.x + M.w / 2,
-    my1 = M.y + M.h / 2;
+const STEPS = [
+  [1, 0],
+  [0, 1],
+  [-1, 0],
+  [0, -1],
+] as const;
 
-  // the mansion: main house and two side wings
-  rects.push(box('mansion', mx0, my0, mx1, my1, 10));
-  rects.push(box('mansion', mx0 - 3, my0 + 2, mx0, my1 - 2, 7));
-  rects.push(box('mansion', mx1, my0 + 2, mx1 + 3, my1 - 2, 7));
-  patches.push({ kind: 'lawn', x0: M.x - 20, y0: M.y - 15, x1: M.x + 20, y1: M.y + 15 });
-  patches.push({ kind: 'court', x0: M.x - 6, y0: my1, x1: M.x + 6, y1: my1 + 4 });
-  circles.push({ kind: 'well', x: M.x, y: my1 + 6.5, r: 0.9, rv: 0.9, h: 1.0, v: 0 });
+/** The directions one can walk from a cell. */
+const waysOut = (g: Grid, tx: number, ty: number) =>
+  STEPS.filter(([dx, dy]) => !blockedAt(g, tx + dx, ty + dy));
 
-  // the gardens: rose garden in the north, kitchen garden in the south, hedge maze in the east,
-  // the orchard by the pond in the west
-  enclosure(rects, 'hedge', 49, 17, 71, 28.5, { n: 60, s: 'open', w: 22.5, e: 22.5 });
-  patches.push({ kind: 'flowers', x0: 51, y0: 19, x1: 69, y1: 27 });
-  enclosure(rects, 'fence', 50, 51.5, 70, 61, { n: 'open', s: 60, w: 56, e: 56 });
-  patches.push({ kind: 'veg', x0: 51, y0: 53, x1: 69, y1: 60 });
-  // the little hedge maze: outer ring and two inner walls
-  enclosure(rects, 'hedge', 74, 31, 86, 49, { n: 80, s: 80, w: 40, e: 40 }, 2.6);
-  rects.push(box('hedge', 77, 35, 83, 35.9, 1.35));
-  rects.push(box('hedge', 77, 44.1, 83, 45, 1.35));
-  rects.push(box('hedge', 79.6, 38, 80.4, 42, 1.35));
-  patches.push({ kind: 'beds', x0: 36, y0: 31, x1: 46, y1: 39 });
-  enclosure(rects, 'fence', 36, 31, 46, 39, { n: 41, s: 41, w: 'open', e: 35 });
-
-  // shacks with a small fenced garden each, and a woodshed
-  for (const s of SHACKS) {
-    rects.push(box('shack', s.x - s.w / 2, s.y - s.h / 2, s.x + s.w / 2, s.y + s.h / 2, 3.6));
-    const gx = s.x < M.x ? s.x + s.w / 2 + 0.6 : s.x - s.w / 2 - 6.6;
-    enclosure(
-      rects,
-      'fence',
-      gx,
-      s.y - 2.5,
-      gx + 6,
-      s.y + 2.5,
-      { n: null, s: gx + 3, w: s.x < M.x ? 'open' : null, e: s.x < M.x ? null : 'open' },
-      2,
-    );
-    patches.push({ kind: 'beds', x0: gx + 0.6, y0: s.y - 1.9, x1: gx + 5.4, y1: s.y + 1.9 });
-  }
-
-  // paths from the mansion to the shacks and out of the forest
-  const paths: number[][][] = [
-    [
-      [M.x, my1 + 4],
-      [M.x, MAP_H],
-    ],
-    [
-      [M.x, my0],
-      [M.x, 28.5],
-      [M.x, 17],
-      [M.x, 0],
-    ],
-    [
-      [mx0 - 3, M.y],
-      [46, M.y],
-      [36, 35],
-      [24, 30],
-      [17, 13],
-    ],
-    [
-      [mx1 + 3, M.y],
-      [74, M.y],
-      [86, M.y],
-      [96, 30],
-      [103, 14],
-    ],
-    [
-      [M.x, 66],
-      [42, 70],
-      [26, 66],
-      [15, 64],
-    ],
-    [
-      [M.x, 66],
-      [80, 66],
-      [104, 65],
-    ],
-    [
-      [M.x, 10],
-      [82, 9],
-      [103, 14],
-    ],
-    [
-      [0, 40],
-      [24, 30],
-    ],
-    [
-      [86, M.y],
-      [MAP_W, 40],
-    ],
-    [
-      [M.x, 10],
-      [30, 8],
-      [17, 13],
-    ],
-  ];
-
-  // the forest: firs on a jittered grid, thinned by noise into thickets and clearings – the
-  // corridors between the thickets are the maze
+/** Builds the maze of a seed (the same on the server, the phones and the TV). */
+export function buildMaze(seed: number, size: MazeSize): Maze {
+  const { w: cw, h: ch, ends } = SIZES[size];
   const r = rng(seed);
-  const keepOut = (x: number, y: number): boolean => {
-    if (x < 1 || y < 1 || x > MAP_W - 1 || y > MAP_H - 1) return true;
-    if (Math.hypot((x - M.x) / 22, (y - M.y) / 17) < 1) return true;
-    for (const p of paths) if (polyDist(x, y, p) < 2.6) return true;
-    if (polyDist(x, y, CREEK) < 1.8 || Math.hypot(x - POND.x, y - POND.y) < POND.r + 1.6)
-      return true;
-    for (const b of rects)
-      if (x > b.x0 - 2 && x < b.x1 + 2 && y > b.y0 - 2 && y < b.y1 + 2) return true;
-    // no firs in the flower beds
-    for (const p of patches)
-      if (p.kind !== 'lawn' && x > p.x0 - 1.5 && x < p.x1 + 1.5 && y > p.y0 - 1.5 && y < p.y1 + 1.5)
-        return true;
-    for (const [sx, sy] of SPAWNS) if (Math.hypot(x - sx, y - sy) < 3.5) return true;
-    for (const [sx, sy] of PICKUP_SPOTS) if (Math.hypot(x - sx, y - sy) < 2.5) return true;
-    return false;
-  };
-  const STEP = 3;
-  for (let gy = 0; gy * STEP < MAP_H; gy++) {
-    for (let gx = 0; gx * STEP < MAP_W; gx++) {
-      const x = gx * STEP + 1.5 + (r() - 0.5) * 1.8;
-      const y = gy * STEP + 1.5 + (r() - 0.5) * 1.8;
-      const dense = noise(x, y, 13, seed + 1) * 0.75 + noise(x, y, 5, seed + 2) * 0.35;
-      const roll = r();
-      const variant = Math.floor(r() * 3);
-      if (dense < 0.42 || roll > dense * 1.2 || keepOut(x, y)) continue;
-      circles.push({ kind: 'tree', x, y, r: 0.35, rv: 1.0, h: 9, v: variant });
-    }
-  }
-  // rocks and fallen trunks in the forest
-  for (let i = 0; i < 26; i++) {
-    const x = 4 + r() * (MAP_W - 8);
-    const y = 4 + r() * (MAP_H - 8);
-    const kind = r() < 0.5 ? 'rock' : 'log';
-    const len = 3 + r() * 2.5;
-    const across = r() < 0.5;
-    if (
-      keepOut(x, y) ||
-      circles.some((c) => Math.hypot(c.x - x, c.y - y) < (kind === 'log' ? len / 2 + 1 : 2))
-    )
-      continue;
-    if (kind === 'rock')
-      circles.push({ kind: 'rock', x, y, r: 0.9, rv: 0.9, h: 1.2, v: Math.floor(r() * 3) });
-    else
-      rects.push(
-        across
-          ? box('log', x - len / 2, y - 0.35, x + len / 2, y + 0.35, 0.7)
-          : box('log', x - 0.35, y - len / 2, x + 0.35, y + len / 2, 0.7),
-      );
-  }
-  circles.push({ kind: 'pond', x: POND.x, y: POND.y, r: POND.r, rv: 0, h: 0, v: 0 });
+  const pick = <T>(l: readonly T[]) => l[Math.floor(r() * l.length)];
+  const w = cw * 2 + 1,
+    h = ch * 2 + 1;
+  const cells = new Uint8Array(w * h).fill(1);
+  const grid: Grid = { w, h, cells };
+  const at = (x: number, y: number) => y * w + x;
+  const inside = (x: number, y: number) => x > 0 && y > 0 && x < w - 1 && y < h - 1;
 
-  const grid: Circle[][] = Array.from({ length: GW * GH }, () => []);
-  for (const c of circles) {
-    const R = Math.max(c.r, c.rv);
-    for (let cy = Math.floor((c.y - R) / CELL); cy <= Math.floor((c.y + R) / CELL); cy++) {
-      for (let cx = Math.floor((c.x - R) / CELL); cx <= Math.floor((c.x + R) / CELL); cx++) {
-        if (cx >= 0 && cy >= 0 && cx < GW && cy < GH) grid[cy * GW + cx].push(c);
+  // a random walk that goes back when it is stuck: long winding passages, all connected
+  const stack: [number, number][] = [[1, 1]];
+  cells[at(1, 1)] = 0;
+  while (stack.length) {
+    const [x, y] = stack[stack.length - 1];
+    const next = STEPS.filter(
+      ([dx, dy]) => inside(x + 2 * dx, y + 2 * dy) && cells[at(x + 2 * dx, y + 2 * dy)],
+    );
+    if (!next.length) {
+      stack.pop();
+      continue;
+    }
+    const [dx, dy] = pick(next);
+    cells[at(x + dx, y + dy)] = 0;
+    cells[at(x + 2 * dx, y + 2 * dy)] = 0;
+    stack.push([x + 2 * dx, y + 2 * dy]);
+  }
+
+  // the square in the middle: 2 × 2 cells, with at least three ways in
+  const mx = 2 * Math.floor(cw / 2),
+    my = 2 * Math.floor(ch / 2);
+  for (let y = my - 1; y <= my + 1; y++) for (let x = mx - 1; x <= mx + 1; x++) cells[at(x, y)] = 0;
+  const doors = [-1, 1].flatMap((a) =>
+    [-2, 2].flatMap((b) => [at(mx + a, my + b), at(mx + b, my + a)]),
+  );
+  for (let shut = doors.filter((i) => cells[i]); doors.length - shut.length < 3;)
+    cells[shut.splice(Math.floor(r() * shut.length), 1)[0]] = 0;
+
+  // few dead ends: the others are opened towards the neighbour with the fewest ways
+  const deadEnds = () => {
+    const out: [number, number][] = [];
+    for (let y = 1; y < h; y += 2)
+      for (let x = 1; x < w; x += 2) if (waysOut(grid, x, y).length === 1) out.push([x, y]);
+    return out;
+  };
+  for (let dead = deadEnds(); dead.length > ends; dead = deadEnds()) {
+    const [x, y] = pick(dead);
+    const shut = STEPS.filter(([dx, dy]) => cells[at(x + dx, y + dy)] && inside(x + dx, y + dy));
+    const least = Math.min(...shut.map(([dx, dy]) => waysOut(grid, x + 2 * dx, y + 2 * dy).length));
+    const [dx, dy] = pick(
+      shut.filter(([a, b]) => waysOut(grid, x + 2 * a, y + 2 * b).length === least),
+    );
+    cells[at(x + dx, y + dy)] = 0;
+  }
+
+  // hedges: every straight run is one box, so nobody gets caught on a seam
+  const hedges: Box[] = [];
+  const T = HEDGE_T / 2;
+  const wall = (ax: number, ay: number, bx: number, by: number) => {
+    const a = tileAt(ax, ay),
+      b = tileAt(bx, by);
+    hedges.push({ x0: a.x - T, y0: a.y - T, x1: b.x + T, y1: b.y + T });
+  };
+  for (let y = 0; y < h; y += 2)
+    for (let x = 0, from = -1; x <= w; x++) {
+      if (x < w && cells[at(x, y)]) from = from < 0 ? x : from;
+      else {
+        if (from >= 0 && x - from > 1) wall(from, y, x - 1, y);
+        from = -1;
       }
     }
-  }
-  return { seed, rects, circles, patches, paths, creek: CREEK, spawns: SPAWNS, grid };
-}
-
-/** Circles near a point (within `R` m). */
-function near(map: SnapMap, x: number, y: number, R: number): Circle[] {
-  const out = new Set<Circle>();
-  for (let cy = Math.floor((y - R) / CELL); cy <= Math.floor((y + R) / CELL); cy++) {
-    for (let cx = Math.floor((x - R) / CELL); cx <= Math.floor((x + R) / CELL); cx++) {
-      if (cx >= 0 && cy >= 0 && cx < GW && cy < GH)
-        for (const c of map.grid[cy * GW + cx]) out.add(c);
+  for (let x = 0; x < w; x += 2)
+    for (let y = 0, from = -1; y <= h; y++) {
+      if (y < h && cells[at(x, y)]) from = from < 0 ? y : from;
+      else {
+        if (from >= 0 && y - from > 1) wall(x, from, x, y - 1);
+        from = -1;
+      }
     }
+
+  // the fountain takes the middle of the square: ways go around it
+  cells[at(mx, my)] = 1;
+  const fountain = { ...tileAt(mx, my), r: 1.3 };
+
+  // something to find in every dead end, at its far hedge
+  const kinds = [...PROPS];
+  const props: MazeProp[] = [];
+  const blocks: Box[] = [];
+  for (const [x, y] of deadEnds()) {
+    const [dx, dy] = waysOut(grid, x, y)[0];
+    if (!kinds.length) kinds.push(...PROPS);
+    const kind = kinds.splice(Math.floor(r() * kinds.length), 1)[0];
+    const c = tileAt(x, y);
+    const p = { x: c.x - dx * 1.1, y: c.y - dy * 1.1 };
+    props.push({ kind, ...p, yaw: (Math.atan2(dy, dx) * 180) / Math.PI });
+    const wide = kind === 'bench' || kind === 'sunflowers' ? 0.9 : 0.4;
+    const [hx, hy] = dx ? [0.35, wide] : [wide, 0.35];
+    blocks.push({ x0: p.x - hx, y0: p.y - hy, x1: p.x + hx, y1: p.y + hy });
   }
-  return [...out];
+
+  const far = tileAt(w - 1, h - 1);
+  // eight places as far from each other as the maze allows
+  const spawns = farApart(grid, 8).map((p) => tileAt(p.x - 0.5, p.y - 0.5));
+  const m = { seed, size, w: far.x + T, h: far.y + T, grid, hedges, fountain, props, blocks };
+  return { ...m, spawns };
 }
 
-/** In the shallow creek (slower)? */
-export function inCreek(x: number, y: number): boolean {
-  return polyDist(x, y, CREEK) < 0.9;
+/** The direction (a yaw) with the longest free view from a cell: how players start. */
+export function openYaw(m: Maze, x: number, y: number): number {
+  const see = ([dx, dy]: readonly [number, number]) => {
+    let d = 0;
+    while (d < RANGE && lineOfSight(m, { x, y }, { x: x + dx * (d + 1), y: y + dy * (d + 1) })) d++;
+    return d;
+  };
+  const [dx, dy] = STEPS.reduce((a, b) => (see(b) > see(a) ? b : a));
+  return (Math.atan2(dy, dx) * 180) / Math.PI;
+}
+
+/** All cells and openings one can stand in (metres). */
+export function freeSpots(m: Maze): Pt[] {
+  const out: Pt[] = [];
+  for (let i = 0; i < m.grid.w * m.grid.h; i++) {
+    if (solidTile(m.grid, i)) continue;
+    const c = centreOf(m.grid, i);
+    out.push(tileAt(c.x - 0.5, c.y - 0.5));
+  }
+  return out;
 }
 
 // ------------------------------------------------------------------ movement
@@ -469,25 +256,15 @@ export interface Mover {
   y: number;
   /** direction of the camera (degrees, 0 = east, 90 = south – screen coordinates) */
   yaw: number;
-  /** camera pitch (degrees, + = up) */
-  pitch: number;
   moving: boolean;
 }
 
-/** Someone who can be on a photo (scale: tiny players are smaller). */
-export type Target = Mover & { pid: string; scale?: number };
-
-/** Pushes a point out of every obstacle (walls of the map too). */
-export function collide(map: SnapMap, p: { x: number; y: number }) {
+/** Pushes a point out of everything that stands in the way. */
+export function collide(m: Maze, p: Pt) {
   for (let it = 0; it < 3; it++) {
-    for (const c of near(map, p.x, p.y, 6)) {
-      // players walk through the firs (only their trunks would stop them – annoying in a chase)
-      if (c.kind === 'tree') continue;
-      outOfCircle(p, c.x, c.y, c.r + PLAYER_R);
-    }
-    for (const b of map.rects) outOfBox(p, b, PLAYER_R);
-    p.x = clamp(p.x, PLAYER_R, MAP_W - PLAYER_R);
-    p.y = clamp(p.y, PLAYER_R, MAP_H - PLAYER_R);
+    outOfCircle(p, m.fountain.x, m.fountain.y, m.fountain.r + PLAYER_R);
+    for (const b of m.blocks) outOfBox(p, b, PLAYER_R);
+    for (const b of m.hedges) outOfBox(p, b, PLAYER_R);
   }
 }
 
@@ -496,204 +273,161 @@ export function turnRate(x: number): number {
   return stickAxis(x, STICK_DEAD) * TURN;
 }
 
+/** degrees per second of a turn round */
+const U_TURN = 480;
+
 /**
- * One step of a player, seen from behind like the camera of the phone: the stick's y walks
- * forward (up) or backward (down, slower), its x turns. A phone sends its heading (`h`) – it turns
- * with the stick and drag-to-look itself – and the heading wins; without one (bots, tests) the
- * stick turns here. Uphill is slower, downhill a bit faster, the creek slows down.
+ * Pulling the stick back turns the player round – once per pull, whichever way the stick leans.
+ * There is no walking backwards: the camera always looks where the player walks.
+ */
+export class TurnRound {
+  /** degrees still to turn (+ = clockwise) */
+  left = 0;
+  private armed = true;
+
+  /** The degrees to turn in this step. */
+  update(stick: Pt, dt: number): number {
+    if (stick.y < 0.3) this.armed = true;
+    else if (this.armed && stick.y > 0.6 && stick.y > Math.abs(stick.x)) {
+      this.armed = false;
+      this.left = stick.x < 0 ? -180 : 180;
+    }
+    const d = clamp(this.left, -U_TURN * dt, U_TURN * dt);
+    this.left -= d;
+    return d;
+  }
+
+  stop() {
+    this.left = 0;
+  }
+}
+
+/**
+ * One step of a player: the stick's y walks forward, its x turns. A phone sends its heading (`h`) –
+ * it turns by itself – and the heading wins; without one (tests) the stick turns here. `aiming`:
+ * looking through the camera one stands still.
  */
 export function step(
-  map: SnapMap,
-  m: Mover,
-  stick: { x: number; y: number; p: number; h?: number },
+  m: Maze,
+  p: Mover,
+  stick: { x: number; y: number; h?: number },
   dt: number,
-  speed = 1,
+  { speed = 1, aiming = false }: { speed?: number; aiming?: boolean } = {},
 ) {
-  m.pitch = clamp(stick.p, -45, 45);
-  if (stick.h != null && Number.isFinite(stick.h)) m.yaw = wrap180(stick.h);
-  else m.yaw = wrap180(m.yaw + turnRate(stick.x) * dt);
-  m.moving = false;
-  const f = stickAxis(-stick.y, STICK_DEAD, 1);
-  if (!f) return;
-  const rad = (m.yaw * Math.PI) / 180;
-  const dist = SPEED * speed * (0.35 + 0.65 * Math.abs(f)) * dt * (f > 0 ? 1 : -BACK_SPEED);
-  const nx = m.x + Math.cos(rad) * dist;
-  const ny = m.y + Math.sin(rad) * dist;
-  const grade =
-    (heightAt(nx, ny, map.seed) - heightAt(m.x, m.y, map.seed)) / Math.max(1e-6, Math.abs(dist));
-  let k = clamp(1 - grade * 0.7, 0.45, 1.2);
-  if (inCreek(m.x, m.y)) k *= 0.6;
-  const p = { x: m.x + Math.cos(rad) * dist * k, y: m.y + Math.sin(rad) * dist * k };
-  collide(map, p);
-  m.moving = Math.hypot(p.x - m.x, p.y - m.y) > 1e-4;
-  m.x = p.x;
-  m.y = p.y;
+  if (stick.h != null && Number.isFinite(stick.h)) p.yaw = wrapDeg(stick.h);
+  else p.yaw = wrapDeg(p.yaw + turnRate(stick.x) * (aiming ? AIM_TURN : 1) * dt);
+  p.moving = false;
+  const f = Math.max(0, stickAxis(-stick.y, STICK_DEAD, 1));
+  if (!f || aiming) return;
+  const rad = (p.yaw * Math.PI) / 180;
+  const dist = SPEED * speed * (0.35 + 0.65 * f) * dt;
+  const to = { x: p.x + Math.cos(rad) * dist, y: p.y + Math.sin(rad) * dist };
+  collide(m, to);
+  p.moving = Math.hypot(to.x - p.x, to.y - p.y) > 1e-4;
+  p.x = to.x;
+  p.y = to.y;
 }
 
-// ------------------------------------------------------------------ view
+// ------------------------------------------------------------------ photos
 
-/**
- * Is the line from a (height za above sea level) to b (zb) free? Blocked by the ground, by tree
- * crowns, buildings and hedges that reach higher than the line where it crosses them.
- */
-export function lineOfSight(
-  map: SnapMap,
-  ax: number,
-  ay: number,
-  za: number,
-  bx: number,
-  by: number,
-  zb: number,
-): boolean {
-  const len = Math.hypot(bx - ax, by - ay);
-  if (len < 1e-6) return true;
-  const n = Math.ceil(len / 0.5);
-  // the ground in between (not right at the ends)
-  for (let i = 1; i < n; i++) {
-    const t = i / n;
-    const z = za + (zb - za) * t;
-    if (heightAt(ax + (bx - ax) * t, ay + (by - ay) * t, map.seed) + 0.15 > z) return false;
-  }
-  const zAt = (t: number) => za + (zb - za) * t;
-  // circles: the closest point of the line to the centre
-  const cand = new Set<Circle>();
-  for (let i = 0; i <= n; i++) {
-    const t = i / n;
-    for (const c of near(map, ax + (bx - ax) * t, ay + (by - ay) * t, 1.5)) cand.add(c);
-  }
-  for (const c of cand) {
-    if (c.rv <= 0) continue;
-    const t = clamp(((c.x - ax) * (bx - ax) + (c.y - ay) * (by - ay)) / (len * len), 0, 1);
-    const px = ax + (bx - ax) * t;
-    const py = ay + (by - ay) * t;
-    if (Math.hypot(px - c.x, py - c.y) >= c.rv) continue;
-    if (zAt(t) < heightAt(c.x, c.y, map.seed) + c.h) return false;
-  }
-  // blocks: slab test, compared with the height of the line inside the block
-  for (const b of map.rects) {
+/** Is there no hedge between two points? */
+export function lineOfSight(m: Maze, a: Pt, b: Pt): boolean {
+  const dx = b.x - a.x,
+    dy = b.y - a.y;
+  return !m.hedges.some((box) => {
     let t0 = 0,
       t1 = 1;
-    const dx = bx - ax,
-      dy = by - ay;
     const slab = (p: number, d: number, lo: number, hi: number) => {
       if (Math.abs(d) < 1e-9) return p > lo && p < hi;
-      let u0 = (lo - p) / d,
-        u1 = (hi - p) / d;
-      if (u0 > u1) [u0, u1] = [u1, u0];
-      t0 = Math.max(t0, u0);
-      t1 = Math.min(t1, u1);
+      const u = (lo - p) / d,
+        v = (hi - p) / d;
+      t0 = Math.max(t0, Math.min(u, v));
+      t1 = Math.min(t1, Math.max(u, v));
       return t0 < t1;
     };
-    if (!slab(ax, dx, b.x0, b.x1) || !slab(ay, dy, b.y0, b.y1)) continue;
-    const top = heightAt((b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2, map.seed) + b.h;
-    if (Math.min(zAt(t0), zAt(t1)) < top) return false;
-  }
-  return true;
+    return slab(a.x, dx, box.x0, box.x1) && slab(a.y, dy, box.y0, box.y1);
+  });
 }
 
-/** Where a target appears in the camera: −1 … 1 is inside the frame (hx: + = right, vy: + = up). */
+/** Someone who can be on a photo (`safe`: dazzled or just recovered – they don't count). */
+export type Target = Mover & { pid: string; safe?: boolean };
+
+/** Where a target appears in the camera: hx −1 … 1 is inside the frame (+ = right). */
 export interface Sighting {
-  pid: string;
   hx: number;
-  vy: number;
   dist: number;
   /** the target looks towards the camera */
   front: boolean;
-  /** nothing in between */
-  clear: boolean;
 }
 
-/** Where `t` is seen from the camera of `m` (null: behind or too far). */
-export function sight(map: SnapMap, m: Mover, t: Target, maxH = 1.6): Sighting | null {
-  const fovH = FOV_H,
-    fovV = FOV_V,
-    range = RANGE;
-  const dx = t.x - m.x;
-  const dy = t.y - m.y;
-  const dist = Math.hypot(dx, dy);
-  if (dist > range || dist < 0.3) return null;
-  const bearing = (Math.atan2(dy, dx) * 180) / Math.PI;
-  const hx = wrap180(bearing - m.yaw) / (fovH / 2);
-  if (Math.abs(hx) > maxH) return null;
-  const za = heightAt(m.x, m.y, map.seed) + EYE;
-  const zb = heightAt(t.x, t.y, map.seed) + BODY * (t.scale ?? 1);
-  const vert = (Math.atan2(zb - za, dist) * 180) / Math.PI;
-  const vy = (vert - m.pitch) / (fovV / 2);
-  // the target faces the camera when it looks back along the line (within 70°)
-  const front = Math.abs(wrap180(t.yaw - (bearing + 180))) < 70;
-  return { pid: t.pid, hx, vy, dist, front, clear: lineOfSight(map, m.x, m.y, za, t.x, t.y, zb) };
+/** the target faces the camera when it looks back along the line within this angle */
+const FRONT = 60;
+
+/** Where `t` is seen from the camera of `m` (null: outside of ± `maxH` frames, too far, hidden). */
+export function sight(m: Maze, me: Mover, t: Mover, maxH = 1): Sighting | null {
+  const dist = Math.hypot(t.x - me.x, t.y - me.y);
+  if (dist > RANGE || dist < 0.05) return null;
+  const bearing = (Math.atan2(t.y - me.y, t.x - me.x) * 180) / Math.PI;
+  const hx = wrapDeg(bearing - me.yaw) / (FOV_H / 2);
+  if (Math.abs(hx) > maxH || !lineOfSight(m, me, t)) return null;
+  return { hx, dist, front: Math.abs(wrapDeg(t.yaw - bearing - 180)) < FRONT };
 }
 
-/** Points per player on a photo: a fixed part, plus 2 per level of distance and of aim (1 … 5 each). */
-export const POINTS = { base: 10, level: 2 } as const;
+/** The points of one player on a photo: together 100 at most. */
+export const POINTS = { near: 40, aim: 40, front: 20 } as const;
+/** as close as it gets (m), and from where on being close gives nothing */
+const NEAR = { full: 2, none: 18 } as const;
 
-/** Apparent distance (m) → level 1 … 5 (tiny players look further away). */
-export function distLevel(dist: number, scale = 1): number {
-  const d = dist / scale;
-  return d <= 5 ? 5 : d <= 9 ? 4 : d <= 13 ? 3 : d <= 18 ? 2 : 1;
-}
-
-/** How central in the frame (0 = middle, 1 = edge) → level 1 … 5. */
-export function aimLevel(hx: number, vy: number): number {
-  const r = Math.hypot(hx, vy);
-  return r < 0.15 ? 5 : r < 0.3 ? 4 : r < 0.5 ? 3 : r < 0.75 ? 2 : 1;
-}
+export const nearPoints = (dist: number) =>
+  Math.round(POINTS.near * clamp((NEAR.none - dist) / (NEAR.none - NEAR.full), 0, 1));
+/** hx: 0 = in the middle, ±1 = at the edge */
+export const aimPoints = (hx: number) => Math.round(POINTS.aim * clamp(1 - Math.abs(hx), 0, 1));
 
 export interface Caught {
   pid: string;
-  front: boolean;
-  /** distance level and aim level (1 … 5) */
-  dist: number;
+  near: number;
   aim: number;
-  /** the first photo of this player: it counts (later photos of the same player don't) */
-  counted: boolean;
+  /** from the front: POINTS.front on top */
+  front: boolean;
   pts: number;
+  /** what it adds to the score: only the best photo of every player counts (0: there was a better one) */
+  gain: number;
 }
 
 /**
- * Everybody the camera of `m` catches right now. A photo is kept when at least one player on it
- * has not been photographed before; only those players score.
+ * Everybody the camera of `me` catches right now, and who was in the frame but can't be photographed
+ * yet. `best`: the points of the best photo of each player so far.
  */
 export function photo(
-  map: SnapMap,
-  m: Mover,
+  m: Maze,
+  me: Mover,
   others: Target[],
-  album: Set<string>,
-): { caught: Caught[]; kept: boolean } {
+  best: Readonly<Record<string, number>>,
+): { caught: Caught[]; safe: string[] } {
   const caught: Caught[] = [];
+  const safe: string[] = [];
   for (const t of others) {
-    const s = sight(map, m, t, 1);
-    if (!s || !s.clear || Math.abs(s.vy) > 1) continue;
-    const counted = !album.has(t.pid);
-    const dist = distLevel(s.dist, t.scale ?? 1);
-    const aim = aimLevel(s.hx, s.vy);
-    caught.push({
-      pid: t.pid,
-      front: s.front,
-      dist,
-      aim,
-      counted,
-      pts: counted ? POINTS.base + POINTS.level * (dist + aim) : 0,
-    });
+    const s = sight(m, me, t);
+    if (!s) continue;
+    if (t.safe) {
+      safe.push(t.pid);
+      continue;
+    }
+    const near = nearPoints(s.dist),
+      aim = aimPoints(s.hx);
+    const pts = Math.max(1, near + aim + (s.front ? POINTS.front : 0));
+    const gain = Math.max(0, pts - (best[t.pid] ?? 0));
+    caught.push({ pid: t.pid, near, aim, front: s.front, pts, gain });
   }
-  return { caught, kept: caught.some((c) => c.counted) };
+  return { caught, safe };
 }
 
-/**
- * How good a photo with these points is, 0 … 1 – for the quality bar in the viewfinder. Nobody new
- * on it = 0; one new player from 14 points (far, at the edge, just above 0) to 30 (close, dead
- * center = 1); more players fill it up too.
- */
-export function shotQuality(pts: number): number {
-  if (pts <= 0) return 0;
-  const lo = POINTS.base + POINTS.level * 2;
-  const hi = POINTS.base + POINTS.level * 10;
-  return Math.min(1, 0.12 + (0.88 * (pts - lo)) / (hi - lo));
-}
+export const sumPts = (caught: Caught[]) => caught.reduce((a, c) => a + c.pts, 0);
+export const sumGain = (caught: Caught[]) => caught.reduce((a, c) => a + c.gain, 0);
 
-/** The colour step of a quality (0 none, 1 red, 2 orange, 3 yellow, 4 green). */
-export function qualityStep(q: number): 0 | 1 | 2 | 3 | 4 {
-  return q <= 0 ? 0 : q < 0.35 ? 1 : q < 0.6 ? 2 : q < 0.85 ? 3 : 4;
+/** The colour step of a photo worth `pts` (0 none, 1 red, 2 orange, 3 yellow, 4 green). */
+export function qualityStep(pts: number): 0 | 1 | 2 | 3 | 4 {
+  return pts <= 0 ? 0 : pts < 35 ? 1 : pts < 55 ? 2 : pts < 78 ? 3 : 4;
 }
 
 // ------------------------------------------------------------------ contract
@@ -703,34 +437,24 @@ export interface SnapSettings {
   duration: number;
   /** seconds the flash needs to charge after a photo */
   cooldown: number;
-  /** pickups on the map at all, which ones, and how fast a taken one comes back (s) */
-  items: boolean;
-  pickups: PickupKind[];
-  respawn: number;
+  maze: MazeSetting;
+}
+
+/** Which maze this game is played in. */
+export interface MazeRef {
+  seed: number;
+  size: MazeSize;
 }
 
 /**
- * A player on the field (tick), in `order`: [x, y, yaw, pitch, moving 0/1, flash ready 0/1,
- * aiming 0/1 (looking through the camera: the shutter is held), status code, item code, dazzled 0/1].
+ * A player on the field (tick), in `order`: [x, y, yaw, moving, flash ready, aiming (looking through
+ * the camera), dazzled, safe (dazzled or just recovered), fast (just caught somebody)] – 0/1 from
+ * `moving` on.
  */
-export type TickRow = [
-  number,
-  number,
-  number,
-  number,
-  number,
-  number,
-  number,
-  number,
-  number,
-  number,
-];
+export type TickRow = [number, number, number, number, number, number, number, number, number];
 
-/** A grenade in flight: [id, x, y, height above the ground]. */
-export type GrenadeRow = [number, number, number, number];
-
-/** Somebody on a photo, as they stood: [pid, x, y, yaw, scale]. */
-export type SceneRow = [string, number, number, number, number];
+/** Somebody on a photo, as they stood: [pid, x, y, yaw]. */
+export type SceneRow = [string, number, number, number];
 
 export interface PhotoInfo {
   id: number;
@@ -738,71 +462,54 @@ export interface PhotoInfo {
   x: number;
   y: number;
   yaw: number;
-  pitch: number;
   caught: Caught[];
-  /** the points of this photo – revealed at the end (0 on the TV while the round runs) */
+  /** the points of everybody on it */
   pts: number;
-  /** at least one new player on it (discarded photos are not shown at the end) */
-  kept: boolean;
-  /** everybody visible around (for drawing the picture) */
+  /** what it added to the score (0: nobody on it, or there were better ones) */
+  gain: number;
+  /** everybody around (for drawing the picture) */
   scene: SceneRow[];
 }
 
-export interface Pickup {
-  spot: number;
-  kind: PickupKind;
-}
-
-export interface Hazard {
-  id: number;
-  kind: 'banana' | 'claymore';
-  x: number;
-  y: number;
-  owner: string;
-  armed: boolean;
-}
+/** pid → the points of the best photo of them */
+export type Album = Record<string, number>;
 
 export type SnapHostView =
   | {
       screen: 'intro';
       key: string;
-      /** the map of this game (the TV shows it as a preview) */
-      seed: number;
+      /** the maze of this game (the TV shows it from above) */
+      maze: MazeRef;
       endsAt: number;
       duration: number;
       cooldown: number;
-      pickups: PickupKind[];
     }
   | {
       screen: 'field';
       key: string;
-      seed: number;
+      maze: MazeRef;
       endsAt: number;
       order: string[];
-      /** pid → kept photos so far */
-      kept: Record<string, number>;
       /** pid → points so far */
       scores: Record<string, number>;
-      /** pid → the players they have photographed at least once */
-      album: Record<string, string[]>;
+      albums: Record<string, Album>;
       /** the last photos (newest last) */
       photos: PhotoInfo[];
-      pickups: Pickup[];
       done: boolean;
     }
   | {
       screen: 'show';
       key: string;
-      seed: number;
+      maze: MazeRef;
       order: string[];
-      /** all kept photos, by player */
+      /** the best photo of every player, the winner's last */
       photos: PhotoInfo[];
       idx: number;
       /** rate: the points count up (2 s), hold: the picture stays (3 s) */
       stage: 'rate' | 'hold';
       /** who pressed stop (the show waits) */
       paused: string | null;
-      /** points shown so far per player (the current photo included once it was rated) */
+      /** the final points of the players whose photo was shown */
       totals: Record<string, number>;
       final: boolean;
     };
@@ -812,23 +519,17 @@ export type SnapPlayerView =
   | {
       screen: 'play';
       key: string;
-      /** the own pid, the map and the order of the tick rows */
+      /** the own pid, the maze and the order of the tick rows */
       me: string;
-      seed: number;
+      maze: MazeRef;
       order: string[];
       endsAt: number;
-      kept: number;
       score: number;
       /** server time when the flash is charged again (0: ready) */
       readyAt: number;
       cooldown: number;
-      album: string[];
+      album: Album;
       others: string[];
-      item: Item | null;
-      status: Status | null;
-      statusUntil: number;
-      pickups: Pickup[];
-      hazards: Hazard[];
       done: boolean;
     }
   | {
@@ -847,34 +548,21 @@ export type SnapPlayerView =
 export type SnapMsg =
   | PadMsg
   | { a: 'shoot' }
-  /** use the held item (power 0 … 1: how long the grenade throw was charged) */
-  | { a: 'use'; power?: number }
   /** the slideshow at the end: stop / go on */
   | { a: 'stop' };
 
 export type SnapHostEvent =
   /** where everybody is (the TV shows every player's view), 20 times per second */
-  | { e: 'tick'; s: TickRow[]; g: GrenadeRow[] }
-  | ({ e: 'photo' } & PhotoInfo)
-  | { e: 'pickup'; pid: string; kind: PickupKind; spot: number }
-  /** a grenade went off; the hit players are down for STATUS_MS.down, then back at a spawn */
-  | { e: 'boom'; x: number; y: number; hits: string[] }
-  | { e: 'respawn'; pid: string; x: number; y: number }
-  | { e: 'trip'; pid: string; kind: 'banana' | 'claymore'; x: number; y: number }
-  | { e: 'throw'; pid: string };
+  { e: 'tick'; s: TickRow[] } | ({ e: 'photo' } & PhotoInfo);
 
 export type SnapPlayerEvent =
   /** where everybody is, 20 times per second */
-  | { e: 'tick'; s: TickRow[]; g: GrenadeRow[] }
-  /** somebody's flash went off / a grenade exploded (every phone shows it in the forest) */
+  | { e: 'tick'; s: TickRow[] }
+  /** somebody's flash went off (every phone shows it in the maze) */
   | { e: 'flash'; pid: string }
-  | { e: 'boom'; x: number; y: number }
-  /** back at a spawn after being blown up */
-  | { e: 'respawn'; x: number; y: number }
-  | { e: 'shot'; caught: Caught[]; kept: boolean }
-  | { e: 'snapped'; by: string; front: boolean }
-  | { e: 'hit'; by: string }
-  | { e: 'trip'; kind: 'banana' | 'claymore' };
+  /** the own photo: who is on it, and who was in the frame but can't be photographed yet */
+  | { e: 'shot'; caught: Caught[]; safe: string[] }
+  | { e: 'snapped'; by: string; front: boolean };
 
 export type SnapTypes = {
   host: SnapHostView;

@@ -1,30 +1,27 @@
 /**
  * The pictures of Schnappschuss Spektakel: what the camera of a player saw, rendered with the same
- * 3D forest the phones show (an offscreen Stage3D, 448×252, copied into a 2D canvas).
+ * 3D garden the phones show (an offscreen Stage3D, 448×252, copied into a 2D canvas).
  *
- * The camera stands at the photographer's eye, looks along yaw and pitch, and its vertical field
- * of view is the one of the rules (`FOV_V`), so somebody in the middle of the
- * picture really was in the middle of the frame. The fog is thinner than on the phones: a photo
- * is a clear day, not the haze that hides who is far away.
+ * The camera stands at the photographer's eye, looks along their yaw, and its field of view is the
+ * one of the rules, so somebody in the middle of the picture really was in the middle of the frame.
  */
 import type { Look as AvatarLook } from '/js/common/pixel.js';
 import { Stage3D } from '/js/common/3d/index.js';
-import { Forest3D, forestStage } from './world3d.js';
-import { groundCanvas } from './ground.js';
-import { FOV_V, TINY_SCALE, type PhotoInfo, type SnapMap } from '/shared/games/snapshot.js';
+import { FOV_V, type Maze, type PhotoInfo } from '/shared/games/snapshot.js';
+import { Garden3D, gardenStage } from './world3d.js';
 
 export const PW = 448;
 export const PH = 252;
 
 export interface PhotoKit {
-  map: SnapMap;
+  maze: Maze;
   avatars: { pid: string; look: AvatarLook }[];
 }
 
 /** One offscreen camera; photos are rendered one after the other. */
 export class PhotoCam {
-  stage = new Stage3D(forestStage({ width: PW, height: PH, fog: { near: 40, far: 110 } }));
-  forest!: Forest3D;
+  stage = new Stage3D(gardenStage({ width: PW, height: PH }));
+  garden!: Garden3D;
   ready: Promise<void>;
   queue: Promise<unknown> = Promise.resolve();
   pids: string[];
@@ -33,12 +30,10 @@ export class PhotoCam {
     this.pids = kit.avatars.map((a) => a.pid);
     this.ready = this.stage.ready.then(() => {
       if (this.stage.destroyed) return;
-      this.forest = new Forest3D(kit.map, this.stage.view, {
-        ground: groundCanvas(kit.map),
-      });
-      for (const a of kit.avatars) this.forest.addPlayer(a.pid, a.look);
+      this.garden = new Garden3D(kit.maze, this.stage);
+      for (const a of kit.avatars) this.garden.addPlayer(a.pid, a.look);
       // not when the first photo comes in
-      this.forest.warm(() => this.stage.app.render());
+      this.garden.warm(() => this.stage.app.render());
     });
   }
 
@@ -51,31 +46,14 @@ export class PhotoCam {
       .then(() => this.ready)
       .then(() => {
         if (this.stage.destroyed) return;
-        const f = this.forest;
-        f.firstPerson(p.x, p.y, p.yaw, p.pitch, FOV_V);
-        f.look();
-        const eye = { x: p.x, y: p.y };
+        const g = this.garden;
+        g.firstPerson(p.x, p.y, p.yaw, FOV_V);
+        g.look();
         for (const pid of this.pids) {
           const r = p.scene.find((s) => s[0] === pid);
-          f.setPlayer(
-            pid,
-            pid === p.pid || !r || !f.sees(r[1], f.ground(r[1], r[2]), r[2])
-              ? null
-              : {
-                  x: r[1],
-                  y: r[2],
-                  yaw: r[3],
-                  pitch: 0,
-                  aiming: false,
-                  moving: false,
-                  ready: true,
-                  status: r[4] < 1 && r[4] <= TINY_SCALE + 0.01 ? 'tiny' : null,
-                  dazzled: false,
-                },
-            eye,
-          );
+          const [, x, y, yaw] = r ?? ['', 0, 0, 0];
+          g.setPlayer(pid, r && g.sees(x, y) ? { x, y, yaw, moving: false } : null);
         }
-        f.update(0);
         this.stage.capture(cv);
       });
     this.queue = job.catch(() => {});

@@ -66,7 +66,7 @@ Every file begins with an example. Around it you need the usual parts: `Realtime
 ([kit at a glance](../../server/games/README.md#kit-at-a-glance)).
 
 **Who uses it already:** Hordenalarm (grid, movement, crowd, shots, spawns), Zivten (sight, ways),
-Schnappschuss Spektakel (obstacles, noise), Kart (item dice, laps), Schlangengrube (turning), and
+Schnappschuss Spektakel (maze grid, ways, obstacles), Kart (item dice, laps), Schlangengrube (turning), and
 the shuffles of Bombenstimmung, Pärchenjagd and Wimmelbild.
 
 ## A moving thing: model and mechanics from one line

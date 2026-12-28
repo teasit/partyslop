@@ -321,7 +321,7 @@ export function padHowto(o: {
   steer: string;
   press: string;
   both?: string;
-  /** a second, smaller button above (Bombenstimmung's fuse, Schnappschuss' item) */
+  /** a second, smaller button above (Bombenstimmung's fuse) */
   second?: boolean;
   /** the colour of the main button */
   color?: number;

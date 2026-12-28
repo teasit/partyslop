@@ -1,46 +1,18 @@
 {
   "name": "Snapshot Spectacle",
-  "tagline": "Off into the Black Forest – snap everyone else before they snap you!",
+  "tagline": "Off into the hedge maze – snap everyone else before they snap you!",
   "settings": {
     "duration": "Game length",
     "cooldown": "Flash recharge",
-    "items": "Pickups on the map",
-    "pickups": "Which pickups",
-    "respawn": "Pickups respawn after",
-    "how": "Hold your phone sideways: the joystick on the left – push up to walk, down to back up, sideways to turn. Swipe on the right of the picture to look around. The shutter on the right – hold to look through the camera (a bar shows how good the photo would be), let go to snap. Tilting the phone points the camera up or down. The small button uses your pickup (grenade: hold = throw further). ⚙ on the phone: size, hand and inverted controls."
+    "how": "Hold your phone sideways: the joystick on the left – push up to walk, sideways to turn, pull it back for a moment to turn round. The camera always looks where you walk. The shutter on the right – hold to look through the camera (a bar shows how good the photo would be), let go to snap. ⚙ on the phone: size, hand and inverted controls.",
+    "maze": "Maze"
   },
-  "pickup": {
-    "speed": "Turbo",
-    "cloak": "Invisibility cloak",
-    "tiny": "Mini mushroom",
-    "grenade": "Grenade",
-    "banana": "Banana peel",
-    "claymore": "Trap"
-  },
-  "pickupDesc": {
-    "speed": "Much faster for 10 seconds – perfect for getting away.",
-    "cloak": "Invisible to cameras for 10 seconds – or until you snap yourself.",
-    "tiny": "Tiny for 30 seconds: hard to hit, but slower.",
-    "grenade": "Throw it like in Worms: bounces, explodes – whoever's hit lies flat for 3 seconds and respawns.",
-    "banana": "Drop it behind you: whoever steps on it lands on their back.",
-    "claymore": "Lay it down: whoever runs into it is stuck for 5 seconds and can't snap."
-  },
-  "status": {
-    "speed": "Turbo!",
-    "cloak": "Invisible",
-    "tiny": "Mini",
-    "slip": "Slipped!",
-    "trap": "Trapped!",
-    "down": "Knocked out"
-  },
-  "noHttps": "On many phones motion sensors only work over HTTPS. Without HTTPS these players tilt the camera with a slider.",
   "intro": {
-    "rule1": "You all run around the Black Forest at the same time with giant cameras, around the old manor house.",
-    "rule2": "Hold your phone sideways: with the joystick on the left you walk forward and back and turn – the camera always looks over your shoulder. Swipe on the right of the picture to look around.",
-    "rule3": "Tilt the phone forward or back to point the camera up or down – the terrain is hilly!",
-    "rule4": "Hold the shutter: you look through the camera – the bar fills from red to green the better the photo would be – let go to snap. The closer and more centered, the more points – each player only counts in your first photo of them. Whoever gets snapped is dazzled for 3 seconds. The flash takes {cooldown} seconds to recharge.",
-    "rule5": "Collect pickups: turbo, invisibility cloak, mini mushroom, grenades, bananas and traps. You hold one pickup and have one effect at a time.",
-    "rule6": "At the end we show all the photos again with their ratings.",
+    "rule1": "You all run through a small hedge maze at the same time, with giant cameras. A windmill, a castle tower, a water tower and a giant tree stand at the four corners: they tell you where you are.",
+    "rule2": "Hold your phone sideways: with the joystick on the left you walk and turn, the camera always looks ahead. Pull it back for a moment to turn round.",
+    "rule3": "Hold the shutter: you stand still and look through the camera. Let go to snap, then the flash recharges for {cooldown} seconds.",
+    "rule4": "The closer, the more central and best of all from the front: up to 100 points per person. Your best photo of each player counts.",
+    "rule5": "Whoever gets snapped is dazzled for 3 seconds and safe for 3 more. Whoever catches somebody runs faster for 3 seconds: get away!",
     "time": "{n} seconds"
   },
   "label": "{n} points",
@@ -48,56 +20,41 @@
     "left": "{t} left",
     "over": "Time's up!",
     "nobody": "Nobody in the shot!",
-    "discarded": "discarded",
-    "kept": "{n} photos",
+    "discarded": "not better",
     "latest": "The latest photos"
   },
   "show": {
-    "title": "The photos",
+    "title": "The best photos",
     "by": "Photo by {name}",
     "of": "{n} / {total}",
-    "dist": "Closeness",
-    "aim": "Centering",
-    "base": "Photo",
-    "already": "already in the album",
+    "aim": "Centred",
     "paused": "{name} paused",
-    "final": "Final standings"
+    "final": "Final standings",
+    "near": "Close",
+    "front": "From the front"
   },
   "player": {
     "score": "{n} points",
-    "kept": "{n} photos",
-    "ready": "Flash ready!",
-    "charging": "Flash charging …",
     "quality": "How good the photo would be",
     "nobody": "Missed – nobody in the shot",
-    "discarded": "Discarded – you already have {names}",
-    "got": "Kept! 📸 {names}",
+    "got": "Got them! 📸 {names}",
     "snapped": "{name} snapped you!",
     "snappedFront": "{name} caught you from the front!",
-    "hit": "Boom! {name} blew you up.",
-    "hitSelf": "Boom! Your own grenade …",
-    "tripBanana": "Slipped! Lying down for a moment …",
-    "tripClaymore": "Trapped! No photos for 5 seconds.",
     "dazzled": "Dazzled!",
-    "down": "Knocked out!",
-    "back": "Back in {n} …",
     "done": "Time's up – watch the TV!",
     "shutter": "Shutter",
-    "item": "Use pickup",
-    "noItem": "no pickup",
-    "stick": "Walk (forward/back) and turn",
-    "tilt": "Tilt camera",
-    "allow": "Allow tilting",
-    "calibrate": "⟲ level",
-    "album": "Album",
-    "nothing": "Nobody in front of the lens",
-    "keys": "Keyboard: W/S walk, A/D turn, drag the mouse = look around, Q/E tilt, hold space = camera + snap, F = pickup",
+    "stick": "Walk and turn",
+    "keys": "Keyboard: W walk, A/D turn, S turn round, hold space = camera + snap",
     "showOf": "Photo by {name}",
     "stop": "⏸ Stop",
     "go": "▶ Go on",
     "total": "You have {n} points",
     "final": "Final standings – watch the TV!",
-    "rating": "+{n} points"
+    "rating": "+{n} points",
+    "noBetter": "{names}: you already have a better photo",
+    "isSafe": "{names}: safe right now",
+    "fast": "Turbo!",
+    "safe": "Safe"
   },
   "stats": {
     "played": "Snapshot played",
@@ -118,10 +75,6 @@
       "name": "Telephoto lens",
       "desc": "Hit someone dead center from far away."
     },
-    "bombardier": {
-      "name": "Pyrotechnician",
-      "desc": "Blew up two other players at once with a grenade."
-    },
     "invisible": {
       "name": "Invisible",
       "desc": "Not photographed for an entire game (with at least three players)."
@@ -130,5 +83,17 @@
   "howto": {
     "walk": "Left thumb circles: walk and turn",
     "shoot": "Right thumb presses: take the photo"
+  },
+  "maze": {
+    "auto": "Fits the number of players",
+    "small": "Small",
+    "medium": "Medium",
+    "large": "Large"
+  },
+  "mazeDesc": {
+    "auto": "Small up to 3, medium up to 5, large from 6 players.",
+    "small": "Short ways: you keep running into each other.",
+    "medium": "A little more room to run away.",
+    "large": "Many passages and places to hide."
   }
 }

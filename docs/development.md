@@ -80,8 +80,7 @@ HTTPS_PORT=8443 GAME_LANG=de ANTHROPIC_API_KEY=sk-ant-… npm run dev
 ```
 
 `HTTPS_PORT` is needed to test the microphone ([Karaoke](games/karaoke.md)) and motion sensors
-([Bowling](games/bowling.md), [Schnappschuss Spektakel](games/schnappschuss-spektakel.md)) on real
-phones – the self-signed certificate is created in `data/tls`.
+([Bowling](games/bowling.md)) on real phones – the self-signed certificate is created in `data/tls`.
 
 ### Without Node on the host
 

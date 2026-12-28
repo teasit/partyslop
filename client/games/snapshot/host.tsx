@@ -2,23 +2,18 @@ import { useComputed, useSignal, type ReadonlySignal } from '@preact/signals';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { useCss, screenRouter } from '/js/common/ui.js';
 import { screen, useGameEvent, type ScreenProps, useMusic } from '/js/ui/screen.js';
-import { Emoji, Face, HostIntro, TimerBar, useMount } from '/js/ui/components.js';
+import { Emoji, Face, HostIntro, TimerBar, useMount, useWidget } from '/js/ui/components.js';
 import { serverClock } from '/js/ui/time.js';
-import { MapView, colorOf } from './map.js';
 import { TvStage } from './tv3d.js';
 import type { Look as AvatarLook } from '/js/common/pixel.js';
 import { PhotoCam } from './photo3d.js';
-import { iconCanvas } from './icons.js';
+import { planCanvas } from './plan.js';
 import {
-  buildMap,
-  PICKUP_SPOTS,
+  buildMaze,
   POINTS,
-  STATUS_MS,
   type Caught,
   type PhotoInfo,
-  type Pickup,
-  type PickupKind,
-  type SnapMap,
+  type MazeRef,
   type SnapHostEvent,
   type SnapHostView,
   type SnapTypes,
@@ -38,9 +33,9 @@ useCss('/games/snapshot/snapshot.css');
 const RATE_ANIM = 1800;
 
 /**
- * TV of Schnappschuss Spektakel: every player's view of the forest side by side (tv3d.ts), and a
- * side bar with time, points and the latest photos; at the end the slideshow. The map from above
- * is a preview only (the intro).
+ * TV of Schnappschuss Spektakel: every player's view of the maze side by side (tv3d.ts), and a
+ * side bar with time, points and the latest photos; at the end the slideshow. The maze from above
+ * is shown in the intro only: to look at, not to find somebody.
  */
 export function mount(root: HTMLElement, api: Api) {
   return screenRouter<View, Api, SnapHostEvent>(
@@ -55,42 +50,20 @@ export function mount(root: HTMLElement, api: Api) {
   );
 }
 
-/** A pickup or item in its pixel art (k: pixels per art pixel). */
-export function PixelIcon({ kind, k }: { kind: PickupKind; k: number }) {
-  const ref = useRef<HTMLCanvasElement>(null);
-  useLayoutEffect(() => {
-    ref.current!.getContext('2d')!.drawImage(iconCanvas(kind, k), 0, 0);
-  }, [kind, k]);
-  return <canvas class="sn-icon" width={12 * k} height={12 * k} ref={ref} />;
-}
-
 function Intro({ data: d, api }: Props<'intro'>) {
   const { t } = api;
+  const box = useMount<HTMLDivElement>(
+    useWidget(() => planCanvas(buildMaze(d.maze.seed, d.maze.size))),
+  );
   return (
     <HostIntro
       game="snapshot"
       endsAt={d.endsAt}
       music="tension"
-      rules={[1, 2, 3, 4, ...(d.pickups.length ? [5] : []), 6].map((n) =>
-        t(`snapshot.intro.rule${n}`, { cooldown: d.cooldown }),
-      )}
-      aside={<MapPreview seed={d.seed} pickups={previewPickups(d.pickups)} />}
+      rules={[1, 2, 3, 4, 5].map((n) => t(`snapshot.intro.rule${n}`, { cooldown: d.cooldown }))}
+      aside={<div class="sn-map" ref={box} />}
       howto={HOWTO}
-      info={
-        <div class="sn-intro-info">
-          <div>{t('snapshot.intro.time', { n: d.duration })}</div>
-          {d.pickups.length > 0 && (
-            <div class="sn-intro-items">
-              {d.pickups.map((k) => (
-                <span class="sn-intro-item">
-                  <PixelIcon kind={k} k={3} />
-                  <span>{t(`snapshot.pickup.${k}`)}</span>
-                </span>
-              ))}
-            </div>
-          )}
-        </div>
-      }
+      info={t('snapshot.intro.time', { n: d.duration })}
     />
   );
 }
@@ -100,27 +73,20 @@ function runnersOf(api: Api, order: string[]): { pid: string; look: AvatarLook }
 }
 
 /** The offscreen 3D camera that renders the photos. */
-function photoCam(
-  seed: number,
-  avatars: { pid: string; look: AvatarLook }[],
-  map?: SnapMap,
-): PhotoCam {
-  return new PhotoCam({ map: map ?? buildMap(seed), avatars });
-}
+const photoCam = (api: Api, { maze, order }: { maze: MazeRef; order: string[] }) =>
+  new PhotoCam({ maze: buildMaze(maze.seed, maze.size), avatars: runnersOf(api, order) });
 
 // ------------------------------------------------------------------ the round
 
-/** Points, photos kept and whom each player has in the album – best first. */
+/** Points and whom each player has in the album – best first. */
 function Board({ api, x }: { api: Api; x: V<'field'> }) {
   const others = x.order.length - 1;
-  const rows = [...x.order].sort(
-    (a, b) => (x.scores[b] || 0) - (x.scores[a] || 0) || (x.kept[b] || 0) - (x.kept[a] || 0),
-  );
+  const rows = [...x.order].sort((a, b) => (x.scores[b] || 0) - (x.scores[a] || 0));
   return (
     <div class="sn-board">
       {rows.map((pid) => {
         const p = api.player(pid);
-        const got = x.album[pid] || [];
+        const got = Object.keys(x.albums[pid] || {});
         return (
           <div class="sn-row" key={pid} style={{ '--c': p.color }}>
             <Face p={p} size={28} />
@@ -138,10 +104,6 @@ function Board({ api, x }: { api: Api; x: V<'field'> }) {
                   ))}
                 {others > 0 && <span class="muted">{` ${got.length}/${others}`}</span>}
               </div>
-            </div>
-            <div class="sn-kept">
-              {String(x.kept[pid] || 0)}
-              <Emoji e="🖼️" size={16} />
             </div>
             <div class="sn-pts">{String(x.scores[pid] || 0)}</div>
           </div>
@@ -164,18 +126,18 @@ function Polaroid({ api, f }: { api: Api; f: FeedPhoto }) {
   const by = api.player(p.pid);
   const ref = useMount<HTMLDivElement>(f.pic);
   return (
-    <div class={`sn-photo${f.animate ? ' slide-up' : ''}${p.kept ? '' : ' discarded'}`}>
+    <div class={`sn-photo${f.animate ? ' slide-up' : ''}${p.gain ? '' : ' discarded'}`}>
       <div class="sn-polaroid" ref={ref}>
         {p.caught.length > 0 && (
           <div class="sn-snaps">
             {p.caught.map((c) => (
-              <div class={c.counted ? 'sn-snap' : 'sn-snap old'}>
+              <div key={c.pid} class={c.gain ? 'sn-snap' : 'sn-snap old'}>
                 <Face p={api.player(c.pid)} size={20} />
               </div>
             ))}
           </div>
         )}
-        {!p.kept && (
+        {!p.gain && (
           <div class="sn-stamp">
             {p.caught.length ? t('snapshot.board.discarded') : t('snapshot.board.nobody')}
           </div>
@@ -184,6 +146,7 @@ function Polaroid({ api, f }: { api: Api; f: FeedPhoto }) {
       <div class="sn-cap">
         <Face p={by} size={16} />
         <span>{by.name}</span>
+        {p.gain > 0 && <b>{`+${p.gain}`}</b>}
       </div>
     </div>
   );
@@ -193,44 +156,16 @@ const SigText = ({ s, cls }: { s: ReadonlySignal<string>; cls: string }) => (
   <div class={cls}>{s}</div>
 );
 
-/**
- * The map of a seed from above with its pickups – a preview (the intro now, the choice of a map in
- * the lobby later).
- */
-export function MapPreview({ seed, pickups = [] }: { seed: number; pickups?: Pickup[] }) {
-  const box = useRef<HTMLDivElement>(null);
-  const view = useRef<MapView | null>(null);
-  useLayoutEffect(() => {
-    const v = new MapView(box.current!, seed);
-    view.current = v;
-    return () => v.destroy();
-  }, [seed]);
-  useLayoutEffect(() => {
-    const v = view.current!;
-    v.ready.then(() => v.setPickups(pickups));
-  }, [pickups]);
-  return <div class="sn-map" ref={box} />;
-}
-
-/** The pickups of a game spread over the spots (the preview shows where things will lie). */
-function previewPickups(kinds: PickupKind[]): Pickup[] {
-  return kinds.length
-    ? PICKUP_SPOTS.map((_, spot) => ({ spot, kind: kinds[spot % kinds.length] }))
-    : [];
-}
-
 /** What lies over a player's view (their part of the TvStage's canvas): name, points, what they are doing. */
 function ViewCell({
   api,
   pid,
   score,
-  kept,
   cellRef,
 }: {
   api: Api;
   pid: string;
   score: number;
-  kept: number;
   cellRef: (el: HTMLDivElement | null) => void;
 }) {
   const p = api.player(pid);
@@ -245,18 +180,10 @@ function ViewCell({
         <div class="sn-cross" />
       </div>
       <div class="sn-cell-flash" />
-      <div class="sn-cell-down">
-        <div class="sn-down-title">{api.t('snapshot.player.down')}</div>
-        <div class="sn-cell-count" />
-      </div>
       <div class="sn-cell-tag">
         <Face p={p} size={26} />
         <span class="sn-cell-name">{p.name}</span>
         <span class="sn-cell-pts">{String(score)}</span>
-        <span class="sn-cell-kept">
-          {String(kept)}
-          <Emoji e="🖼️" size={14} />
-        </span>
       </div>
       <div class="sn-cell-status" />
     </div>
@@ -269,16 +196,20 @@ function Field({ data: x, api }: Props<'field'>) {
   const views = useRef<HTMLDivElement>(null);
   const cur = useRef(x);
   cur.current = x;
-  const map = useMemo(() => buildMap(x.seed), []);
   const stage = useMemo(
     () =>
       new TvStage({
-        map,
+        maze: buildMaze(x.maze.seed, x.maze.size),
         order: x.order,
         serverNow: api.serverNow,
         runners: x.order.map((pid) => {
           const p = api.player(pid);
-          return { pid, name: p.name, color: colorOf(p.color || '#ff4f9a'), look: p };
+          return {
+            pid,
+            name: p.name,
+            color: parseInt((p.color || '#ff4f9a').slice(1, 7), 16),
+            look: p,
+          };
         }),
       }),
     [],
@@ -295,7 +226,7 @@ function Field({ data: x, api }: Props<'field'>) {
   };
 
   useLayoutEffect(() => {
-    const c = photoCam(x.seed, runnersOf(api, x.order), map);
+    const c = photoCam(api, x);
     cam.current = c;
     for (const p of x.photos.slice(-3)) addPhoto(p, false);
     // the grid: as big as the views fit (16:9 each), the cells exactly over their parts of the canvas
@@ -328,19 +259,16 @@ function Field({ data: x, api }: Props<'field'>) {
       stage.looks.forEach((l, i) => {
         const el = cells.current[i];
         if (!el || !l) return;
-        const down = l.status === 'down';
-        const aim = l.aiming && !down;
-        const left = down ? Math.max(1, Math.ceil(STATUS_MS.down / 1000 - (l.downT ?? 0))) : 0;
-        const now = `${l.status ?? ''} ${aim} ${l.dazzled} ${left}`;
+        const status = l.fast ? 'fast' : l.safe && !l.dazzled ? 'safe' : '';
+        const now = `${status} ${l.aiming} ${l.dazzled}`;
         if (now === shown[i]) return;
         shown[i] = now;
-        el.classList.toggle('aim', aim);
-        el.classList.toggle('dazzled', l.dazzled);
-        el.classList.toggle('down', down);
-        el.dataset.status = l.status ?? '';
-        el.querySelector('.sn-cell-status')!.textContent =
-          l.status && !down ? t(`snapshot.status.${l.status}`) : '';
-        if (down) el.querySelector('.sn-cell-count')!.textContent = String(left);
+        el.classList.toggle('aim', !!l.aiming);
+        el.classList.toggle('dazzled', !!l.dazzled);
+        el.dataset.status = status;
+        el.querySelector('.sn-cell-status')!.textContent = status
+          ? t(`snapshot.player.${status}`)
+          : '';
       });
     };
     loop();
@@ -352,7 +280,6 @@ function Field({ data: x, api }: Props<'field'>) {
     };
   }, []);
   useLayoutEffect(() => {
-    stage.setPickups(x.pickups);
     if (x.done) audio.fadeOutMusic();
   }, [x]);
 
@@ -374,29 +301,21 @@ function Field({ data: x, api }: Props<'field'>) {
   });
 
   useGameEvent<SnapHostEvent>((e, now) => {
-    if (e.e === 'tick') stage.push(e.s, e.g, now);
+    if (e.e === 'tick') stage.push(e.s, now);
     else if (e.e === 'photo') {
       if (shownPhotos.has(e.id)) return;
       shownPhotos.add(e.id);
-      stage.flash(e.pid);
+      stage.flash(
+        e.pid,
+        e.caught.map((c) => c.pid),
+      );
       flashCell(e.pid, 'shutter');
       for (const c of e.caught) flashCell(c.pid, 'snapped');
       addPhoto(e, true);
       audio.click();
       audio.pop();
-      if (e.kept) audio.coin();
-    } else if (e.e === 'pickup') audio.blip();
-    else if (e.e === 'boom') {
-      stage.boom(e.x, e.y);
-      for (const pid of e.hits) flashCell(pid, 'hit');
-      audio.fx('grenade');
-    } else if (e.e === 'respawn') {
-      stage.respawn(e.pid, e.x, e.y);
-      audio.blip();
-    } else if (e.e === 'trip') {
-      if (e.kind === 'banana') audio.whoosh();
-      else audio.alarm();
-    } else if (e.e === 'throw') audio.whoosh();
+      if (e.gain) audio.coin();
+    }
   });
 
   return (
@@ -408,7 +327,6 @@ function Field({ data: x, api }: Props<'field'>) {
             api={api}
             pid={pid}
             score={x.scores[pid] || 0}
-            kept={x.kept[pid] || 0}
             cellRef={(el) => (cells.current[i] = el)}
           />
         ))}
@@ -449,9 +367,9 @@ function Stars({ n, shown }: { n: number; shown: number }) {
 }
 
 /**
- * One row per player on the photo: base + distance stars + aim stars = points. Each counted
- * player gets an equal slice of the animation (5 + 5 stars); a row re-renders only when its
- * number of shown stars changes.
+ * One row per player on the photo: stars for how close and how central, and whether they face the
+ * camera. Each player gets an equal slice of the animation (5 + 5 stars, then the front); a row
+ * re-renders only when its number of shown steps changes.
  */
 function RateRow({
   api,
@@ -468,66 +386,33 @@ function RateRow({
 }) {
   const { t } = api;
   const p = api.player(c.pid);
-  const shownStars = useComputed(() => {
-    const local = Math.max(0, Math.min(1, progress.value * n - slot));
-    return local > 0 ? Math.floor(local * 10.999) : -1;
-  }).value;
-  const s = Math.max(0, shownStars);
-  const dist = Math.min(c.dist, s);
-  const aim = Math.min(c.aim, Math.max(0, s - 5));
+  const s = useComputed(() =>
+    Math.floor(Math.max(0, Math.min(1, progress.value * n - slot)) * 11.999),
+  ).value;
+  const near = Math.min(5, s);
+  const aim = Math.max(0, Math.min(5, s - 5));
+  const front = s > 10;
+  // the points of the stars shown so far; at the end exactly the ones of the photo
+  const pts = front ? c.pts : Math.round((c.near * near + c.aim * aim) / 5);
   return (
     <div class="sn-rate-row">
       <Face p={p} size={30} />
-      <span class="sn-rate-name">
-        {p.name}
-        {c.front && (
-          <>
-            {' '}
-            <Emoji e="👀" size={16} cls="inline" />
-          </>
-        )}
-      </span>
+      <span class="sn-rate-name">{p.name}</span>
       <span class="sn-rate-part">
-        <small>{t('snapshot.show.dist')}</small>
-        <Stars n={c.dist} shown={Math.min(5, s)} />
+        <small>{t('snapshot.show.near')}</small>
+        <Stars n={Math.round((c.near / POINTS.near) * 5)} shown={near} />
       </span>
       <span class="sn-rate-part">
         <small>{t('snapshot.show.aim')}</small>
-        <Stars n={c.aim} shown={Math.max(0, s - 5)} />
+        <Stars n={Math.round((c.aim / POINTS.aim) * 5)} shown={aim} />
       </span>
-      <b>{`+${shownStars >= 0 ? POINTS.base + POINTS.level * (dist + aim) : 0}`}</b>
-    </div>
-  );
-}
-
-function RateRows({
-  api,
-  caught,
-  progress,
-}: {
-  api: Api;
-  caught: Caught[];
-  progress: ReadonlySignal<number>;
-}) {
-  const { t } = api;
-  const n = caught.filter((c) => c.counted).length || 1;
-  let k = 0;
-  return (
-    <div class="sn-rate">
-      {caught.map((c) => {
-        if (!c.counted) {
-          const p = api.player(c.pid);
-          return (
-            <div class="sn-rate-row old">
-              <Face p={p} size={30} />
-              <span class="sn-rate-name">{p.name}</span>
-              <span class="muted">{t('snapshot.show.already')}</span>
-              <b>+0</b>
-            </div>
-          );
-        }
-        return <RateRow api={api} c={c} slot={k++} n={n} progress={progress} />;
-      })}
+      {c.front && (
+        <span class={front ? 'sn-rate-part sn-front' : 'sn-rate-part sn-front wait'}>
+          <Emoji e="👀" size={18} cls="inline" />
+          {t('snapshot.show.front')}
+        </span>
+      )}
+      <b>{`+${pts}`}</b>
     </div>
   );
 }
@@ -535,7 +420,7 @@ function RateRows({
 function Show({ data: x, api }: Props<'show'>) {
   const { t, audio } = api;
   useMusic('tension');
-  const cam = useMemo(() => photoCam(x.seed, runnersOf(api, x.order)), []);
+  const cam = useMemo(() => photoCam(api, x), []);
   useEffect(() => () => cam.destroy(), []);
   const pic = useRef<HTMLCanvasElement>(null);
   /** how far the points of the current photo have counted up (0 … 1) */
@@ -619,11 +504,20 @@ function Show({ data: x, api }: Props<'show'>) {
               </>
             )}
           </div>
-          {p && !x.final ? (
-            <RateRows key={x.idx} api={api} caught={p.caught} progress={progress} />
-          ) : (
-            <div class="sn-rate" />
-          )}
+          <div class="sn-rate" key={x.idx}>
+            {p &&
+              !x.final &&
+              p.caught.map((c, i) => (
+                <RateRow
+                  key={c.pid}
+                  api={api}
+                  c={c}
+                  slot={i}
+                  n={p.caught.length}
+                  progress={progress}
+                />
+              ))}
+          </div>
         </div>
         <div class={x.final ? 'sn-final' : 'sn-final hidden'}>
           {x.final && (
