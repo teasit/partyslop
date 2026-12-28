@@ -26,6 +26,7 @@ import { pickSelfie, selfieEditor } from './editor.js';
 import { createFab } from './fab.js';
 import { createRemote } from './remote.js';
 import { ownKeysSection } from './keys.js';
+import { fetchCharacter, giveCharacter } from './transfer.js';
 import { createResumeCount } from '../common/resume-count.js';
 import { createReporter } from './report.js';
 import { createSaySheet } from './say.js';
@@ -481,6 +482,13 @@ function watchScreen(...children: Node[]) {
 async function boot(code: string | null = null, back = false): Promise<void> {
   // the lobby code comes from the code entry, the address (/ABCDE, e.g. from the QR code) or ?k=ABCDE
   const params = new URLSearchParams(location.search);
+  // the window of another server's page: one of this phone's characters goes there
+  if (location.pathname === '/transfer') {
+    hideHeader();
+    emoteBar.classList.add('hidden');
+    const pinField = () => pinInput('current-password');
+    return giveCharacter({ call, show: screen, pinField, pinError });
+  }
   const k =
     (
       code ||
@@ -1085,6 +1093,14 @@ async function showProfilePicker() {
       h('div.muted.small-hint', t('player.guestHint')),
     );
   col.append(list);
+  // the character from the server it played on before
+  if (!r.locked)
+    col.append(
+      transferSection('new', (profile) => {
+        state.me = profile;
+        startPlaying();
+      }),
+    );
   // or just watch: the TV picture on this device (read-only, /tv/<CODE>)
   if (state.code)
     col.append(
@@ -1092,6 +1108,34 @@ async function showProfilePicker() {
       h('div.muted.small-hint', t('viewer.hint')),
     );
   screen(col);
+}
+
+/** Fetches a character from another server; folded, so that nobody has to read it to get in. */
+function transferSection(into: 'new' | 'mine', done: (p: PublicProfile) => void) {
+  const el = h(
+    'details.game-group.transfer-group',
+    h(
+      'summary',
+      emojiImg('🚀', 20),
+      h('span.grow', t(into === 'new' ? 'player.transfer.title' : 'player.transfer.titleMine')),
+    ),
+  );
+  el.addEventListener('toggle', () => {
+    if (!el.open || el.querySelector('.transfer')) return;
+    el.append(
+      fetchCharacter({
+        call,
+        into,
+        done: (profile, trusted) => {
+          toast(t(trusted ? 'player.transfer.done' : 'player.transfer.doneLooks'), {
+            icon: emojiImg('🚀', 18),
+          });
+          done(profile);
+        },
+      }),
+    );
+  });
+  return el;
 }
 
 // =============================================================== PIN login
@@ -1671,6 +1715,14 @@ async function openProfileSheet() {
       ),
       ...(d.profile.guest ? [] : [pinSection(d.profile, close)]),
       ...(d.profile.vip ? [ownKeysSection(call)] : []),
+      ...(d.profile.guest
+        ? []
+        : [
+            transferSection('mine', () => {
+              close();
+              void openProfileSheet();
+            }),
+          ]),
       h('h3', t('player.stats')),
       statsSection(d.stats),
     );

@@ -750,6 +750,13 @@ h3 {
 .pin-change {
   margin-top: 12px;
 }
+.transfer {
+  padding-top: 8px;
+}
+.transfer-server {
+  color: var(--yellow);
+  overflow-wrap: anywhere;
+}
 .own-keys h4 {
   margin: 12px 0 4px;
   font-size: 16px;
