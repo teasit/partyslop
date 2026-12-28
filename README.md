@@ -72,6 +72,7 @@ Playable games count the games of the release image (`:latest`). Missing UI stri
 | <img src="public/img/games/mutter.svg" alt="" width="24" height="24">     | Deine Mutter Battle / Yo Mama Battle                | 124   | 124  |
 | <img src="public/img/games/karaoke.svg" alt="" width="24" height="24">    | Karaoke (beta)                                      | 51    | –    |
 | <img src="public/img/games/muehle.svg" alt="" width="24" height="24">     | Mühle / Nine Men's Morris                           | ✓     | ✓    |
+| <img src="public/img/games/ships.svg" alt="" width="24" height="24">      | Schiffe versenken / Sea Battle (beta)               | ✓     | ✓    |
 | <img src="public/img/games/besiedeln.svg" alt="" width="24" height="24">  | Besiedeln / Colonize                                | ✓     | ✓    |
 | <img src="public/img/games/schrabbeln.svg" alt="" width="24" height="24"> | Schrabbeln (beta)                                   | ✓     | ✓    |
 | <img src="public/img/games/memory.svg" alt="" width="24" height="24">     | Pärchenjagd / Pair Hunt                             | ✓     | ✓    |

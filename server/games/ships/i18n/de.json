@@ -1,0 +1,98 @@
+{
+  "name": "Schiffe versenken",
+  "tagline": "Flotte verstecken, zielen, Feuer frei – und zusehen, wie sie untergehen!",
+  "label": "{n} Punkte",
+  "settings": {
+    "mode": "Wer schießt?",
+    "sea": "Meer und Flotte",
+    "shots": "Schüsse pro Salve",
+    "aimTime": "Zeit zum Zielen",
+    "ghosts": "Versenkte schießen weiter"
+  },
+  "mode": {
+    "auto": "Automatisch (zu zweit abwechselnd)",
+    "turns": "Abwechselnd",
+    "salvo": "Alle gleichzeitig"
+  },
+  "sea": {
+    "auto": "Automatisch (nach Spielerzahl)",
+    "small": "Klein: 7×7, 3 Schiffe",
+    "medium": "Mittel: 8×8, 4 Schiffe",
+    "large": "Groß: 10×10, 5 Schiffe"
+  },
+  "ship": {
+    "2": "U-Boot",
+    "3": "Zerstörer",
+    "4": "Schlachtschiff",
+    "5": "Flugzeugträger"
+  },
+  "intro": {
+    "hide": "Versteckt eure Flotte auf dem Handy. Schiffe dürfen sich nicht berühren, auch nicht an den Ecken.",
+    "turns": "Ihr schießt abwechselnd. Wer trifft, darf gleich noch mal!",
+    "salvo": "Alle zielen gleichzeitig, dann fliegt die ganze Salve. Jeder hat {n} Schuss auf beliebige Gegner.",
+    "salvo1": "Alle zielen gleichzeitig, dann fliegt die ganze Salve. Jeder hat einen Schuss auf einen beliebigen Gegner.",
+    "points": "Treffer: 10 Punkte. Versenkt: 20 extra. Die letzte Flotte, die schwimmt: 50 extra.",
+    "ghosts": "Flotte weg? Aus dem Rettungsboot habt ihr weiter einen Schuss.",
+    "fleet": "Die Flotte"
+  },
+  "place": {
+    "title": "Flotten verstecken!",
+    "sub": "Auf dem Handy verschieben und drehen",
+    "ready": "{n} von {total} bereit"
+  },
+  "board": {
+    "aim": "Alle zielen …",
+    "turn": "{name} zielt …",
+    "fire": "Feuer!",
+    "sunk": "{ship} versenkt!",
+    "sunkBy": "{name} trifft die Flotte von {victim}",
+    "out": "Flotte vernichtet!",
+    "wins": "Die Flotte von {name} schwimmt noch!",
+    "draw": "Alle Flotten sind gesunken!",
+    "found": "So lagen die Schiffe",
+    "down": "versenkt",
+    "salvo": "Salve {n}"
+  },
+  "player": {
+    "place": "Ziehen verschiebt, Tippen dreht",
+    "shuffle": "Mischen",
+    "ready": "Fertig",
+    "change": "Noch mal ändern",
+    "waitReady": "Warte auf die anderen ({n}/{total})",
+    "touching": "Schiffe dürfen sich nicht berühren",
+    "aimOne": "Tippe auf ein Feld",
+    "aim": "Noch {n} Ziele wählen",
+    "aimLast": "Noch ein Ziel wählen",
+    "go": "Bereit zum Feuern!",
+    "fire": "FEUER!",
+    "fired": "Gefeuert! Warte auf die anderen …",
+    "wait": "{name} zielt …",
+    "watch": "Deine Flotte ist gesunken",
+    "lifeboat": "Rettungsboot: ein Schuss",
+    "mine": "Deine Flotte",
+    "all": "Alle Meere",
+    "sea": "Meer von {name}",
+    "error": {
+      "fleet": "So geht die Flotte nicht",
+      "aim": "Da kannst du nicht hinschießen"
+    }
+  },
+  "stats": {
+    "played": "Schiffe versenken gespielt",
+    "won": "Schiffe versenken gewonnen",
+    "sunk": "Schiffe versenkt",
+    "hits": "Treffer"
+  },
+  "ach": {
+    "spree": { "name": "Feuerleitoffizier", "desc": "Vier Treffer hintereinander gelandet." },
+    "double": { "name": "Doppelschlag", "desc": "Zwei Schiffe mit einer Salve versenkt." },
+    "untouched": {
+      "name": "Unsinkbar",
+      "desc": "Gewonnen, ohne ein einziges Schiff zu verlieren."
+    },
+    "ghost": {
+      "name": "Rache aus dem Rettungsboot",
+      "desc": "Ein Schiff versenkt, als die eigene Flotte schon auf dem Grund lag."
+    }
+  }
+}

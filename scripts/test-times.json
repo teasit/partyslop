@@ -29,6 +29,7 @@
   "test/browser-rope.test.ts": 19,
   "test/browser-scooter.test.ts": 24,
   "test/browser-selfie.test.ts": 16,
+  "test/browser-ships.test.ts": 15,
   "test/browser-sounds.test.ts": 16,
   "test/browser-stages.test.ts": 18,
   "test/browser.test.ts": 177,
