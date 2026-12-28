@@ -68,7 +68,7 @@ test('a phone loads PixiJS with a game only if it draws the field', async () => 
       .filter((g) => g.vendor.some((v) => v.includes('pixi')))
       .map((g) => g.game)
       .sort(),
-    ['blast', 'horde', 'kart', 'scooter', 'snapshot'],
+    ['blast', 'horde', 'kart', 'scooter', 'ships', 'snapshot'],
   );
 });
 
