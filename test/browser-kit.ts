@@ -121,13 +121,19 @@ export function previewSweep(part: number, parts: number) {
           ),
         )
         .filter((_, i) => i % parts === part - 1);
+      // the pages of one 3D game (they are the slowest) lie next to each other in the list: taken far
+      // apart, so that they don't all load at the same time
+      const step = Math.ceil(Math.sqrt(urls.length));
+      const spread = Array.from({ length: step }, (_, k) =>
+        urls.filter((_, i) => i % step === k),
+      ).flat();
       const failed: string[] = [];
       // a few pages at once
       let next = 0;
       await Promise.all(
         Array.from({ length: 4 }, async () => {
-          while (next < urls.length) {
-            const url = urls[next++];
+          while (next < spread.length) {
+            const url = spread[next++];
             const { page, errors, close } = await b.openIn(ctx, url);
             const state = await page
               .waitForSelector('html[data-preview]', { timeout: 20_000 })
