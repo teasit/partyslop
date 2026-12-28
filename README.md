@@ -154,10 +154,10 @@ see [Development](docs/development.md#running-without-docker).
 > [!IMPORTANT]
 > Some game mechanics only work over secure web traffic (HTTPS): browsers only give web pages the
 > **microphone** ([Karaoke](docs/games/karaoke.md)) and the **motion sensors**
-> ([Bowling](docs/games/bowling.md), [Schnappschuss Spektakel](docs/games/schnappschuss-spektakel.md))
-> on secure pages. Either put the app behind a reverse proxy with a real certificate
-> (`PUBLIC_URL=https://…`, `TRUST_PROXY=1`), or set `HTTPS_PORT` for a self-signed certificate
-> (every phone confirms the browser warning once) or pass your own with `TLS_CERT`/`TLS_KEY`.
+> ([Bowling](docs/games/bowling.md)) on secure pages. Either put the app behind a reverse proxy with
+> a real certificate (`PUBLIC_URL=https://…`, `TRUST_PROXY=1`), or set `HTTPS_PORT` for a
+> self-signed certificate (every phone confirms the browser warning once) or pass your own with
+> `TLS_CERT`/`TLS_KEY`.
 
 ## Environment variables
 

@@ -1,83 +1,69 @@
 /**
- * Dev scenes of the 3D forest for scripts/scene3d.ts: a fixed map, three figures, named camera poses.
+ * Dev scenes of the 3D maze for scripts/scene3d.ts: a fixed maze, three figures, named camera poses.
  * Not used by the game.
  */
-import { ChaseCam, Stage3D } from '/js/common/3d/index.js';
-import { Forest3D, forestStage } from './world3d.js';
-import { groundCanvas } from './ground.js';
-import { buildMap } from '/shared/games/snapshot.js';
+import { firstPerson, Stage3D } from '/js/common/3d/index.js';
+import { Garden3D, gardenStage } from './world3d.js';
+import { buildMaze, openYaw, FOV_V } from '/shared/games/snapshot.js';
 
-type Pose = {
-  mode: 'chase' | 'first';
-  x: number;
-  y: number;
-  yaw: number;
-  pitch: number;
-};
+const maze = buildMaze(5, 'medium');
+const { fountain: f, props, spawns } = maze;
+
+type Pose = { mode: 'chase' | 'first' | 'above'; x: number; y: number; yaw: number };
 export const POSES: Record<string, Pose> = {
-  'chase-mansion': { mode: 'chase', x: 60, y: 60, yaw: -90, pitch: 0 },
-  'chase-forest': { mode: 'chase', x: 24, y: 40, yaw: 20, pitch: 0 },
-  'chase-shack': { mode: 'chase', x: 22, y: 20, yaw: -110, pitch: 0 },
-  'first-mansion': { mode: 'first', x: 60, y: 58, yaw: -90, pitch: 8 },
-  'first-plateau': { mode: 'first', x: 52, y: 31, yaw: 0, pitch: 0 },
-  'first-forest-up': { mode: 'first', x: 24, y: 40, yaw: 20, pitch: 15 },
+  square: { mode: 'chase', x: f.x - 2.8, y: f.y - 2, yaw: 35 },
+  'square-first': { mode: 'first', x: f.x + 2.8, y: f.y + 2, yaw: 215 },
+  start: { mode: 'chase', ...spawns[0], yaw: openYaw(maze, spawns[0].x, spawns[0].y) },
+  'start-2': { mode: 'chase', ...spawns[1], yaw: openYaw(maze, spawns[1].x, spawns[1].y) },
+  above: { mode: 'above', x: maze.w / 2, y: maze.h / 2, yaw: -90 },
+  ...Object.fromEntries(
+    props.map((p): [string, Pose] => {
+      const rad = (p.yaw * Math.PI) / 180;
+      const at = { x: p.x + Math.cos(rad) * 3, y: p.y + Math.sin(rad) * 3 };
+      return [p.kind, { mode: 'first', ...at, yaw: p.yaw + 180 }];
+    }),
+  ),
 };
 
 export async function setup(parent: HTMLElement) {
-  const map = buildMap(5);
-  const stage = new Stage3D(forestStage({ parent, scale: 1 }));
+  const stage = new Stage3D(gardenStage({ parent, scale: 1 }));
   await stage.ready;
-  const forest = new Forest3D(map, stage.view, { ground: groundCanvas(map) });
-  const chase = new ChaseCam({ ground: (x, z) => forest.ground(x, z), blocked: forest.blocked });
+  const garden = new Garden3D(maze, stage);
+  const chase = garden.chaseCam();
   ['#ff4f9a', '#3ef2ff', '#ffd23f'].forEach((c, i) => {
-    forest.addPlayer(`p${i}`, { id: `p${i}`, color: c });
+    garden.addPlayer(`p${i}`, { id: `p${i}`, color: c });
     if (i) stage.tags.add(`p${i}`, ['', 'Chip', 'Bit'][i], { color: parseInt(c.slice(1), 16) });
   });
-  forest.setPickups([
-    { spot: 0, kind: 'speed' },
-    { spot: 1, kind: 'grenade' },
-    { spot: 2, kind: 'tiny' },
-  ]);
   return {
     stage,
     poses: Object.keys(POSES),
     pose(name: string) {
       const p = POSES[name];
       const rad = (p.yaw * Math.PI) / 180;
-      const look = (x: number, y: number, yaw: number, status: 'tiny' | null = null) => ({
-        x,
-        y,
-        yaw,
-        pitch: 0,
-        aiming: false,
-        moving: false,
-        ready: true,
-        status,
-        dazzled: false,
-      });
+      const cam = stage.view.camera;
       chase.reset();
-      if (p.mode === 'chase') {
-        const at = chase.update(stage.view.camera, p.x, p.y, p.yaw, p.pitch);
-        forest.firs.hideNear(at, { x: p.x, z: p.y });
-      } else forest.firstPerson(p.x, p.y, p.yaw, p.pitch, 32);
-      const eye = { x: stage.view.camera.position.x, y: stage.view.camera.position.z };
-      forest.setPlayer('p0', p.mode === 'chase' ? look(p.x, p.y, p.yaw) : null, eye);
-      const others: [number, number, number, 'tiny' | null][] = [
-        [p.x + Math.cos(rad) * 7, p.y + Math.sin(rad) * 7, p.yaw + 180, null],
-        [p.x + Math.cos(rad + 0.25) * 12, p.y + Math.sin(rad + 0.25) * 12, p.yaw + 60, 'tiny'],
-      ];
-      others.forEach(([x, y, yaw, st], i) => {
-        forest.setPlayer(`p${i + 1}`, look(x, y, yaw, st), eye);
-        stage.tags.place(
+      if (p.mode === 'chase') chase.update(cam, p.x, p.y, p.yaw, 0);
+      else if (p.mode === 'first') garden.firstPerson(p.x, p.y, p.yaw, FOV_V);
+      else firstPerson(cam, p.x, 38, p.y + 30, p.yaw, -52, 50);
+      garden.look();
+      garden.setPlayer(
+        'p0',
+        p.mode === 'chase' ? { x: p.x, y: p.y, yaw: p.yaw, moving: false } : null,
+      );
+      [0, 0.3].forEach((off, i) => {
+        const d = 5 + i * 3;
+        const [x, y] = [p.x + Math.cos(rad + off) * d, p.y + Math.sin(rad + off) * d];
+        const seen = p.mode === 'above' || garden.sees(x, y);
+        garden.setPlayer(
           `p${i + 1}`,
-          { x, y: forest.ground(x, y) + 2.2, z: y },
-          Math.hypot(x - eye.x, y - eye.y),
+          seen ? { x, y, yaw: p.yaw + 180 - i * 120, moving: false } : null,
         );
+        stage.tags.place(`p${i + 1}`, seen ? { x, y: 2.2, z: y } : null, d);
       });
-      forest.update(0.016);
-      return {
-        cam: [eye.x, stage.view.camera.position.y, eye.y].map((v) => Math.round(v * 10) / 10),
-      };
+      garden.env.update(0.016);
+      garden.update(0.016);
+      const { x, y, z } = cam.position;
+      return { cam: [x, y, z].map((v) => Math.round(v * 10) / 10) };
     },
   };
 }

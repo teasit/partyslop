@@ -2,47 +2,29 @@ import { RoundGame } from '../base.ts';
 import { shuffle } from '../../util.ts';
 import { cleanPad, NEUTRAL_PAD, type PadState } from '../../../shared/controller.ts';
 import {
-  buildMap,
-  heightAt,
+  buildMaze,
+  mazeSize,
+  openYaw,
   photo,
   step,
-  isBoost,
-  itemCode,
-  statusCode,
-  ARM_MS,
-  DAZZLE_MS,
-  BANANA_R,
-  CLAYMORE_R,
-  GRENADE_BLAST,
-  MAP_H,
-  MAP_W,
-  PICKUP_R,
-  PICKUP_SPOTS,
-  PICKUPS,
+  sumGain,
+  sumPts,
+  BOOST_MS,
+  MAZE_SIZES,
+  POINTS,
   SPEED_BOOST,
-  STATUS_MS,
-  STUNNED,
   TICK_MS,
-  TINY_SCALE,
-  TINY_SPEED,
-  type Hazard,
-  type Item,
+  type Album,
+  type Maze,
+  type MazeRef,
   type Mover,
   type PhotoInfo,
-  type Pickup,
-  type PickupKind,
-  type SnapMap,
   type SnapMsg,
   type SnapSettings,
   type SnapTypes,
-  type Status,
-  type Target,
-  type GrenadeRow,
   type TickRow,
 } from '../../../shared/games/snapshot.ts';
-import { fly, launch, type Grenade } from './grenade.ts';
 import type { GameDef } from '../../types.ts';
-import type { SchemaField } from '../../../shared/protocol.ts';
 import { RealtimeLoop } from '../../kit/loop.ts';
 import { History, lerp, lerpDeg } from '../../kit/history.ts';
 import { snapshotBot } from './bot.ts';
@@ -59,7 +41,8 @@ const HOLD_MS = 3_000;
 const FINAL_MS = 6_000;
 /** the TV keeps the last photos */
 const PHOTOS_KEPT = 6;
-const MAX_HAZARDS = 16;
+/** the telephoto badge: at most this many points for being close, at least this many for the middle */
+const TELE = { near: POINTS.near / 2, aim: POINTS.aim * 0.9 };
 
 interface Runner extends Mover {
   pid: string;
@@ -67,36 +50,30 @@ interface Runner extends Mover {
   /** looking through the camera (shutter held) */
   aiming: boolean;
   readyAt: number;
-  album: Set<string>;
+  /** the best photo of every other player: its points */
+  album: Album;
   shots: number;
-  kept: number;
-  /** how often this player was on a kept photo of somebody else */
+  /** how often this player was on a photo of somebody else */
   seen: number;
-  status: Status | null;
-  statusUntil: number;
-  /** photographed: no moving, no photos until then */
-  dazzledUntil: number;
-  item: Item | null;
+  /** caught somebody: faster until then */
+  fastUntil: number;
 }
 
 const r2 = (v: number) => Math.round(v * 100) / 100;
 
 /**
- * Schnappschuss Spektakel: all players run through the forest at the same time. The server
- * simulates everybody (shared/games/snapshot.ts) at 20 ticks per second from the pads of the phones:
- * walking, aiming, pickups, bananas, claymores and grenades (grenade.ts). It decides who is on a
- * photo and keeps the points secret until the slideshow at the end.
+ * Schnappschuss Spektakel: all players run through a hedge maze at the same time. The server
+ * simulates everybody (shared/games/snapshot.ts) at 20 ticks per second from the pads of the phones
+ * and decides who is on a photo. At the end a slideshow with the best photo of every player.
  */
 class Snapshot extends RoundGame<SnapTypes, SnapSettings> {
-  map: SnapMap;
-  seed: number;
+  maze: Maze;
+  ref: MazeRef;
   order: string[];
   runners = new Map<string, Runner>();
   endsAt = 0;
-  /** every photo with its points; the TV gets them without points while the round runs */
   photos: PhotoInfo[] = [];
   photoId = 0;
-  tickN = 0;
   /** where everybody stood in the last second – a photo shows what the photographer saw */
   poses = new History<{ x: number; y: number; yaw: number }>((a, b, k) => ({
     x: lerp(a.x, b.x, k),
@@ -108,66 +85,42 @@ class Snapshot extends RoundGame<SnapTypes, SnapSettings> {
     while: () => this.phase === 'play',
   });
   stopRound: (() => void) | null = null;
-  /** pickup spots: what lies there (null: taken – back at respawnAt) */
-  spots: { kind: PickupKind | null; respawnAt: number }[] = [];
-  hazards: Hazard[] = [];
-  hazardId = 0;
-  hazardAt = new Map<number, number>();
-  grenades: Grenade[] = [];
-  grenadeId = 0;
   // slideshow
   show: PhotoInfo[] = [];
   idx = 0;
   stage: 'rate' | 'hold' = 'rate';
   paused: string | null = null;
   final = false;
-  totals = new Map<string, number>();
+  totals: Record<string, number> = {};
 
   constructor(ctx: Snapshot['ctx'], s: SnapSettings) {
     super(ctx, s);
-    this.seed = Math.floor(Math.random() * 1e9);
-    this.map = buildMap(this.seed);
     this.order = shuffle(ctx.participants());
-    const spawns = shuffle([...this.map.spawns]);
+    this.ref = {
+      seed: Math.floor(Math.random() * 1e9),
+      size: mazeSize(s.maze, this.order.length),
+    };
+    this.maze = buildMaze(this.ref.seed, this.ref.size);
+    // the first spawns are the furthest apart
+    const spawns = shuffle(this.maze.spawns.slice(0, this.order.length));
     this.order.forEach((pid, i) => {
-      const [x, y] = spawns[i % spawns.length];
-      // a little apart if two share a spawn (more than 8 players)
-      const off = Math.floor(i / spawns.length) * 1.5;
-      const yaw = (Math.atan2(MAP_H / 2 - y, MAP_W / 2 - x) * 180) / Math.PI;
+      const { x, y } = spawns[i % spawns.length];
       this.runners.set(pid, {
         pid,
-        x: x + off,
+        x,
         y,
-        yaw,
-        pitch: 0,
+        yaw: openYaw(this.maze, x, y),
         moving: false,
         aiming: false,
         pad: { ...NEUTRAL_PAD },
         readyAt: 0,
-        album: new Set(),
+        album: {},
         shots: 0,
-        kept: 0,
         seen: 0,
-        status: null,
-        statusUntil: 0,
-        dazzledUntil: 0,
-        item: null,
+        fastUntil: 0,
       });
       this.scores.set(pid, 0);
-      this.totals.set(pid, 0);
     });
-    const kinds = this.kinds();
-    this.spots = PICKUP_SPOTS.map(() => ({
-      kind: kinds.length ? kinds[Math.floor(Math.random() * kinds.length)] : null,
-      respawnAt: 0,
-    }));
-  }
-
-  /** the pickups that exist in this game */
-  kinds(): PickupKind[] {
-    return this.s.items
-      ? (this.s.pickups || []).filter((k) => (PICKUPS as readonly string[]).includes(k))
-      : [];
   }
 
   override start() {
@@ -175,11 +128,10 @@ class Snapshot extends RoundGame<SnapTypes, SnapSettings> {
     this.ctx.host({
       screen: 'intro',
       key: 'intro',
-      seed: this.seed,
+      maze: this.ref,
       endsAt: Date.now() + INTRO_MS,
       duration: this.s.duration,
       cooldown: this.s.cooldown,
-      pickups: this.kinds(),
     });
     this.ctx.allPlayers(() => ({ screen: 'intro', key: 'intro', cooldown: this.s.cooldown }));
     this.after(INTRO_MS, () => this.go());
@@ -196,306 +148,90 @@ class Snapshot extends RoundGame<SnapTypes, SnapSettings> {
 
   // ------------------------------------------------------------------ the simulation
 
-  /** slipped, trapped or dazzled by a flash */
-  stunned(r: Runner, now = Date.now()): boolean {
-    return now < r.dazzledUntil || (!!r.status && STUNNED.includes(r.status));
-  }
-
-  /** One status at a time: false when the player already has one. */
-  setStatus(r: Runner, s: Status, now = Date.now()): boolean {
-    if (r.status) return false;
-    r.status = s;
-    r.statusUntil = now + STATUS_MS[s];
-    return true;
-  }
-
   tick(dt: number, now = Date.now()) {
-    let changed = false;
     for (const r of this.runners.values()) {
-      if (r.status && now >= r.statusUntil) {
-        if (r.status === 'down') this.respawn(r);
-        r.status = null;
-        changed = true;
-      }
-      if (r.dazzledUntil && now >= r.dazzledUntil) {
-        r.dazzledUntil = 0;
-        changed = true;
-      }
-      // a player whose phone dropped stands still; stunned players can only look up and down
-      const online = this.ctx.isOnline(r.pid);
-      const pad = !online ? NEUTRAL_PAD : this.stunned(r) ? { ...NEUTRAL_PAD, p: r.pad.p } : r.pad;
-      const k = r.status === 'speed' ? SPEED_BOOST : r.status === 'tiny' ? TINY_SPEED : 1;
-      step(this.map, r, pad, dt, k);
+      // a player whose phone dropped stands still
+      const active = this.ctx.isOnline(r.pid);
       // holding the shutter: looking through the camera (the TV shows it)
-      r.aiming = online && !!(r.pad.b & 1) && !this.stunned(r, now);
-      changed = this.collect(r, now) || changed;
-      changed = this.trip(r, now) || changed;
-    }
-    changed = this.respawnPickups(now) || changed;
-    for (const h of this.hazards) {
-      if (!h.armed && now >= (this.hazardAt.get(h.id) || 0)) {
-        h.armed = true;
-        changed = true;
-      }
-    }
-    changed = this.grenadesStep(dt, now) || changed;
-    this.tickN++;
-    for (const r of this.runners.values())
+      r.aiming = active && !!(r.pad.b & 1);
+      if (active)
+        step(this.maze, r, r.pad, dt, {
+          speed: now < r.fastUntil ? SPEED_BOOST : 1,
+          aiming: r.aiming,
+        });
+      else r.moving = false;
       this.poses.record(r.pid, { x: r.x, y: r.y, yaw: r.yaw }, now);
+    }
     // the phones draw everybody, the TV every player's view
-    const tick = {
-      e: 'tick' as const,
-      s: this.rows(),
-      g: this.grenades.map((g): GrenadeRow => [
-        g.id,
-        r2(g.x),
-        r2(g.y),
-        r2(g.z - heightAt(g.x, g.y, this.seed)),
-      ]),
-    };
+    const tick = { e: 'tick' as const, s: this.rows(now) };
     this.ctx.broadcastEvent(tick);
     this.ctx.hostEvent(tick);
-    if (changed) this.broadcast();
   }
 
-  /** Pickups under the feet: a boost needs a player without a status, an item an empty hand. */
-  collect(r: Runner, now: number): boolean {
-    let changed = false;
-    this.spots.forEach((sp, i) => {
-      if (!sp.kind) return;
-      const [x, y] = PICKUP_SPOTS[i];
-      if (Math.hypot(r.x - x, r.y - y) > PICKUP_R) return;
-      const kind = sp.kind;
-      if (isBoost(kind)) {
-        if (!this.setStatus(r, kind, now)) return;
-      } else {
-        if (r.item || this.stunned(r)) return;
-        r.item = kind;
-      }
-      sp.kind = null;
-      sp.respawnAt = now + this.s.respawn * 1000;
-      this.ctx.hostEvent({ e: 'pickup', pid: r.pid, kind, spot: i });
-      changed = true;
-    });
-    return changed;
-  }
-
-  respawnPickups(now: number): boolean {
-    const kinds = this.kinds();
-    let changed = false;
-    for (const sp of this.spots) {
-      if (sp.kind || !kinds.length || now < sp.respawnAt) continue;
-      sp.kind = kinds[Math.floor(Math.random() * kinds.length)];
-      changed = true;
-    }
-    return changed;
-  }
-
-  /** Bananas and claymores: they only get players without a status (one status at a time). */
-  trip(r: Runner, now: number): boolean {
-    if (r.status) return false;
-    for (const h of this.hazards) {
-      if (!h.armed) continue;
-      if (h.kind === 'claymore' && h.owner === r.pid) continue;
-      const rad = h.kind === 'banana' ? BANANA_R : CLAYMORE_R;
-      if (Math.hypot(r.x - h.x, r.y - h.y) > rad) continue;
-      this.setStatus(r, h.kind === 'banana' ? 'slip' : 'trap', now);
-      r.aiming = false;
-      this.hazards = this.hazards.filter((x) => x !== h);
-      this.ctx.hostEvent({ e: 'trip', pid: r.pid, kind: h.kind, x: r2(h.x), y: r2(h.y) });
-      this.ctx.playerEvent(r.pid, { e: 'trip', kind: h.kind });
-      return true;
-    }
-    return false;
-  }
-
-  grenadesStep(dt: number, now: number): boolean {
-    let changed = false;
-    for (const g of [...this.grenades]) {
-      fly(this.map, g, dt);
-      if (now < g.at) continue;
-      this.grenades = this.grenades.filter((x) => x !== g);
-      this.explode(g);
-      changed = true;
-    }
-    return changed;
-  }
-
-  /**
-   * Everybody near the blast goes down (any other status ends): STATUS_MS.down lying there,
-   * then back at a spawn (`respawn`, from tick).
-   */
-  explode(g: Grenade, now = Date.now()) {
-    const hits: string[] = [];
-    for (const r of this.runners.values()) {
-      const dz = Math.abs(heightAt(r.x, r.y, this.seed) + 1 - g.z);
-      if (Math.hypot(r.x - g.x, r.y - g.y) > GRENADE_BLAST || dz > 3) continue;
-      if (r.status === 'down') continue;
-      hits.push(r.pid);
-      r.aiming = false;
-      r.moving = false;
-      r.status = 'down';
-      r.statusUntil = now + STATUS_MS.down;
-      this.ctx.playerEvent(r.pid, { e: 'hit', by: g.owner });
-    }
-    if (hits.filter((p) => p !== g.owner).length >= 2) this.ctx.unlock(g.owner, 'bombardier');
-    this.ctx.hostEvent({ e: 'boom', x: r2(g.x), y: r2(g.y), hits });
-    this.ctx.broadcastEvent({ e: 'boom', x: r2(g.x), y: r2(g.y) });
-  }
-
-  /** Back in the game after being blown up: at a spawn (fixed spots, a random one), facing the middle. */
-  respawn(r: Runner) {
-    const [x, y] = this.freeSpawn();
-    r.x = x;
-    r.y = y;
-    r.aiming = false;
-    r.yaw = (Math.atan2(MAP_H / 2 - y, MAP_W / 2 - x) * 180) / Math.PI;
-    // a photo must not look back to where the player went down
-    this.poses.delete(r.pid);
-    this.ctx.hostEvent({ e: 'respawn', pid: r.pid, x, y });
-    this.ctx.playerEvent(r.pid, { e: 'respawn', x, y });
-  }
-
-  /** A random spawn, preferring one nobody stands at. */
-  freeSpawn(): [number, number] {
-    const free = this.map.spawns.filter(([x, y]) =>
-      [...this.runners.values()].every((r) => Math.hypot(r.x - x, r.y - y) > 3),
-    );
-    const list = free.length ? free : this.map.spawns;
-    return list[Math.floor(Math.random() * list.length)];
-  }
-
-  rows(): TickRow[] {
-    const now = Date.now();
+  rows(now = Date.now()): TickRow[] {
     return this.order.map((pid) => {
       const r = this.runners.get(pid)!;
       return [
         r2(r.x),
         r2(r.y),
         Math.round(r.yaw),
-        Math.round(r.pitch),
-        r.moving ? 1 : 0,
-        now >= r.readyAt && !this.stunned(r, now) ? 1 : 0,
-        r.aiming ? 1 : 0,
-        statusCode(r.status),
-        itemCode(r.item),
-        now < r.dazzledUntil ? 1 : 0,
+        +r.moving,
+        +(now >= r.readyAt),
+        +r.aiming,
+        +(now < r.fastUntil),
       ];
     });
   }
 
-  targetOf(r: Runner): Target {
-    return { ...r, scale: r.status === 'tiny' ? TINY_SCALE : 1 };
-  }
-
-  /** The others as they can be seen (the cloaked ones can't). */
-  visibleTo(r: Runner): Target[] {
-    return [...this.runners.values()]
-      .filter((t) => t !== r && t.status !== 'cloak' && t.status !== 'down')
-      .map((t) => this.targetOf(t));
-  }
-
-  // ------------------------------------------------------------------ actions
+  // ------------------------------------------------------------------ photos
 
   shoot(pid: string) {
     const r = this.runners.get(pid);
     const now = Date.now();
-    if (!r || this.phase !== 'play' || now < r.readyAt || this.stunned(r)) return;
+    if (!r || this.phase !== 'play' || now < r.readyAt) return;
     r.readyAt = now + this.s.cooldown * 1000;
     r.shots++;
-    // taking a photo gives the cloak away
-    if (r.status === 'cloak') r.status = null;
     const { ctx } = this;
     // lag compensation: the others where the photographer's phone showed them (one tick of
     // interpolation and half a round trip behind) – at most REWIND_MS back
     const seen = now - Math.min(REWIND_MS, ctx.viewAge(pid, TICK_MS));
-    const others = this.visibleTo(r).map((t) => {
-      const was = this.poses.at(t.pid, seen);
-      return was ? { ...t, ...was } : t;
-    });
-    const { caught, kept } = photo(this.map, r, others, r.album);
-    const pts = caught.reduce((a, c) => a + c.pts, 0);
+    const others = [...this.runners.values()]
+      .filter((t) => t !== r)
+      .map((t) => ({ ...t, ...this.poses.at(t.pid, seen) }));
+    const caught = photo(this.maze, r, others, r.album);
+    const gain = sumGain(caught);
     ctx.stat(pid, 'photos');
+    if (caught.length) {
+      ctx.stat(pid, 'snaps', caught.length);
+      r.fastUntil = now + BOOST_MS;
+    }
     for (const c of caught) {
-      ctx.playerEvent(c.pid, { e: 'snapped', by: pid, front: c.front });
-      // the flash dazzles: 3 s without moving or shooting (not again while still dazzled)
       const t = this.runners.get(c.pid)!;
-      if (now >= t.dazzledUntil) {
-        t.dazzledUntil = now + DAZZLE_MS;
-        t.aiming = false;
-      }
-      if (!c.counted) continue;
-      r.album.add(c.pid);
-      this.runners.get(c.pid)!.seen++;
+      t.seen++;
+      r.album[c.pid] = Math.max(r.album[c.pid] ?? 0, c.pts);
+      ctx.playerEvent(c.pid, { e: 'snapped', by: pid, front: c.front });
     }
-    if (kept) {
-      r.kept++;
-      this.addScore(pid, pts);
-      ctx.stat(pid, 'snaps', caught.filter((c) => c.counted).length);
-    }
+    if (gain) this.addScore(pid, gain);
     if (caught.length >= 3) ctx.unlock(pid, 'group_shot');
-    if (caught.some((c) => c.counted) && r.album.size === this.runners.size - 1)
+    if (caught.length && Object.keys(r.album).length === this.runners.size - 1)
       ctx.unlock(pid, 'paparazzi');
-    // far away (distance level 1) and dead center
-    if (caught.some((c) => c.counted && c.aim === 5 && c.dist === 1)) ctx.unlock(pid, 'sniper');
+    if (caught.some((c) => c.near <= TELE.near && c.aim >= TELE.aim)) ctx.unlock(pid, 'sniper');
     const info: PhotoInfo = {
       id: ++this.photoId,
       pid,
       x: r2(r.x),
       y: r2(r.y),
-      yaw: Math.round(r.yaw),
-      pitch: Math.round(r.pitch),
+      yaw: Math.round(r.yaw * 2) / 2,
       caught,
-      pts,
-      kept,
-      scene: others.map((t) => [t.pid, r2(t.x), r2(t.y), Math.round(t.yaw), t.scale ?? 1]),
+      pts: sumPts(caught),
+      gain,
+      scene: others.map((t) => [t.pid, r2(t.x), r2(t.y), Math.round(t.yaw)]),
     };
     r.aiming = false;
     this.photos.push(info);
     ctx.hostEvent({ e: 'photo', ...info });
     ctx.broadcastEvent({ e: 'flash', pid });
-    ctx.playerEvent(pid, { e: 'shot', caught, kept });
-    this.broadcast();
-  }
-
-  use(pid: string, power: unknown) {
-    const r = this.runners.get(pid);
-    if (!r || this.phase !== 'play' || !r.item || this.stunned(r)) return;
-    const item = r.item;
-    r.item = null;
-    const now = Date.now();
-    const rad = (r.yaw * Math.PI) / 180;
-    if (item === 'grenade') {
-      const p = Number(power);
-      this.grenades.push(
-        launch(
-          this.map,
-          ++this.grenadeId,
-          pid,
-          r.x,
-          r.y,
-          r.yaw,
-          r.pitch,
-          Number.isFinite(p) ? p : 0.5,
-          now,
-        ),
-      );
-      this.ctx.hostEvent({ e: 'throw', pid });
-    } else {
-      // dropped behind the player (the banana) or at the feet (the claymore)
-      const back = item === 'banana' ? 1.4 : 0.6;
-      const h: Hazard = {
-        id: ++this.hazardId,
-        kind: item,
-        x: r2(r.x - Math.cos(rad) * back),
-        y: r2(r.y - Math.sin(rad) * back),
-        owner: pid,
-        armed: false,
-      };
-      this.hazardAt.set(h.id, now + ARM_MS[item]);
-      this.hazards.push(h);
-      if (this.hazards.length > MAX_HAZARDS) this.hazards.shift();
-    }
+    ctx.playerEvent(pid, { e: 'shot', caught });
     this.broadcast();
   }
 
@@ -505,21 +241,27 @@ class Snapshot extends RoundGame<SnapTypes, SnapSettings> {
     if (this.phase !== 'play') return;
     this.phase = 'done';
     this.loop.stop();
-    this.grenades = [];
     for (const r of this.runners.values()) {
       r.moving = false;
-      r.pad = { ...NEUTRAL_PAD, p: r.pad.p };
+      r.pad = { ...NEUTRAL_PAD };
     }
     // never caught on camera in a game with at least three players
     if (this.order.length >= 3)
       for (const r of this.runners.values())
         if (r.seen === 0 && r.shots > 0) this.ctx.unlock(r.pid, 'invisible');
     this.broadcast();
-    const pos = new Map(this.order.map((p, i) => [p, i]));
-    this.show = this.photos
-      .filter((p) => p.kept)
-      .sort((a, b) => pos.get(a.pid)! - pos.get(b.pid)! || a.id - b.id);
+    // the best photo of every player, the winner's last
+    this.show = this.order
+      .flatMap((pid) => {
+        const mine = this.photos.filter((p) => p.pid === pid && p.pts);
+        return mine.length ? [mine.reduce((a, p) => (p.pts > a.pts ? p : a))] : [];
+      })
+      .sort((a, b) => this.scoreOf(a.pid) - this.scoreOf(b.pid));
     this.after(DONE_MS, () => (this.show.length ? this.showPhoto(0) : this.showFinal()));
+  }
+
+  scoreOf(pid: string) {
+    return this.scores.get(pid) || 0;
   }
 
   showPhoto(i: number) {
@@ -532,8 +274,8 @@ class Snapshot extends RoundGame<SnapTypes, SnapSettings> {
   }
 
   rated() {
-    const p = this.show[this.idx];
-    this.totals.set(p.pid, (this.totals.get(p.pid) || 0) + p.pts);
+    const { pid } = this.show[this.idx];
+    this.totals[pid] = this.scoreOf(pid);
     this.stage = 'hold';
     this.broadcastShow();
     this.after(HOLD_MS, () => this.nextPhoto());
@@ -548,14 +290,13 @@ class Snapshot extends RoundGame<SnapTypes, SnapSettings> {
     this.phase = 'show';
     this.final = true;
     this.paused = null;
-    // the totals are the scores (nothing left to reveal)
-    for (const pid of this.order) this.totals.set(pid, this.scores.get(pid) || 0);
+    for (const pid of this.order) this.totals[pid] = this.scoreOf(pid);
     this.broadcastShow();
     const { ctx } = this;
     this.after(FINAL_MS, () =>
       ctx.finish(
         this.order.map((pid) => {
-          const score = this.scores.get(pid) || 0;
+          const score = this.scoreOf(pid);
           return { id: pid, score, label: ctx.t('snapshot.label', { n: score }) };
         }),
       ),
@@ -595,26 +336,18 @@ class Snapshot extends RoundGame<SnapTypes, SnapSettings> {
 
   broadcast() {
     if (this.phase === 'show') return this.broadcastShow();
-    const album = Object.fromEntries(
-      this.order.map((pid) => [pid, [...this.runners.get(pid)!.album]]),
-    );
-    const kept = Object.fromEntries(this.order.map((pid) => [pid, this.runners.get(pid)!.kept]));
     const done = this.phase === 'done';
-    const scores = Object.fromEntries(this.order.map((pid) => [pid, this.scores.get(pid) || 0]));
-    const pickups: Pickup[] = this.spots.flatMap((s, i) =>
-      s.kind ? [{ spot: i, kind: s.kind }] : [],
-    );
     this.ctx.host({
       screen: 'field',
       key: 'field',
-      seed: this.seed,
+      maze: this.ref,
       endsAt: this.endsAt,
       order: this.order,
-      kept,
-      scores,
-      album,
+      scores: Object.fromEntries(this.order.map((pid) => [pid, this.scoreOf(pid)])),
+      albums: Object.fromEntries(
+        this.order.map((pid) => [pid, { ...this.runners.get(pid)!.album }]),
+      ),
       photos: this.photos.slice(-PHOTOS_KEPT),
-      pickups,
       done,
     });
     this.ctx.allPlayers((pid) => {
@@ -623,37 +356,30 @@ class Snapshot extends RoundGame<SnapTypes, SnapSettings> {
         screen: 'play',
         key: done ? 'done' : 'play',
         me: pid,
-        seed: this.seed,
+        maze: this.ref,
         order: this.order,
         endsAt: this.endsAt,
-        kept: r.kept,
-        score: scores[pid] || 0,
+        score: this.scoreOf(pid),
         readyAt: r.readyAt,
         cooldown: this.s.cooldown,
-        album: album[pid] || [],
+        album: { ...r.album },
         others: this.order.filter((p) => p !== pid),
-        item: r.item,
-        status: r.status,
-        statusUntil: r.statusUntil,
-        pickups,
-        hazards: this.hazards,
         done,
       };
     });
   }
 
   broadcastShow() {
-    const totals = Object.fromEntries(this.order.map((pid) => [pid, this.totals.get(pid) || 0]));
     this.ctx.host({
       screen: 'show',
       key: 'show',
-      seed: this.seed,
+      maze: this.ref,
       order: this.order,
       photos: this.show,
       idx: this.idx,
       stage: this.stage,
       paused: this.paused,
-      totals,
+      totals: { ...this.totals },
       final: this.final,
     });
     const p = this.final ? undefined : this.show[this.idx];
@@ -668,7 +394,7 @@ class Snapshot extends RoundGame<SnapTypes, SnapSettings> {
       pts: rated ? p.pts : 0,
       paused: this.paused,
       final: this.final,
-      total: totals[pid] || 0,
+      total: this.scoreOf(pid),
     }));
   }
 
@@ -680,13 +406,12 @@ class Snapshot extends RoundGame<SnapTypes, SnapSettings> {
       const pad = cleanPad(msg);
       if (pad) r.pad = pad;
     } else if (msg.a === 'shoot') this.shoot(pid);
-    else if (msg.a === 'use') this.use(pid, msg.power);
     else if (msg.a === 'stop') this.togglePause(pid);
   }
 
   onLeave(pid: string) {
     const r = this.runners.get(pid);
-    if (r) r.pad = { ...NEUTRAL_PAD, p: r.pad.p };
+    if (r) r.pad = { ...NEUTRAL_PAD };
   }
 
   override onReconnect() {
@@ -709,17 +434,11 @@ const snapshot: GameDef<SnapSettings, SnapTypes> = {
   id: 'snapshot',
   bot: snapshotBot,
   order: 160,
-  demo: {
-    duration: 45,
-    cooldown: 4,
-    items: true,
-    pickups: ['speed', 'cloak', 'tiny', 'grenade', 'banana', 'claymore'],
-    respawn: 20,
-  },
+  demo: { duration: 45, cooldown: 4, maze: 'auto' },
   moderator: {
     talk: 0.35,
     about:
-      'Schnappschuss Spektakel: Alle laufen gleichzeitig mit riesigen Kameras durch den Schwarzwald und versuchen, die anderen zu fotografieren – je näher und mittiger, desto mehr Punkte.',
+      'Schnappschuss Spektakel: Alle laufen gleichzeitig mit riesigen Kameras durch ein Heckenlabyrinth und versuchen, die anderen zu fotografieren – je näher, je mittiger und am besten von vorne, desto mehr Punkte.',
   },
   /** BETA: only in :beta images (or with BETA_GAMES=1), marked with a badge */
   beta: true,
@@ -730,54 +449,30 @@ const snapshot: GameDef<SnapSettings, SnapTypes> = {
   minutes: 4,
   difficulty: 2,
   screen: 'shared',
-  needs: ['motion'],
   achievements: [
     { id: 'paparazzi', icon: '🗞️' },
     { id: 'group_shot', icon: '👨‍👩‍👧' },
     { id: 'sniper', icon: '🔭' },
-    { id: 'bombardier', icon: '💣' },
     { id: 'invisible', icon: '🫥', secret: true },
   ],
   stats: ['photos', 'snaps'],
 
-  settingsSchema({ config, i18n }) {
-    const t = i18n.t;
-    const secure = config.httpsPort > 0 || config.publicUrl.startsWith('https://');
-    const icons: Record<PickupKind, string> = {
-      speed: '⚡',
-      cloak: '🫥',
-      tiny: '🍄',
-      grenade: '💣',
-      banana: '🍌',
-      claymore: '🪤',
-    };
-    const fields: SchemaField[] = [
-      { key: 'duration', type: 'number', min: 45, max: 300, step: 15, default: 120, unit: 's' },
+  settingsSchema({ i18n: { t } }) {
+    return [
+      { key: 'duration', type: 'number', min: 45, max: 300, step: 15, default: 90, unit: 's' },
       { key: 'cooldown', type: 'number', min: 2, max: 10, step: 1, default: 5, unit: 's' },
-      { key: 'items', type: 'bool', default: true },
       {
-        key: 'pickups',
-        type: 'multi',
-        default: [...PICKUPS],
-        options: PICKUPS.map((k) => ({
-          value: k,
-          label: t(`snapshot.pickup.${k}`),
-          icon: icons[k],
-          desc: t(`snapshot.pickupDesc.${k}`),
+        key: 'maze',
+        type: 'select',
+        default: 'auto',
+        options: (['auto', ...MAZE_SIZES] as const).map((v) => ({
+          value: v,
+          label: t(`snapshot.maze.${v}`),
+          desc: t(`snapshot.mazeDesc.${v}`),
         })),
       },
-      { key: 'respawn', type: 'number', min: 10, max: 90, step: 5, default: 30, unit: 's' },
       { key: 'how', type: 'info', icon: '📱', text: t('snapshot.settings.how') },
     ];
-    if (!secure)
-      fields.push({
-        key: 'sensors',
-        type: 'info',
-        icon: '⚠️',
-        text: t('snapshot.noHttps'),
-        warn: true,
-      });
-    return fields;
   },
 
   create(ctx, settings) {

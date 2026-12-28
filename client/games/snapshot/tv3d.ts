@@ -1,27 +1,17 @@
 /**
- * The TV of Schnappschuss Spektakel: every player's view of the forest side by side (split
+ * The TV of Schnappschuss Spektakel: every player's view of the maze side by side (split
  * screen) – behind their avatar like on their phone, through their camera while they aim.
  *
- * One Forest3D in a MultiView of the 3D kit (one WebGL context and one canvas, the views rendered
+ * One Garden3D in a MultiView of the 3D kit (one WebGL context and one canvas, the views rendered
  * one after another into their parts of it). The ticks are played out by a TickQueue (even on a jittery
- * Wi-Fi) and drawn one tick behind, interpolated; there is no prediction on the TV. Explosions
- * shake every view by how close it was.
+ * Wi-Fi) and drawn one tick behind, interpolated; there is no prediction on the TV.
  */
 import type { Look as AvatarLook } from '/js/common/pixel.js';
-import { ChaseCam, MultiView, shakeCamera } from '/js/common/3d/index.js';
-import { Shake, type ShakeOffset } from '/js/common/shake.js';
+import { MultiView, type ChaseCam } from '/js/common/3d/index.js';
 import { TickQueue } from '/js/common/ticks.js';
-import { Forest3D, forestStage, AVATAR_H, SHAKE_RANGE, type Look } from './world3d.js';
-import { groundCanvas } from './ground.js';
+import { FOV_V, type Maze, type TickRow } from '/shared/games/snapshot.js';
+import { Garden3D, gardenStage, AVATAR_H, type Look } from './world3d.js';
 import { RunnerTicks } from './runners.js';
-import {
-  FOV_V,
-  type GrenadeRow,
-  type Hazard,
-  type Pickup,
-  type SnapMap,
-  type TickRow,
-} from '/shared/games/snapshot.js';
 
 export interface TvRunner {
   pid: string;
@@ -41,55 +31,33 @@ export function viewSize(n: number): { width: number; height: number } {
 const BACK = 0x08120b;
 
 export class TvStage {
-  map: SnapMap;
   order: string[];
   mv: MultiView;
-  forest!: Forest3D;
-  ticks: RunnerTicks;
-  queue: TickQueue<{ s: TickRow[]; g: GrenadeRow[] }>;
+  garden!: Garden3D;
+  ticks = new RunnerTicks();
+  queue: TickQueue<TickRow[]>;
   chase: ChaseCam[] = [];
-  shakes: Shake[];
-  /** this frame's shake of every view */
-  offsets: ShakeOffset[];
   /** this frame's look of every player (also for the overlays of the page) */
   looks: (Look | null)[] = [];
-  /** name tags: can view i see player j? (checked every few renders) */
-  seen: Map<string, boolean>[];
-  renders: number[];
 
-  constructor(o: { map: SnapMap; order: string[]; runners: TvRunner[]; serverNow: () => number }) {
-    this.map = o.map;
+  constructor(o: { maze: Maze; order: string[]; runners: TvRunner[]; serverNow: () => number }) {
     this.order = o.order;
-    this.ticks = new RunnerTicks(o.order);
     this.queue = new TickQueue(o.serverNow);
-    this.shakes = o.order.map(() => new Shake());
-    this.offsets = o.order.map(() => ({ x: 0, y: 0, roll: 0 }));
-    this.seen = o.order.map(() => new Map());
-    // (not all of them check in the same frame)
-    this.renders = o.order.map((_, i) => i);
     this.mv = new MultiView(
-      {
-        ...forestStage({ ...viewSize(o.order.length), fog: { near: 26, far: 75 } }),
-        back: BACK,
-      },
+      { ...gardenStage(viewSize(o.order.length)), back: BACK },
       o.order.length,
       'snapshot-tv',
     );
     this.mv.ready.then(() => {
       const stage = this.mv.stage;
       if (stage.destroyed) return;
-      this.forest = new Forest3D(o.map, stage.view, { ground: groundCanvas(o.map) });
+      this.garden = new Garden3D(o.maze, stage);
       for (const r of o.runners) {
-        this.forest.addPlayer(r.pid, r.look);
+        this.garden.addPlayer(r.pid, r.look);
         stage.tags.add(r.pid, r.name, { color: r.color, size: 14 });
-        this.chase.push(
-          new ChaseCam({
-            ground: (x, z) => this.forest.ground(x, z),
-            blocked: this.forest.blocked,
-          }),
-        );
+        this.chase.push(this.garden.chaseCam());
       }
-      this.forest.warm(() => stage.app.render());
+      this.garden.warm(() => stage.app.render());
       this.mv.start({
         frame: (dt) => this.frame(dt),
         view: (i) => this.view(i),
@@ -98,97 +66,61 @@ export class TvStage {
   }
 
   /** A tick from the server (`stamp`: the server's clock when it was sent). */
-  push(s: TickRow[], g: GrenadeRow[], stamp?: number) {
-    this.queue.push({ s, g }, stamp);
+  push(s: TickRow[], stamp?: number) {
+    this.queue.push(s, stamp);
   }
 
-  setPickups(p: Pickup[]) {
-    this.mv.ready.then(() => this.forest?.setPickups(p));
+  private at(pid: string) {
+    return this.ticks.cur[this.order.indexOf(pid)];
   }
 
-  setHazards(h: Hazard[]) {
-    this.mv.ready.then(() => this.forest?.setHazards(h));
-  }
-
-  /** Somebody's flash went off: a glow at their camera. */
-  flash(pid: string) {
-    const r = this.ticks.cur[this.order.indexOf(pid)];
-    if (r && this.forest) this.forest.flash(r[0], r[1]);
-  }
-
-  /** A grenade went off: the explosion, and every view shakes by how close it was. */
-  boom(x: number, y: number) {
-    this.forest?.boom(x, y);
-    this.ticks.cur.forEach((r, i) => {
-      const s = this.shakes[i];
-      s.add(s.near(Math.hypot(r[0] - x, r[1] - y), SHAKE_RANGE));
-    });
-  }
-
-  /** Somebody is back at a spawn. */
-  respawn(pid: string, x: number, y: number) {
-    this.forest?.appear(x, y);
-    this.chase[this.order.indexOf(pid)]?.reset();
+  /** Somebody took a photo: a glow at their camera, stars over whom they caught. */
+  flash(pid: string, caught: string[]) {
+    const r = this.at(pid);
+    if (r) this.garden?.flash(r[0], r[1]);
+    for (const c of caught) {
+      const t = this.at(c);
+      if (t) this.garden?.stars(t[0], t[1]);
+    }
   }
 
   private frame(dt: number) {
-    if (!this.forest) return;
-    for (const t of this.queue.due()) {
-      for (const i of this.ticks.push(t.s)) this.forest.knocked(t.s[i][0], t.s[i][1]);
-      this.forest.setGrenades(t.g);
-    }
+    if (!this.garden) return;
+    for (const s of this.queue.due()) this.ticks.push(s);
     const k = this.ticks.k();
     this.looks = this.order.map((_, i) => this.ticks.lookOf(i, k));
-    this.offsets = this.shakes.map((s) => s.update(dt));
     // the walking animation moves on once per frame, not once per view
-    this.order.forEach((pid) => this.forest.walk(pid, dt));
-    this.forest.setLean(this.mv.quality.lean);
-    this.forest.update(dt);
+    this.order.forEach((pid) => this.garden.walk(pid, dt));
+    this.garden.setLean(this.mv.quality.lean);
+    this.garden.env.update(dt);
+    this.garden.update(dt);
   }
 
   /** Before view i renders: the camera of player i, everybody seen from there. */
   private view(i: number) {
-    const f = this.forest;
+    const g = this.garden;
     const l = this.looks[i];
-    const cam = f.view.camera;
-    const stage = this.mv.stage;
     if (!l) return;
-    const aiming = l.aiming && l.status !== 'down';
-    if (aiming) {
-      // the view is 16:9 like the photo: exactly what the photo would get
-      f.firstPerson(l.x, l.y, l.yaw, l.pitch, FOV_V);
-    } else {
-      const at = this.chase[i].update(cam, l.x, l.y, l.yaw, l.pitch);
-      f.firs.hideNear(at, { x: l.x, z: l.y });
-    }
-    shakeCamera(cam, this.offsets[i], aiming ? 0.25 : 0.5);
-    f.look();
-    const eye = { x: cam.position.x, y: cam.position.z };
-    const eyeH = cam.position.y;
-    const check = this.renders[i]++ % 6 === 0;
-    const seen = this.seen[i];
-    for (let j = 0; j < this.order.length; j++) {
-      const pid = this.order[j];
-      const lj = this.looks[j];
-      const h = lj ? f.feet(pid, lj) : 0;
-      if (!lj || !f.sees(lj.x, h, lj.y)) {
-        f.setPlayer(pid, null, eye);
-        stage.tags.place(pid, null);
-        seen.delete(pid);
-        continue;
+    // through the camera the view is 16:9 like the photo: exactly what the photo would get
+    if (l.aiming) {
+      g.firstPerson(l.x, l.y, l.yaw, FOV_V);
+      this.chase[i].reset();
+    } else this.chase[i].update(g.view.camera, l.x, l.y, l.yaw, 0);
+    g.look();
+    const { tags } = this.mv.stage;
+    const { x, z } = g.view.camera.position;
+    this.order.forEach((pid, j) => {
+      const o = this.looks[j];
+      if (!o || (j === i ? l.aiming : !g.sees(o.x, o.y))) {
+        g.setPlayer(pid, null);
+        tags.place(pid, null);
+        return;
       }
-      f.setPlayer(pid, j === i && aiming ? null : lj, eye);
-      // the name over the head: not your own, not the cloaked, not through fog, trees and walls
-      const d = Math.hypot(lj.x - eye.x, lj.y - eye.y);
-      if (j === i || lj.status === 'cloak' || d >= 50) {
-        stage.tags.place(pid, null);
-        continue;
-      }
-      const head = h + AVATAR_H * (lj.status === 'tiny' ? 0.6 : 1) + 0.35;
-      if (check || !seen.has(pid))
-        seen.set(pid, d < 8 || f.clear(eye.x, eyeH, eye.y, lj.x, head - 0.3, lj.y));
-      stage.tags.place(pid, seen.get(pid) ? { x: lj.x, y: head, z: lj.y } : null, d);
-    }
+      g.setPlayer(pid, o);
+      // the name over the head: not your own
+      const at = j === i ? null : { x: o.x, y: AVATAR_H + 0.35, z: o.y };
+      tags.place(pid, at, Math.hypot(o.x - x, o.y - z));
+    });
   }
 
   destroy() {

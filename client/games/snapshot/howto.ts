@@ -5,6 +5,5 @@ export const HOWTO = padHowto({
   right: 'button',
   steer: 'snapshot.howto.walk',
   press: 'snapshot.howto.shoot',
-  second: true,
   color: 0xff4057,
 });

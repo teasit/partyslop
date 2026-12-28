@@ -383,7 +383,7 @@ export interface ChaseOptions {
   fovV?: number;
   /** the ground height anywhere */
   ground(x: number, z: number): number;
-  /** a camera position is blocked (walls, roofs): the boom gets shorter */
+  /** a camera position is blocked (walls, roofs): the boom ends before it */
   blocked?(x: number, y: number, z: number): boolean;
 }
 
@@ -411,10 +411,11 @@ export class ChaseCam {
     const r = yaw * D2R;
     const gy = o.ground(x, z);
     const head = gy + (o.head ?? 1.7);
-    let back = o.back ?? 4.6;
-    for (; back > 1; back -= 0.25) {
-      if (!o.blocked?.(x - Math.cos(r) * back, head + 1.2 + back * 0.12, z - Math.sin(r) * back))
-        break;
+    // from the target outwards: the boom never reaches through a thin wall to the free side behind it
+    let back = o.blocked ? Math.min(1, o.back ?? 4.6) : (o.back ?? 4.6);
+    for (let b = back; o.blocked && b <= (o.back ?? 4.6); b += 0.2) {
+      if (o.blocked(x - Math.cos(r) * b, head + 1.2 + b * 0.12, z - Math.sin(r) * b)) break;
+      back = b;
     }
     const cx = x - Math.cos(r) * back,
       cz = z - Math.sin(r) * back;
