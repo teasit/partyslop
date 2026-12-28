@@ -908,6 +908,32 @@ export interface ModeratorPrefs {
   subtitles: boolean;
 }
 
+// ------------------------------------------------------------ a VIP's own API keys (server/vip-keys.ts)
+
+export const OWN_KEYS = ['anthropic', 'openai', 'google'] as const;
+export type OwnKey = (typeof OWN_KEYS)[number];
+/** The Claude models a VIP with an own key can choose; the first one is the default (the cheapest). */
+export const OWN_MODELS = ['claude-haiku-5-5', 'claude-opus-5-5'] as const;
+/** What a VIP limits: comments per hour and day, Street View panoramas per month. */
+export const OWN_LIMITS = {
+  perHour: { default: 120, max: 1000 },
+  perDay: { default: 600, max: 5000 },
+  // (what Google gives for free)
+  panoramas: { default: 5000, max: 100_000 },
+} as const;
+export type OwnLimit = keyof typeof OWN_LIMITS;
+
+/** GET /api/host/keys */
+export interface OwnKeysInfo {
+  /** `needed`: the server has none of its own; `hint`: the last characters (null: no key) */
+  keys: Record<OwnKey, { needed: boolean; hint: string | null }>;
+  model: string;
+  limits: Record<OwnLimit, number>;
+  /** comments today, estimated USD of the last 30 days, panoramas this month */
+  used: { today: number; costUsd30: number; panoramas: number };
+  lastError: string | null;
+}
+
 export interface ModeratorInfo {
   prefs: ModeratorPrefs;
   moods: { id: string; name: string }[];

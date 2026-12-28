@@ -16,6 +16,7 @@ import { Shop } from './shop.ts';
 import { DemoManager } from './demo.ts';
 import { tlsOptions } from './https.ts';
 import type { Deps } from './types.ts';
+import { VipKeys } from './vip-keys.ts';
 import { ModeratorService } from './moderator/index.ts';
 
 /** Fails early with a helpful message instead of a stack trace when a folder isn't writable. */
@@ -52,6 +53,7 @@ const games = enabledGames(config.betaGames, config.publicServer);
 const deps: Deps = { config, store, media, i18n, auth, games, achievements };
 deps.shop = new Shop(deps);
 deps.moderator = new ModeratorService(config.moderator, store);
+deps.vipKeys = new VipKeys(config, store);
 // db version 2: gold – items somebody already wears count as bought
 if (store.data.version < 2) {
   deps.shop.grandfather(store.profiles());

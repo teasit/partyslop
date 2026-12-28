@@ -25,6 +25,22 @@ With [own voices](shares/voices.md) (Pocket TTS or Piper, in `/voices`) it also 
 synthesis instead – many browsers have none (Linux Firefox/Chromium without speech-dispatcher,
 smart TVs).
 
+### A VIP's own key
+
+A key set as an environment variable counts for every lobby of the server. Without one, each VIP can
+bring their own: on the phone, open the profile → **Eigene API-Keys**. The server tries the key at
+once. It then works in the lobbies this VIP hosts; when another VIP takes a lobby over, theirs is
+used, or the moderator is quiet.
+
+- The VIP picks the Claude model (Haiku by default, it costs a fraction of Opus) and sets their own
+  limits per hour and day. Their use is counted apart from the server's and shown to them.
+- Only API keys work, not the login of a Claude subscription.
+- `MODERATOR=0` switches the moderator off for these keys, too.
+- A Google key there offers [Street View](games/kartenraten.md#street-view-mode) in the same way.
+
+The keys are stored encrypted in `/data/vip-keys.json`. The secret for it is made once in
+`/data/vip-keys.secret`; set `VIP_KEYS_SECRET` instead to keep it out of the backups of `/data`.
+
 ## In the lobby
 
 Under 🎙️ the VIP picks:
@@ -143,12 +159,14 @@ price table (`MODERATOR_PRICE_*`); the real bill is at the provider.
 
 ## Privacy
 
-- The key never leaves the server; phones get nothing from the moderator.
+- The key never leaves the server; phones get nothing from the moderator. (A Google key does: Google's
+  script needs it in the browsers.)
 - What the moderator comments on goes to the AI provider – player names, the texts players pay it to say, guesses and answers,
   Kritzeln drawings, the notes about the players and what they wear. Switch it off per VIP
   (🎙️ → _Aus_) or leave the key unset.
 - **Profile pictures** (selfies!) are sent to the AI provider once each so it can describe them.
   `MODERATOR_PICTURES=0` never sends them; `MODERATOR_MEMORY=0` keeps no notes.
+  On a [public server](development.md#public-server) both are off unless set to `1`.
 
 ## Environment variables
 

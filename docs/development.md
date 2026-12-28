@@ -323,7 +323,8 @@ in their `GameDef`; new games are off until somebody has checked them. The quest
 
 Not released: Song Quiz (songs from YouTube), Besiedeln (close to a known board game) and
 Tretstart (names real companies and how they failed). New lobbies also start family-friendly (the
-host can switch to 18+), and there is no music library. Self-hosted servers don't set the variable
+host can switch to 18+), and there is no music library. A VIP can have three lobbies open (`MAX_LOBBIES`), and
+the AI moderator keeps no notes and sees no profile pictures. Self-hosted servers don't set the variable
 and keep everything.
 
 ## Commits & releases

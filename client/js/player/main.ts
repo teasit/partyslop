@@ -25,6 +25,7 @@ import {
 import { pickSelfie, selfieEditor } from './editor.js';
 import { createFab } from './fab.js';
 import { createRemote } from './remote.js';
+import { ownKeysSection } from './keys.js';
 import { createResumeCount } from '../common/resume-count.js';
 import { createReporter } from './report.js';
 import { createSaySheet } from './say.js';
@@ -724,7 +725,9 @@ async function newLobby(code?: string): Promise<string | null> {
   const l = await call('POST', '/api/host/lobby', code ? { code } : undefined);
   if (l.error === 'gone') return null;
   if (!l.ok) {
-    toast(t('errors.generic'), { cls: 'err' });
+    toast(t(l.error === 'too_many_lobbies' ? 'host.tooManyLobbies' : 'errors.generic'), {
+      cls: 'err',
+    });
     return null;
   }
   return l.code as string;
@@ -1651,7 +1654,7 @@ async function openProfileSheet() {
           ),
         ),
       ),
-      ...(d.profile.vip ? [changePinSection(d.profile.name, close)] : []),
+      ...(d.profile.vip ? [changePinSection(d.profile.name, close), ownKeysSection(call)] : []),
       h('h3', t('player.stats')),
       statsSection(d.stats),
     );

@@ -130,8 +130,16 @@
         "minutes": "Dauer",
         "difficulty": "Schwierigkeit"
       },
-      "up": { "name": "A bis Z", "minutes": "Kurz zuerst", "difficulty": "Leicht zuerst" },
-      "down": { "name": "Z bis A", "minutes": "Lang zuerst", "difficulty": "Schwer zuerst" },
+      "up": {
+        "name": "A bis Z",
+        "minutes": "Kurz zuerst",
+        "difficulty": "Leicht zuerst"
+      },
+      "down": {
+        "name": "Z bis A",
+        "minutes": "Lang zuerst",
+        "difficulty": "Schwer zuerst"
+      },
       "minutes": "{n} Min.",
       "levels": ["Leicht", "Mittel", "Knifflig"]
     },
@@ -808,6 +816,40 @@
       "playing": "Du spielst auf dem Handy",
       "playingText": "Hier siehst du das Spiel. Danach geht es hier weiter.",
       "expired": "Der Link ist abgelaufen – lass dir am PC einen neuen geben."
+    },
+    "keys": {
+      "title": "Eigene API-Keys",
+      "intro": "Dieser Server hat dafür keinen eigenen Key. Mit deinem funktioniert es in den Lobbys, die du hostest. Der Anbieter rechnet mit dir ab.",
+      "anthropic": "Claude-Key (schreibt die Sprüche)",
+      "openai": "OpenAI-Key (spricht sie, schreibt sie ohne Claude-Key auch)",
+      "google": "Google-Maps-Key",
+      "streetView": "Street View in Kartenraten",
+      "googleHint": "Beschränke den Key bei Google auf die Website {url} und die Maps JavaScript API: Die Handys deiner Mitspieler bekommen ihn.",
+      "get": "Key erstellen",
+      "save": "Speichern",
+      "checking": "Prüfe …",
+      "remove": "Entfernen",
+      "saved": "Key gespeichert.",
+      "removed": "Key entfernt.",
+      "models": {
+        "claude-haiku-5-5": "Haiku (günstig)",
+        "claude-opus-5-5": "Opus (klüger, viel teurer)"
+      },
+      "limits": {
+        "perHour": "Höchstens Sprüche pro Stunde",
+        "perDay": "Höchstens Sprüche pro Tag",
+        "panoramas": "Höchstens Aufrufe pro Monat"
+      },
+      "used": "Heute {n} Sprüche. In den letzten 30 Tagen geschätzt {usd} $.",
+      "usedMaps": "In diesem Monat {n} Aufrufe. 5.000 sind bei Google kostenlos.",
+      "lastError": "Letzter Fehler: {error}",
+      "errors": {
+        "format": "Das sieht nicht nach einem API-Key dieses Anbieters aus.",
+        "rejected": "Der Anbieter lehnt diesen Key ab.",
+        "unreachable": "Der Anbieter antwortet gerade nicht. Versuch es gleich noch einmal.",
+        "too_many": "Zu viele Versuche. Versuch es später noch einmal.",
+        "value": "Dieser Wert geht nicht."
+      }
     }
   },
   "editor": {
@@ -1100,6 +1142,7 @@
     "github": "GITHUB"
   },
   "host": {
+    "tooManyLobbies": "Du hast schon zu viele Lobbys offen. Schließ erst eine davon.",
     "title": "Lobby hosten",
     "hint": "Wähle dein VIP-Profil. Nur VIPs können eine Lobby öffnen.",
     "loggedIn": "angemeldet",
