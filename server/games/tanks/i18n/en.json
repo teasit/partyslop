@@ -15,9 +15,10 @@
     "cover": "Cover (sandbags, vehicles, ruins)",
     "drops": "Supply crates",
     "bedrock": "Bedrock (otherwise you can fall out of the map)",
+    "aids": "Aids at once (teleporter, grappling hook, dirt clod before the shots)",
     "weapons": "Starting weapons",
     "crateWeapons": "In the crates",
-    "how": "On the phone: swipe on the touchpad. The arrow at your tank follows your finger: its direction is the angle, its length the power. Then pick a weapon, drive a little, FIRE! Air strikes, dome, teleporter and Sun Eye: the touchpad moves the mark, or tap the map. On a PC, drag with the mouse on the battlefield. Together: everybody aims at once, then all shots fly at the same time. One after another: one tank after the other aims and fires while the others watch."
+    "how": "On the phone: swipe on the touchpad. The arrow at your tank follows your finger: its direction is the angle, its length the power. Then pick a weapon, drive a little, FIRE! Air strikes, teleporter and Sun Eye: the touchpad moves the mark, or tap the map. On a PC, drag with the mouse on the battlefield. Together: everybody aims at once, then all shots fly at the same time. One after another: one tank after the other aims and fires while the others watch."
   },
   "wind": {
     "off": "No wind",
@@ -95,7 +96,6 @@
     "teleport": "Teleporter",
     "airstrike": "Air strike",
     "bunker": "Bunker buster",
-    "dome": "Glass dome",
     "sunEye": "Sun Eye",
     "fatman": "Fat Man",
     "repair": "Repair"
@@ -110,7 +110,6 @@
     "hook": "Shoots a rope with a hook (wind and power count) and pulls your tank to where it sticks.",
     "teleport": "Beams your tank to the marked spot – instead of a shot.",
     "airstrike": "A flying-wing bomber comes in from the left or the right and drops three bunker busters in a row – the middle one right onto the mark (without wind). They dig in deep: tall craters.",
-    "dome": "A huge glass dome floats down on parachutes onto the mark (the wind carries it along) and becomes solid ground there – a shield for everything under it.",
     "sunEye": "A laser from space: three thin beams take aim, then the big beam strikes exactly on the mark – but not through the ground. Usually only from crates.",
     "fatman": "A heavy four-engine bomber drops a huge bomb onto the mark. Usually only from crates."
   },
@@ -124,7 +123,6 @@
     "hook": "Pulls you there",
     "teleport": "Beams you away",
     "airstrike": "Three bombs",
-    "dome": "A shield",
     "sunEye": "Laser from above",
     "fatman": "A huge bomb"
   },
@@ -136,7 +134,8 @@
     "rule5": "Shoot the supply crates: extra weapons or a repair.",
     "rule6": "Sandbags, vehicles and ruins give cover until they are shot to pieces. Whatever blinks red blows up: fuel, rockets, ammunition.",
     "rule7": "Choose your vehicle on the phone: tank, nimble jeep, half-track with more ammunition or heavy tank. A new choice before every round.",
-    "weapons": "Special weapons – air strike, dome, teleporter and Sun Eye aim at a spot on the map:",
+    "rule8": "Teleporter, grappling hook and dirt clod work at once, before the shots fly. One per turn, then you still fire as usual.",
+    "weapons": "Special weapons – air strike, teleporter and Sun Eye aim at a spot on the map:",
     "mode": "{rounds} rounds",
     "windOff": "no wind",
     "storm": "storm!",
@@ -175,6 +174,9 @@
     "angle": "Angle",
     "power": "Power",
     "fire": "FIRE!",
+    "aid": "NOW!",
+    "aidFlying": "On its way …",
+    "aidHint": "Works at once",
     "locked": "Shot locked – waiting for the others …",
     "drive": "Drive",
     "fuel": "Fuel",

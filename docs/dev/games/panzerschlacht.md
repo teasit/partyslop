@@ -11,24 +11,24 @@ pausable (only the aiming and the replay are timed, both with `…At` timestamps
 
 ## Files
 
-| File                                                                        |                                                                                                                                                                                                                                                                              |
-| --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`shared/games/tanks-world.ts`](../../../shared/games/tanks-world.ts)       | **the world**: the cell grid, the maps (`buildWorld(theme, size, n, seed, bedrock)`), `carve` / `addDirt` / `placeDome`, fluids (`settleFluids`), how a tank stands, falls, sinks and drives (`stand`, `settleTank`, `driveTank`), the wire encoding (`toView` / `fromView`) |
-| [`shared/games/tanks.ts`](../../../shared/games/tanks.ts)                   | **the contract** (re-exports the world): constants, weapons, aiming (`shotFrom`, `flight` – one plain shell: the phone's guide and the bot – `bomberRun`), the wire format (`Volley`, `TankInfo`, `AimRow`), settings, views and events                                      |
-| [`shared/games/tanks-things.ts`](../../../shared/games/tanks-things.ts)     | **what stands around**: the models of the kit as pictures from the side (`thingPicture`), what fits which map (`MIXES`), `furnish()` puts it there. The screens load it on demand                                                                                            |
-| [`server/games/tanks/sim.ts`](../../../server/games/tanks/sim.ts)           | `simulate()`: one volley – all projectiles at 60 steps per second, the strikes from above, hook, teleport, dome, explosions, fluids, damage, kills, sinking, crates. Plain state in, `Volley` + `BoomInfo[]` + lost tanks out; no timers, no I/O                             |
-| [`server/games/tanks/index.ts`](../../../server/games/tanks/index.ts)       | `Tanks`: rounds, turns (aim → fire → next), driving, wind, crates, scoring, achievements, views                                                                                                                                                                              |
-| [`server/games/tanks/bot.ts`](../../../server/games/tanks/bot.ts)           | `botAim()`: nearest enemy, a grid search over angle × power with the real flight, then human-like error (used by [`botbrain.ts`](../../../server/botbrain.ts))                                                                                                               |
-| [`client/games/tanks/scene.ts`](../../../client/games/tanks/scene.ts)       | `Battlefield`, on the TV and the phone's map: a stack of Canvas 2D layers, each painted only when it changes – the animated sky (`Sky2D`), the ground, a small canvas per tank with its player (`BustSprite`), fluids, the volley replay, particles, shake                   |
-| [`client/games/tanks/ground.ts`](../../../client/games/tanks/ground.ts)     | `Ground`: the ground and the fluids from the cells, one canvas pixel each; `update()` repaints the columns that changed                                                                                                                                                      |
-| [`client/games/tanks/host.ts`](../../../client/games/tanks/host.ts)         | TV: intro, the battle (wind, clock, roster, names, labels, banners, sounds), the break                                                                                                                                                                                       |
-| [`client/games/tanks/player.tsx`](../../../client/games/tanks/player.tsx)   | phone: the others' faces, the timer, a zoomable map (`ZoomView`) with the guide and the aiming arrow, the touchpad (`lookZone`) plus ◀ ▶ − + (hold to repeat), weapons, driving, FEUER!, result toasts, keyboard                                                                           |
-| [`client/games/tanks/fixtures.ts`](../../../client/games/tanks/fixtures.ts) | TV and phone previews: intro (both modes), aiming (4 / 8 tanks), every map, the strikes from above, one after another, a volley in the air, teams, the winner banner, the break; on the phone also marking an air strike and a planet                                        |
+| File                                                                        |                                                                                                                                                                                                                                                                |
+| --------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`shared/games/tanks-world.ts`](../../../shared/games/tanks-world.ts)       | **the world**: the cell grid, the maps (`buildWorld(theme, size, n, seed, bedrock)`), `carve` / `addDirt`, fluids (`settleFluids`), how a tank stands, falls, sinks and drives (`stand`, `settleTank`, `driveTank`), the wire encoding (`toView` / `fromView`) |
+| [`shared/games/tanks.ts`](../../../shared/games/tanks.ts)                   | **the contract** (re-exports the world): constants, weapons, aiming (`shotFrom`, `flight` – one plain shell: the phone's guide and the bot – `bomberRun`), the wire format (`Volley`, `TankInfo`, `AimRow`), settings, views and events                        |
+| [`shared/games/tanks-things.ts`](../../../shared/games/tanks-things.ts)     | **what stands around**: the models of the kit as pictures from the side (`thingPicture`), what fits which map (`MIXES`), `furnish()` puts it there. The screens load it on demand                                                                              |
+| [`server/games/tanks/sim.ts`](../../../server/games/tanks/sim.ts)           | `simulate()`: one volley – all projectiles at 60 steps per second, the strikes from above, hook, teleport, explosions, fluids, damage, kills, sinking, crates. Plain state in, `Volley` + `BoomInfo[]` + lost tanks out; no timers, no I/O                     |
+| [`server/games/tanks/index.ts`](../../../server/games/tanks/index.ts)       | `Tanks`: rounds, turns (aim → fire → next), driving, wind, crates, scoring, achievements, views                                                                                                                                                                |
+| [`server/games/tanks/bot.ts`](../../../server/games/tanks/bot.ts)           | `botAim()`: nearest enemy, a grid search over angle × power with the real flight, then human-like error (used by [`botbrain.ts`](../../../server/botbrain.ts))                                                                                                 |
+| [`client/games/tanks/scene.ts`](../../../client/games/tanks/scene.ts)       | `Battlefield`, on the TV and the phone's map: a stack of Canvas 2D layers, each painted only when it changes – the animated sky (`Sky2D`), the ground, a small canvas per tank with its player (`BustSprite`), fluids, the volley replay, particles, shake     |
+| [`client/games/tanks/ground.ts`](../../../client/games/tanks/ground.ts)     | `Ground`: the ground and the fluids from the cells, one canvas pixel each; `update()` repaints the columns that changed                                                                                                                                        |
+| [`client/games/tanks/host.ts`](../../../client/games/tanks/host.ts)         | TV: intro, the battle (wind, clock, roster, names, labels, banners, sounds), the break                                                                                                                                                                         |
+| [`client/games/tanks/player.tsx`](../../../client/games/tanks/player.tsx)   | phone: the others' faces, the timer, a zoomable map (`ZoomView`) with the guide and the aiming arrow, the touchpad (`lookZone`) plus ◀ ▶ − + (hold to repeat), weapons, driving, FEUER!, result toasts, keyboard                                               |
+| [`client/games/tanks/fixtures.ts`](../../../client/games/tanks/fixtures.ts) | TV and phone previews: intro (both modes), aiming (4 / 8 tanks), every map, the strikes from above, one after another, a volley in the air, teams, the winner banner, the break; on the phone also marking an air strike and a planet                          |
 
 ## The world
 
 A **cell grid** `world.cells` (`Uint8Array`, row-major, y grows downwards): `AIR`, `DIRT`, `ROCK`
-(bedrock and planet cores – indestructible), `GLASS` (the dome), `STONE` (buildings, towers,
+(bedrock and planet cores – indestructible), `STONE` (buildings, towers,
 bunkers), `FLUID` (water or lava, `world.fluid`), `THING` + index (cover, below). Everything solid behaves the same: shots stop on
 it, tanks stand on it, explosions break all but rock. Sizes (`DIMS`): S 512 × 288, M 640 × 360,
 L 768 × 432, XL 896 × 504; `autoSize(n)` picks one by the number of players.
@@ -50,9 +50,6 @@ Changing it:
 - `carve(cx, cy, rx, ry)` removes the breakable cells in an ellipse (the bunker buster's is tall).
   The ground does **not** sink in any more: overhangs stay; tanks and crates above fall.
 - `addDirt(cx, cy, r)`: the clod piles up per column below where it lands (pushing fluid up).
-- `placeDome(cx, cy, R, free)`: an upper half ring of glass, 3 px thick, its ends extended down to
-  the ground (whatever its shape, so it closes air-tight); the circles in `free` (tanks under it)
-  stay air.
 - `settleFluids()`: after every change the fluid flows (unless no air is under or beside it): every body of it (connected cells) is
   lifted out and poured back into its basin, deepest reachable cell first (a bucket priority
   queue), bodies that run into each other merge (union-find) and are poured together. The number
@@ -87,7 +84,7 @@ add one: `ThingKind`, `DEFS` and at least one of the `MIXES`.
 
 The server sends the grid as `WorldView` with `cells` run-length encoded per column (letters a–f
 for the cell kinds, `g<index>:` for things, decimal run lengths). The TV and the phone apply the same `carve` / `addDirt` /
-`placeDome` / `settleWorld` while a volley is replayed, and the next view carries the server's
+`settleWorld` while a volley is replayed, and the next view carries the server's
 world again, so they can't drift apart.
 
 ## A turn
@@ -108,7 +105,7 @@ fireAt + dur + 1.6 s ── { e: 'result' } to every phone, then: round over? �
 - **Driving**: `{ a: 'drive', dir }` while a button is held; the vehicle's `speed` (tank: 32 px/s) and
   `fuel` per turn (60 px) (`driveTank`). Poses go out with the aim rows (`[x×10, y×10, rot, angle, flags]`).
 - **Targets**: `{ a: 'target', x, y, dir }` sets the marked spot (and the bomber's side) for the
-  weapons in `TARGETED` (teleport, airstrike, dome, sunEye, fatman).
+  weapons in `TARGETED` (teleport, airstrike, sunEye, fatman).
 - **The wind** is −10 … 10 (`WIND_MAX` per setting), random at the start of a round, drifting
   by up to ±3 per turn; it accelerates every projectile sideways by `WIND_ACC` × wind.
 - **Crates** drop by the `drops` setting (`DROP_RATE`: none, rare = every 4th turn / 1 at a time,
@@ -123,6 +120,18 @@ fireAt + dur + 1.6 s ── { e: 'result' } to every phone, then: round over? �
   fire (`onPlayer` ignores the others), it gets the full `aimTime`, and only its shot is in the
   volley; then `afterVolley` takes the next from the queue (offline tanks are skipped). When the
   queue is empty the turn is over (wind drift, crates, `maxTurns` as above).
+
+### Aids while aiming
+
+With the setting `aids` (off by default, an experiment for the balance) the weapons in `AIDS` (dirt,
+hook, teleport) don't wait for the shots: `fire` with one of them calls `useAid`, once per turn
+(`Tank.aid`, the phone's view has it as `aid`: ready, flying, used; null: off). An aid is a volley of
+its own (`shoot`, the same as for the shots) in the phase `aim`: the view carries `volley` and `fireAt`
+together with the ground, crates and moved tanks (`held`) from before it, and the screens replay it
+like any other. The rows of `held` tanks have the flag `A_HELD` (the replay moves them). There is
+only one such volley at a time: who uses one meanwhile waits in `aidQueue`, all of them go together
+next. When the time runs out or everybody is locked in while one flies, the shots follow right
+after it (`fireDue`). Bots use no aids.
 
 ## Vehicles
 
@@ -148,7 +157,7 @@ don't show in that, so people should even it out.
 ## The volley (`simulate`)
 
 All shots start at step 0 (`triple` spawns three). Each step (1/60 s), in small sub-steps so thin
-glass stops them: gravity and wind, then
+walls stop them: gravity and wind, then
 
 1. beside the field and flying away, or below it → gone; above the top is fine (the TV shows an
    arrow);
@@ -170,9 +179,6 @@ Other weapons are scheduled `Action`s at a step:
   gets `plane`.
 - **sunEye**: `beam` at once; after `BEAM_MS` the column under the mark is searched from the top:
   the first tank or ground there takes the strike (medium damage, not through the ground).
-- **dome**: R = a quarter of the map's width (half the map wide), drifting with the wind
-  (`DOME_DRIFT` × wind); after `DOME_MS` it lands on the ground there (`placeDome`, tanks under it
-  stay free) – `domeLand`.
 - **teleport**: the target is lifted out of the ground; `tele`, then after `TELE_MS` the tank is
   there and settles.
 - **hook**: a projectile that sticks to the ground (or a tank) and then drags the tank's centre
@@ -184,7 +190,7 @@ the edge), destroys tanks at 0, opens crates; then fluids flow and tanks and cra
 that falls out of the field or into a fluid is destroyed (`die` with `how`), and the kill counts
 for whoever made the ground go (`lost`). The `Volley` carries every shot's path (x×10, y×10 every 2
 steps = 30 per second, from its `t0`) and the timed events (`boom`, `hit`, `die`, `crate`,
-`bounce`, `split`, `move`, `plane`, `beam`, `dome`, `domeLand`, `tele`, `pull`); `BoomInfo[]`
+`bounce`, `split`, `move`, `plane`, `beam`, `tele`, `pull`); `BoomInfo[]`
 feeds points and achievements.
 
 ## Scoring and rounds
@@ -201,14 +207,14 @@ score in the TV roster is the total plus this round so far.
 element, scaled up with `image-rendering: pixelated`), because a Raspberry Pi and cheap phones
 can't paint a big canvas in every frame. Each layer is painted only when its own picture changes:
 
-| Layer  | Canvas pixels per field px              | Painted                                                                                        |
-| ------ | --------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| sky    | what the screen can show (1 … 3)        | when its clouds or birds move on by a pixel (at most 30 × a second)                            |
-| ground | 1                                       | the columns in which cells changed; lights and crates on top when they blink or fall           |
-| tanks  | 3 (`S`: every art pixel of the avatars) | a small canvas each, when the tank looks different; moved with a CSS transform                 |
-| fluid  | 1                                       | the columns that changed, the shimmer 8 × a second                                             |
-| fx     | 1                                       | in every frame of a volley; hidden otherwise (a few bubbles or smoke are elements, `.tk-dots`) |
-| marks  | what the screen can show (phone only)   | when the aim or my tank changes (`Overlay.seen()`)                                             |
+| Layer  | Canvas pixels per field px              | Painted                                                                                                |
+| ------ | --------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| sky    | what the screen can show (1 … 3)        | when its clouds or birds move on by a pixel (at most 30 × a second)                                    |
+| ground | 1                                       | the columns in which cells changed; on top each light and crate when it blinks or falls (`Ground.low`) |
+| tanks  | 3 (`S`: every art pixel of the avatars) | a small canvas each, when the tank looks different; moved with a CSS transform                         |
+| fluid  | 1                                       | the columns that changed, the shimmer 8 × a second                                                     |
+| fx     | 1                                       | in every frame of a volley; hidden otherwise (a few bubbles or smoke are elements, `.tk-dots`)         |
+| marks  | what the screen can show (phone only)   | when the aim or my tank changes (`Overlay.seen()`)                                                     |
 
 So anything new belongs into the layer that changes as often as it does, and whatever a tank's
 picture depends on has to be in the list of `drawTank`. The shake moves all layers but the sky.
@@ -217,14 +223,14 @@ What is in the picture: the animated sky (`Sky2D` from
 `/js/common/sky.js`: banded gradient, sun/moon, twinkling stars, clouds drifting with the turn's
 wind, birds now and then; in space a nebula and far planets, in the city a skyline, on lava a
 red glow), far hills, the ground from the cells (top layer, dithered earth bands,
-specks, rock, concrete with windows, glass), the fluid with a shimmering surface, a blinking light on everything explosive, tanks from `fillRect`s in the player colour
+specks, rock, concrete with windows), the fluid with a shimmering surface, a blinking light on everything explosive, tanks from `fillRect`s in the player colour
 (drawn upright into a small sprite, then turned by the tank's `rot`) – the
 gun on the front (the side the barrel points to, `gunSide`), the player sitting in an open hull
 behind it (`BustSprite`: front while standing, a profile while driving, moods: thinking when it's
 their shot, surprised when hit, laughing after a kill, sad at ≤ 25, cheering when the round is
 won) and a health bar above, crates on parachutes, shots with trails, explosions as pixel disks and rings (Fat Man: a mushroom
 cloud and a flash), debris and a screen shake; the flying wing and the four-engine bomber, the
-three lasers closing in and the beam, the dome on its parachutes, the teleport's sparkle, the
+three lasers closing in and the beam, the teleport's sparkle, the
 hook's rope, a tank sinking. The
 replay runs on the server clock (`serverNow() − fireAt`); events that are more than 1.2 s old (a
 reconnected TV) are applied without effects. Names, damage numbers, ✔, emotes and the banners are
@@ -245,7 +251,7 @@ further with a fast finger (`GAIN…`). ◀ ▶ − + next to the values step by
 flight, a line that fades out. With a weapon from `TARGETED` the touchpad and ◀ ▶
 move the mark, and for the `BOMBERS` two plane buttons (left, right) take the place of − +; a tap on the map sets
 the mark too (through the zoom: the field's bounding box), and the map shows the bomb's fall, the
-beam, the dome's outline or the tank's ghost. The phone keeps its own angle and
+beam or the tank's ghost. The phone keeps its own angle and
 power while the player fiddles (sends at most every 80 ms), and takes the server's at a new turn.
 Fuel is counted on the phone from the own tank's movement in the aim rows. After a volley a toast
 says what happened (kills, damage dealt / taken, gifts) and the phone buzzes.
@@ -272,11 +278,11 @@ turn (one after another: when its shot comes) after a moment and locks in.
 
 [`test/tanks.test.ts`](../../../test/tanks.test.ts) – every map deterministic with everybody on
 solid ground (not in a fluid, spread out), cover (on every map, off the starts, standing still, shot
-to pieces, falling, chain reactions), the grid encoding, craters / bedrock / dirt / the dome
-as ground, fluid volume when the sea flows into a channel and pools merge, driving up a spiky slope
+to pieces, falling, chain reactions), the grid encoding, craters / bedrock / dirt / a thin
+wall as ground, fluid volume when the sea flows into a channel and pools merge, driving up a spiky slope
 in 15° steps, stopping at a wall and around a planet, sinking and falling out, the parabola and the
 wind, direct hits and kill credit, every weapon (hook, teleport, the strikes from above, the
-bunker buster's tall crater, the dome), the bombs landing on the mark from both sides, the laser
+bunker buster's tall crater), the bombs landing on the mark from both sides, the laser
 stopped by a roof, a tank blown into the lava credited to the bomber, crate contents, the bot
 hitting with and without wind and ignoring teammates; over the network: aim and drive on the TV,
 locking in, the volley, the result and the next turn; one after another; four bots playing a whole

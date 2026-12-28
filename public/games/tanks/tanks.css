@@ -865,6 +865,11 @@
   background: var(--tk-hot);
   color: #fff;
 }
+/* an aid: at once, the shot comes after it */
+.tk-fire.aid {
+  background: var(--tk-gold);
+  color: #140c1c;
+}
 .tk-fire:disabled {
   opacity: 0.5;
 }

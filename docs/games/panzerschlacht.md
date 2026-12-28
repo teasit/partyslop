@@ -24,10 +24,15 @@ is still driving at the end of the round wins it.
 - **Weapons:** tap the weapon button next to FEUER! and pick one (see below; a tablet and a PC show
   them all at once). The shell is endless, the
   specials come once or twice per round.
-- **Strikes from above** (Luftangriff, Dicker Brocken, Sonnenauge, Glaskuppel) and the
+- **Strikes from above** (Luftangriff, Dicker Brocken, Sonnenauge) and the
   **Teleporter** aim at a spot instead: the touchpad moves the red mark (or **tap the map**, or
   ◀ / ▶). For the bombers two **plane buttons** choose whether they fly **to the left or to the
   right**; the map shows where the bomb is released and its fall onto the mark.
+- **Aids at once** (setting _Hilfswaffen sofort_, off by default, to try
+  out): the three weapons that hurt nobody work while everybody still aims. The fire button says
+  **JETZT!**, the tank jumps, is pulled or gets its hill right away, and then it aims and fires as
+  usual. Once per turn; a second one goes with the shots. When several players use one, they go one
+  after another.
 - **Your vehicle:** choose one on the phone during the intro and again between the rounds. They aim,
   shoot and are hit alike; only these things differ (setting _Fahrzeuge zur Wahl_, off: tanks only):
 
@@ -114,7 +119,6 @@ Chosen in the settings as cards (_Karte_); **Zufall** plays a different one ever
 | 🪝 Enterhaken     | 2         | shoots a rope with a hook (wind and power count) and pulls your tank to where it sticks                                                           |
 | 🌀 Teleporter     | 1         | beams your tank to the marked spot (instead of a shot)                                                                                            |
 | ✈️ Luftangriff    | 1         | a flying-wing bomber drops three bunker busters in a row, the middle one exactly on the mark (without wind): they drill in and leave tall craters |
-| 🫧 Glaskuppel     | 1         | a glass dome as wide as half the map floats down on parachutes (the wind carries it) and becomes solid ground – a shield for everything under it  |
 | 🔆 Sonnenauge     | 1         | three thin lasers close in on the mark, then a big beam strikes exactly there – but not through the ground. Crates only                           |
 | ☢️ Dicker Brocken | 1         | a four-engine bomber drops a huge bomb on the mark. Crates only                                                                                   |
 
@@ -130,22 +134,23 @@ Chosen in the settings as cards (_Karte_); **Zufall** plays a different one ever
 
 ## Settings
 
-| Setting            | Default                               | Range                                          |
-| ------------------ | ------------------------------------- | ---------------------------------------------- |
-| Runden             | 3                                     | 1–8                                            |
-| Schießen           | Zusammen                              | Zusammen / Nacheinander                        |
-| Zeit zum Zielen    | 25 s                                  | 10–60 s (Nacheinander: per shot)               |
-| Züge pro Runde     | 10                                    | 4–20                                           |
-| Wind               | Normal                                | Windstill / Leichte Brise / Normal / Sturm     |
-| Karte              | Zufall                                | Zufall or one of the maps                      |
-| Kartengröße        | Passend zur Spielerzahl               | Klein / Mittel / Groß / Riesig                 |
-| Panzerung          | 100                                   | 50–300                                         |
-| Fahrzeuge zur Wahl | on                                    | off: tanks for everybody                       |
-| Deckung            | Normal                                | Keine / Wenig / Normal / Viel (never in space) |
-| Nachschubkisten    | Normal                                | Keine / Selten / Normal / Viele                |
-| Felsboden          | on                                    | off: tanks can fall out of the map             |
-| Startwaffen        | all but Sonnenauge and Dicker Brocken | any of the specials                            |
-| In den Kisten      | all                                   | any of the specials                            |
+| Setting            | Default                               | Range                                                    |
+| ------------------ | ------------------------------------- | -------------------------------------------------------- |
+| Runden             | 3                                     | 1–8                                                      |
+| Schießen           | Zusammen                              | Zusammen / Nacheinander                                  |
+| Zeit zum Zielen    | 25 s                                  | 10–60 s (Nacheinander: per shot)                         |
+| Züge pro Runde     | 10                                    | 4–20                                                     |
+| Wind               | Normal                                | Windstill / Leichte Brise / Normal / Sturm               |
+| Karte              | Zufall                                | Zufall or one of the maps                                |
+| Kartengröße        | Passend zur Spielerzahl               | Klein / Mittel / Groß / Riesig                           |
+| Panzerung          | 100                                   | 50–300                                                   |
+| Fahrzeuge zur Wahl | on                                    | off: tanks for everybody                                 |
+| Deckung            | Normal                                | Keine / Wenig / Normal / Viel (never in space)           |
+| Nachschubkisten    | Normal                                | Keine / Selten / Normal / Viele                          |
+| Felsboden          | on                                    | off: tanks can fall out of the map                       |
+| Hilfswaffen sofort | off                                   | on: Teleporter, Enterhaken, Erdklumpen work while aiming |
+| Startwaffen        | all but Sonnenauge and Dicker Brocken | any of the specials                                      |
+| In den Kisten      | all                                   | any of the specials                                      |
 
 ---
 

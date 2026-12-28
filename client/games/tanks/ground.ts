@@ -1,6 +1,6 @@
 /**
  * The ground of the battlefield (./scene.ts), one canvas pixel per cell: earth in layers under a
- * grass (sand, snow) top, bedrock, concrete with windows, glass, the things from their pictures –
+ * grass (sand, snow) top, bedrock, concrete with windows, the things from their pictures –
  * and the fluids on a canvas of their own (in front of the tanks). Both are painted once;
  * `update()` repaints only the columns in which the world changed since then, and `low()` puts
  * the few things that move behind the tanks (lights, crates) on top without a repaint.
@@ -10,7 +10,6 @@ import {
   AIR,
   DIRT,
   FLUID,
-  GLASS,
   ROCK,
   STONE,
   THING,
@@ -37,6 +36,17 @@ export interface GroundColors {
 
 /** field px: x, y, width, height */
 export type Rect = [number, number, number, number];
+
+/** something small on the ground (Ground.low): painted again when its `look` changes */
+export interface Low {
+  look: string;
+  /** all it paints on */
+  at: Rect;
+  paint(c: CanvasRenderingContext2D): void;
+}
+
+const touch = ([ax, ay, aw, ah]: Rect, [bx, by, bw, bh]: Rect) =>
+  ax < bx + bw && bx < ax + aw && ay < by + bh && by < ay + ah;
 
 const SIDES = [
   [1, 0],
@@ -91,8 +101,9 @@ export class Ground {
   private pictures = false;
   /** 1: this column has to be painted again */
   private readonly stale: Uint8Array;
-  /** the places low() painted on */
-  private over: Rect[] = [];
+  /** what low() painted, and whether the ground was repainted since then */
+  private over: Low[] = [];
+  private fresh = true;
   /** the surface pixels that shine now */
   private shining: number[] = [];
 
@@ -124,8 +135,6 @@ export class Ground {
       roof: rgba(shadeHex(p.stone, 0.25)),
       win: rgba('#1e1c2c'),
       lit: rgba(p.lit ?? '#ffd23f'),
-      glass: rgba('#bdeef0', 110),
-      glassEdge: rgba('#f4ffff', 210),
       fluidTop: rgba(fTop, 255),
       fluidBody: rgba(fBody, fa),
       fluidDeep: rgba(fDeep, fa),
@@ -136,8 +145,8 @@ export class Ground {
     this.update(world);
   }
 
-  /** Paints what changed in the world since the last time; false: nothing did. */
-  update(world: World): boolean {
+  /** Paints what changed in the world since the last time. */
+  update(world: World) {
     this.compare(world);
     const { w, h, stale } = this;
     const runs: [number, number][] = [];
@@ -147,7 +156,7 @@ export class Ground {
       while (x < w && stale[x]) x++;
       runs.push([from, x]);
     }
-    if (!runs.length) return false;
+    if (!runs.length) return;
     this.surface = this.surface.filter((i) => !stale[i % w]);
     for (const [a, b] of runs) {
       for (let x = a; x < b; x++) this.column(world, x);
@@ -157,9 +166,9 @@ export class Ground {
     // the shining pixels went with the columns
     this.shining = this.shining.filter((i) => !stale[i % w]);
     stale.fill(0);
+    this.fresh = true;
     this.shown.set(world.cells);
     this.findLights(world);
-    return true;
   }
 
   /** marks the columns that look different from what the canvases show */
@@ -172,7 +181,7 @@ export class Ground {
     const changed = new Uint8Array(n);
     for (let y = 0, i = 0; y < h; y++)
       for (let x = 0; x < n; x++, i++) if (now[i] !== old[i]) changed[x] = 1;
-    // … and a cell further: glass and things have an edge where their neighbour is gone
+    // … and a cell further: things have an edge where their neighbour is gone
     for (let x = 0; x < n; x++) if (changed[x]) stale.fill(1, Math.max(0, x * 4 - 1), x * 4 + 5);
     // a thing that fell takes its picture along, and the pictures come late
     const pics = loadedThings();
@@ -220,14 +229,7 @@ export class Ground {
         else if (hh % 23 === 0) d[i] = col.speck;
         else d[i] = ((y + wave) >> 3) % 2 ? col.body : col.body2;
       } else if (c === ROCK) d[i] = hash(x, y) % 7 ? col.rock : col.rock2;
-      else if (c === GLASS) {
-        const edge =
-          cells[i - 1] === AIR ||
-          cells[i + 1] === AIR ||
-          cells[i - w] === AIR ||
-          cells[i + w] === AIR;
-        d[i] = edge ? col.glassEdge : col.glass;
-      } else if (c === STONE) {
+      else if (c === STONE) {
         if (depth === 0) d[i] = col.roof;
         else if (city) {
           // windows in rows (some lit), the floors between them
@@ -294,14 +296,32 @@ export class Ground {
   }
 
   /**
-   * Paints things on the ground (behind the tanks): `paint` draws them and tells every place it
-   * touches with `mark`. What the last call painted is taken away first.
+   * Paints small things on the ground (behind the tanks). Only what looks different from the last
+   * call is taken away and painted again, with whatever it touches: a crate stays untouched while
+   * a light blinks somewhere else.
    */
-  low(paint: (c: CanvasRenderingContext2D, mark: (...r: Rect) => void) => void) {
+  low(items: Low[]) {
     const { ctx, img } = this.g;
-    for (const r of this.over) ctx.putImageData(img, 0, 0, ...r);
-    this.over = [];
-    paint(ctx, (...r) => this.over.push(r));
+    const now = new Set(items.map((o) => o.look));
+    const old = new Set(this.over.map((o) => o.look));
+    // the places to clean: of what is gone, and of what is new (`fresh`: the ground was repainted)
+    const dirty = [
+      ...this.over.filter((o) => this.fresh || !now.has(o.look)),
+      ...items.filter((o) => this.fresh || !old.has(o.look)),
+    ].map((o) => o.at);
+    this.fresh = false;
+    this.over = items;
+    if (!dirty.length) return;
+    // … and what lies there, until nothing else touches it
+    const paint = new Set<Low>();
+    for (const r of dirty)
+      for (const o of items)
+        if (!paint.has(o) && touch(o.at, r)) {
+          paint.add(o);
+          dirty.push(o.at);
+        }
+    for (const r of dirty) ctx.putImageData(img, 0, 0, ...r);
+    for (const o of items) if (paint.has(o)) o.paint(ctx);
   }
 
   /** The surface of the fluids shimmers: the pixels that shine at step `ph`. */

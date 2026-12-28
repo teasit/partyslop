@@ -1,4 +1,4 @@
-// Panzerschlacht: the world (maps, craters, dirt, fluids, the dome), how tanks crawl over it, the
+// Panzerschlacht: the world (maps, craters, dirt, fluids), how tanks crawl over it, the
 // flight of a shell, the volley simulation (hits, kills, every weapon, crates, sinking), the bot's
 // aim and games over the network.
 import { test, describe, before, after } from 'node:test';
@@ -18,7 +18,6 @@ import {
   encodeCells,
   flight,
   inFluid,
-  placeDome,
   removeThing,
   settleFluids,
   settleTank,
@@ -33,7 +32,6 @@ import {
   DIMS,
   DIRT,
   FLUID,
-  GLASS,
   GRAVITY,
   MAX_HP,
   REPAIR_HP,
@@ -42,6 +40,7 @@ import {
   ROT_STEP,
   SIZES,
   SPECIALS,
+  STONE,
   THEMES,
   THING,
   WEAPON,
@@ -172,7 +171,7 @@ test('tanks: every map is the same for the same seed; everybody starts on solid 
   for (const sz of SIZES) assert.ok(DIMS[sz][0] > 0);
 });
 
-test('tanks: craters leave the bedrock, dirt piles up, the dome becomes ground', () => {
+test('tanks: craters leave the bedrock, dirt piles up, a thin wall stops a shell', () => {
   const wd = flat();
   carve(wd, 100, 350, 30);
   assert.equal(cellAt(wd, 100, 340), AIR, 'dirt blown away');
@@ -181,17 +180,12 @@ test('tanks: craters leave the bedrock, dirt piles up, the dome becomes ground',
   addDirt(wd, 300, 280, 16);
   assert.ok(count(wd, DIRT) > dirt + 300, 'a pile');
   assert.equal(cellAt(wd, 300, 290), DIRT);
-  // the dome: glass over the spot, down to the ground on both ends, the tank inside stays free
+  // a wall 3 px thin
   const d = flat();
-  placeDome(d, 320, 299, 80, [[320, 290, 11]]);
-  assert.equal(cellAt(d, 320, 299 - 79), GLASS, 'the top');
-  assert.equal(cellAt(d, 241, 298), GLASS, 'the left end reaches the ground');
-  assert.equal(cellAt(d, 320, 290), AIR, 'the tank inside is not walled in');
-  assert.ok(count(d, GLASS) > 300);
-  // it's ground: a shell from outside stops on it
+  for (let y = 100; y < 300; y++) for (let x = 240; x < 243; x++) d.cells[y * d.w + x] = STONE;
   const s = shotFrom({ x: 100, y: 300, rot: 0 }, 50, 60, false);
   const f = flight(d, d.w, d.h, s.x, s.y, s.vx, s.vy, 0);
-  assert.ok(f.hit && Math.hypot(f.end[0] - 320, f.end[1] - 299) >= 76, 'stopped by the glass');
+  assert.ok(f.hit && Math.abs(f.end[0] - 241) < 3 && f.end[1] < 299, 'stopped by the wall');
 });
 
 // ------------------------------------------------------------------ cover
@@ -558,10 +552,6 @@ test('tanks: every weapon does its thing', () => {
   let depth = 0;
   while (cellAt(bunker.wd, 250, GROUND + depth) === AIR) depth++;
   assert.ok(depth > WEAPON.bunker.r, `deeper than wide (${depth})`);
-  // the dome lands and becomes glass
-  const dome = run('dome', { tx: 320 });
-  assert.ok(dome.ev.includes('domeLand'));
-  assert.ok(count(dome.wd, GLASS) > 300);
   for (const w of WEAPONS) assert.ok(WEAPON[w], w);
 });
 
@@ -697,10 +687,10 @@ test('tanks: vehicles – a picture of each, about as wide as the tank, more amm
       `${v} stands on its last row`,
     );
   }
-  const plain = startAmmo(['triple', 'dome']);
-  const more = startAmmo(['triple', 'dome'], VEHICLE.halftrack.ammo);
+  const plain = startAmmo(['triple', 'hook']);
+  const more = startAmmo(['triple', 'hook'], VEHICLE.halftrack.ammo);
   assert.equal(more.triple, plain.triple + 1);
-  assert.equal(more.dome, plain.dome + 1);
+  assert.equal(more.hook, plain.hook + 1);
   assert.equal(more.shell, -1, 'still endless');
   assert.equal(more.fatman, 0, 'nothing it does not start with');
 });
@@ -838,6 +828,79 @@ describe('tanks over the network', () => {
         assert.equal(next.active, b.pid);
         assert.equal(next.turn, 1);
       }
+      host.send({ t: 'abort' });
+      await sleep(200);
+      host.close();
+      for (const p of phones) p.ws.close();
+    },
+  );
+
+  test(
+    'tanks: aids at once (setting) – the teleport while aiming, then the shot of the same turn',
+    { timeout: 40_000 },
+    async () => {
+      const { host, phones } = await setupTable(srv, ['Gus', 'Hal']);
+      const [gus, hal] = phones;
+      const settings = {
+        ...SETTINGS,
+        map: 'meadow',
+        cover: 'none',
+        weapons: ['teleport', 'hook', 'dirt', 'dome'],
+      };
+      const of = (d: Msg, pid: string) => d.tanks.find((t: Msg) => t.pid === pid);
+      host.send({ t: 'start', gameId: 'tanks', settings: { ...settings, aids: true } });
+      const intro = await host.game('intro');
+      assert.equal(intro.aids, true);
+      assert.ok(!intro.weapons.includes('dome'), 'old settings with the dome still work');
+      host.send({ t: 'next' });
+      const play = await host.game('play');
+      const [x0, other] = [of(play, gus.pid).x, of(play, hal.pid).x];
+      const tx = Math.round((x0 + other) / 2);
+      assert.equal((await gus.ws.game('play')).aid, 'ready');
+      gus.ws.send({ t: 'game', a: 'weapon', w: 'teleport' });
+      gus.ws.send({ t: 'game', a: 'target', x: tx, y: 20, dir: 1 });
+      gus.ws.send({ t: 'game', a: 'fire' });
+      // the teleport flies while everybody still aims; the screens start from the tank's old place
+      const fly = await host.game('play', (d: Msg) => !!d.volley, 3000);
+      assert.equal(fly.phase, 'aim');
+      assert.equal(of(fly, gus.pid).x, x0);
+      assert.equal(of(fly, gus.pid).ready, false);
+      assert.ok(fly.volley.events.some((e: Msg) => e.e === 'tele' && e.pid === gus.pid));
+      // the other one uses a hook meanwhile: it waits, then flies on its own
+      hal.ws.send({ t: 'game', a: 'weapon', w: 'hook' });
+      hal.ws.send({ t: 'game', a: 'fire' });
+      const second = await host.game('play', (d: Msg) => d.volley && d.volley.id > fly.volley.id);
+      assert.equal(second.phase, 'aim');
+      assert.deepEqual(
+        second.volley.shots.map((s: Msg) => s.pid),
+        [hal.pid],
+      );
+      assert.ok(Math.abs(of(second, gus.pid).x - tx) < 20, 'teleported');
+      const pad = await gus.ws.game('play', (d: Msg) => d.aid === 'used', 5000);
+      assert.equal(pad.ammo.teleport, 0);
+      assert.equal(of(pad, gus.pid).weapon, 'shell');
+      await hal.ws.game('play', (d: Msg) => d.aid === 'used' && !d.volley, 10_000);
+      // both still have their shot; a second aid in this turn goes with the shots
+      gus.ws.send({ t: 'game', a: 'weapon', w: 'dirt' });
+      gus.ws.send({ t: 'game', a: 'fire' });
+      hal.ws.send({ t: 'game', a: 'fire' });
+      const fire = await host.game('play', (d: Msg) => d.phase === 'fire', 5000);
+      assert.equal(fire.turn, 1);
+      const shot = (pid: string) => fire.volley.shots.find((s: Msg) => s.pid === pid)?.w;
+      assert.deepEqual([shot(gus.pid), shot(hal.pid)], ['dirt', 'shell']);
+      host.send({ t: 'abort' });
+      await sleep(200);
+
+      // off (the default): an aid is the shot, as before
+      host.send({ t: 'start', gameId: 'tanks', settings });
+      await host.game('intro', (d: Msg) => d.aids === false, 3000);
+      host.send({ t: 'next' });
+      const off = await gus.ws.game('play', (d: Msg) => d.aid === null, 5000);
+      assert.equal(of(off, gus.pid).ready, false);
+      gus.ws.send({ t: 'game', a: 'weapon', w: 'teleport' });
+      gus.ws.send({ t: 'game', a: 'fire' });
+      const locked = await host.game('play', (d: Msg) => of(d, gus.pid).ready, 3000);
+      assert.equal(locked.volley, null);
       host.send({ t: 'abort' });
       await sleep(200);
       host.close();

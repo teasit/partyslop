@@ -96,7 +96,7 @@ export function botAim({ me, world, tanks, wind, ammo, error, r = Math.random }:
     }
   const angle = Math.max(0, Math.min(180, Math.round(best.angle + jitter(6))));
   const power = Math.max(5, Math.min(100, Math.round(best.power + jitter(10))));
-  // now and then a special (never the dirt, the hook, the dome or the teleport: no building, no
+  // now and then a special (never the dirt, the hook or the teleport: no building, no
   // flying around)
   const specials = (Object.keys(ammo) as WeaponId[]).filter(
     (k) => ['triple', 'bouncer', 'cluster', 'roller'].includes(k) && ammo[k] > 0,
