@@ -45,6 +45,7 @@ import type {
   NoType,
 } from '../shared/protocol.ts';
 import type { VipKeys } from './vip-keys.ts';
+import type { Transfer } from './transfer.ts';
 import type { ModeratorService } from './moderator/index.ts';
 import type { StoredUsage } from './moderator/usage.ts';
 
@@ -90,6 +91,11 @@ export interface Profile {
    * a PIN. Unset or empty: nobody's yet, the next phone that picks it gets it.
    */
   owners?: string[];
+  /**
+   * The same character on other servers ("<key>:<profile id>") and what it brought along from each –
+   * already part of gold and stats, see server/transfer.ts.
+   */
+  imports?: Record<string, ProgressPart>;
   gold?: number;
   owned?: string[];
   createdAt: number;
@@ -115,6 +121,28 @@ export interface Profile {
   kid?: boolean;
   /** VIPs: game ids they marked with ♥ – listed first in the game selection (Room.gamesList) */
   favorites?: string[];
+}
+
+/**
+ * What a profile earned on one server, as far as it adds up (server/transfer.ts). `games`: the stats
+ * of each game, without its records.
+ */
+export interface ProgressPart {
+  /** when the server counted it: a later one replaces it */
+  at: number;
+  /** earned minus spent – can be below 0 */
+  gold: number;
+  played: number;
+  won: number;
+  parties: number;
+  games: Record<string, Record<string, number>>;
+}
+
+/** A server whose word about gold, items and achievements counts here (set by the admin). */
+export interface TrustedServer {
+  key: string;
+  url: string;
+  at: number;
 }
 
 export interface Device {
@@ -151,6 +179,8 @@ export interface DbData {
   moderatorUsageOf?: Record<string, StoredUsage>;
   /** item prices set in the admin panel (over DEFAULT_PRICES, shared/items.ts) */
   shopPrices?: Partial<ItemPrices>;
+  /** servers whose characters bring their progress along, by key (server/transfer.ts) */
+  trustedServers?: Record<string, TrustedServer>;
 }
 
 /** A Discord channel the bot posts lobbies to (/join there). */
@@ -224,6 +254,8 @@ export interface Deps {
   moderator?: ModeratorService;
   /** the VIPs' own API keys */
   vipKeys?: VipKeys;
+  /** characters from and for other servers */
+  transfer?: Transfer;
 }
 
 // ------------------------------------------------------------------ websockets

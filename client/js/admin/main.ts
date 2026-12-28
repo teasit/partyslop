@@ -5,6 +5,7 @@ import { faceEl, emojiImg } from '../common/pixel.js';
 import { confirmBtn } from '../common/ui.js';
 import { renderModerator } from './moderator.js';
 import { renderQuotas } from './quotas.js';
+import { renderServers } from './servers.js';
 import { emotesPanel } from './emotes.js';
 import { itemsPanel } from './items.js';
 import { renderMusic, showFailedSongs } from './music.js';
@@ -175,6 +176,7 @@ const moderatorPanes = {
   comments: pane('admin-moderator'),
 };
 const quotasEl = h('div');
+const serversEl = h('div');
 const needsEl = h('div.admin-needs', { hidden: true });
 let emotes: AdminEmotes | null = null;
 const items = itemsPanel(call);
@@ -207,6 +209,7 @@ const nav = adminNav(
           ...section('profiles', '👥', t('admin.profiles')),
           body: [findEl, newVipEl, profilesEl],
         },
+        { ...section('servers', '🚀', t('admin.servers.title')), body: serversEl },
       ],
     },
     {
@@ -734,6 +737,7 @@ async function refresh() {
       renderDiscord(o.discord);
       renderModerator(moderatorPanes, o.moderator, call);
       renderQuotas(quotasEl, o.quotas, call, refresh);
+      renderServers(serversEl, o.servers, call, confirmBtn, refresh);
       if (!editing) renderProfiles(o.profiles);
     });
   } catch {

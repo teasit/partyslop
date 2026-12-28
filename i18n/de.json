@@ -286,7 +286,8 @@
         "emotes": "Emotes",
         "moderator": "KI",
         "quotas": "Limits",
-        "training": "Training"
+        "training": "Training",
+        "servers": "Server"
       },
       "groups": {
         "now": "Jetzt",
@@ -309,7 +310,8 @@
           "usage": "Verbrauch",
           "comments": "Sprüche"
         }
-      }
+      },
+      "servers": "Vertraute Server"
     },
     "needs": {
       "title": "Braucht dich",
@@ -601,6 +603,20 @@
       "hint": "Gilt für alle Artikel ohne eigenen Preis (price in der JSON-Datei). Belohnungen für Erfolge sind immer kostenlos. Eigene Artikel: siehe docs/shares/shop-items.md.",
       "fallback": "aus Vorderbild",
       "viewHint": "Ohne eigenes Seiten-/Draufsicht-Bild baut der Avatar eins aus dem Vorderbild."
+    },
+    "servers": {
+      "title": "Vertraute Server",
+      "hint": "Holt ein Spieler seinen Charakter von einem dieser Server, zählen auch Gold, Gegenstände, Erfolge und Statistik. Von allen anderen kommt nur das Aussehen mit. VIP wird dadurch niemand.",
+      "address": "Adresse des Servers",
+      "add": "Vertrauen",
+      "remove": "Nicht mehr vertrauen",
+      "none": "Noch kein Server.",
+      "errors": {
+        "bad_url": "Das ist keine gültige Adresse.",
+        "unreachable": "Der Server ist von hier nicht erreichbar.",
+        "no_server": "Dort läuft kein Partyslop, das Charaktere abgeben kann (es braucht diese Version oder eine neuere).",
+        "self": "Das ist dieser Server."
+      }
     }
   },
   "game": {
@@ -857,6 +873,43 @@
         "unreachable": "Der Anbieter antwortet gerade nicht. Versuch es gleich noch einmal.",
         "too_many": "Zu viele Versuche. Versuch es später noch einmal.",
         "value": "Dieser Wert geht nicht."
+      }
+    },
+    "transfer": {
+      "title": "Charakter von anderem Server holen",
+      "titleMine": "Fortschritt von anderem Server holen",
+      "hint": "Du hast schon auf einem anderen Partyslop-Server gespielt? Hol deinen Charakter von dort.",
+      "hintMine": "Du spielst auch auf einem anderen Partyslop-Server? Hol Gold, Gegenstände und Erfolge von dort dazu. Nichts zählt doppelt.",
+      "address": "Adresse des anderen Servers",
+      "open": "Server öffnen",
+      "looksOnly": "Von anderen Servern als den oben genannten kommt nur das Aussehen mit, kein Gold und keine Erfolge.",
+      "waiting": "Warte auf {server} …",
+      "waitingHint": "Bestätige im neuen Fenster, welcher Charakter mitkommt.",
+      "nameTaken": "Den Namen „{name}“ gibt es hier schon. Wie soll dein Charakter hier heißen?",
+      "useName": "So heißen",
+      "done": "Dein Charakter ist da!",
+      "doneLooks": "Dein Charakter ist da. Dem anderen Server vertraut der Admin nicht, deshalb kam nur das Aussehen mit.",
+      "giveTitle": "Charakter mitnehmen",
+      "pick": "Welcher Charakter soll mit zu {server}?",
+      "confirm": "{name} mitnehmen zu:",
+      "confirmHint": "Gib deinen Charakter nur an einen Server, den du kennst. Hier bleibt er dir erhalten.",
+      "give": "Mitnehmen",
+      "given": "{name} ist unterwegs zu {server}. Du kannst dieses Fenster schließen.",
+      "none": "Auf diesem Handy gibt es hier keinen Charakter.",
+      "noneHint": "Öffne diese Seite in dem Browser, in dem du hier sonst spielst. Gäste können nicht mitkommen.",
+      "errors": {
+        "refused": "Das hat nicht geklappt. Versuch es bitte noch einmal.",
+        "linked": "Dieser Charakter gehört hier schon zum Profil „{name}“.",
+        "owned": "Dieser Charakter ist hier schon als „{name}“ angelegt und gehört einem anderen Handy.",
+        "vip": "„{name}“ ist hier ein VIP. Melde dich zuerst mit der PIN an und hol den Fortschritt dann im Profil.",
+        "new_profiles_off": "In dieser Lobby sind neue Profile gesperrt. Der Host kann sie mit 🆕 erlauben.",
+        "lobby_locked": "Diese Lobby ist gesperrt.",
+        "too_many": "Zu viele neue Profile. Versuch es später noch einmal.",
+        "self": "Das ist dieser Server.",
+        "blocked": "Dein Browser hat das Fenster blockiert. Erlaube Pop-ups für diese Seite.",
+        "badAddress": "Das ist keine gültige Adresse.",
+        "address": "Das geht nur unter der öffentlichen Adresse dieses Servers: {url}",
+        "noOpener": "Diese Seite öffnet sich, wenn du auf einem anderen Server deinen Charakter holst."
       }
     }
   },

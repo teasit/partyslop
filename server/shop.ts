@@ -186,7 +186,8 @@ export class Shop {
   listing(profile: Profile, { sfw = false } = {}): ShopListing {
     return {
       slots: SLOTS,
-      gold: profile.gold || 0,
+      // (spent on two servers at once it can be below 0, see server/transfer.ts)
+      gold: Math.max(0, profile.gold || 0),
       items: this.items()
         .filter((it) => !(sfw && it.nsfw))
         .map((it) => {

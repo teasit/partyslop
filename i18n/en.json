@@ -286,7 +286,8 @@
         "emotes": "Emotes",
         "moderator": "AI",
         "quotas": "Limits",
-        "training": "Training"
+        "training": "Training",
+        "servers": "Servers"
       },
       "groups": {
         "now": "Now",
@@ -309,7 +310,8 @@
           "usage": "Usage",
           "comments": "Comments"
         }
-      }
+      },
+      "servers": "Trusted servers"
     },
     "needs": {
       "title": "Needs you",
@@ -601,6 +603,20 @@
       "hint": "For every item without a price of its own (price in its JSON file). Achievement rewards are always free. Own items: see docs/shares/shop-items.md.",
       "fallback": "made from front",
       "viewHint": "Without an own side / top picture the avatar makes one from the front picture."
+    },
+    "servers": {
+      "title": "Trusted servers",
+      "hint": "When a player fetches their character from one of these servers, gold, items, achievements and stats count too. From all others only the looks come along. It makes nobody a VIP.",
+      "address": "Address of the server",
+      "add": "Trust",
+      "remove": "Stop trusting",
+      "none": "No servers yet.",
+      "errors": {
+        "bad_url": "That is not a valid address.",
+        "unreachable": "The server can't be reached from here.",
+        "no_server": "There is no Partyslop there that can give characters away (it needs this version or a newer one).",
+        "self": "That is this server."
+      }
     }
   },
   "game": {
@@ -857,6 +873,43 @@
         "unreachable": "The provider isn't answering right now. Try again in a moment.",
         "too_many": "Too many attempts. Try again later.",
         "value": "That value isn't possible."
+      }
+    },
+    "transfer": {
+      "title": "Fetch a character from another server",
+      "titleMine": "Fetch progress from another server",
+      "hint": "Have you played on another Partyslop server? Fetch your character from there.",
+      "hintMine": "Do you also play on another Partyslop server? Add your gold, items and achievements from there. Nothing counts twice.",
+      "address": "Address of the other server",
+      "open": "Open server",
+      "looksOnly": "From servers other than those above only the looks come along, no gold and no achievements.",
+      "waiting": "Waiting for {server} …",
+      "waitingHint": "Confirm in the new window which character comes along.",
+      "nameTaken": "The name “{name}” is taken here. What should your character be called?",
+      "useName": "Use this name",
+      "done": "Your character is here!",
+      "doneLooks": "Your character is here. The admin doesn't trust the other server, so only its looks came along.",
+      "giveTitle": "Take a character along",
+      "pick": "Which character should go to {server}?",
+      "confirm": "Take {name} along to:",
+      "confirmHint": "Only give your character to a server you know. It stays here as well.",
+      "give": "Take along",
+      "given": "{name} is on the way to {server}. You can close this window.",
+      "none": "This phone has no character here.",
+      "noneHint": "Open this page in the browser you usually play in here. Guests can't come along.",
+      "errors": {
+        "refused": "That didn't work. Please try again.",
+        "linked": "This character already belongs to the profile “{name}” here.",
+        "owned": "This character is already here as “{name}” and belongs to another phone.",
+        "vip": "“{name}” is a VIP here. Log in with the PIN first, then fetch the progress in the profile.",
+        "new_profiles_off": "New profiles are locked in this lobby. The host can allow them with 🆕.",
+        "lobby_locked": "This lobby is locked.",
+        "too_many": "Too many new profiles. Try again later.",
+        "self": "That is this server.",
+        "blocked": "Your browser blocked the window. Allow pop-ups for this page.",
+        "badAddress": "That is not a valid address.",
+        "address": "This only works at this server's public address: {url}",
+        "noOpener": "This page opens when you fetch your character on another server."
       }
     }
   },

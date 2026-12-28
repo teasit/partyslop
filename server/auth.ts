@@ -93,6 +93,12 @@ export class Auth {
     this.failures.delete(key);
   }
 
+  /** The hash of the request's device token – also of a device that is signed out. */
+  tokenHash(req: IncomingMessage): string | null {
+    const tok = parseCookies(req.headers.cookie)[COOKIE];
+    return tok ? sha256(tok) : null;
+  }
+
   /** Returns { hash, rec } for the device cookie of the request, or null. */
   device(req: IncomingMessage): { hash: string; rec: Device } | null {
     const tok = parseCookies(req.headers.cookie)[COOKIE];

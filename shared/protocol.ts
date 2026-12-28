@@ -406,6 +406,8 @@ export interface AdminOverview {
   discord: AdminDiscord | null;
   moderator: AdminModerator;
   quotas: AdminQuota[];
+  /** servers whose characters bring their progress along (server/transfer.ts) */
+  servers: { key: string; url: string; at: number }[];
 }
 
 export interface StatLine {

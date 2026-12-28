@@ -60,6 +60,7 @@ test('test impact: client code runs the browser tests and its unit tests', () =>
     'browser-selfie',
     'browser-ships',
     'browser-stages',
+    'browser-transfer',
     'pad-menu',
   ];
   assert.deepEqual(names(pick('client/js/common/attention.ts')).sort(), ['attention', ...browser]);

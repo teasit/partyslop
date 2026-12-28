@@ -22,6 +22,7 @@ import {
   type FitFace,
 } from '../shared/items.ts';
 import type { Deps, Profile } from './types.ts';
+import { originOf, TAKE_LIMIT } from './transfer.ts';
 import { OWN_KEYS } from '../shared/protocol.ts';
 import { arcadeBest, arcadeGame, recordArcade } from './arcade.ts';
 import { WebApp, serveMusic } from './web.ts';
@@ -73,6 +74,8 @@ export function createApp(role: 'player' | 'host', deps: Deps) {
         if (p === '/' || p === '/index.html' || LOBBY_PATH.test(p))
           return web.sendPage(req, res, 'player');
         if (TV_PATH.test(p)) return web.sendPage(req, res, 'host');
+        // the window another server's page opens to fetch a character (server/transfer.ts)
+        if (p === '/transfer') return web.sendPage(req, res, 'player');
         if (p === '/demo.html') return web.sendPage(req, res, 'demo');
         if (p === '/preview.html') return web.sendPage(req, res, 'preview');
         if (p === '/i18n.json') return void web.sendI18n(req, res, url.searchParams.has('v'));
@@ -225,6 +228,33 @@ async function hostApi(
   return sendJson(res, 404, { error: 'not_found' });
 }
 
+/**
+ * The PIN of a profile, with the limits for wrong ones: too many for this profile (from anywhere) or
+ * from this IP lock it. False: refused, and already answered.
+ */
+async function pinOk(
+  res: ServerResponse,
+  { auth }: Deps,
+  ip: string,
+  target: Profile,
+  pin: unknown,
+): Promise<boolean> {
+  const wait = Math.max(auth.lockedFor(`pin:${target.id}`), auth.lockedFor(`pin-ip:${ip}`));
+  if (wait) {
+    sendJson(res, 429, { error: 'locked', retry: Math.ceil(wait / 1000) });
+    return false;
+  }
+  if (!verifyPin(pin, target.vip ?? target.pin)) {
+    auth.fail(`pin:${target.id}`, LOCK_RULES.pinProfile);
+    auth.fail(`pin-ip:${ip}`, LOCK_RULES.pinIp);
+    await failDelay();
+    sendJson(res, 403, { error: 'bad_pin' });
+    return false;
+  }
+  auth.clearFailures(`pin:${target.id}`);
+  return true;
+}
+
 async function playerApi(
   req: IncomingMessage,
   res: ServerResponse,
@@ -332,6 +362,28 @@ async function playerApi(
     );
   }
 
+  // ---- a character for another server: this phone's profiles, known by its cookie (no lobby needed)
+  const transfer = deps.transfer;
+  if (transfer && p === '/api/transfer/key' && m === 'GET')
+    return sendJson(res, 200, { key: transfer.key, url: deps.config.publicUrl || null });
+  if (transfer && (p === '/api/transfer/mine' || p === '/api/transfer/give')) {
+    const hash = auth.tokenHash(req);
+    const mine = hash ? store.profiles().filter((x) => x.owners?.includes(hash)) : [];
+    if (p === '/api/transfer/mine' && m === 'GET')
+      return sendJson(res, 200, { profiles: mine.map((x) => rooms.publicProfile(x)) });
+    if (p === '/api/transfer/give' && m === 'POST') {
+      const body = await readJson(req);
+      const target = mine.find((x) => x.id === body.id);
+      if (!target) return sendJson(res, 404, { error: 'not_found' });
+      const to = originOf(body.to);
+      const nonce = String(body.nonce ?? '');
+      if (!to || !/^[\w-]{8,64}$/.test(nonce)) return sendJson(res, 400, { error: 'bad_request' });
+      // a VIP is only given away with the PIN, like everywhere
+      if (target.vip && !(await pinOk(res, deps, ip, target, body.pin))) return;
+      return sendJson(res, 200, { ...transfer.give(target, to, nonce) });
+    }
+  }
+
   if (!dev) return sendJson(res, 401, { error: 'unauthorized' });
   dev.rec.lastSeen = Date.now();
   const prof = store.profile(dev.rec.profileId);
@@ -422,6 +474,63 @@ async function playerApi(
     return sendJson(res, 200, { profile: room.publicProfile(target, !!lobby.sfw) });
   }
 
+  // ---- a character from another server (server/transfer.ts)
+  if (transfer && p === '/api/transfer/start' && m === 'POST') {
+    // signed for the address of this page: it has to be the one the server is known by
+    if (!transfer.isHere(req, (await readJson(req)).origin))
+      return sendJson(res, 409, { error: 'address', url: deps.config.publicUrl });
+    return sendJson(res, 200, {
+      nonce: transfer.start(dev.hash),
+      servers: transfer.trusted().map((s) => s.url),
+    });
+  }
+
+  if (transfer && p === '/api/transfer/take' && m === 'POST') {
+    const body = await readJson(req, TAKE_LIMIT);
+    if (!lobby) return sendJson(res, 409, { error: 'no_lobby' });
+    const checked = transfer.check(req, dev.hash, body.signed);
+    if (!checked) return sendJson(res, 400, { error: 'refused' });
+    const known = transfer.linked(checked);
+    let target: Profile | null;
+    if (body.into === 'mine') {
+      // into the profile that plays here
+      if (!prof || prof.guest) return sendJson(res, 409, { error: 'no_profile' });
+      if (known && known !== prof) return sendJson(res, 409, { error: 'linked', name: known.name });
+      target = prof;
+    } else if (known) {
+      // fetched before: that profile again. A server the admin doesn't trust can't open it for others
+      if (known !== prof && !(checked.trusted && !known.vip) && !auth.mayTake(dev.hash, known))
+        return sendJson(res, 403, { error: known.vip ? 'vip' : 'owned', name: known.name });
+      if (!lobby.mayJoin(known.id)) return sendJson(res, 403, { error: 'lobby_locked' });
+      if (known !== prof && room.isOnline(known.id))
+        room.disconnectProfile(known.id, 4001, 'vip_login');
+      target = known;
+    } else target = null;
+    if (target) transfer.link(target, checked);
+    else {
+      if (lobby.locked) return sendJson(res, 403, { error: 'lobby_locked' });
+      if (!lobby.newProfiles) return sendJson(res, 403, { error: 'new_profiles_off' });
+      const { name: theirs, color, gender } = transfer.basics(checked, PALETTE);
+      const name = body.name === undefined ? theirs : cleanName(body.name);
+      if (!name) return sendJson(res, 400, { error: 'name_empty' });
+      if (nameTaken(name)) return sendJson(res, 409, { error: 'name_taken', name });
+      const wait = auth.lockedFor(`profiles:${ip}`);
+      if (wait) return sendJson(res, 429, { error: 'too_many', retry: Math.ceil(wait / 1000) });
+      auth.fail(`profiles:${ip}`, LOCK_RULES.profiles);
+      transfer.done(checked.passport.nonce);
+      target = store.createProfile({ name, color, gender });
+      transfer.link(target, checked);
+      await transfer.dress(target, checked);
+    }
+    transfer.done(checked.passport.nonce);
+    if (target !== prof) store.bindDevice(dev.hash, target.id);
+    room.profileChanged(target.id);
+    return sendJson(res, 200, {
+      profile: room.publicProfile(target, !!lobby.sfw),
+      trusted: checked.trusted,
+    });
+  }
+
   if (p === '/api/profile/claim' && m === 'POST') {
     const body = await readJson(req);
     const target = store.profile(String(body.id || ''));
@@ -442,8 +551,7 @@ async function playerApi(
   if (p === '/api/profile/vip' && m === 'POST') {
     const body = await readJson(req);
     const target = store.profile(String(body.id || ''));
-    const secret = target?.vip ?? target?.pin;
-    if (!target || !secret) return sendJson(res, 404, { error: 'not_found' });
+    if (!target || !(target.vip ?? target.pin)) return sendJson(res, 404, { error: 'not_found' });
     if (lobby && !lobby.mayJoin(target.id)) return sendJson(res, 403, { error: 'lobby_locked' });
     // no PIN needed when this device has the VIP's host login: a phone that just opened a lobby
     // (HOST) plays in it with the same VIP profile
@@ -456,16 +564,7 @@ async function playerApi(
       store.bindDevice(dev.hash, target.id);
       return sendJson(res, 200, { profile: room.publicProfile(target, !!lobby?.sfw) });
     }
-    // locked: too many wrong PINs for this profile (from anywhere) or from this IP
-    const wait = Math.max(auth.lockedFor(`pin:${target.id}`), auth.lockedFor(`pin-ip:${ip}`));
-    if (wait) return sendJson(res, 429, { error: 'locked', retry: Math.ceil(wait / 1000) });
-    if (!verifyPin(body.pin, secret)) {
-      auth.fail(`pin:${target.id}`, LOCK_RULES.pinProfile);
-      auth.fail(`pin-ip:${ip}`, LOCK_RULES.pinIp);
-      await failDelay();
-      return sendJson(res, 403, { error: 'bad_pin' });
-    }
-    auth.clearFailures(`pin:${target.id}`);
+    if (!(await pinOk(res, deps, ip, target, body.pin))) return;
     if (room.isOnline(target.id)) room.disconnectProfile(target.id, 4001, 'vip_login');
     store.bindDevice(dev.hash, target.id);
     return sendJson(res, 200, { profile: room.publicProfile(target, !!lobby?.sfw) });

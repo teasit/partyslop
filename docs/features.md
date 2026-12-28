@@ -59,6 +59,40 @@ only needs a name.
 - `OPEN_PROFILES=1` turns this off for a private round: every phone can take every offline profile that
   has no PIN.
 
+## A character on several servers
+
+A player who has played on another partyslop server (a beta server, a friend's) takes the character
+along: in the picker **Charakter von anderem Server holen**, or in the profile (tap your face)
+**Fortschritt von anderem Server holen** to add it to the profile that plays there.
+
+1. Pick the other server, or type its address. It opens in a new window.
+2. That server knows the phone and asks which character to give to which address. A VIP enters the PIN.
+3. The window closes, the character is there. It also stays on the old server.
+
+Both servers need this version or a newer one, and only the phone has to reach both. It has to be the
+browser the player uses on the old server; guests can't come along. A new profile needs a lobby that
+allows new profiles (🆕). Fetch again at any time to bring the progress up to date, in either direction.
+
+**What comes along** depends on the server it is from:
+
+|                                                        | Trusted server | Any other server |
+| ------------------------------------------------------ | -------------- | ---------------- |
+| Name, colour, pictures, outfit (new profiles only)     | yes            | yes              |
+| Gold, items, achievements, stats, arcade scores        | yes            | no               |
+| VIP status, PINs, API keys, a VIP's limits (SFW, kids) | never          | never            |
+
+- **Trusted servers** are set on the admin page (**Vertraute Server**): enter the address, the server
+  fetches the other one's key. The players then see it as a button. Trust only servers whose admin you
+  know: whoever runs a server can give anybody there any amount of gold. Both servers have to trust each
+  other for progress in both directions.
+- **Nothing counts twice:** every server counts what was earned on it, the profile shows the sum. Records
+  and arcade scores are not added up, the best one counts. Gold spent on two servers at once can leave
+  a debt: the shop shows 0 until it is earned back.
+- **Safety:** the old server signs the character (Ed25519, key in `/data/transfer.key`) for one address and
+  one phone, once. Set [`PUBLIC_URL`](configuration.md#environment-variables): then that address is
+  fixed. Without it the server goes by the address the phone uses, and the operator of a server that a
+  player gave a character to could pass it on as their own.
+
 ## Accessory shop
 
 A page of its own, opened with **Ausrüstung** (Gear) in the profile: hats (incl. halo, devil horns,

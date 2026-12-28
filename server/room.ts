@@ -687,7 +687,7 @@ export class Room {
     const p = store.profile(pid);
     if (!p) return;
     const answer = (error?: SayError) =>
-      this.send(ws, { t: 'modSay', ...(error ? { error } : {}), gold: p.gold || 0 });
+      this.send(ws, { t: 'modSay', ...(error ? { error } : {}), gold: Math.max(0, p.gold || 0) });
     const mod = this.mod;
     const price = this.sayInfo()?.price;
     const mode = SAY_MODES.find((m) => m === msg.mode);
@@ -717,7 +717,7 @@ export class Room {
         if (!now) return;
         now.gold = (now.gold || 0) + price;
         store.save();
-        this.toPlayer(pid, { t: 'modSay', error: 'failed', gold: now.gold });
+        this.toPlayer(pid, { t: 'modSay', error: 'failed', gold: Math.max(0, now.gold) });
       },
     });
     answer();
@@ -3166,7 +3166,7 @@ export class Room {
       profile: this.publicProfile(p, sfw),
       stats: this.statLines(p),
       achievements,
-      gold: p.gold || 0,
+      gold: Math.max(0, p.gold || 0),
     };
   }
 

@@ -126,6 +126,7 @@ export function createAdminApp(deps: Deps, { web, notFound }: StaticHelpers) {
         discord: deps.discord?.status() ?? null,
         moderator: moderatorAdmin(),
         quotas: quotasAdmin(),
+        servers: deps.transfer?.trusted() ?? [],
       };
       return sendJson(res, 200, overview);
     }
@@ -317,6 +318,18 @@ export function createAdminApp(deps: Deps, { web, notFound }: StaticHelpers) {
     const prof = p.match(/^\/api\/admin\/profiles\/([\w-]+)$/);
     if (prof && m === 'DELETE') {
       if (!rooms.deleteProfile(prof[1])) return sendJson(res, 404, { error: 'not_found' });
+      return sendJson(res, 200, { ok: true });
+    }
+
+    // servers whose characters bring their progress along
+    if (p === '/api/admin/servers' && m === 'POST') {
+      const r = (await deps.transfer?.trust((await readJson(req)).url)) ?? 'no_server';
+      if (r !== 'ok') return sendJson(res, 400, { error: r });
+      return sendJson(res, 200, { ok: true });
+    }
+    const server = p.match(/^\/api\/admin\/servers\/([\w-]+)$/);
+    if (server && m === 'DELETE') {
+      if (!deps.transfer?.distrust(server[1])) return sendJson(res, 404, { error: 'not_found' });
       return sendJson(res, 200, { ok: true });
     }
 
