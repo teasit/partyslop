@@ -25,6 +25,7 @@ import { happened, marksOf } from '../shared/games/kart/noise.ts';
 import { BAZOOKA_S, bazookaAt } from '../shared/games/kart/bazooka.ts';
 import { mixGrid, teamPlacePts, teamRace } from '../shared/games/kart/teams.ts';
 import {
+  BOX_AGAIN_MS,
   COUNTDOWN_MS,
   hazardAt,
   itemOdds,
@@ -1046,7 +1047,8 @@ describe('kart items and teams over the network', { concurrency: true }, () => {
           use(item as Item);
           await used;
         }
-        await sleep(item === 'rocket' ? 0 : i % 4 === 3 ? 1000 : 50);
+        // (a box has nothing for the kart that just took it: all four, then wait until they do again)
+        await sleep(item === 'rocket' ? 0 : i % 4 === 3 ? BOX_AGAIN_MS : 50);
       }
       const shot = next(ben, (e) => e.e === 'shot' && e.h.kind === 'rocket', 'the shot');
       const used = now();
