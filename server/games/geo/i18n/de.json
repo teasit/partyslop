@@ -10,18 +10,22 @@
   },
   "mode": {
     "name": "Ortsname",
-    "photo": "Foto",
-    "photoDesc": "Ein Foto von Wikipedia statt des Namens (ohne Foto wird der Name gezeigt)"
+    "street": "Street View",
+    "streetDesc": "Umsehen in Google Street View statt des Namens (lädt Bilder von Google)",
+    "mixed": "Gemischt",
+    "mixedDesc": "Abwechselnd: eine Runde Street View, eine Runde Ortsname"
   },
   "intro": {
     "rule1": "Ein Ort wird gesucht – mal eine Stadt, mal ein Berg, mal ein Kaff.",
     "rule2": "Setz auf deinem Handy eine Stecknadel auf die Karte. Zoomen mit zwei Fingern!",
     "rule3": "Je näher dran, desto mehr Punkte – bis zu 1.000 pro Runde.",
-    "rule4": "Im Foto-Modus siehst du nur ein Bild des Ortes. Viel Glück!",
+    "rule4": "Du stehst irgendwo in Street View. Sieh dich auf dem Handy um und finde heraus, wo!",
+    "ruleMixed": "Abwechselnd stehst du irgendwo in Street View (sieh dich auf dem Handy um!) oder bekommst den Ortsnamen.",
     "info": "{rounds} Runden · {time} Sekunden pro Ort"
   },
   "whereIs": "Wo liegt…",
-  "whereWas": "Wo wurde dieses Foto gemacht?",
+  "whereWas": "Wo sind wir hier?",
+  "loading": "Street View lädt …",
   "done": "{n}/{total} haben getippt",
   "km": "{n} km",
   "noGuesses": "Niemand hat getippt.",
@@ -29,6 +33,8 @@
     "tapMap": "Tippe auf die Karte, um deine Nadel zu setzen.",
     "confirm": "Hier!",
     "sent": "Nadel gesetzt!",
+    "look": "Umsehen",
+    "map": "Zur Karte",
     "zoomIn": "+",
     "zoomOut": "−",
     "distance": "{n} km daneben",

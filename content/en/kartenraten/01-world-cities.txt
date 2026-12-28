@@ -1,4 +1,4 @@
-# Map Guess: place | latitude | longitude | info (optional) | Wikipedia article for photo mode (optional)
+# Map Guess: place | latitude | longitude | info (optional)
 @title: World Cities
 @description: Big cities beyond Europe – no capitals
 @icon: 🌍
@@ -7,15 +7,15 @@
 Sydney | -33.869 | 151.209 | Opera House and Harbour Bridge
 Melbourne | -37.814 | 144.963 | Australia's second city
 Brisbane | -27.470 | 153.026 | Capital of Queensland
-Perth | -31.952 | 115.861 | Most isolated big city in the world | en:Perth
+Perth | -31.952 | 115.861 | Most isolated big city in the world
 Adelaide | -34.929 | 138.601 | Capital of South Australia
-Darwin | -12.463 | 130.842 | Top End of Australia | en:Darwin, Northern Territory
+Darwin | -12.463 | 130.842 | Top End of Australia
 Hobart | -42.882 | 147.327 | Capital of Tasmania
 Alice Springs | -23.698 | 133.881 | In the Red Centre
 Cairns | -16.920 | 145.771 | Gateway to the Great Barrier Reef
 Auckland | -36.848 | 174.763 | City of Sails
 Christchurch | -43.532 | 172.636 | Largest city on New Zealand's South Island
-Queenstown | -45.031 | 168.663 | Adventure capital of New Zealand | en:Queenstown, New Zealand
+Queenstown | -45.031 | 168.663 | Adventure capital of New Zealand
 Toronto | 43.653 | -79.383 | Canada's biggest city – not the capital
 Vancouver | 49.283 | -123.121 | Between mountains and the Pacific
 Montreal | 45.502 | -73.567 | French-speaking metropolis
@@ -23,18 +23,18 @@ Calgary | 51.045 | -114.072 | Home of the Stampede
 Edmonton | 53.546 | -113.494 | Capital of Alberta
 Winnipeg | 49.895 | -97.138 | In the middle of Canada
 Quebec City | 46.813 | -71.208 | Walled old town on the St. Lawrence
-Halifax | 44.649 | -63.575 | Atlantic port in Nova Scotia | en:Halifax, Nova Scotia
+Halifax | 44.649 | -63.575 | Atlantic port in Nova Scotia
 Iqaluit | 63.748 | -68.517 | Capital of Nunavut
 Rio de Janeiro | -22.907 | -43.173 | Sugarloaf Mountain and Copacabana
 São Paulo | -23.551 | -46.633 | Largest city of the southern hemisphere
-Salvador | -12.977 | -38.501 | Afro-Brazilian heart of Bahia | en:Salvador, Bahia
+Salvador | -12.977 | -38.501 | Afro-Brazilian heart of Bahia
 Recife | -8.048 | -34.877 | The Venice of Brazil
 Belo Horizonte | -19.917 | -43.934 | Capital of Minas Gerais
 Porto Alegre | -30.035 | -51.218 | Southern Brazil
 Manaus | -3.119 | -60.022 | In the middle of the Amazon
-Córdoba | -31.420 | -64.188 | Argentina's second city | en:Córdoba, Argentina
-Rosario | -32.944 | -60.650 | Birthplace of Lionel Messi | en:Rosario, Santa Fe
-Mendoza | -32.889 | -68.845 | Argentine wine country | en:Mendoza, Argentina
+Córdoba | -31.420 | -64.188 | Argentina's second city
+Rosario | -32.944 | -60.650 | Birthplace of Lionel Messi
+Mendoza | -32.889 | -68.845 | Argentine wine country
 Ushuaia | -54.802 | -68.303 | Southernmost city in the world
 Valparaíso | -33.047 | -71.613 | Colourful Chilean port
 Guadalajara | 20.659 | -103.350 | Home of mariachi
@@ -42,7 +42,7 @@ Monterrey | 25.686 | -100.316 | Industrial city in northern Mexico
 Tijuana | 32.515 | -117.038 | Right on the US border
 Cancún | 21.162 | -86.851 | Beach resort on the Yucatán
 Acapulco | 16.853 | -99.882 | Classic Pacific resort
-Cartagena | 10.391 | -75.479 | Colonial walled city in Colombia | en:Cartagena, Colombia
+Cartagena | 10.391 | -75.479 | Colonial walled city in Colombia
 Medellín | 6.244 | -75.581 | City of eternal spring
 Guayaquil | -2.170 | -79.922 | Ecuador's biggest city
 Cusco | -13.532 | -71.967 | Old Inca capital
@@ -63,7 +63,7 @@ Busan | 35.180 | 129.076 | South Korea's port city
 Mumbai | 19.076 | 72.878 | Bollywood
 Kolkata | 22.573 | 88.364 | Formerly Calcutta
 Chennai | 13.083 | 80.271 | Formerly Madras
-Bangalore | 12.972 | 77.595 | India's Silicon Valley | en:Bengaluru
+Bangalore | 12.972 | 77.595 | India's Silicon Valley
 Agra | 27.177 | 78.008 | Home of the Taj Mahal
 Varanasi | 25.318 | 82.974 | Holy city on the Ganges
 Goa | 15.300 | 74.124 | India's beach state
@@ -87,13 +87,13 @@ Samarkand | 39.627 | 66.975 | Pearl of the Silk Road
 Novosibirsk | 55.008 | 82.935 | Capital of Siberia
 Vladivostok | 43.116 | 131.886 | End of the Trans-Siberian Railway
 Yekaterinburg | 56.838 | 60.597 | Gateway to Siberia
-Alexandria | 31.200 | 29.918 | Founded by Alexander the Great | en:Alexandria
+Alexandria | 31.200 | 29.918 | Founded by Alexander the Great
 Luxor | 25.687 | 32.639 | Valley of the Kings
 Marrakesh | 31.629 | -7.981 | The Red City
 Casablanca | 33.573 | -7.590 | Morocco's biggest city
-Fez | 34.018 | -5.008 | Medieval medina in Morocco | en:Fez, Morocco
+Fez | 34.018 | -5.008 | Medieval medina in Morocco
 Lagos | 6.524 | 3.379 | Nigeria's biggest city
-Kano | 12.002 | 8.592 | Old trading city in northern Nigeria | en:Kano (city)
+Kano | 12.002 | 8.592 | Old trading city in northern Nigeria
 Timbuktu | 16.774 | -3.007 | Legendary city on the edge of the Sahara
 Johannesburg | -26.204 | 28.047 | City of gold
 Cape Town | -33.925 | 18.424 | Below Table Mountain

@@ -1,4 +1,4 @@
-# Map Guess: place | latitude | longitude | info (optional) | Wikipedia article for photo mode (optional)
+# Map Guess: place | latitude | longitude | info (optional)
 @title: Landmarks & Wonders
 @description: Famous sights and natural wonders – great in photo mode
 @icon: 🗿
@@ -10,9 +10,9 @@ Colosseum | 41.890 | 12.492 | Rome
 Great Pyramid of Giza | 29.979 | 31.134 | Egypt
 Taj Mahal | 27.175 | 78.042 | Agra, India
 Machu Picchu | -13.163 | -72.545 | Inca city in Peru
-Christ the Redeemer | -22.952 | -43.211 | Above Rio de Janeiro | en:Christ the Redeemer (statue)
+Christ the Redeemer | -22.952 | -43.211 | Above Rio de Janeiro
 Sydney Opera House | -33.857 | 151.215 | Sydney
-Great Wall at Badaling | 40.359 | 116.020 | Near Beijing | en:Badaling
+Great Wall at Badaling | 40.359 | 116.020 | Near Beijing
 Petra | 30.329 | 35.444 | Rock city in Jordan
 Angkor Wat | 13.412 | 103.867 | Cambodia
 Chichén Itzá | 20.684 | -88.568 | Maya pyramid in Mexico
@@ -36,7 +36,7 @@ Sagrada Família | 41.404 | 2.174 | Barcelona
 Acropolis of Athens | 37.972 | 23.726 | Greece
 Neuschwanstein Castle | 47.558 | 10.750 | Fairy-tale castle in Bavaria
 Big Ben | 51.501 | -0.125 | London
-Kremlin | 55.752 | 37.618 | Moscow | en:Moscow Kremlin
+Kremlin | 55.752 | 37.618 | Moscow
 Hagia Sophia | 41.009 | 28.980 | Istanbul
 Alhambra | 37.176 | -3.588 | Granada, Spain
 Mont-Saint-Michel | 48.636 | -1.511 | Island abbey in Normandy
@@ -49,10 +49,10 @@ Borobudur | -7.608 | 110.204 | Java, Indonesia
 Ha Long Bay | 20.910 | 107.184 | Vietnam
 Great Barrier Reef | -18.287 | 147.700 | Off Queensland
 Table Mountain | -33.963 | 18.403 | Cape Town
-Serengeti | -2.333 | 34.833 | Tanzania | en:Serengeti National Park
+Serengeti | -2.333 | 34.833 | Tanzania
 Dead Sea | 31.559 | 35.474 | Lowest point on land
 Wadi Rum | 29.576 | 35.420 | Desert valley in Jordan
-Abu Simbel | 22.337 | 31.626 | Temples on Lake Nasser | en:Abu Simbel
+Abu Simbel | 22.337 | 31.626 | Temples on Lake Nasser
 Hollywood Sign | 34.134 | -118.322 | Los Angeles
 Times Square | 40.758 | -73.986 | New York
 Yellowstone National Park | 44.428 | -110.588 | Old Faithful geyser

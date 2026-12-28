@@ -1,6 +1,6 @@
 /** Sample TV and phone screens for /preview.html?game=geo (see client/js/preview/fixture.js). */
 import type { Fixtures, PhoneFixtures, PreviewCtx } from '/js/preview/fixture.js';
-import type { GeoResult, GeoTypes, MapDetail, MapInfo, XY } from '/shared/games/geo.js';
+import type { GeoMode, GeoResult, GeoTypes, MapDetail, MapInfo, XY } from '/shared/games/geo.js';
 
 /** a stand-in map (the real ones are made by the server): sea and three pixel islands */
 const SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 80" shape-rendering="crispEdges">
@@ -45,7 +45,7 @@ const results = (ctx: PreviewCtx): GeoResult[] =>
     points: [962, 655, 210, 0][i],
   }));
 
-const intro = (mode: 'name' | 'photo') => ({
+const intro = (mode: GeoMode) => ({
   screen: 'intro' as const,
   key: 'intro',
   rounds: 8,
@@ -59,9 +59,12 @@ const guessBase = (ctx: PreviewCtx) => ({
   rounds: 8,
   map,
   name: 'Wien',
-  photo: null,
+  street: null,
   endsAt: ctx.now + 20_000,
 });
+
+/** Street View mode; without a key nothing is loaded from Google */
+const hidden = { name: null, street: { apiKey: '', lat: 48.208, lon: 16.373 } };
 
 const reveal = (ctx: PreviewCtx) => ({
   screen: 'reveal' as const,
@@ -71,7 +74,6 @@ const reveal = (ctx: PreviewCtx) => ({
   map,
   name: 'Wien',
   info: 'Die Hauptstadt Österreichs liegt an der Donau.',
-  photo: null,
   target,
   results: results(ctx),
   missing: [],
@@ -79,9 +81,13 @@ const reveal = (ctx: PreviewCtx) => ({
 
 export const fixtures: Fixtures<GeoTypes> = {
   intro: { title: 'Intro', view: (ctx) => ({ ...intro('name'), endsAt: ctx.now + 12_000 }) },
-  introPhoto: {
-    title: 'Intro (photo mode)',
-    view: (ctx) => ({ ...intro('photo'), endsAt: ctx.now + 12_000 }),
+  introStreet: {
+    title: 'Intro (Street View)',
+    view: (ctx) => ({ ...intro('street'), endsAt: ctx.now + 12_000 }),
+  },
+  introMixed: {
+    title: 'Intro (mixed)',
+    view: (ctx) => ({ ...intro('mixed'), endsAt: ctx.now + 12_000 }),
   },
   guess: {
     title: 'Guessing (some done)',
@@ -90,6 +96,16 @@ export const fixtures: Fixtures<GeoTypes> = {
       screen: 'guess',
       players: ctx.players.map((p) => p.id),
       done: ctx.players.filter((_, i) => i % 2 === 0).map((p) => p.id),
+    }),
+  },
+  guessStreet: {
+    title: 'Guessing in Street View (not loaded here)',
+    view: (ctx) => ({
+      ...guessBase(ctx),
+      ...hidden,
+      screen: 'guess',
+      players: ctx.players.map((p) => p.id),
+      done: [],
     }),
   },
   reveal: {
@@ -117,6 +133,10 @@ export const phone: PhoneFixtures<GeoTypes> = {
   guess: {
     title: 'Placing the pin',
     view: (ctx) => ({ ...guessBase(ctx), screen: 'guess', pin: null }),
+  },
+  street: {
+    title: 'Street View or map',
+    view: (ctx) => ({ ...guessBase(ctx), ...hidden, screen: 'guess', pin: null }),
   },
   sent: {
     title: 'Pin sent',

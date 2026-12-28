@@ -1,5 +1,3 @@
-import path from 'node:path';
-import sharp from 'sharp';
 import { RoundGame } from '../base.ts';
 import {
   countEntries,
@@ -14,9 +12,8 @@ import {
   type Picked,
 } from '../../content.ts';
 import { REGIONS, projection, distanceKm, geoPoints, mapInfo, type Projection } from '../../geo.ts';
-import { WikiImageCache } from '../../wikiimg.ts';
-import type { Config } from '../../config.ts';
 import type { GameDef } from '../../types.ts';
+import type { HostMsg } from '../../../shared/protocol.ts';
 import type { ContentReport } from '../../report.ts';
 import type { GeoSettings, GeoTypes, MapInfo, RegionId, XY } from '../../../shared/games/geo.ts';
 import { geoBot } from './bot.ts';
@@ -26,12 +23,8 @@ export interface Place {
   lat: number;
   lon: number;
   info: string;
-  /** Wikipedia article for the photo */
-  wiki: string;
   region: RegionId;
   key: string;
-  /** folder of the content file (local photos) */
-  dir?: string;
 }
 type PlaceFile = LineFile<Place> & { region: RegionId; places: Place[] };
 
@@ -46,14 +39,16 @@ const BUILTIN_DIR = builtinDir('kartenraten');
 const INTRO_MS = 14_000;
 const REVEAL_MS = 10_000;
 const SCORES_MS = 6_000;
+/** Street View mode: so many more places, for those Google has no panorama of */
+const SPARES = 10;
 
 /**
- * Place file: Ort | Breite | Länge | Info (optional) | Wikipedia-Artikel für Fotos (optional, z.B. de:Kölner Dom)
+ * Place file: Ort | Breite | Länge | Info (optional)
  * Header: @karte (or @map): world | europe | de
  */
 export function parsePlaceFile(text: string, fallbackTitle = 'Orte'): PlaceFile {
   const r = parseLineFile(text, fallbackTitle, (parts, meta): Place | string => {
-    const [name, la, lo, info = '', wiki = ''] = parts;
+    const [name, la, lo, info = ''] = parts;
     const lat = Number(String(la).replace(',', '.'));
     const lon = Number(String(lo).replace(',', '.'));
     if (!name) return 'Ort fehlt';
@@ -63,7 +58,7 @@ export function parsePlaceFile(text: string, fallbackTitle = 'Orte'): PlaceFile 
     const reg = REGIONS[region];
     if (lat < reg.lat[0] || lat > reg.lat[1] || lon < reg.lon[0] || lon > reg.lon[1])
       return `${name} liegt nicht auf der Karte "${region}"`;
-    return { name, lat, lon, info, wiki, region, key: contentKey(`${name}|${lat}|${lon}`) };
+    return { name, lat, lon, info, region, key: contentKey(`${name}|${lat}|${lon}`) };
   });
   return { ...r, region: regionOf(r.meta), places: r.items };
 }
@@ -72,35 +67,10 @@ export const loadPlaceSets = (customDir: string | null, lang?: string) =>
   loadTextSets(builtinDir('kartenraten', lang), customDir, parsePlaceFile, {
     field: 'places',
     tag: 'kartenraten',
-    onItem: (it: Place, file: string) => {
-      it.dir = path.dirname(file);
-    },
   });
 
-let photoCache: WikiImageCache<Place> | null = null;
-function photos(config: Config): WikiImageCache<Place> {
-  const dir = path.join(config.dataDir, 'cache', 'photos');
-  if (!photoCache || photoCache.dir !== dir) {
-    photoCache = new WikiImageCache({
-      dir,
-      urlBase: '/media/photos',
-      lookup: config.faceLookup,
-      tag: 'kartenraten',
-      key: (p) => ['photo', p.wiki || p.name],
-      // a small pixel photo: fits the look and hides most text on signs
-      render: (buf, p, out) =>
-        sharp(buf, { limitInputPixels: 80e6 })
-          .rotate()
-          .resize(200, 150, { fit: 'cover' })
-          .png({ palette: true, colors: 64, dither: 0.8 })
-          .toFile(out),
-    });
-  }
-  return photoCache;
-}
-
 /**
- * "Kartenraten": where is that place (or: where was this photo taken)? Everybody drops a pin
+ * "Kartenraten": where is that place (or: where does this Street View stand)? Everybody drops a pin
  * on the map on their phone. The closer, the more points (up to 1000 per round).
  */
 class Geo extends RoundGame<GeoTypes, GeoSettings> {
@@ -111,11 +81,18 @@ class Geo extends RoundGame<GeoTypes, GeoSettings> {
   good = new Map<string, number>();
   maps: Partial<Record<RegionId, MapInfo>> = {};
   mapsReady: Promise<unknown>;
-  photos: WikiImageCache<Place> | null = null;
+  /** Street View mode: the key for the browsers */
+  streetKey: string;
+  /** more places, for those without a panorama */
+  spares: Picked<Place>[];
+  swaps = 0;
+  /** this question's place is named: there is no panorama to show */
+  named = false;
+  /** the phones without a panorama of this question: they see the name */
+  blind = new Set<string>();
   place!: Picked<Place>;
   map!: MapInfo;
   proj!: Projection;
-  photo: string | null = null;
   guesses = new Map<string, { xy: XY; lat: number; lon: number; at: number }>();
   startedAt = 0;
   endsAt = 0;
@@ -123,33 +100,30 @@ class Geo extends RoundGame<GeoTypes, GeoSettings> {
   constructor(ctx: Geo['ctx'], s: GeoSettings) {
     super(ctx, s);
     const sets = loadPlaceSets(ctx.config.placesDir).filter((x) => s.sets.includes(x.id));
-    this.places = pickFresh<Place>(sets, s.rounds, ctx.content(), { field: 'places' });
-    if (!this.places.length) throw gameError('geo.errors.noPlaces');
+    this.streetKey = s.mode !== 'name' ? ctx.config.googleMapsKey : '';
+    const all = pickFresh<Place>(sets, s.rounds + (this.streetKey ? SPARES : 0), ctx.content(), {
+      field: 'places',
+    });
+    if (!all.length) throw gameError('geo.errors.noPlaces');
+    this.places = all.slice(0, s.rounds);
+    this.spares = all.slice(s.rounds);
     this.rounds = this.places.length;
-    const regions = [...new Set(this.places.map((p) => p.region))];
+    const regions = [...new Set(all.map((p) => p.region))];
     this.mapsReady = Promise.all(
       regions.map(async (r) => {
         this.maps[r] = await mapInfo(ctx.config.dataDir, r, s.rivers);
       }),
     );
-    if (s.mode === 'photo') {
-      const cache = photos(ctx.config);
-      this.photos = cache;
-      for (const p of this.places)
-        cache.ensure({ ...p, wiki: p.wiki || `${this.ctx.config.lang}:${p.name}` });
-    }
-  }
-
-  photoOf(p: Place): string | null {
-    return this.photos
-      ? this.photos.url({ ...p, wiki: p.wiki || `${this.ctx.config.lang}:${p.name}` })
-      : null;
   }
 
   override start() {
     this.initScores();
     this.phase = 'intro';
-    const info = { rounds: this.rounds, time: this.s.guessTime, mode: this.s.mode };
+    const info = {
+      rounds: this.rounds,
+      time: this.s.guessTime,
+      mode: this.streetKey ? this.s.mode : 'name',
+    } as const;
     this.ctx.host({ screen: 'intro', key: 'intro', endsAt: Date.now() + INTRO_MS, ...info });
     this.ctx.allPlayers(() => ({ screen: 'intro', key: 'intro', ...info }));
     this.after(INTRO_MS, () => this.question());
@@ -159,10 +133,17 @@ class Geo extends RoundGame<GeoTypes, GeoSettings> {
     if (this.round >= this.rounds) return this.finish();
     await this.mapsReady;
     if (this.ctx.disposed) return;
-    this.place = this.places[this.round++];
+    this.round++;
+    this.ask();
+  }
+
+  /** Asks for this round's place. */
+  ask() {
+    this.place = this.places[this.round - 1];
     this.map = this.maps[this.place.region]!;
     this.proj = projection(this.place.region);
-    this.photo = this.photoOf(this.place);
+    this.named = !this.streetKey || (this.s.mode === 'mixed' && this.round % 2 === 0);
+    this.blind = new Set();
     this.phase = 'guess';
     this.guesses = new Map();
     this.startedAt = Date.now();
@@ -177,16 +158,20 @@ class Geo extends RoundGame<GeoTypes, GeoSettings> {
     );
   }
 
-  base() {
-    // in photo mode the name stays secret until the reveal (when there is a photo)
-    const hidden = !!this.photo;
+  questionKey() {
+    return `q${this.round}${this.swaps ? `.${this.swaps}` : ''}`;
+  }
+
+  /** `named`: with the name of the place instead of its Street View. */
+  base(named: boolean) {
+    const { name, lat, lon } = this.place;
     return {
-      key: `q${this.round}`,
+      key: this.questionKey(),
       round: this.round,
       rounds: this.rounds,
       map: this.map,
-      name: hidden ? null : this.place.name,
-      photo: this.photo,
+      name: named ? name : null,
+      street: named ? null : { apiKey: this.streetKey, lat, lon },
       endsAt: this.endsAt,
     };
   }
@@ -194,18 +179,51 @@ class Geo extends RoundGame<GeoTypes, GeoSettings> {
   broadcast() {
     this.ctx.host({
       screen: 'guess',
-      ...this.base(),
+      ...this.base(this.named),
       done: [...this.guesses.keys()],
       players: this.ctx.participants(),
     });
     this.ctx.allPlayers((pid) => ({
       screen: 'guess',
-      ...this.base(),
+      ...this.base(this.named || this.blind.has(pid)),
       pin: this.guesses.get(pid)?.xy || null,
     }));
   }
 
+  /**
+   * Google has no panorama of this place: another one, while there are spares and nobody has
+   * guessed yet – otherwise its name is shown.
+   */
+  noPanorama() {
+    const spare = this.guesses.size ? undefined : this.spares.shift();
+    if (spare) {
+      this.places[this.round - 1] = spare;
+      this.swaps++;
+      this.ask();
+    } else {
+      this.named = true;
+      this.broadcast();
+    }
+  }
+
+  override onHost(msg: HostMsg<GeoTypes>) {
+    if (msg.a !== 'nostreet') return super.onHost(msg);
+    if (this.phase !== 'guess' || this.named || msg.key !== this.questionKey()) return;
+    if (msg.why === 'none') return this.noPanorama();
+    this.named = true;
+    this.broadcast();
+  }
+
   onPlayer(pid: string, msg: GeoTypes['playerMsg']) {
+    if (msg.a === 'nostreet') {
+      if (this.phase !== 'guess' || this.named || msg.key !== this.questionKey()) return;
+      if (this.blind.has(pid)) return;
+      // one phone alone only gets the name for itself; the place changes when no phone sees it
+      this.blind.add(pid);
+      if (msg.why === 'none' && this.ctx.everyOnline((p) => this.blind.has(p)))
+        return this.noPanorama();
+      return this.broadcast();
+    }
     if (msg.a !== 'pin' || this.phase !== 'guess' || this.guesses.has(pid)) return;
     const x = Number(msg.x);
     const y = Number(msg.y);
@@ -244,7 +262,6 @@ class Geo extends RoundGame<GeoTypes, GeoSettings> {
       map: this.map,
       name: place.name,
       info: place.info,
-      photo: this.photo,
       target,
       results,
       missing: ctx.participants().filter((p) => !this.guesses.has(p)),
@@ -318,7 +335,7 @@ const geo: GameDef<GeoSettings, GeoTypes> = {
   moderator: {
     talk: 0.85,
     about:
-      'Kartenraten: Ein Ort wird genannt (oder als Foto gezeigt), alle setzen einen Pin auf der Karte. Je näher, desto mehr Punkte.',
+      'Kartenraten: Ein Ort wird genannt (oder in Google Street View gezeigt), alle setzen einen Pin auf der Karte. Je näher, desto mehr Punkte.',
   },
   contentDirs: (config) => [BUILTIN_DIR, config.placesDir],
   countContent: (lang) => countEntries(loadPlaceSets(null, lang), 'places'),
@@ -343,15 +360,31 @@ const geo: GameDef<GeoSettings, GeoTypes> = {
     return [
       { key: 'rounds', type: 'number', min: 1, max: 30, step: 1, default: 8 },
       { key: 'guessTime', type: 'number', min: 10, max: 120, step: 5, default: 30, unit: 's' },
-      {
-        key: 'mode',
-        type: 'select',
-        options: [
-          { value: 'name', label: t('geo.mode.name'), icon: '🔤' },
-          { value: 'photo', label: t('geo.mode.photo'), icon: '📷', desc: t('geo.mode.photoDesc') },
-        ],
-        default: 'name',
-      },
+      // Street View needs the server's own Google key (GOOGLE_MAPS_KEY): without it no choice
+      ...(config.googleMapsKey
+        ? [
+            {
+              key: 'mode',
+              type: 'select' as const,
+              options: [
+                { value: 'name', label: t('geo.mode.name'), icon: '🔤' },
+                {
+                  value: 'street',
+                  label: t('geo.mode.street'),
+                  icon: '👀',
+                  desc: t('geo.mode.streetDesc'),
+                },
+                {
+                  value: 'mixed',
+                  label: t('geo.mode.mixed'),
+                  icon: '🔀',
+                  desc: t('geo.mode.mixedDesc'),
+                },
+              ],
+              default: 'name',
+            },
+          ]
+        : []),
       { key: 'rivers', type: 'bool', default: false },
       setsField(sets, { field: 'places' }),
     ];

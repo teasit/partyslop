@@ -1,4 +1,4 @@
-# Eigene Orte: Ort | Breite | Länge | Info (optional) | Wikipedia-Artikel für den Foto-Modus (optional, z.B. de:Kölner Dom)
+# Eigene Orte: Ort | Breite | Länge | Info (optional)
 # Karte: de (Deutschland), europe oder world. Koordinaten in Dezimalgrad (z.B. aus einer Karten-App).
 @titel: Unsere Urlaubsorte
 @icon: 🏖️
