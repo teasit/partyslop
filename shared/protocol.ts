@@ -375,6 +375,25 @@ export interface AdminTrainingGame {
   rows: (TrainingRow & { file: string; at: string; player: string; label: unknown })[];
 }
 
+/** A paid web service of a game (GameDef.quota, server/kit/quota.ts) in this month. */
+export interface AdminQuota {
+  /** the game */
+  id: string;
+  service: string;
+  env: string;
+  configured: boolean;
+  /** 'YYYY-MM' */
+  month: string;
+  used: number;
+  /** uses per month, 0: no limit */
+  limit: number;
+  defaultLimit: number;
+  /** the limit was set on the admin page */
+  own: boolean;
+  reached: boolean;
+  before: { month: string; used: number }[];
+}
+
 export interface AdminOverview {
   version: string;
   startedAt: number;
@@ -382,6 +401,7 @@ export interface AdminOverview {
   lobbies: AdminLobby[];
   discord: AdminDiscord | null;
   moderator: AdminModerator;
+  quotas: AdminQuota[];
 }
 
 export interface StatLine {

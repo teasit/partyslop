@@ -23,6 +23,7 @@
     "ruleMixed": "Abwechselnd stehst du irgendwo in Street View (sieh dich auf dem Handy um!) oder bekommst den Ortsnamen.",
     "info": "{rounds} Runden · {time} Sekunden pro Ort"
   },
+  "streetPaused": "Street View macht bis zum nächsten Monat Pause: Das Kontingent des Servers ist aufgebraucht.",
   "whereIs": "Wo liegt…",
   "whereWas": "Wo sind wir hier?",
   "loading": "Street View lädt …",

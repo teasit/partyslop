@@ -229,9 +229,11 @@ export const config = {
   faceLookup: env.FACE_LOOKUP !== '0' && env.FACE_LOOKUP !== 'false',
   /**
    * Google Maps JavaScript API key for the Street View mode of Kartenraten (empty: the mode isn't
-   * offered). The browsers get it – restrict it to this site's address in the Google Cloud console.
+   * offered). The browsers get it (server/games/geo/) – restrict it to this site's address in the Google Cloud console.
    */
   googleMapsKey: (env.GOOGLE_MAPS_KEY || '').trim(),
+  /** … panoramas per month, then Street View pauses (default: what Google gives for free; 0 = no limit) */
+  googleMapsLimit: Math.max(0, int(env.GOOGLE_MAPS_LIMIT, 5000)),
   contentDir,
   /** Lügenbaron questions, Preisfieber products, Kartenraten places, Kritzeln words, Wortverbot cards, Pointen Duell prompts (*.txt). */
   bluffDir: path.join(contentDir, 'luegenbaron'),

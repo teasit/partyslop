@@ -5,6 +5,7 @@
 import type { TranscribeHandlers, TranscribeSession } from './moderator/transcribe.ts';
 import type { WebSocket } from 'ws';
 import type { Config } from './config.ts';
+import type { GameQuota } from './kit/quota.ts';
 import type { Store } from './store.ts';
 import type { Media } from './media.ts';
 import type { I18n, Translate } from './i18n.ts';
@@ -509,6 +510,8 @@ export interface GameDef<S = any, G = any> {
    * record as a row of the admin page's training panel, which lists, downloads and deletes them.
    */
   training?: { row(rec: any): TrainingRow };
+  /** A paid web service with a monthly limit (server/kit/quota.ts), shown and set on the admin page. */
+  quota?: GameQuota;
   /** keys of profile.stats.games.<id> shown in the profile */
   stats?: string[];
   settingsSchema(deps: Deps): SchemaField[] | Promise<SchemaField[]>;

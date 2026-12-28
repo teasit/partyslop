@@ -115,6 +115,7 @@ function Guess({ data: d, api }: Props<'guess'>) {
         <StreetBox
           spot={street}
           loading={t('geo.loading')}
+          ask={(page) => api.send({ a: 'sync', page })}
           onFail={(why) => api.send({ a: 'nostreet', key: d.key, why })}
         />
       )}

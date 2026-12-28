@@ -39,7 +39,7 @@ const dateTime = (ts: number) =>
     minute: '2-digit',
   });
 
-function bar(value: number, max: number, cls = ''): HTMLElement {
+export function bar(value: number, max: number, cls = ''): HTMLElement {
   const pct = max > 0 ? Math.min(100, (value / max) * 100) : 0;
   return h(`div.admin-bar${cls}`, h('div', { style: { width: `${pct}%` } }));
 }

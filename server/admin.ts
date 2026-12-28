@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { quotaState, setQuotaLimit } from './kit/quota.ts';
 import { clearTraining, exportTraining, readTraining, type TrainingBase } from './kit/training.ts';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import {
@@ -75,6 +76,22 @@ export function createAdminApp(deps: Deps, { web, notFound }: StaticHelpers) {
     });
   }
 
+  /** The paid web services of the games: used this month, and their limits. */
+  const quotasAdmin = () =>
+    [...deps.games.values()].flatMap(({ id, quota }) =>
+      quota
+        ? [
+            {
+              id,
+              service: quota.service,
+              env: quota.env,
+              configured: quota.configured(config),
+              ...quotaState(store.gameData(id), quota, config),
+            },
+          ]
+        : [],
+    );
+
   /** Every game with a training mode, with its saved records (the latest as rows). */
   function trainingAdmin(): { games: AdminTrainingGame[] } {
     const games: AdminTrainingGame[] = [];
@@ -108,6 +125,7 @@ export function createAdminApp(deps: Deps, { web, notFound }: StaticHelpers) {
         lobbies: rooms.adminLobbies(),
         discord: deps.discord?.status() ?? null,
         moderator: moderatorAdmin(),
+        quotas: quotasAdmin(),
       };
       return sendJson(res, 200, overview);
     }
@@ -139,6 +157,16 @@ export function createAdminApp(deps: Deps, { web, notFound }: StaticHelpers) {
       return sendJson(res, 200, deps.music.admin());
     }
     if (m !== 'GET' && !sameOrigin(req)) return sendJson(res, 403, { error: 'forbidden' });
+
+    // the monthly limit of a game's paid web service (null: the default)
+    const qx = /^\/api\/admin\/quotas\/([a-z0-9-]+)$/.exec(p);
+    if (qx && m === 'PUT') {
+      if (!deps.games.get(qx[1])?.quota) return sendJson(res, 404, { error: 'not found' });
+      if (!setQuotaLimit(store.gameData(qx[1]), (await readJson(req)).limit))
+        return sendJson(res, 400, { error: 'limit' });
+      store.save();
+      return sendJson(res, 200, { ok: true });
+    }
 
     if (p.startsWith('/api/admin/music/')) {
       const music = deps.music;

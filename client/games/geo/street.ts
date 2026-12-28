@@ -1,5 +1,5 @@
 import { h } from '/js/common/dom.js';
-import type { StreetSpot } from '/shared/games/geo.js';
+import type { KeyEvent, StreetSpot } from '/shared/games/geo.js';
 
 /** What we use of the Google Maps JavaScript API. */
 interface Panorama {
@@ -65,6 +65,22 @@ function loadLib(apiKey: string): Promise<StreetLib> {
   return lib;
 }
 
+/** this page, for the server's count */
+const PAGE = Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) =>
+  b.toString(16).padStart(2, '0'),
+).join('');
+/** the key, once the server gave it */
+let key: string | null = null;
+let waiting: ((key: string | null) => void)[] = [];
+
+/** An event of the game: is it the server's answer to this page? */
+export function onKey(e: KeyEvent) {
+  if (e.page !== PAGE) return;
+  key = e.apiKey;
+  for (const fn of waiting) fn(key);
+  waiting = [];
+}
+
 /**
  * Google Street View of this page. There is one for all questions: Google bills every panorama
  * object that is made, not the places it shows. The Google logo and links in it must stay visible.
@@ -76,8 +92,8 @@ class StreetView {
   /** the newest show(): an older one that is still loading changes nothing any more */
   private turn = 0;
 
-  /** Goes to the panorama nearest to the spot. */
-  async show(spot: StreetSpot): Promise<StreetResult> {
+  /** Goes to the panorama nearest to the spot. `ask`: request the key (KeyRequest) for this page. */
+  async show(spot: StreetSpot, ask: (page: string) => void): Promise<StreetResult> {
     if (refused) return 'error';
     const turn = ++this.turn;
     this.el.classList.remove('on');
@@ -89,7 +105,7 @@ class StreetView {
       onRefused.add(fail);
     });
     try {
-      return await Promise.race([failed, this.go(spot, turn)]);
+      return await Promise.race([failed, this.go(spot, turn, ask)]);
     } catch (e) {
       return (e as { code?: string }).code === 'ZERO_RESULTS' ? 'none' : 'error';
     } finally {
@@ -98,8 +114,17 @@ class StreetView {
     }
   }
 
-  private async go(spot: StreetSpot, turn: number): Promise<StreetResult> {
-    const { StreetViewPanorama, StreetViewService } = await loadLib(spot.apiKey);
+  private async go(
+    spot: StreetSpot,
+    turn: number,
+    ask: (page: string) => void,
+  ): Promise<StreetResult> {
+    if (!key) {
+      const answer = new Promise<string | null>((resolve) => waiting.push(resolve));
+      ask(PAGE);
+      if (!(await answer)) return 'error';
+    }
+    const { StreetViewPanorama, StreetViewService } = await loadLib(key!);
     const { data } = await new StreetViewService().getPanorama({
       location: { lat: spot.lat, lng: spot.lon },
       radius: RADIUS,

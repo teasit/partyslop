@@ -63,8 +63,8 @@ const guessBase = (ctx: PreviewCtx) => ({
   endsAt: ctx.now + 20_000,
 });
 
-/** Street View mode; without a key nothing is loaded from Google */
-const hidden = { name: null, street: { apiKey: '', lat: 48.208, lon: 16.373 } };
+/** Street View mode; nobody answers with a key here, so nothing is loaded from Google */
+const hidden = { name: null, street: { lat: 48.208, lon: 16.373 } };
 
 const reveal = (ctx: PreviewCtx) => ({
   screen: 'reveal' as const,

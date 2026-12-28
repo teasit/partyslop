@@ -59,8 +59,12 @@ places are named.
 **Costs:** Google bills each panorama object a page creates ("Dynamic Street View"), and
 [some are free every month](https://developers.google.com/maps/billing-and-pricing/pricing) (5,000
 in December 2026, then $14 per 1,000). A TV or phone creates one and uses it for all rounds until
-its page is loaded again; a phone only when _Umsehen_ is opened. To be safe, set a quota for the API
-in the console.
+its page is loaded again; a phone only when _Umsehen_ is opened. The server
+counts them and stops at the free 5,000 a month: running games go on where a panorama is already
+open, everybody else sees the names, and the lobby offers the mode again next month (Google's month
+begins at midnight Pacific time). The admin page (_Webdienste_) shows the count and changes the limit;
+its default is `GOOGLE_MAPS_LIMIT`. Only panoramas of this server are counted, not other uses of the
+same Google billing account; a budget alert in the console covers those.
 
 **Terms:** Showing Street View next to a map that isn't Google's is only allowed with a billing
 address in the [European Economic Area](https://developers.google.com/maps/comms/eea/faq). Google

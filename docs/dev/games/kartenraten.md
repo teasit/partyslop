@@ -40,12 +40,15 @@ intro → question (guessTime) ─(all pinned)→ reveal (10 s) → scores (6 s)
 
 - A place file's `@karte:` header sets the region of all its places; the round uses that map.
 - Street View mode (`GOOGLE_MAPS_KEY`; `mixed`: the odd rounds only): instead of the name the views carry `street`, the place's
-  coordinates and the key. `StreetBox` shows the nearest panorama; the server never talks to Google
+  coordinates. `StreetBox` shows the nearest panorama; the server never talks to Google
   and nothing of Google's is stored. The name stays off the screens until the reveal (the
   coordinates are in the page's data, as in every Street View game).
 - A device that can't show it sends `nostreet`. From the TV: no panorama → a spare place, Street View
   broken → the name for everybody. From a phone: the name for this phone; no panorama on any of them
   → a spare place.
+- The key is not in the views: a page asks for it before its first panorama (`sync` with a random id of
+  the page), the server counts the page against the month's limit (`QUOTA`, `server/kit/quota.ts`)
+  and answers with a `key` event – or `null` at the limit, then this device gets the name.
 - `streetView()` is one panorama object per page, moved from question to question: Google bills each
   object. A TV picture nobody sees (`data-hidden`) and the preview load nothing.
 - Phones send `{ a: 'pin', x, y }` once (0…1, validated); when every online player has pinned, the

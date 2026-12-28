@@ -59,10 +59,8 @@ export interface GeoResult {
   points: number;
 }
 
-/** Where a device opens Google Street View, with the server's API key. */
+/** Where a device opens Google Street View. */
 export interface StreetSpot {
-  /** Google Maps JavaScript API key; '' in the preview: nothing is loaded */
-  apiKey: string;
   lat: number;
   lon: number;
 }
@@ -75,6 +73,22 @@ export interface NoStreet {
   a: 'nostreet';
   key: string;
   why: 'none' | 'error';
+}
+
+/**
+ * A page wants to open its first panorama (`page`: its own random id): the server counts it against
+ * the month's limit and answers with a KeyEvent. The name `sync` gets through from read-only TV
+ * views, too (server/ws.ts).
+ */
+export interface KeyRequest {
+  a: 'sync';
+  page: string;
+}
+/** The Google Maps JavaScript API key for that page; null: the limit is reached. */
+export interface KeyEvent {
+  e: 'key';
+  page: string;
+  apiKey: string | null;
 }
 
 interface GuessBase {
@@ -136,7 +150,8 @@ export type GeoPlayerView =
 export type GeoTypes = {
   host: GeoHostView;
   player: GeoPlayerView;
-  hostEvent: { e: 'done'; pid: string };
-  hostMsg: NoStreet;
-  playerMsg: { a: 'pin'; x: number; y: number } | NoStreet;
+  hostEvent: { e: 'done'; pid: string } | KeyEvent;
+  playerEvent: KeyEvent;
+  hostMsg: NoStreet | KeyRequest;
+  playerMsg: { a: 'pin'; x: number; y: number } | NoStreet | KeyRequest;
 };
