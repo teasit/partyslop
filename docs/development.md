@@ -341,8 +341,9 @@ chore(deps): bump sharp
 - `feat` → minor version, `fix` / `perf` → patch, `feat!:` or a `BREAKING CHANGE:` footer →
   breaking (minor while below 1.0). Only `feat`, `fix`, `perf` and `revert` show up in the
   changelog; `docs`, `refactor`, `test`, `build`, `ci`, `chore`, `style` don't trigger a release.
-- PRs are squash-merged, so the **PR title** is what counts: the _PR title_ workflow checks it.
-  Commits pushed straight to `main` need the format too – nothing enforces it there.
+- In a squash merge the **PR title** becomes the commit message: the _PR title_ workflow checks it.
+  In a rebase merge the messages of the PR's commits count instead, each one on its own. They and
+  commits pushed straight to `main` need the format too – nothing enforces it there.
 
 [release-please](https://github.com/googleapis/release-please) (config:
 [`release-please-config.json`](../release-please-config.json), current version:
@@ -350,6 +351,39 @@ chore(deps): bump sharp
 collects every `feat`/`fix` since the last release, with the next version, `CHANGELOG.md` and the
 `package.json` version. Merging it tags `vX.Y.Z`, publishes the GitHub release and builds
 `:latest`. To force a version, add a `Release-As: 1.0.0` footer to a commit.
+
+### Correcting the release notes
+
+A feature can be merged and then be redesigned or dropped before the next release. Its commit is on
+`main` and stays there, but release-please reads the description of the merged PR too: a block in it
+[replaces the commit message](https://github.com/googleapis/release-please#how-can-i-fix-release-notes)
+in the release notes and for the next version number. Add it at the end of the **old** PR's
+description and keep the rest of the text:
+
+```
+BEGIN_COMMIT_OVERRIDE
+chore(tanks): glass dome, replaced by #123
+END_COMMIT_OVERRIDE
+```
+
+- **The feature is gone or was replaced:** a `chore` line as above. It is hidden from the notes, and
+  the new PR's own `feat` or `fix` describes what players get.
+- **The feature is still there, but the note is wrong:** the corrected `feat(…): …` line. Several
+  entries are separated by a blank line.
+- **When:** just before the new PR is merged (when you turn on its auto-merge). Editing a PR starts
+  nothing: release-please reads the block on the next push to `main`, which is that merge. If the
+  new PR is already merged, the next push picks it up; if the release should come first, run the
+  `release-please` job of the last _Docker_ run on `main` again. If the new PR is closed instead,
+  remove the block. Then check the notes in the open release PR.
+- **PRs with several commits, merged with rebase:** the block replaces the message of _every_ commit
+  of the PR. A `chore` line therefore hides all of them, and a `feat` line appears once per commit.
+  So use it only if none of the PR's entries should stay. Otherwise leave the PR alone and tell the
+  owner which entry is wrong: it can be corrected in `CHANGELOG.md` and the GitHub release after the
+  release.
+- **Already released:** the block has no effect any more. The new PR's entry in the next release
+  describes the change.
+
+Don't edit the release PR or its `CHANGELOG.md` by hand: release-please overwrites both.
 
 ### Auto-merge
 
