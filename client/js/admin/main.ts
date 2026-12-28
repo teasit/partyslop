@@ -4,6 +4,7 @@ import { loadEmojiFont } from '../common/emoji-font.js';
 import { faceEl, emojiImg } from '../common/pixel.js';
 import { confirmBtn } from '../common/ui.js';
 import { renderModerator } from './moderator.js';
+import { renderQuotas } from './quotas.js';
 import { emotesPanel } from './emotes.js';
 import { itemsPanel } from './items.js';
 import { renderMusic, showFailedSongs } from './music.js';
@@ -173,6 +174,7 @@ const moderatorPanes = {
   usage: pane('admin-moderator'),
   comments: pane('admin-moderator'),
 };
+const quotasEl = h('div');
 const needsEl = h('div.admin-needs', { hidden: true });
 let emotes: AdminEmotes | null = null;
 const items = itemsPanel(call);
@@ -232,6 +234,7 @@ const nav = adminNav(
           ...section('moderator', '🎙️', t('moderator.title')),
           tabs: tabs('moderator', moderatorPanes),
         },
+        { ...section('quotas', '🪙', t('admin.quotas.title')), body: quotasEl },
         { ...section('training', '🧪', t('admin.training.title')), body: trainingEl },
       ],
     },
@@ -719,6 +722,7 @@ async function refresh() {
       renderLobbies(o.lobbies);
       renderDiscord(o.discord);
       renderModerator(moderatorPanes, o.moderator, call);
+      renderQuotas(quotasEl, o.quotas, call, refresh);
       if (!editing) renderProfiles(o.profiles);
     });
   } catch {

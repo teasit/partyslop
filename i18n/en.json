@@ -205,6 +205,7 @@
       "items": "Shop items",
       "emotes": "Emotes",
       "moderator": "AI moderator",
+      "quotas": "Quotas",
       "training": "Training data",
       "short": {
         "lobbies": "Lobbies",
@@ -214,6 +215,7 @@
         "items": "Shop",
         "emotes": "Emotes",
         "moderator": "AI",
+        "quotas": "Limits",
         "training": "Training"
       },
       "groups": {
@@ -313,6 +315,16 @@
       "resetGame": "Reset",
       "resetAll": "Reset everything",
       "lastReset": "last reset {since} ago"
+    },
+    "quotas": {
+      "title": "Web services",
+      "hint": "Paid web services of the games: every use is counted first; at the limit they pause until next month.",
+      "limit": "Limit per month (0 = none)",
+      "default": "Default ({n})",
+      "env": "Without a limit of your own the environment variable {env} counts, otherwise the provider's free quota.",
+      "reached": "The limit is reached: the service pauses until next month.",
+      "off": "Not set up: there is no API key.",
+      "invalid": "The limit must be a whole number from 0."
     },
     "training": {
       "title": "Training data",

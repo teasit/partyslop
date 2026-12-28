@@ -16,6 +16,7 @@ import type { GameDef } from '../../types.ts';
 import type { HostMsg } from '../../../shared/protocol.ts';
 import type { ContentReport } from '../../report.ts';
 import type { GeoSettings, GeoTypes, MapInfo, RegionId, XY } from '../../../shared/games/geo.ts';
+import { quotaState, takeQuota, type GameQuota } from '../../kit/quota.ts';
 import { geoBot } from './bot.ts';
 
 export interface Place {
@@ -41,6 +42,17 @@ const REVEAL_MS = 10_000;
 const SCORES_MS = 6_000;
 /** Street View mode: so many more places, for those Google has no panorama of */
 const SPARES = 10;
+/** pages that may open a panorama in one game (reloads …): per phone, and all TV pictures together */
+const PHONE_PAGES = 3;
+const TV_PAGES = 12;
+/** Google bills every panorama object a page makes ("Dynamic Street View") */
+const QUOTA: GameQuota = {
+  service: 'Google Street View',
+  env: 'GOOGLE_MAPS_LIMIT',
+  configured: (config) => !!config.googleMapsKey,
+  limit: (config) => config.googleMapsLimit,
+  timeZone: 'America/Los_Angeles',
+};
 
 /**
  * Place file: Ort | Breite | Länge | Info (optional)
@@ -81,8 +93,10 @@ class Geo extends RoundGame<GeoTypes, GeoSettings> {
   good = new Map<string, number>();
   maps: Partial<Record<RegionId, MapInfo>> = {};
   mapsReady: Promise<unknown>;
-  /** Street View mode: the key for the browsers */
+  /** Street View mode: the key for the browsers ('': the places are named) */
   streetKey: string;
+  /** the pages that got the key, by phone ('': the TV pictures) */
+  pages = new Map<string, Set<string>>();
   /** more places, for those without a panorama */
   spares: Picked<Place>[];
   swaps = 0;
@@ -100,7 +114,9 @@ class Geo extends RoundGame<GeoTypes, GeoSettings> {
   constructor(ctx: Geo['ctx'], s: GeoSettings) {
     super(ctx, s);
     const sets = loadPlaceSets(ctx.config.placesDir).filter((x) => s.sets.includes(x.id));
-    this.streetKey = s.mode !== 'name' ? ctx.config.googleMapsKey : '';
+    const street = s.mode === 'street' || s.mode === 'mixed';
+    this.streetKey =
+      street && !quotaState(ctx.data(), QUOTA, ctx.config).reached ? ctx.config.googleMapsKey : '';
     const all = pickFresh<Place>(sets, s.rounds + (this.streetKey ? SPARES : 0), ctx.content(), {
       field: 'places',
     });
@@ -171,7 +187,7 @@ class Geo extends RoundGame<GeoTypes, GeoSettings> {
       rounds: this.rounds,
       map: this.map,
       name: named ? name : null,
-      street: named ? null : { apiKey: this.streetKey, lat, lon },
+      street: named ? null : { lat, lon },
       endsAt: this.endsAt,
     };
   }
@@ -206,7 +222,28 @@ class Geo extends RoundGame<GeoTypes, GeoSettings> {
     }
   }
 
+  /**
+   * The key for a page that opens its first panorama, counted against the month's limit. The same
+   * page asking again (a lost answer) counts once. null: no more; undefined: no valid request.
+   */
+  keyFor(who: string, page: unknown): string | null | undefined {
+    if (!this.streetKey || typeof page !== 'string' || !/^[\w-]{8,40}$/.test(page)) return;
+    let pages = this.pages.get(who);
+    if (!pages) this.pages.set(who, (pages = new Set()));
+    if (pages.has(page)) return this.streetKey;
+    if (pages.size >= (who ? PHONE_PAGES : TV_PAGES)) return null;
+    if (!takeQuota(this.ctx.data(), QUOTA, this.ctx.config)) return null;
+    pages.add(page);
+    this.ctx.save();
+    return this.streetKey;
+  }
+
   override onHost(msg: HostMsg<GeoTypes>) {
+    if (msg.a === 'sync') {
+      const apiKey = this.keyFor('', msg.page);
+      if (apiKey !== undefined) this.ctx.hostEvent({ e: 'key', page: msg.page, apiKey });
+      return;
+    }
     if (msg.a !== 'nostreet') return super.onHost(msg);
     if (this.phase !== 'guess' || this.named || msg.key !== this.questionKey()) return;
     if (msg.why === 'none') return this.noPanorama();
@@ -215,6 +252,11 @@ class Geo extends RoundGame<GeoTypes, GeoSettings> {
   }
 
   onPlayer(pid: string, msg: GeoTypes['playerMsg']) {
+    if (msg.a === 'sync') {
+      const apiKey = this.keyFor(pid, msg.page);
+      if (apiKey !== undefined) this.ctx.playerEvent(pid, { e: 'key', page: msg.page, apiKey });
+      return;
+    }
     if (msg.a === 'nostreet') {
       if (this.phase !== 'guess' || this.named || msg.key !== this.questionKey()) return;
       if (this.blind.has(pid)) return;
@@ -339,6 +381,7 @@ const geo: GameDef<GeoSettings, GeoTypes> = {
   },
   contentDirs: (config) => [BUILTIN_DIR, config.placesDir],
   countContent: (lang) => countEntries(loadPlaceSets(null, lang), 'places'),
+  quota: QUOTA,
   icon: '🗺️',
   minPlayers: 1,
   maxPlayers: 24,
@@ -354,14 +397,27 @@ const geo: GameDef<GeoSettings, GeoTypes> = {
   ],
   stats: ['guesses'],
 
-  async settingsSchema({ config, i18n }) {
+  async settingsSchema({ config, i18n, store }) {
     const sets = loadPlaceSets(config.placesDir);
     const t = i18n.t;
+    const street = !!config.googleMapsKey;
+    const paused = street && quotaState(store.gameData('geo'), QUOTA, config).reached;
     return [
       { key: 'rounds', type: 'number', min: 1, max: 30, step: 1, default: 8 },
       { key: 'guessTime', type: 'number', min: 10, max: 120, step: 5, default: 30, unit: 's' },
       // Street View needs the server's own Google key (GOOGLE_MAPS_KEY): without it no choice
-      ...(config.googleMapsKey
+      ...(paused
+        ? [
+            {
+              key: 'streetPaused',
+              type: 'info' as const,
+              icon: '⚠️',
+              text: t('geo.streetPaused'),
+              warn: true,
+            },
+          ]
+        : []),
+      ...(street && !paused
         ? [
             {
               key: 'mode',

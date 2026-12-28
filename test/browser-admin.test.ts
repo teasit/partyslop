@@ -103,3 +103,32 @@ test('browser: admin on a phone – every view fits, the menu stays in sight', {
   assert.deepEqual(errors, []);
   await close();
 });
+
+test(
+  'browser: admin limits – a new limit of Street View, and back to the default',
+  { skip },
+  async () => {
+    const { page, errors, close } = await openAdmin(360, 740, '#quotas');
+    const used = page.locator('[data-game="geo"] .admin-quota-used');
+    const input = page.locator('[data-game="geo"] input');
+    await input.waitFor({ timeout: 5_000 });
+    const fallback = await used.textContent();
+    assert.match(fallback!, /^0 \/ 5\D?000$/);
+    await input.fill('1200');
+    await page.locator('[data-game="geo"] button[type=submit]').click();
+    await page.waitForFunction(
+      `/^0 \\/ 1\\D?200$/.test(document.querySelector('[data-game="geo"] .admin-quota-used').textContent)`,
+      null,
+      { timeout: 5_000 },
+    );
+    if (process.env.PP_SHOT) await page.screenshot({ path: `${process.env.PP_SHOT}.quota.png` });
+    await page.locator('[data-game="geo"] button[type=button]').click();
+    await page.waitForFunction(
+      `document.querySelector('[data-game="geo"] .admin-quota-used').textContent === ${JSON.stringify(fallback)}`,
+      null,
+      { timeout: 5_000 },
+    );
+    assert.deepEqual(errors, []);
+    await close();
+  },
+);

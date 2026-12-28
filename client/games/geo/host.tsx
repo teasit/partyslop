@@ -104,6 +104,7 @@ function Guess({ data: x, api }: Props<'guess'>) {
             spot={x.street}
             spin
             loading={t('geo.loading')}
+            ask={(page) => api.game({ a: 'sync', page })}
             onFail={(why) => api.game({ a: 'nostreet', key: x.key, why })}
           />
         ) : (

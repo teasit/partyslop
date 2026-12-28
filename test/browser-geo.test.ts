@@ -6,7 +6,15 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import type { Page } from 'playwright-core';
-import { hostCookie, schemaOf, setupTable, startServer, type Client, type Msg } from './helpers.ts';
+import {
+  adminReq,
+  hostCookie,
+  schemaOf,
+  setupTable,
+  startServer,
+  type Client,
+  type Msg,
+} from './helpers.ts';
 import { skip, useBrowser } from './browser-kit.ts';
 
 const b = useBrowser({ GOOGLE_MAPS_KEY: 'test-key' });
@@ -103,7 +111,7 @@ test('kartenraten: Street View – the name stays secret, devices without a pict
     await start(host, title);
     const g = await host.game('guess');
     assert.equal(g.name, null);
-    assert.equal(g.street.apiKey, 'test-key');
+    assert.ok(g.street);
     const [blind, seer] = phones;
     const p = await seer.ws.game('guess');
     assert.equal(p.name, null);
@@ -225,6 +233,8 @@ test(
         assert.equal(o.addressControl, false);
         assert.equal(o.showRoadLabels, false);
       }
+      const { quotas } = (await adminReq(b.srv, 'GET', '/api/admin/overview')).json;
+      assert.equal(quotas.find((q: Msg) => q.id === 'geo').used, 2, 'one TV and one phone');
       assert.deepEqual([...tv.errors, ...phone.errors], []);
     } finally {
       await tv.close();

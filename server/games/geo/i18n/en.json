@@ -23,6 +23,7 @@
     "ruleMixed": "In turns you are somewhere in Street View (look around on your phone!) or get the name of the place.",
     "info": "{rounds} rounds · {time} seconds per place"
   },
+  "streetPaused": "Street View pauses until next month: the server's quota is used up.",
   "whereIs": "Where is…",
   "whereWas": "Where are we?",
   "loading": "Loading Street View …",

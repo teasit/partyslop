@@ -205,6 +205,7 @@
       "items": "Shop-Artikel",
       "emotes": "Emotes",
       "moderator": "KI-Moderator",
+      "quotas": "Kontingente",
       "training": "Trainingsdaten",
       "short": {
         "lobbies": "Lobbys",
@@ -214,6 +215,7 @@
         "items": "Shop",
         "emotes": "Emotes",
         "moderator": "KI",
+        "quotas": "Limits",
         "training": "Training"
       },
       "groups": {
@@ -313,6 +315,16 @@
       "resetGame": "Zurücksetzen",
       "resetAll": "Alles zurücksetzen",
       "lastReset": "zuletzt zurückgesetzt vor {since}"
+    },
+    "quotas": {
+      "title": "Webdienste",
+      "hint": "Kostenpflichtige Webdienste der Spiele: gezählt wird vor jeder Nutzung, am Limit ist bis zum nächsten Monat Pause.",
+      "limit": "Limit pro Monat (0 = keins)",
+      "default": "Standard ({n})",
+      "env": "Ohne eigenes Limit gilt die Umgebungsvariable {env}, sonst das Freikontingent des Anbieters.",
+      "reached": "Das Limit ist erreicht: Der Dienst macht bis zum nächsten Monat Pause.",
+      "off": "Nicht eingerichtet: Es ist kein API-Key gesetzt.",
+      "invalid": "Das Limit muss eine ganze Zahl ab 0 sein."
     },
     "training": {
       "title": "Trainingsdaten",
