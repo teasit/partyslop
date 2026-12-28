@@ -45,7 +45,6 @@ export const WEAPON_ICON: Record<string, string> = {
   teleport: '🌀',
   airstrike: '✈️',
   bunker: '✈️',
-  dome: '🫧',
   sunEye: '🔆',
   fatman: '☢️',
   repair: '🔧',
@@ -88,6 +87,7 @@ function Intro({ data: d, api }: Props<'intro'>) {
       </div>,
     );
   if (d.vehicles) rules.push(t('tanks.intro.rule7'));
+  if (d.aids) rules.push(t('tanks.intro.rule8'));
   if (d.cover) rules.push(t('tanks.intro.rule6'));
   if (d.crates) rules.push(t('tanks.intro.rule5'));
   const info = [
@@ -295,7 +295,6 @@ function Play({ data: x, api }: Props<'play'>) {
     else if (e.e === 'split') audio.pop();
     else if (e.e === 'plane') audio.whoosh();
     else if (e.e === 'tele') audio.fx('teleport');
-    else if (e.e === 'domeLand') audio.fx('metalHit');
     else if (e.e === 'beam') audio.fx('laser');
   };
   const volleyFn = useRef(onVolley);

@@ -15,9 +15,10 @@
     "cover": "Deckung (Sandsäcke, Fahrzeuge, Ruinen)",
     "drops": "Nachschubkisten",
     "bedrock": "Felsboden (sonst kann man aus der Karte fallen)",
+    "aids": "Hilfswaffen sofort (Teleporter, Enterhaken, Erdklumpen vor den Schüssen)",
     "weapons": "Startwaffen",
     "crateWeapons": "In den Kisten",
-    "how": "Auf dem Handy: auf dem Touchpad wischen. Der Pfeil am Panzer folgt dem Finger, seine Richtung ist der Winkel, seine Länge die Kraft. Dann Waffe wählen, ein Stück fahren, FEUER! Luftangriffe, Kuppel, Teleporter und Sonnenauge: Das Touchpad schiebt die Markierung, oder du tippst auf die Karte. Am PC ziehst du mit der Maus auf dem Schlachtfeld. Zusammen: Alle zielen gleichzeitig, dann fliegen alle Schüsse auf einmal. Nacheinander: Einer nach dem anderen zielt und schießt, die anderen schauen zu."
+    "how": "Auf dem Handy: auf dem Touchpad wischen. Der Pfeil am Panzer folgt dem Finger, seine Richtung ist der Winkel, seine Länge die Kraft. Dann Waffe wählen, ein Stück fahren, FEUER! Luftangriffe, Teleporter und Sonnenauge: Das Touchpad schiebt die Markierung, oder du tippst auf die Karte. Am PC ziehst du mit der Maus auf dem Schlachtfeld. Zusammen: Alle zielen gleichzeitig, dann fliegen alle Schüsse auf einmal. Nacheinander: Einer nach dem anderen zielt und schießt, die anderen schauen zu."
   },
   "wind": {
     "off": "Windstill",
@@ -95,7 +96,6 @@
     "teleport": "Teleporter",
     "airstrike": "Luftangriff",
     "bunker": "Bunkerbrecher",
-    "dome": "Glaskuppel",
     "sunEye": "Sonnenauge",
     "fatman": "Dicker Brocken",
     "repair": "Reparatur"
@@ -110,7 +110,6 @@
     "hook": "Schießt ein Seil mit Haken (Wind und Kraft zählen) und zieht deinen Panzer dorthin, wo er hängen bleibt.",
     "teleport": "Beamt deinen Panzer an die markierte Stelle – statt eines Schusses.",
     "airstrike": "Ein Nurflügel-Bomber fliegt von links oder rechts heran und wirft drei Bunkerbrecher in einer Reihe ab – der mittlere trifft genau die Markierung (ohne Wind). Sie graben sich tief ein: hohe Krater.",
-    "dome": "Eine riesige Glaskuppel schwebt an Fallschirmen auf die Markierung (der Wind trägt sie mit) und wird dort zu festem Boden – ein Schutzschild für alles darunter.",
     "sunEye": "Ein Laser aus dem All: drei dünne Strahlen zielen, dann trifft der große Strahl exakt die Markierung – aber nicht durch den Boden. Normalerweise nur aus Kisten.",
     "fatman": "Ein schwerer viermotoriger Bomber wirft eine riesige Bombe auf die Markierung. Normalerweise nur aus Kisten."
   },
@@ -124,7 +123,6 @@
     "hook": "Zieht dich hin",
     "teleport": "Beamt dich weg",
     "airstrike": "Drei Bomben",
-    "dome": "Schutzschild",
     "sunEye": "Laser von oben",
     "fatman": "Riesige Bombe"
   },
@@ -136,7 +134,8 @@
     "rule5": "Schieß die Nachschubkisten ab: Extrawaffen oder Reparatur.",
     "rule6": "Sandsäcke, Fahrzeuge und Ruinen geben Deckung, bis sie zerschossen sind. Rot blinkt, was explodiert: Tanks, Raketen, Munition.",
     "rule7": "Wähl auf dem Handy dein Fahrzeug: Panzer, flinker Jeep, Halbkette mit mehr Munition oder schwerer Panzer. Vor jeder Runde neu.",
-    "weapons": "Spezialwaffen – Luftangriff, Kuppel, Teleporter und Sonnenauge zielen auf eine Stelle der Karte:",
+    "rule8": "Teleporter, Enterhaken und Erdklumpen wirken sofort, noch bevor die Schüsse fliegen. Einmal pro Zug, danach schießt du ganz normal.",
+    "weapons": "Spezialwaffen – Luftangriff, Teleporter und Sonnenauge zielen auf eine Stelle der Karte:",
     "mode": "{rounds} Runden",
     "windOff": "ohne Wind",
     "storm": "Sturm!",
@@ -175,6 +174,9 @@
     "angle": "Winkel",
     "power": "Kraft",
     "fire": "FEUER!",
+    "aid": "JETZT!",
+    "aidFlying": "Kommt sofort …",
+    "aidHint": "Wirkt sofort",
     "locked": "Schuss gesperrt – warte auf die anderen …",
     "drive": "Fahren",
     "fuel": "Sprit",

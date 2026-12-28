@@ -21,6 +21,7 @@ import {
   dropAt,
   flight,
   fromView,
+  isAid,
   isTargeted,
   rotUp,
   shotFrom,
@@ -33,6 +34,7 @@ import {
   VEHICLE,
   VEHICLES,
   WEAPONS,
+  A_HELD,
   type TanksPlayerEvent,
   type TanksPlayerView,
   type TanksTypes,
@@ -344,11 +346,20 @@ function Play({ data: x, api }: Props<'play'>) {
       a.driven = 0;
       a.driveDir = 0;
     }
+    // my aid is on its way: next is the shot
+    if (x.aid === 'flying' && isAid(a.weapon)) a.weapon = 'shell';
     if (x.ammo[a.weapon] === 0) a.weapon = 'shell';
   }
   const a = aim.current!;
   const fuelLeft = () => Math.max(0, a.fuelStart - a.driven);
-  const canAct = () => cur.current.phase === 'aim' && !!me()?.alive && !me()?.ready && myGo();
+  const canAct = () =>
+    cur.current.phase === 'aim' &&
+    !!me()?.alive &&
+    !me()?.ready &&
+    myGo() &&
+    cur.current.aid !== 'flying';
+  /** this weapon works at once, before the shots (AIDS) */
+  const atOnce = (w: WeaponId) => cur.current.aid === 'ready' && isAid(w);
 
   // ---- sending
   const aimTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -621,7 +632,8 @@ function Play({ data: x, api }: Props<'play'>) {
   }, [x]);
 
   // ---- my aiming guide and marks, over the battlefield (whenever they change)
-  const aiming = () => !!me()?.alive && cur.current.phase === 'aim' && myGo();
+  const aiming = () =>
+    !!me()?.alive && cur.current.phase === 'aim' && myGo() && cur.current.aid !== 'flying';
   const mySprite = () => field.current?.tanks.find((s) => s.look.pid === cur.current.me);
   const paintMarks = (mc: CanvasRenderingContext2D) => {
     const wd = a.world;
@@ -677,7 +689,7 @@ function Play({ data: x, api }: Props<'play'>) {
       mc.restore();
     }
     if (mineAims && isTargeted(a.weapon)) {
-      // the mark – and what comes: the bomb's fall, the laser, the dome, the tank's ghost
+      // the mark – and what comes: the bomb's fall, the laser, the tank's ghost
       const tx = a.tx,
         ty = a.ty;
       mc.fillStyle = 'rgba(255,64,87,0.9)';
@@ -703,12 +715,6 @@ function Play({ data: x, api }: Props<'play'>) {
       } else if (a.weapon === 'sunEye') {
         mc.fillStyle = 'rgba(255,210,63,0.5)';
         mc.fillRect(tx - 1, 0, 3, ty);
-      } else if (a.weapon === 'dome') {
-        mc.strokeStyle = 'rgba(189,238,240,0.8)';
-        mc.lineWidth = 2;
-        mc.beginPath();
-        mc.arc(tx, ty, W / 4, Math.PI, 0);
-        mc.stroke();
       } else if (a.weapon === 'teleport') {
         mc.strokeStyle = 'rgba(62,224,208,0.9)';
         mc.lineWidth = 2;
@@ -800,9 +806,11 @@ function Play({ data: x, api }: Props<'play'>) {
     if (e.e === 'aim') {
       // everybody's position and barrel (and how far I drove)
       const { driven } = a;
-      e.t.forEach(([x10, y10, rot, ang], i: number) => {
+      e.t.forEach(([x10, y10, rot, ang, flags], i: number) => {
         const tk = c.tanks[i];
         if (!tk || !tk.alive) return;
+        // (an aid moves it: the replay does, then the next view)
+        if (flags & A_HELD) return;
         const nx = x10 / 10,
           ny = y10 / 10;
         if (tk.pid === c.me) a.driven += Math.hypot(nx - tk.x, ny - tk.y);
@@ -881,6 +889,7 @@ function Play({ data: x, api }: Props<'play'>) {
   } else if (!alive) msg = t('tanks.player.destroyed');
   else if (x.phase === 'fire') msg = t('tanks.player.flying');
   else if (ready) msg = t('tanks.player.locked');
+  else if (x.aid === 'flying') msg = t('tanks.player.aidFlying');
   else if (x.active && x.active !== x.me)
     msg = t('tanks.player.waitFor', { name: api.player(x.active).name });
   else if (x.active === x.me && !ready) {
@@ -900,10 +909,11 @@ function Play({ data: x, api }: Props<'play'>) {
   }, [open]);
   const weaponBtn = (w: WeaponId, i: number) => {
     const n = x.ammo[w];
+    const short = t(atOnce(w) ? 'tanks.player.aidHint' : `tanks.weaponShort.${w}`);
     return (
       <button
         class={a.weapon === w ? 'tk-weapon on' : 'tk-weapon'}
-        title={`${t(`tanks.weapon.${w}`)}: ${t(`tanks.weaponShort.${w}`)}`}
+        title={`${t(`tanks.weapon.${w}`)}: ${short}`}
         aria-label={t(`tanks.weapon.${w}`)}
         aria-pressed={a.weapon === w}
         onClick={() => {
@@ -917,7 +927,7 @@ function Play({ data: x, api }: Props<'play'>) {
         {!wide && (
           <span class="tk-wname">
             {t(`tanks.weapon.${w}`)}
-            <small>{t(`tanks.weaponShort.${w}`)}</small>
+            <small>{short}</small>
           </span>
         )}
         <span class="tk-wcount">{n < 0 ? '∞' : n}</span>
@@ -1093,12 +1103,12 @@ function Play({ data: x, api }: Props<'play'>) {
               </button>
             )}
             <button
-              class={done ? 'btn tk-fire done' : 'btn tk-fire'}
+              class={`btn tk-fire${done ? ' done' : atOnce(a.weapon) ? ' aid' : ''}`}
               disabled={!act || firing.current}
               aria-label={done ? t('tanks.player.locked') : undefined}
               onClick={fire}
             >
-              {done ? '✔' : t('tanks.player.fire')}
+              {done ? '✔' : t(atOnce(a.weapon) ? 'tanks.player.aid' : 'tanks.player.fire')}
             </button>
           </div>
         </div>

@@ -89,7 +89,6 @@ export const SPECIALS = [
   'hook',
   'teleport',
   'airstrike',
-  'dome',
   'sunEye',
   'fatman',
 ] as const;
@@ -103,10 +102,19 @@ export type Special = (typeof SPECIALS)[number];
 export type ProjKind = WeaponId | 'bomblet' | 'bunker' | 'blast';
 
 /** aimed at a spot on the map (no angle, no power) */
-export const TARGETED: readonly WeaponId[] = ['teleport', 'airstrike', 'dome', 'sunEye', 'fatman'];
+export const TARGETED: readonly WeaponId[] = ['teleport', 'airstrike', 'sunEye', 'fatman'];
 /** dropped by a plane that flies in from the left or the right */
 export const BOMBERS: readonly WeaponId[] = ['airstrike', 'fatman'];
 export const isTargeted = (w: WeaponId) => TARGETED.includes(w);
+
+/**
+ * The aids: they hurt nobody. With the setting `aids` a tank may use one per turn while it aims:
+ * it works at once, before the shots fly, and the tank still has its shot.
+ */
+export const AIDS: readonly WeaponId[] = ['dirt', 'hook', 'teleport'];
+export const isAid = (w: WeaponId) => AIDS.includes(w);
+/** a tank's aid in this turn: still there, on its way (the tank waits for it), used */
+export type AidState = 'ready' | 'flying' | 'used';
 
 /** what everybody starts with, and what crates hold (the settings' defaults) */
 export const START_WEAPONS: readonly Special[] = [
@@ -118,7 +126,6 @@ export const START_WEAPONS: readonly Special[] = [
   'hook',
   'teleport',
   'airstrike',
-  'dome',
 ];
 export const CRATE_WEAPONS: readonly Special[] = [...SPECIALS];
 
@@ -151,8 +158,6 @@ export const WEAPON: Record<ProjKind, WeaponDef> = {
   /** a flying-wing bomber drops a bunker buster on the marked spot */
   airstrike: { r: 22, dmg: 40, count: 1 },
   bunker: { r: 22, dmg: 30, count: 0 },
-  /** a glass dome on parachutes, as wide as half the field */
-  dome: { r: 0, dmg: 0, count: 1 },
   /** Sonnenauge: a laser from the sky, exactly on the mark (not through the ground) */
   sunEye: { r: 14, dmg: 45, count: 1 },
   /** the heavy bomber's huge bomb */
@@ -176,9 +181,6 @@ export const BOMBS = 3;
 export const BOMB_GAP = 26;
 /** Sonnenauge: the three thin lasers close in for this long, then it strikes */
 export const BEAM_MS = 1500;
-/** the dome: how long it floats down, and how far the wind carries it (px per point of wind) */
-export const DOME_MS = 2600;
-export const DOME_DRIFT = 5;
 /** teleport: gone at the start, there again after this */
 export const TELE_MS = 800;
 /** the hook pulls this fast (px/s) */
@@ -348,7 +350,7 @@ export function flight(
   for (let i = 1; i <= steps; i++) {
     vx += wind * WIND_ACC * SIM_DT;
     vy += GRAVITY * SIM_DT;
-    // in small steps: thin walls (glass) stop it too
+    // in small steps: thin walls stop it too
     const n = Math.max(1, Math.ceil(Math.hypot(vx, vy) * SIM_DT));
     for (let j = 0; j < n; j++) {
       x += (vx * SIM_DT) / n;
@@ -454,10 +456,6 @@ export type VolleyEvent =
     }
   /** Sonnenauge: three lasers close in on (x, y), the beam strikes after BEAM_MS */
   | { t: number; e: 'beam'; pid: string; x: number; y: number }
-  /** the dome floats down from x0 to (x, y) and lands after DOME_MS */
-  | { t: number; e: 'dome'; pid: string; x0: number; x: number; y: number; r: number }
-  /** … lands: the glass is there (placeDome) */
-  | { t: number; e: 'domeLand'; x: number; y: number; r: number; free: [number, number, number][] }
   /** teleport: gone from (x0, y0), there again after TELE_MS (then a 'move') */
   | { t: number; e: 'tele'; pid: string; x0: number; y0: number; x: number; y: number }
   /** the hook sticks at (hx, hy) and pulls the tank along `pts` (x×10, y×10 per FRAME_MS) */
@@ -502,6 +500,8 @@ export interface CrateInfo {
 export type AimRow = [number, number, number, number, number];
 export const A_READY = 1;
 export const A_DRIVING = 2;
+/** moved by an aid that is in the air: the replay says where it is, not this row */
+export const A_HELD = 4;
 
 export type Wind = 'off' | 'calm' | 'normal' | 'storm';
 /** together: everybody aims at once, all shots fly together; turns: one tank after the other */
@@ -536,6 +536,8 @@ export interface TanksSettings {
   /** how much stands around: sandbags, vehicles, ruins … */
   cover: Cover;
   drops: Drops;
+  /** teleporter, hook and dirt work at once while aiming, one per turn (AIDS); off: with the shots */
+  aids: boolean;
   /** what everybody starts with, and what the crates can hold */
   weapons: Special[];
   crateWeapons: Special[];
@@ -570,6 +572,8 @@ export type TanksHostView =
       cover: boolean;
       /** everybody chooses a vehicle on the phone */
       vehicles: boolean;
+      /** the aids work at once (setting) */
+      aids: boolean;
       teams: boolean;
       wind: Wind;
       mode: Mode;
@@ -592,7 +596,7 @@ export type TanksHostView =
       world: WorldView;
       tanks: TankInfo[];
       crates: CrateInfo[];
-      /** fire: the shots, started at fireAt (server time) */
+      /** fire: the shots, started at fireAt (server time); aim: aids in the air (AIDS) */
       volley: Volley | null;
       fireAt: number;
       /** over: who won the round (several: a team or a draw; empty: nobody) */
@@ -635,7 +639,9 @@ export type TanksPlayerView =
       fuel: number;
       team: TeamRef | null;
       winners: string[];
-      /** fire: the shots, started at fireAt (server time) – replayed as on the TV */
+      /** my aid in this turn (null: the setting is off, they go with the shots) */
+      aid: AidState | null;
+      /** fire: the shots, aim: aids in the air, started at fireAt (server time) – replayed as on the TV */
       volley: Volley | null;
       fireAt: number;
     }

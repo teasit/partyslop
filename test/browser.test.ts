@@ -1481,6 +1481,54 @@ test(
   },
 );
 
+test(
+  'browser: Panzerschlacht on a phone – an aid says it works at once, crates stay as they are while lights blink',
+  { skip },
+  async () => {
+    const ctx = await b.browser.newContext({
+      viewport: { width: 390, height: 844 },
+      hasTouch: true,
+      isMobile: true,
+    });
+    try {
+      // counts how often a crate and the ground under the small things are painted
+      await ctx.addInitScript(`(() => {
+        window.__painted = { crates: 0, ground: 0 };
+        const c = CanvasRenderingContext2D.prototype;
+        const { putImageData, fillRect } = c;
+        c.putImageData = function (...a) {
+          window.__painted.ground++;
+          return putImageData.apply(this, a);
+        };
+        c.fillRect = function (x, y, w, h) {
+          if (this.fillStyle === '#c8965a' && w === 9 && h === 8) window.__painted.crates++;
+          return fillRect.call(this, x, y, w, h);
+        };
+      })()`);
+      const { page, errors, close } = await b.openIn(
+        ctx,
+        '/preview.html?game=tanks&phone=aid&nosettle',
+      );
+      await page.waitForSelector('html[data-preview="ready"]', { timeout: 30_000 });
+      await page.waitForSelector('.tk-fire.aid', { timeout: 5_000 });
+      await page.waitForFunction('window.__painted.crates > 0', null, { timeout: 5_000 });
+      // (the pictures of the things come late and paint the ground once more)
+      await page.waitForTimeout(1000);
+      await page.evaluate('window.__painted = { crates: 0, ground: 0 }');
+      await page.waitForFunction('window.__painted.ground >= 4', null, { timeout: 10_000 });
+      assert.equal(await page.evaluate('window.__painted.crates'), 0, 'the crate is left alone');
+      // another weapon: the button fires again
+      await page.locator('.tk-now').tap();
+      await page.locator('.tk-sheet .tk-weapon').first().tap();
+      await page.waitForSelector('.tk-fire:not(.aid)', { timeout: 5_000 });
+      assert.deepEqual(errors, []);
+      await close();
+    } finally {
+      await ctx.close();
+    }
+  },
+);
+
 test('browser: Besiedeln – three taps on the kraken slay it', { skip }, async () => {
   // (1280×720: the big-screen layout of the phone page)
   const { page, errors, close } = await open('/preview.html?game=besiedeln&phone=kraken&nosettle');

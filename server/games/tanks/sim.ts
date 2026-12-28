@@ -2,7 +2,7 @@
  * Panzerschlacht: the simulation of one volley. Every shot of the turn starts at the same moment;
  * the projectiles fly together (60 steps per second), explode in the order they land, carve the
  * ground, let the fluids flow, hurt tanks and open crates; fuel and ammunition nearby go off, too. The strikes from above (bombers, the
- * Sonnenauge laser, the glass dome), the teleport and the hook happen on the same clock. Plain
+ * Sonnenauge laser), the teleport and the hook happen on the same clock. Plain
  * state in, a Volley (paths + timed events) out – no timers, no I/O. The TV replays the volley
  * from the paths and events (applying the same changes to its copy of the ground).
  */
@@ -21,7 +21,6 @@ import {
   damageAt,
   dropAt,
   gunSide,
-  placeDome,
   settleWorld,
   settleTank,
   shotFrom,
@@ -36,8 +35,6 @@ import {
   BUNKER_RX,
   CLUSTER,
   CRATE_R,
-  DOME_DRIFT,
-  DOME_MS,
   FLUID,
   FRAME_EVERY,
   FRAME_MS,
@@ -135,7 +132,7 @@ interface Proj {
   done: boolean;
 }
 
-/** something that happens at a step of the volley (bomb release, laser strike, dome landing …) */
+/** something that happens at a step of the volley (bomb release, laser strike …) */
 interface Action {
   step: number;
   run: () => void;
@@ -464,42 +461,6 @@ export function simulate(
         });
         break;
       }
-      case 'dome': {
-        // floats down on parachutes, carried by the wind, and lands on the ground there
-        const r = Math.round(world.w / 4);
-        const x = Math.round(Math.max(0, Math.min(world.w - 1, tx + wind * DOME_DRIFT)));
-        const step = stepOf(DOME_MS);
-        const land = dropAt(world, x);
-        events.push({
-          t: 0,
-          e: 'dome',
-          pid: f.pid,
-          x0: Math.round(tx),
-          x,
-          y: land ?? world.h + r,
-          r,
-        });
-        busyUntil(step + stepOf(300));
-        actions.push({
-          step,
-          run: () => {
-            const y = dropAt(world, x);
-            if (y === null) return;
-            culprit = f.pid;
-            // no glass inside a tank (the TV gets the same spots)
-            const free = tanks
-              .filter((tk) => tk.alive)
-              .map((tk) => {
-                const [cx, cy] = tankCenter(tk.x, tk.y, tk.rot);
-                return [Math.round(cx), Math.round(cy), TANK_R - 2] as [number, number, number];
-              });
-            placeDome(world, x, y, r, free);
-            events.push({ t: ms(step), e: 'domeLand', x, y, r, free });
-            changed(step);
-          },
-        });
-        break;
-      }
       case 'teleport': {
         // gone – and there again at the mark (out of the ground, onto what's below)
         let y = ty;
@@ -674,7 +635,7 @@ export function simulate(
         const vy0 = p.vy;
         p.vx += wind * WIND_ACC * SIM_DT;
         p.vy += GRAVITY * SIM_DT;
-        // in small steps: thin walls (glass) stop it too
+        // in small steps: thin walls stop it too
         const n = Math.max(1, Math.ceil(Math.hypot(p.vx, p.vy) * SIM_DT));
         for (let j = 0; j < n && !p.done; j++) {
           p.x += (p.vx * SIM_DT) / n;

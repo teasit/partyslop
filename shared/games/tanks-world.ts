@@ -1,7 +1,6 @@
 /**
  * Panzerschlacht – the world: the battlefield as a grid of cells (one per pixel: air, dirt,
- * bedrock, glass, concrete, fluid, things), the maps of every theme, what explosions, dirt and the glass
- * dome do to it, fluids that keep their volume, and how a tank stands on, drives over and falls
+ * bedrock, concrete, fluid, things), the maps of every theme, what explosions and dirt do to it, fluids that keep their volume, and how a tank stands on, drives over and falls
  * onto the ground. Shared by the server (the truth), the TV (replays the same changes) and the
  * phones (the map).
  *
@@ -21,8 +20,6 @@ export const AIR = 0;
 export const DIRT = 1;
 /** bedrock and planet cores: nothing destroys it */
 export const ROCK = 2;
-/** the glass dome (destructible like earth) */
-export const GLASS = 3;
 /** concrete: towers, hangars, bunkers, buildings (destructible) */
 export const STONE = 4;
 /** water or lava: kills a tank that touches it, flows, keeps its volume */
@@ -34,9 +31,8 @@ export const FLUID = 5;
 export const THING = 6;
 export const MAX_THINGS = 200;
 
-export const isSolid = (c: number) =>
-  c === DIRT || c === ROCK || c === GLASS || c === STONE || c >= THING;
-const breakable = (c: number) => c === DIRT || c === GLASS || c === STONE || c >= THING;
+export const isSolid = (c: number) => c === DIRT || c === ROCK || c === STONE || c >= THING;
+const breakable = (c: number) => c === DIRT || c === STONE || c >= THING;
 
 // ------------------------------------------------------------------ tank geometry
 
@@ -352,45 +348,6 @@ export function addDirt(wd: World, cx: number, cy: number, r: number): Box | nul
   }
   if (hit && wd.fluid) settleFluids(wd);
   return hit ? [x0, Math.max(0, top), x1, h - 1] : null;
-}
-
-/**
- * The glass dome: an arch of radius R standing on (cx, cy), 3 px thick; its ends reach down to
- * the ground, so it is closed even on uneven ground. Glass only goes where there is air (not into
- * the tanks in `keepFree`: [x, y, r] circles).
- */
-export function placeDome(
-  wd: World,
-  cx: number,
-  cy: number,
-  R: number,
-  keepFree: [number, number, number][] = [],
-): Box {
-  const { w, h, cells } = wd;
-  const free = (x: number, y: number) =>
-    !keepFree.some(([fx, fy, fr]) => (x + 0.5 - fx) ** 2 + (y + 0.5 - fy) ** 2 <= fr * fr);
-  const x0 = Math.max(0, Math.floor(cx - R)),
-    x1 = Math.min(w - 1, Math.ceil(cx + R));
-  const y0 = Math.max(0, Math.floor(cy - R));
-  for (let y = y0; y <= Math.min(h - 1, cy); y++)
-    for (let x = x0; x <= x1; x++) {
-      const d = Math.hypot(x + 0.5 - cx, y + 0.5 - cy);
-      if (d > R || d <= R - 3) continue;
-      const i = y * w + x;
-      if (cells[i] === AIR && free(x, y)) cells[i] = GLASS;
-    }
-  // the walls at both ends, down to the ground
-  for (const [a, b] of [
-    [Math.round(cx - R), Math.round(cx - R + 3)],
-    [Math.round(cx + R - 3), Math.round(cx + R)],
-  ])
-    for (let x = Math.max(0, a); x <= Math.min(w - 1, b); x++)
-      for (let y = Math.max(0, Math.floor(cy)); y < h; y++) {
-        const i = y * w + x;
-        if (cells[i] !== AIR) break;
-        if (free(x, y)) cells[i] = GLASS;
-      }
-  return [x0, y0, x1, h - 1];
 }
 
 // ------------------------------------------------------------------ things

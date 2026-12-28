@@ -183,7 +183,7 @@ function volley(p: Play): Volley {
   return { id: 1, dur: Math.max(0, ...events.map((e) => e.t)) + 200, shots, events };
 }
 
-/** The strikes from above: a bomber over the field, the laser closing in, the dome floating down. */
+/** The strikes from above: a bomber over the field, the laser closing in. */
 function strikes(p: Play): Volley {
   const world = fromView(p.world);
   const [a, b, c] = p.tanks;
@@ -210,15 +210,6 @@ function strikes(p: Play): Volley {
       dur: Math.round(((world.w + 240) / PLANE_V) * 1000),
     },
     { t: 1200, e: 'beam', pid: b.pid, x: Math.round(c.x), y: Math.round(c.y - 10) },
-    {
-      t: 0,
-      e: 'dome',
-      pid: c.pid,
-      x0: Math.round(a.x) + 30,
-      x: Math.round(a.x) + 20,
-      y: Math.round(a.y),
-      r: Math.round(world.w / 4),
-    },
   ];
   return { id: 2, dur: 6000, shots: [], events };
 }
@@ -238,6 +229,7 @@ export const fixtures: Fixtures<TanksTypes> = {
       crates: true,
       cover: true,
       vehicles: true,
+      aids: true,
       teams: false,
       wind: 'normal',
       mode: 'together',
@@ -258,6 +250,7 @@ export const fixtures: Fixtures<TanksTypes> = {
       crates: false,
       cover: false,
       vehicles: false,
+      aids: false,
       teams: false,
       wind: 'storm',
       mode: 'turns',
@@ -375,7 +368,7 @@ export const fixtures: Fixtures<TanksTypes> = {
     view: (ctx) => play(ctx, 'city', 5, {}, { dead: 0 }),
   },
   strikes: {
-    title: 'Strikes from above: bomber, Sonnenauge, glass dome',
+    title: 'Strikes from above: bomber, Sonnenauge',
     players: 4,
     min: 3,
     max: 8,
@@ -487,6 +480,7 @@ function pad(
     crates: p.crates,
     ammo,
     fuel: 35,
+    aid: null,
     team: null,
     winners: p.winners,
     // firing: the shells in the air, as on the TV
@@ -519,6 +513,14 @@ export const phone: PhoneFixtures<TanksTypes> = {
   strike: {
     title: 'Air strike: mark the spot, the bomber comes from the left',
     view: (ctx) => pad(ctx, {}, { weapon: 'airstrike' }),
+  },
+  aid: {
+    title: 'The teleporter works at once, before the shot (setting)',
+    view: (ctx) => ({ ...pad(ctx, {}, { weapon: 'teleport' }), aid: 'ready' }),
+  },
+  aidFlying: {
+    title: 'My aid is on its way, the shot comes after it',
+    view: (ctx) => ({ ...pad(ctx), aid: 'flying' }),
   },
   space: {
     title: 'Space: on a planet',

@@ -26,7 +26,6 @@ import {
   carve,
   crateFall,
   fromView,
-  placeDome,
   pivot,
   rotUp,
   removeThing,
@@ -34,10 +33,10 @@ import {
   worldAngle,
   gunSide,
   A_DRIVING,
+  A_HELD,
   A_READY,
   BARREL,
   BEAM_MS,
-  DOME_MS,
   FRAME_MS,
   PIVOT_X,
   PIVOT_Y,
@@ -55,7 +54,7 @@ import {
 } from '/shared/games/tanks.js';
 import { BustSprite, type Mood } from '/js/common/bust.js';
 import { Sky2D } from '/js/common/sky.js';
-import { Ground, hash, type GroundColors } from './ground.js';
+import { Ground, hash, type GroundColors, type Rect } from './ground.js';
 import { loadThings, loadedThings, paintGun, paintVehicle, S, SEAT } from './vehicles.js';
 import type { Look as AvatarLook } from '/js/common/pixel.js';
 
@@ -169,7 +168,6 @@ interface Crate {
 type Anim =
   | { k: 'plane'; t0: number; kind: 'airstrike' | 'fatman'; x0: number; x1: number; dur: number }
   | { k: 'beam'; t0: number; x: number; y: number; strikeY: number | null }
-  | { k: 'dome'; t0: number; x0: number; x: number; y: number; r: number }
   | { k: 'tele'; t0: number; x0: number; y0: number; x: number; y: number };
 
 interface Palette extends GroundColors {
@@ -408,7 +406,6 @@ export class Battlefield {
   private ground: Ground;
   /** the world is not what the ground shows any more */
   private dug = false;
-  private lowSeen: unknown[] = [];
   private shimmerAt = -1;
   private dotsAt = 0;
   private fxOn = true;
@@ -583,15 +580,20 @@ export class Battlefield {
     }
     let fire = false,
       turn = false;
-    if (x.phase === 'fire' && x.volley) {
-      fire = this.volley?.id !== x.volley.id;
-      if (fire) {
-        this.setTanks(x.tanks);
+    if (x.volley) {
+      // the shots – or, while everybody aims, aids: the tanks just stay where they are
+      const starts = this.volley?.id !== x.volley.id;
+      fire = starts && x.phase === 'fire';
+      turn = starts && x.phase === 'aim' && x.turn !== last.turn;
+      if (starts) {
+        this.setTanks(x.tanks, fire || turn);
         this.setCrates(x.crates, false);
       }
       this.play(x.volley, x.fireAt);
     } else {
+      if (this.volley) for (const t of this.tanks) t.pull = null;
       this.volley = null;
+      this.anims = [];
       const fresh = last.phase !== 'aim' || x.turn !== last.turn || x.active !== last.active;
       this.setTanks(x.tanks, fresh);
       this.setCrates(x.crates);
@@ -800,8 +802,9 @@ export class Battlefield {
     rows.forEach(([x10, y10, rot, angle, flags], i) => {
       const s = this.tanks[i];
       if (!s || !s.alive) return;
-      const x = x10 / 10,
-        y = y10 / 10;
+      const held = !!(flags & A_HELD);
+      const x = held ? s.x : x10 / 10,
+        y = held ? s.y : y10 / 10;
       if (Math.abs(x - s.x) > 0.05 || Math.abs(y - s.y) > 0.05) {
         // left or right along the ground (in its own frame: on a planet upside down too)
         const [ux, uy] = rotUp(s.rot);
@@ -811,7 +814,7 @@ export class Battlefield {
       }
       s.x = x;
       s.y = y;
-      s.rot = rot;
+      if (!held) s.rot = rot;
       s.angle = angle;
       const ready = !!(flags & A_READY);
       if (ready && !s.ready) s.bust.flash('proud', 1400);
@@ -927,7 +930,7 @@ export class Battlefield {
     if (!this.launched) {
       this.launched = true;
       if (t < 800) {
-        this.ev.onLaunch?.();
+        if (v.shots.length) this.ev.onLaunch?.();
         for (const s of v.shots) {
           if (s.t0 > 0) continue;
           const tank = this.tanks.find((x) => x.look.pid === s.pid);
@@ -979,20 +982,6 @@ export class Battlefield {
         }
         break;
       }
-      case 'domeLand':
-        placeDome(this.world, e.x, e.y, e.r, e.free);
-        this.changed();
-        this.anims = this.anims.filter((a) => a.k !== 'dome' || a.x !== e.x);
-        if (!late)
-          for (let i = 0; i < 30; i++)
-            this.puff(
-              e.x + (Math.random() - 0.5) * e.r * 2,
-              e.y,
-              i % 2 ? '#bdeef0' : '#f4ffff',
-              1,
-              -30 - Math.random() * 40,
-            );
-        break;
       case 'move': {
         const t = tank(e.pid);
         if (t) {
@@ -1084,9 +1073,6 @@ export class Battlefield {
         break;
       case 'beam':
         this.anims.push({ k: 'beam', t0: e.t, x: e.x, y: e.y, strikeY: null });
-        break;
-      case 'dome':
-        this.anims.push({ k: 'dome', t0: e.t, x0: e.x0, x: e.x, y: e.y, r: e.r });
         break;
       case 'tele': {
         this.anims.push({ k: 'tele', t0: e.t, x0: e.x0, y0: e.y0, x: e.x, y: e.y });
@@ -1188,7 +1174,7 @@ export class Battlefield {
     if (this.dug) {
       // (several explosions in one frame: painted once)
       this.dug = false;
-      if (this.ground.update(this.world)) this.lowSeen = [];
+      this.ground.update(this.world);
     }
     if (this.shake > 0.3 || this.shaken) {
       this.shaken = this.shake > 0.3;
@@ -1197,7 +1183,7 @@ export class Battlefield {
       this.field.style.transform = this.shaken ? `translate(${by(this.w)}%, ${by(this.h)}%)` : '';
     }
     const vt = this.volley ? this.now() - this.fireAt : -1;
-    this.drawLow(vt);
+    this.drawLow();
     const own = this.overlay?.own();
     for (const t of this.tanks) {
       if (own?.pid === t.look.pid) t.angle = own.angle;
@@ -1222,30 +1208,20 @@ export class Battlefield {
     this.ev.onFrame?.();
   }
 
-  /** what is behind the tanks: the lights, crates, a dome coming down */
-  private drawLow(vt: number) {
-    let lit = '';
-    for (const l of this.ground.lights) lit += this.blinks(l.x) ? 1 : 0;
-    let crates = '';
-    for (const c of this.crates) crates += `${c.x} ${Math.round(c.dy)} ${c.dy < c.y - 1} `;
-    const dome = this.anims.some((a) => a.k === 'dome');
-    // (a dome moves all the time)
-    if (!changed(this.lowSeen, lit, crates, dome ? vt : -1)) return;
-    this.ground.low((c, mark) => {
-      for (const l of this.ground.lights) {
-        this.drawLight(c, l);
-        mark(l.x - 4, l.y - 4, 9, 9);
-      }
-      for (const a of this.anims) {
-        if (a.k !== 'dome' || vt < a.t0) continue;
-        const [x, y] = this.drawDome(c, a, vt);
-        mark(Math.floor(x - a.r) - 9, Math.floor(y - a.r) - 19, 2 * a.r + 20, a.r + 21);
-      }
-      for (const cr of this.crates) {
-        this.drawCrate(c, cr);
-        mark(Math.round(cr.x) - 9, Math.round(cr.dy) - 23, 19, 25);
-      }
-    });
+  /** what is behind the tanks: the lights and the crates (each painted when it looks different) */
+  private drawLow() {
+    this.ground.low([
+      ...this.ground.lights.map((l) => ({
+        look: `light ${l.x} ${l.y} ${this.blinks(l.x)}`,
+        at: [l.x - 4, l.y - 4, 9, 9] as Rect,
+        paint: (c: CanvasRenderingContext2D) => this.drawLight(c, l),
+      })),
+      ...this.crates.map((cr) => ({
+        look: `crate ${cr.x} ${Math.round(cr.dy)} ${cr.dy < cr.y - 1}`,
+        at: [Math.round(cr.x) - 9, Math.round(cr.dy) - 23, 19, 25] as Rect,
+        paint: (c: CanvasRenderingContext2D) => this.drawCrate(c, cr),
+      })),
+    ]);
   }
 
   /** what is in the air, in front of everything */
@@ -1609,28 +1585,6 @@ export class Battlefield {
     }
   }
 
-  /** the glass dome floating down on parachutes (drifting with the wind); says where it is */
-  private drawDome(
-    c: CanvasRenderingContext2D,
-    a: Extract<Anim, { k: 'dome' }>,
-    vt: number,
-  ): [number, number] {
-    const f = Math.min(1, (vt - a.t0) / DOME_MS);
-    const cx = a.x0 + (a.x - a.x0) * f;
-    const top = -a.r - 20;
-    const cy = top + (a.y - top) * (1 - (1 - f) * (1 - f) * 0.3) * f;
-    c.globalAlpha = 0.6;
-    c.fillStyle = '#bdeef0';
-    ring(c, cx, cy, a.r, 3, true);
-    c.globalAlpha = 1;
-    for (const k of [-0.6, 0, 0.6]) {
-      const px = cx + k * a.r;
-      const py = cy - a.r * Math.sqrt(1 - k * k);
-      parachute(c, Math.round(px), Math.round(py - 4));
-    }
-    return [cx, cy];
-  }
-
   /** the teleport: a shimmering column where it leaves and where it arrives */
   drawTele(a: Extract<Anim, { k: 'tele' }>, vt: number) {
     const t = vt - a.t0;
@@ -1735,16 +1689,9 @@ function ellipse(c: CanvasRenderingContext2D, cx: number, cy: number, rx: number
   }
 }
 
-/** a ring of thickness th (`upper`: only the upper half) */
-function ring(
-  c: CanvasRenderingContext2D,
-  cx: number,
-  cy: number,
-  r: number,
-  th: number,
-  upper = false,
-) {
-  for (let dy = -Math.floor(r); dy <= (upper ? 0 : r); dy++) {
+/** a ring of thickness th */
+function ring(c: CanvasRenderingContext2D, cx: number, cy: number, r: number, th: number) {
+  for (let dy = -Math.floor(r); dy <= r; dy++) {
     const w = Math.floor(Math.sqrt(Math.max(0, r * r - dy * dy)));
     const ri = r - th;
     const wi = Math.abs(dy) < ri ? Math.floor(Math.sqrt(ri * ri - dy * dy)) : -1;
