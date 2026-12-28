@@ -212,6 +212,12 @@ every phone its own place. A game that is broken off doesn't count, and another 
 comes later joins with 0 points. Bots only fill up a game that needs more people (or uneven teams);
 they get no points.
 
+A party played to its end has a **ceremony** of its own after the last game: a podium of the table,
+in a party with teams also the winning team, and extra gold on top of that of the games – 100, 50
+and 25 for the first three places (only with a point, a shared place gets the full amount), 50 for
+each member of the winning team; who gets both keeps the higher amount. The winners get the
+achievement _Partykanone_. A party that is ended early, or with one person alone, pays nothing.
+
 ## TV view
 
 `/tv/<code>` is the lobby's shared screen. On a device with the host login of the lobby's VIP it is

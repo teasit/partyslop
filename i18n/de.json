@@ -234,6 +234,10 @@
     "toLobby": "Zur Lobby",
     "noFit": "Kein Spiel aus dem Pool passt gerade zu euch.",
     "standings": "Zwischenstand",
+    "ceremony": "Große Siegerehrung",
+    "winner": "{name} gewinnt die Slop-Party!",
+    "winners": "{name} gewinnen die Slop-Party!",
+    "bestPlayer": "Einzelsieg: {name}",
     "final": "Endstand",
     "phone": {
       "planned": "Gleich: Slop-Party mit {n} Runden",
@@ -241,6 +245,8 @@
       "team": "{name}: Platz {rank}, {points}",
       "last": "+{n} in der letzten Runde",
       "next": "Gleich: {name}",
+      "won": "Du hast die Party gewonnen!",
+      "teamWon": "Dein Team hat die Party gewonnen!",
       "waiting": "Du bist ab der nächsten Runde dabei"
     },
     "badge": {
@@ -637,6 +643,10 @@
       "wins_10": {
         "name": "Seriensieger",
         "desc": "10 Spiele gewonnen."
+      },
+      "party_win": {
+        "name": "Partykanone",
+        "desc": "Eine Slop-Party gewonnen, allein oder mit deinem Team."
       },
       "games_50": {
         "name": "Party-Urgestein",

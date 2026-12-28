@@ -11,6 +11,10 @@ import { teamRange } from './teams.ts';
 export const PARTY_POINTS = [3, 2, 1];
 /** Fewer than this play no game: a person alone gets a bot. */
 const MIN_AT_TABLE = 2;
+/** Extra gold at the end of a party for the places 1, 2 and 3 … */
+export const PARTY_GOLD = [100, 50, 25];
+/** … and for each member of the winning team (who has a place, too, gets the higher amount). */
+export const PARTY_TEAM_GOLD = 50;
 
 // ------------------------------------------------------------ which games fit
 
@@ -157,6 +161,16 @@ export interface PartyDraw extends PartyBots {
   team: boolean;
 }
 
+/** Who won a party that was played to its end. */
+export interface PartyHonours {
+  /** first in the players' table (several: they share it; none: a tie between everybody) */
+  winners: string[];
+  /** the winning team (null: a party without teams, or a tie at the top) */
+  team: number | null;
+  /** extra gold by player id */
+  gold: Map<string, number>;
+}
+
 export class Party {
   rounds: number;
   /** the party's teams (0: none) */
@@ -257,6 +271,26 @@ export class Party {
     }
     this.played[teams ? 'team' : 'single']++;
     this.done++;
+  }
+
+  /**
+   * The honours after the last round; null before it, and for somebody who was alone. `teamOf`: the
+   * party's teams.
+   */
+  honours(teamOf: (pid: string) => number | null): PartyHonours | null {
+    if (!this.over || this.accounts.size < 2) return null;
+    const table = this.standings();
+    const tied = table.every((s) => s.rank === 1);
+    // (a place without a point is no place on the podium)
+    const placed = tied ? [] : table.filter((s) => s.points > 0);
+    const gold = new Map<string, number>();
+    for (const s of placed) if (PARTY_GOLD[s.rank - 1]) gold.set(s.id, PARTY_GOLD[s.rank - 1]);
+    const best = (this.teamStandings() ?? []).filter((s) => s.rank === 1);
+    const team = best.length === 1 ? best[0].id : null;
+    if (team !== null)
+      for (const { id } of table)
+        if (teamOf(id) === team) gold.set(id, Math.max(PARTY_TEAM_GOLD, gold.get(id) ?? 0));
+    return { winners: placed.filter((s) => s.rank === 1).map((s) => s.id), team, gold };
   }
 
   /** The players' table, best first. */

@@ -234,6 +234,10 @@
     "toLobby": "To the lobby",
     "noFit": "No game of the pool fits you right now.",
     "standings": "Standings",
+    "ceremony": "Grand award ceremony",
+    "winner": "{name} wins the Slop-Party!",
+    "winners": "{name} win the Slop-Party!",
+    "bestPlayer": "Singles winner: {name}",
     "final": "Final standings",
     "phone": {
       "planned": "Up next: a slop party with {n} rounds",
@@ -241,6 +245,8 @@
       "team": "{name}: place {rank}, {points}",
       "last": "+{n} in the last round",
       "next": "Up next: {name}",
+      "won": "You won the party!",
+      "teamWon": "Your team won the party!",
       "waiting": "You play along from the next round on"
     },
     "badge": {
@@ -637,6 +643,10 @@
       "wins_10": {
         "name": "Serial winner",
         "desc": "Won 10 games."
+      },
+      "party_win": {
+        "name": "Life of the party",
+        "desc": "Won a Slop-Party, alone or with your team."
       },
       "games_50": {
         "name": "Party veteran",

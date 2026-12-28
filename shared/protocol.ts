@@ -781,6 +781,8 @@ export type HostView =
       ranking: RankEntry[];
       noWinner: boolean;
       teams: TeamResult[] | null;
+      /** the end of a Slop-Party (the ranking is its table): the winning team, extra gold by player */
+      party?: { team: number | null; gold: Record<string, number> };
     }
   | { screen: 'stats'; cards: StatsCard[] }
   /** between the games of a Slop-Party: what it shows is in the room message (PartyState) */
@@ -802,6 +804,8 @@ export type PlayerView =
       earned: AchievementInfo[];
       /** gold won in this game */
       gold: number;
+      /** the end of a Slop-Party: its table, and whether the player's team won */
+      party?: { teamWon: boolean };
     };
 
 // ------------------------------------------------------------------ game types

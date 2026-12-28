@@ -508,7 +508,8 @@ async function render() {
     if (seq !== renderSeq) return;
     mountScreen(`game:${v.game}`, (el) => mod.mount(el, api)).update?.(v.data);
   } else if (v.screen === 'podium') {
-    mountScreen('podium', (el) => mountPodium(el, api, v));
+    // (the party's own podium follows the last game's)
+    mountScreen(v.party ? 'podium:party' : 'podium', (el) => mountPodium(el, api, v));
   } else if (v.screen === 'party') {
     mountScreen('party', (el) => mountParty(el, api)).update?.(room);
     audio.playMusic('menu');
