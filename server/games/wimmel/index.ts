@@ -433,6 +433,8 @@ const wimmel: GameDef<WimmelSettings, WimmelTypes> = {
   icon: '🔍',
   minPlayers: 1,
   maxPlayers: 24,
+  minutes: 6,
+  difficulty: 1,
   screen: 'own',
   demo: { rounds: 2, searchTime: 20, difficulty: 'easy', maps: [...MAP_IDS], hints: true },
   moderator: {

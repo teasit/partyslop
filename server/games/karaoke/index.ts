@@ -600,6 +600,8 @@ const karaoke: GameDef<KaraokeSettings, KaraokeTypes> = {
   pausable: false,
   minPlayers: 2,
   maxPlayers: 12,
+  minutes: 12,
+  difficulty: 1,
   screen: 'shared',
   audience: true,
   achievements: [

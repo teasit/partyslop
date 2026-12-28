@@ -464,6 +464,8 @@ const quiz: GameDef<QuizSettings, QuizTypes> = {
   icon: '🔢',
   minPlayers: 1,
   maxPlayers: 24,
+  minutes: 8,
+  difficulty: 1,
   screen: 'own',
   achievements: [
     { id: 'perfect_answer', icon: '🎯' },

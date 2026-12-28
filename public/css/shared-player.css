@@ -1342,3 +1342,20 @@ body.tv-split:has(.pad-dock) .tv-pane {
     display: none;
   }
 }
+
+/* the remote's sort menu (pixel.css) */
+.game-sort {
+  margin: 16px 0 10px;
+}
+/* (the margin: the button docked at the bottom) */
+.game-sort-pop {
+  scroll-margin-bottom: 110px;
+  width: min(280px, 100%);
+}
+.game-sort-order .btn {
+  font-size: 9.5px;
+}
+.sort-value {
+  margin-top: 4px;
+  font-size: 17px;
+}

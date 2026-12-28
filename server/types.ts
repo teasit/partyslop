@@ -29,6 +29,7 @@ import type {
 } from '../shared/items.ts';
 import type {
   AdminDiscord,
+  Difficulty,
   GameNeed,
   GameScreen,
   GamePart,
@@ -436,6 +437,10 @@ export interface GameDef<S = any, G = any> {
   icon: string;
   minPlayers: number;
   maxPlayers: number;
+  /** roughly how long it takes, in minutes: default settings, about five players (the lobby sorts by it) */
+  minutes: number;
+  /** how much there is to learn before the first round, 1 = easy … 3 = tricky (the lobby sorts by it) */
+  difficulty: Difficulty;
   teams?: TeamRule;
   /**
    * With these settings one person plays alone (e.g. a training mode): the lobby hides the teams,

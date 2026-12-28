@@ -778,6 +778,8 @@ const songs: GameDef<SongSettings, SongTypes> = {
   icon: '🎵',
   minPlayers: 1,
   maxPlayers: 16,
+  minutes: 15,
+  difficulty: 2,
   // everybody for themselves by default; the lobby can switch to teams that take turns
   teams: { min: 2, max: 4, minPerTeam: 1, optional: true },
   screen: 'shared',

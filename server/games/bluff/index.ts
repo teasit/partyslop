@@ -474,6 +474,8 @@ const bluff: GameDef<BluffSettings, BluffTypes> = {
   icon: '🤥',
   minPlayers: 2,
   maxPlayers: 12,
+  minutes: 12,
+  difficulty: 1,
   screen: 'own',
   audience: true,
   achievements: [

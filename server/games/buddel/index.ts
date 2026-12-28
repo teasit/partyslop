@@ -406,6 +406,8 @@ const buddel: GameDef<BuddelSettings, BuddelTypes> = {
   icon: '⛏️',
   minPlayers: 4,
   maxPlayers: 16,
+  minutes: 15,
+  difficulty: 2,
   screen: 'own',
   teams: { min: 2, max: 2, minPerTeam: 2 },
   achievements: [

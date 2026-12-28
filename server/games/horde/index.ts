@@ -406,6 +406,8 @@ const horde: GameDef<HordeSettings, HordeTypes> = {
   emoteCooldown: 5000,
   minPlayers: 1,
   maxPlayers: 8,
+  minutes: 12,
+  difficulty: 2,
   // the phones can show the arena themselves (client/games/horde/phoneview.ts)
   screen: 'helps',
   demo: { waves: 3, map: 'random', difficulty: 'easy' },

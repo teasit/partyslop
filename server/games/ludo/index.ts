@@ -339,6 +339,8 @@ const ludo: GameDef<LudoSettings, LudoTypes> = {
   icon: '🎲',
   minPlayers: 2,
   maxPlayers: MAX_BOARDS * MAX_PER_BOARD,
+  minutes: 30,
+  difficulty: 1,
   screen: 'own',
   achievements: [
     { id: 'triple_six', icon: '🎲' },

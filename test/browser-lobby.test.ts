@@ -130,6 +130,83 @@ test('browser: the TV lobby and the remote share their controls', { skip }, asyn
   }
 });
 
+test('browser: the game list is sorted on the TV and on the remote', { skip }, async () => {
+  const { cookie } = await newHost(b.srv, 'SortHost');
+  const [name, value] = cookie.split('=');
+  const cookies = [{ name, value, url: b.srv.P }];
+  const phones = await b.browser.newContext({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+  });
+  const tvs = await b.browser.newContext({ viewport: { width: 1920, height: 1080 } });
+  try {
+    await phones.addCookies(cookies);
+    await tvs.addCookies(cookies);
+    const { page: phone, errors } = await b.openIn(phones, '/?host');
+    await phone.waitForURL(/\/[A-Z]{5}$/, { timeout: 10_000 });
+    const { page: tv, errors: tvErrors } = await b.openIn(tvs, `/tv/${phone.url().slice(-5)}`);
+    await phone.click('.remote-fab');
+    // the TV's tiles are read row by row, over its columns
+    const onTv = () =>
+      tv.evaluate(() => {
+        const cols = [...document.querySelectorAll('.game-col')].map((c) => [...c.children]);
+        const rows = cols[0].flatMap((_, i) => cols.map((c) => c[i]).filter(Boolean));
+        return rows.map((c) => c.querySelector('.sort-value')?.textContent ?? '');
+      });
+    const onPhone = () =>
+      phone.evaluate(() =>
+        [...document.querySelectorAll('.remote-game')].map(
+          (c) => c.querySelector('.sort-value')?.textContent ?? '',
+        ),
+      );
+    for (const [page, values] of [
+      [tv, onTv],
+      [phone, onPhone],
+    ] as const) {
+      const pop = page.locator('.game-sort-pop');
+      const names = () => page.locator('.game-card .gname, .remote-game > span').allTextContents();
+      await page.locator('.game-sort-btn').waitFor();
+      const usual = await names();
+      assert.ok((await values()).every((v) => !v));
+      await page.click('.game-sort-btn');
+      await pop.locator('.btn', { hasText: 'Dauer' }).click();
+      const up = (await values()).map(parseFloat);
+      assert.ok(up.length > 20 && up.every((n) => n > 0));
+      assert.deepEqual(
+        up,
+        [...up].sort((x, y) => x - y),
+      );
+      if (process.env.SHOTS)
+        await page.screenshot({
+          path: `${process.env.SHOTS}/sort-${page === tv ? 'tv' : 'phone'}.png`,
+        });
+      await pop.locator('.btn', { hasText: 'Lang zuerst' }).click();
+      const down = (await values()).map(parseFloat);
+      assert.deepEqual(
+        down,
+        [...up].sort((x, y) => y - x),
+      );
+      // the menu fits on the screen, and a press outside closes it
+      const box = (await pop.boundingBox())!;
+      const { width } = page.viewportSize()!;
+      assert.ok(box.x >= 0 && box.x + box.width <= width, JSON.stringify(box));
+      await page.locator('.game-sort h3').click();
+      await pop.waitFor({ state: 'detached' });
+      // back to the usual order
+      await page.click('.game-sort-btn');
+      await pop.locator('.btn', { hasText: 'Standard' }).click();
+      assert.deepEqual(await names(), usual);
+      await page.keyboard.press('Escape');
+      await pop.waitFor({ state: 'detached' });
+    }
+    assert.deepEqual([...errors, ...tvErrors], []);
+  } finally {
+    await phones.close();
+    await tvs.close();
+  }
+});
+
 test(
   "browser: the remote has the TV's sound sliders, disabled without a TV",
   { skip },

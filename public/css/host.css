@@ -985,6 +985,10 @@ body.focus .emote-pop img {
   border-color: transparent;
   box-shadow: none;
 }
+/* … nor the row of the sort button (the list keeps the standard order there) */
+.viewer:not(.control) #app .game-sort-bar {
+  display: none;
+}
 .viewer #app .settings .btn.selected {
   visibility: visible;
 }

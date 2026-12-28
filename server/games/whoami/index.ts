@@ -406,6 +406,8 @@ const whoami: GameDef<WhoAmISettings, WhoAmITypes> = {
   icon: '🕵️',
   minPlayers: 1,
   maxPlayers: 24,
+  minutes: 10,
+  difficulty: 2,
   screen: 'own',
   achievements: [
     { id: 'mind_reader', icon: '🔮' },

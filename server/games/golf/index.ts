@@ -758,6 +758,8 @@ const golf: GameDef<GolfSettings, GolfTypes> = {
   pausable: false,
   minPlayers: 1,
   maxPlayers: 8,
+  minutes: 15,
+  difficulty: 2,
   screen: 'shared',
   needs: ['motion'],
   achievements: [

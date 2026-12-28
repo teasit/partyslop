@@ -665,3 +665,28 @@ body.embed .sound-hint {
   width: 24vw;
   font-size: 1.3rem;
 }
+
+/* lobby: the sort menu above the game list (pixel.css) */
+.game-sort {
+  margin-bottom: 1.2vh;
+}
+.game-sort h3 {
+  font-size: 0.85rem;
+  color: var(--cyan);
+}
+.game-sort .btn {
+  font-size: 0.55rem;
+}
+.game-sort-pop {
+  width: max(21vw, 17em);
+}
+.game-sort-pop .muted {
+  font-size: 0.8rem;
+}
+.sort-value {
+  font-size: 0.85rem;
+}
+.sort-value i {
+  width: 0.6vw;
+  height: 0.6vw;
+}

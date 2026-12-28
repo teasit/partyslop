@@ -665,6 +665,8 @@ const blast: GameDef<BlastSettings, BlastTypes> = {
   emoteCooldown: 5000,
   minPlayers: 1,
   maxPlayers: ARENA_MAX * 2,
+  minutes: 12,
+  difficulty: 1,
   // the phones can show the arena themselves (client/games/blast/phoneview.tsx)
   screen: 'helps',
   teams: { min: 2, max: 4, minPerTeam: 1, optional: true },

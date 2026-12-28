@@ -727,6 +727,8 @@ const snapshot: GameDef<SnapSettings, SnapTypes> = {
   // real-time movement: no pause
   minPlayers: 2,
   maxPlayers: 8,
+  minutes: 4,
+  difficulty: 2,
   screen: 'shared',
   needs: ['motion'],
   achievements: [

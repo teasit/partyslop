@@ -863,6 +863,8 @@ const rap: GameDef<RapSettings, RapTypes> = {
   icon: '📻',
   minPlayers: 3,
   maxPlayers: 10,
+  minutes: 10,
+  difficulty: 2,
   screen: 'own',
   audience: true,
   achievements: [

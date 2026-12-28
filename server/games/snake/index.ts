@@ -374,6 +374,8 @@ const snake: GameDef<SnakeSettings, SnakeTypes> = {
   icon: '🐍',
   minPlayers: 1,
   maxPlayers: MAX_PLAYERS,
+  minutes: 5,
+  difficulty: 1,
   // the phones can show the pit themselves (client/games/snake/player.tsx)
   screen: 'helps',
   achievements: [

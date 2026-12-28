@@ -555,6 +555,8 @@ const kanu: GameDef<KanuSettings, KanuTypes> = {
   pausable: false,
   minPlayers: 1,
   maxPlayers: MAX_BOATS * MAX_CREW,
+  minutes: 5,
+  difficulty: 2,
   teams: { min: 1, max: MAX_BOATS, minPerTeam: 1 },
   solo: (settings) => settings.training === true,
   needs: ['motion'],
