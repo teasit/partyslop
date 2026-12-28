@@ -11,9 +11,13 @@ const b = useBrowser();
 
 test('browser: over the edge with the phone, then watching the others', { skip }, async () => {
   const { host, phones, room } = await setupTable(b.srv, ['Pia', 'Bot', 'Bit']);
+  // the bots stand still until the own car is out: otherwise both of them may be off before it
+  let fallen = false;
   for (const bot of phones.slice(1)) {
     const brain = createBotBrain({
-      send: (m: BotMsg) => bot.ws.send({ t: 'game', ...m }),
+      send: (m: BotMsg) => {
+        if (fallen || m.a !== 'pad') bot.ws.send({ t: 'game', ...m });
+      },
       speed: 1,
     });
     bot.ws.ws.on('message', (d) => brain.onMessage(JSON.parse(String(d))));
@@ -45,9 +49,10 @@ test('browser: over the edge with the phone, then watching the others', { skip }
     assert.ok(await page.locator('pp-button.as-boost.empty').isVisible());
     await sleep(Math.max(0, play.goAt - Date.now()) + 300);
     await shot('scooter-start');
-    // full speed ahead, over the middle and off the other side (the own car or a bot is out first)
+    // full speed ahead, over the middle and off the other side, between the two bots
     await page.keyboard.down('w');
     await page.locator('.as-pad.watching').waitFor({ timeout: 30_000 });
+    fallen = true;
     await page.keyboard.up('w');
     await shot('scooter-out');
     const brk = await host.game('break', () => true, 100_000);
