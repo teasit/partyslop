@@ -1,6 +1,6 @@
 /** Sample TV and phone screens for /preview.html?game=geo (see client/js/preview/fixture.js). */
 import type { Fixtures, PhoneFixtures, PreviewCtx } from '/js/preview/fixture.js';
-import type { GeoResult, GeoTypes, MapInfo, XY } from '/shared/games/geo.js';
+import type { GeoResult, GeoTypes, MapDetail, MapInfo, XY } from '/shared/games/geo.js';
 
 /** a stand-in map (the real ones are made by the server): sea and three pixel islands */
 const SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 80" shape-rendering="crispEdges">
@@ -9,9 +9,27 @@ const SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 80" shape-
 <path d="M52 20h28v10h8v20h-16v14h-14v-18h-6z" fill="#4a9a58"/>
 <path d="M20 52h16v14h-16z" fill="#3c8d4f"/>
 </svg>`;
+/** … and its shapes, for zooming in: the same islands, a river and a lake */
+const DETAIL: MapDetail = {
+  width: 100,
+  height: 80,
+  sea: '#1d3b6e',
+  grid: '#2c4a80',
+  graticule: 'M50 0v80M0 40h100',
+  border: '#25602a',
+  water: '#4f8fe0',
+  land: [
+    { fill: '#3c8d4f', box: [8, 10, 48, 42], d: 'M10 10h30v8h8v14h-12v10h-20v-12h-6z' },
+    { fill: '#4a9a58', box: [44, 20, 88, 64], d: 'M52 20h28v10h8v20h-16v14h-14v-18h-6z' },
+    { fill: '#3c8d4f', box: [20, 52, 36, 66], d: 'M20 52h16v14h-16z' },
+  ],
+  lakes: [{ zoom: 1, box: [60, 26, 66, 30], d: 'M60 26h6v4h-6z' }],
+  rivers: [{ zoom: 2, box: [63, 30, 70, 64], d: 'M63 30l4 12l-2 10l5 12' }],
+};
 const map: MapInfo = {
   region: 'europe',
   url: `data:image/svg+xml,${encodeURIComponent(SVG)}`,
+  detail: `data:application/json,${encodeURIComponent(JSON.stringify(DETAIL))}`,
   aspect: 1.25,
   width: 1000,
   height: 800,

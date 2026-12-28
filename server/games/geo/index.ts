@@ -129,7 +129,7 @@ class Geo extends RoundGame<GeoTypes, GeoSettings> {
     const regions = [...new Set(this.places.map((p) => p.region))];
     this.mapsReady = Promise.all(
       regions.map(async (r) => {
-        this.maps[r] = await mapInfo(ctx.config.dataDir, r);
+        this.maps[r] = await mapInfo(ctx.config.dataDir, r, s.rivers);
       }),
     );
     if (s.mode === 'photo') {
@@ -350,6 +350,7 @@ const geo: GameDef<GeoSettings, GeoTypes> = {
         ],
         default: 'name',
       },
+      { key: 'rivers', type: 'bool', default: false },
       setsField(sets, { field: 'places' }),
     ];
   },

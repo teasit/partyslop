@@ -3075,3 +3075,34 @@ test(
     }
   },
 );
+
+test('browser: Kartenraten – zoomed in, the map is drawn from its shapes', { skip }, async () => {
+  const { page, errors, close } = await open('/preview.html?game=geo&phone=guess');
+  await page.setViewportSize({ width: 390, height: 844 });
+  const map = page.locator('.geo-map');
+  await map.waitFor();
+  const drawn = page.locator('.geo-map .pm-sharp:not([hidden])');
+  await sleep(300);
+  assert.equal(await drawn.count(), 0, 'the whole map is the picture');
+  const box = (await map.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  for (let i = 0; i < 5; i++) await page.mouse.wheel(0, -100);
+  await drawn.waitFor({ timeout: 5000 });
+  // it covers the view, and has the land, its borders, the lake and the river
+  const at = (await drawn.boundingBox())!;
+  for (const k of ['x', 'y', 'width', 'height'] as const)
+    assert.ok(Math.abs(at[k] - box[k]) < 1, `${k}: ${at[k]} / ${box[k]}`);
+  const colors = `(() => {
+    const c = document.querySelector('.pm-sharp');
+    const px = new Uint32Array(c.getContext('2d').getImageData(0, 0, c.width, c.height).data.buffer);
+    return [...new Set(px)].map((v) => '#' + [v, v >> 8, v >> 16].map((x) => (x & 255).toString(16).padStart(2, '0')).join(''));
+  })()`;
+  await page.waitForFunction(`${colors}.includes('#4f8fe0')`, null, { timeout: 5000 });
+  const seen = await page.evaluate<string[]>(colors);
+  for (const c of ['#1d3b6e', '#4a9a58', '#25602a']) assert.ok(seen.includes(c), c);
+  // zoomed out again: the picture
+  for (let i = 0; i < 6; i++) await page.mouse.wheel(0, 100);
+  await page.waitForFunction(`document.querySelector('.pm-sharp').hidden`, null, { timeout: 5000 });
+  assert.deepEqual(errors, []);
+  await close();
+});

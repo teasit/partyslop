@@ -8,6 +8,8 @@ export interface GeoSettings {
   rounds: number;
   guessTime: number;
   mode: GeoMode;
+  /** rivers and lakes on the map */
+  rivers: boolean;
   sets: string[];
 }
 
@@ -15,9 +17,35 @@ export interface GeoSettings {
 export interface MapInfo {
   region: RegionId;
   url: string;
+  /** URL of its `MapDetail`: what a phone draws while zoomed in (null: only the picture) */
+  detail: string | null;
   aspect: number;
   width: number;
   height: number;
+}
+
+/** A shape of a map: SVG path data in the map's units, and the box around it. */
+interface MapShape {
+  box: [x0: number, y0: number, x1: number, y1: number];
+  d: string;
+}
+/** A river or lake: shown from this zoom on. */
+type MapWater = MapShape & { zoom: number };
+
+/** The shapes of a map in full detail, with their colours. */
+export interface MapDetail {
+  /** size of the map in units */
+  width: number;
+  height: number;
+  sea: string;
+  /** the lines of latitude and longitude (path data) and their colour */
+  graticule: string;
+  grid: string;
+  border: string;
+  water: string;
+  land: (MapShape & { fill: string })[];
+  lakes: MapWater[];
+  rivers: MapWater[];
 }
 
 /** Map position: 0..1 of width and height. */

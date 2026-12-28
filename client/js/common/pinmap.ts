@@ -28,10 +28,29 @@ export interface PinMapOptions {
   maxZoom?: number;
   /** interactive: start as high as the box (a picture wider than a phone), not as wide */
   startHigh?: boolean;
+  /**
+   * interactive: draws the part that is in view, sharper than the picture. Called when a zoomed
+   * picture comes to rest (and by `redraw()`); while it moves, the last drawing moves with it.
+   */
+  detail?: (c: CanvasRenderingContext2D, view: PinMapView) => void;
+}
+
+/** What `detail` draws: one unit of the canvas is a CSS pixel, 0/0 the corner of the view. */
+export interface PinMapView {
+  /** size of the view */
+  width: number;
+  height: number;
+  /** where the picture's corner is, and how wide the whole picture is at this zoom */
+  x: number;
+  y: number;
+  full: number;
+  scale: number;
 }
 
 /** px a finger may move in a tap */
 const TAP_SLOP = 8;
+/** ms without a movement until the detail is drawn */
+const REST_MS = 90;
 
 export class PinMap {
   el: HTMLElement;
@@ -47,6 +66,8 @@ export class PinMap {
   private started = false;
   private refit = 0;
   private ro: ResizeObserver;
+  private sharp: HTMLCanvasElement | null = null;
+  private rest: ReturnType<typeof setTimeout> | undefined;
 
   constructor(o: PinMapOptions) {
     this.o = o;
@@ -58,6 +79,7 @@ export class PinMap {
       'div.pm-inner',
       { style: { aspectRatio: String(this.aspect) } },
       h('img.pm-img', { src: o.url, alt: '', draggable: 'false' }),
+      o.detail && (this.sharp = h('canvas.pm-sharp', { hidden: true })),
       this.over,
       this.markers,
     );
@@ -131,7 +153,30 @@ export class PinMap {
     this.apply();
   }
 
+  /** Draws the detail anew (its data has come). */
+  redraw() {
+    const { el, inner, sharp, scale } = this;
+    clearTimeout(this.rest);
+    if (!sharp) return;
+    const [width, height] = [el.clientWidth, el.clientHeight];
+    const full = inner.clientWidth * scale;
+    sharp.hidden = scale <= 1 || !width || !height;
+    if (sharp.hidden) return;
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    sharp.width = Math.round(width * dpr);
+    sharp.height = Math.round(height * dpr);
+    // it lies in the picture, which is moved and scaled: exactly over the frame for now
+    sharp.style.width = `${width / scale}px`;
+    sharp.style.height = `${height / scale}px`;
+    sharp.style.left = `${-this.tx / scale}px`;
+    sharp.style.top = `${-this.ty / scale}px`;
+    const c = sharp.getContext('2d')!;
+    c.scale(dpr, dpr);
+    this.o.detail!(c, { width, height, x: this.tx, y: this.ty, full, scale });
+  }
+
   destroy() {
+    clearTimeout(this.rest);
     this.ro.disconnect();
     cancelAnimationFrame(this.refit);
   }
@@ -149,6 +194,9 @@ export class PinMap {
     this.ty = inside(this.ty, el.clientHeight, inner.clientHeight * scale);
     inner.style.transform = `translate(${this.tx}px, ${this.ty}px) scale(${scale})`;
     el.style.setProperty('--zoom', String(scale));
+    if (!this.sharp) return;
+    clearTimeout(this.rest);
+    this.rest = setTimeout(() => this.redraw(), REST_MS);
   }
 
   private zoomAt(f: number, cx: number, cy: number) {
