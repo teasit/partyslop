@@ -12,11 +12,10 @@ import { blocksOf, PLAN, wet, type Block } from '/shared/games/kart/lands/city.j
 import { TAU } from '/shared/games/kart/planner.js';
 import { CUT, DS, F_GAP, newFrame, type Track } from '/shared/games/kart/track.js';
 import { textRows } from '/shared/models/font.js';
+import type { Mesh } from '/shared/models/mesh.js';
+import { ferrisCabin, ferrisRim } from '/shared/models/parts/ferris.js';
+import { bar, box, frameAt, type At, type P } from '/shared/models/parts/frames.js';
 import { rng } from '/shared/rng.js';
-
-type P = number[];
-/** a place in the space of a thing: to its right, up, to its front */
-type At = (u: number, v: number, w: number) => P;
 
 const WARM = rgbOf(0xffd98a),
   AMBER = rgbOf(0xffb04a),
@@ -37,49 +36,12 @@ const WARM = rgbOf(0xffd98a),
   SEA2 = rgbOf(0x17335c),
   BRIDGE = rgbOf(0xf0523c);
 
-const frameAt =
-  (x: number, y: number, z: number, turn = 0): At =>
-  (u, v, w) => {
-    const [c, s] = [Math.cos(turn), Math.sin(turn)];
-    return [x + u * c + w * s, y + v, z - u * s + w * c];
-  };
-
-/** A box in the space of `at`: u0 … u1, v0 … v1, w0 … w1 (no bottom). */
-function box(g: Geo, at: At, [u0, u1, v0, v1, w0, w1]: number[], c: RGB, top: RGB | null = c) {
-  const p = (i: number, j: number, k: number) => at(i ? u1 : u0, j ? v1 : v0, k ? w1 : w0);
-  g.poly([p(0, 0, 1), p(1, 0, 1), p(1, 1, 1), p(0, 1, 1)], c);
-  g.poly([p(1, 0, 0), p(0, 0, 0), p(0, 1, 0), p(1, 1, 0)], c);
-  g.poly([p(1, 0, 1), p(1, 0, 0), p(1, 1, 0), p(1, 1, 1)], c);
-  g.poly([p(0, 0, 0), p(0, 0, 1), p(0, 1, 1), p(0, 1, 0)], c);
-  if (top) g.poly([p(0, 1, 1), p(1, 1, 1), p(1, 1, 0), p(0, 1, 0)], top);
-}
+/** the lights of the Ferris wheel */
+const FAIR = [PINK, AMBER, TEAL, LIME];
 
 /** A flat piece of a wall at w. */
 const pane = (g: Geo, at: At, u0: number, u1: number, v0: number, v1: number, w: number, c: RGB) =>
   g.poly([at(u0, v0, w), at(u1, v0, w), at(u1, v1, w), at(u0, v1, w)], c);
-
-/** A four-sided bar from a to b. */
-function bar(g: Geo, a: P, b: P, r: number, c: RGB) {
-  const d = [b[0] - a[0], b[1] - a[1], b[2] - a[2]];
-  const l = Math.hypot(d[0], d[1], d[2]) || 1;
-  const flat = Math.hypot(d[0], d[2]);
-  const side = flat < 1e-3 * l ? [1, 0, 0] : [-d[2] / flat, 0, d[0] / flat];
-  const up = [
-    (d[1] * side[2] - d[2] * side[1]) / l,
-    (d[2] * side[0] - d[0] * side[2]) / l,
-    (d[0] * side[1] - d[1] * side[0]) / l,
-  ];
-  const at = (p: P, k: number) => {
-    const [s, u] = [
-      [1, 0],
-      [0, 1],
-      [-1, 0],
-      [0, -1],
-    ][k % 4];
-    return p.map((x, i) => x + (side[i] * s + up[i] * u) * r);
-  };
-  for (let k = 0; k < 4; k++) g.poly([at(a, k), at(b, k), at(b, k + 1), at(a, k + 1)], c);
-}
 
 /** A round shape from rings [radius, height]. */
 function turned(g: Geo, at: At, rings: [number, number][], n: number, c: (k: number) => RGB) {
@@ -1144,40 +1106,14 @@ function wheelLegs({ g, glow, y }: LandCtx) {
   pane(glow, (u, v, w) => at(-9.55 - w, v, u), -1, 1, 1.2, 2.4, 0, WARM);
 }
 
-/** The turning part of the wheel round its axle (along x): two rims, spokes of light. */
-function wheelRim(r: number, seats: number) {
-  const g = new Geo(),
-    glow = new Geo();
-  const N = seats * 2;
-  const p = (i: number, q: number, u: number): P => {
-    const a = (i / N) * TAU;
-    return [u, Math.cos(a) * q, Math.sin(a) * q];
-  };
-  for (let i = 0; i < N; i++) {
-    const c = [PINK, AMBER, TEAL, LIME][(i >> 1) % 4];
-    for (const u of [-1.5, 1.5]) {
-      bar(glow, p(i, r, u), p(i + 1, r, u), 0.17, c);
-      bar(g, p(i, r * 0.72, u), p(i + 1, r * 0.72, u), 0.1, WHITE);
-    }
-    if (i % 2) continue;
-    for (const u of [-1.5, 1.5])
-      bar(i % 4 ? g : glow, p(i, 0.6, u * 0.8), p(i, r, u), 0.11, i % 4 ? WHITE : shade(c, 0.9));
-    bar(g, p(i, r, -1.5), p(i, r, 1.5), 0.1, WHITE);
-  }
-  return faceted([{ mesh: g }, { mesh: glow, glow: true }])[0];
-}
+/** The turning part of the wheel round its axle (along x). */
+const wheelRim = (r: number, seats: number) => lit(ferrisRim(r, seats, FAIR));
 
 /** A cabin that hangs from the rim. */
-function cabin(c: RGB) {
-  const g = new Geo(),
-    glow = new Geo();
-  const at = frameAt(0, 0, 0);
-  box(g, at, [-1, 1, -2.6, -1.7, -1.1, 1.1], c);
-  box(glow, at, [-0.9, 0.9, -1.7, -0.9, -1, 1], WARM, null);
-  box(g, at, [-1.15, 1.15, -0.9, -0.6, -1.25, 1.25], shade(c, 1.2));
-  bar(g, [0, -0.6, 0], [0, 0, 0], 0.12, WHITE);
-  return faceted([{ mesh: g }, { mesh: glow, glow: true }])[0];
-}
+const cabin = (c: RGB) => lit(ferrisCabin(c, WARM));
+
+const lit = ({ solid, glow }: { solid: Mesh; glow: Mesh }) =>
+  faceted([{ mesh: solid }, { mesh: glow, glow: true }])[0];
 
 /** The back alley: washing and strings of lanterns from wall to wall, pipes, a door with a lamp. */
 function alley({ g, glow, t, rnd }: LandCtx) {
@@ -1430,7 +1366,7 @@ function live({ root, mat, t, lean }: Parameters<NonNullable<Land['live']>>[0]):
   const rim = new Mesh3D({ geometry: wheelRim(wheel.r, SEATS), material: mat });
   rim.position.set(wheel.x, y + wheel.h, wheel.z);
   all.addChild(rim);
-  const looks = [PINK, AMBER, TEAL, LIME].map((c) => cabin(shade(c, 0.85)));
+  const looks = FAIR.map((c) => cabin(shade(c, 0.85)));
   const cabins = Array.from({ length: SEATS }, (_, i) => {
     const m = new Mesh3D({ geometry: looks[i % 4], material: mat });
     all.addChild(m);

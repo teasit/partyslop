@@ -158,11 +158,13 @@ export class ModelKit {
 
   /**
    * A whole set at once: everything still becomes one mesh (and one for what glows), models with
-   * moving parts are added one by one.
+   * moving parts are added one by one. `still`: those stand still in the same mesh (scenery far
+   * away, a weak device).
    */
-  scenery(list: Placed[]): ModelNode[] {
-    const { solid, glow } = mergePlaced(list.filter((p) => !p.model.parts?.length));
+  scenery(list: Placed[], { still = false }: { still?: boolean } = {}): ModelNode[] {
+    const { solid, glow } = mergePlaced(still ? list : list.filter((p) => !p.model.parts?.length));
     this.meshes(this.parent, { solid: this.geometry(solid), glow: this.glowGeometry(glow) });
+    if (still) return [];
     return list.filter((p) => p.model.parts?.length).map((p) => this.add(p.model, p));
   }
 

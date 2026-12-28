@@ -1,0 +1,81 @@
+{
+  "name": "Autoscooter",
+  "tagline": "Schub sammeln, rammen, oben bleiben – wer zuletzt auf der Platte steht, gewinnt!",
+  "label": "{n} Punkte",
+  "settings": {
+    "rounds": "Runden",
+    "chips": "Fahrchips",
+    "shrink": "Platte wird kleiner",
+    "how": "Handy quer halten: Der Stick links gibt Gas, bremst und lenkt, SCHUB rechts zündet alle gesammelten Chips auf einmal. Jeder sieht seinen Wagen in 3D auf dem Handy, der Fernseher zeigt die ganze Platte von oben."
+  },
+  "chips": {
+    "few": "Wenig",
+    "normal": "Normal",
+    "lots": "Viel"
+  },
+  "intro": {
+    "rule1": "Sammle leuchtende Fahrchips. SCHUB zündet alle auf einmal: Je mehr, desto schneller.",
+    "rule2": "Triffst du jemanden, fliegt er und du bleibst stehen. Fährst du vorbei, rutschst du leicht selbst über den Rand!",
+    "rule3": "Wer als Letzter oben ist, gewinnt die Runde. Jeder Rauswurf gibt einen Punkt extra.",
+    "rule4": "Nach 45 Sekunden fallen die äußeren Ringe ab. Was blinkt, ist gleich weg!",
+    "mode": "{rounds} Runden"
+  },
+  "howto": {
+    "steer": "Linker Daumen: Gas, Bremse und lenken",
+    "boost": "Rechter Daumen: Schub zünden"
+  },
+  "board": {
+    "round": "Runde {n}/{total}",
+    "go": "LOS!",
+    "fell": "ist runtergefallen",
+    "wins": "{name} bleibt oben!",
+    "draw": "Unentschieden!",
+    "ring": "Achtung, der Rand fällt!"
+  },
+  "break": {
+    "title": "Nach Runde {n}",
+    "kicks": "{n} × Rauswurf",
+    "total": "Gesamt",
+    "next": "Gleich geht's weiter …",
+    "end": "Das war die letzte Runde!"
+  },
+  "player": {
+    "stick": "Fahren",
+    "boost": "SCHUB",
+    "rear": "Zurückschauen",
+    "axisX": "Lenken",
+    "axisY": "Gas / Bremse",
+    "keys": "Tastatur: WASD/Pfeile fahren, Leertaste = Schub, R = zurückschauen",
+    "left": "Noch {n} oben",
+    "empty": "Erst Chips sammeln!",
+    "ready": "Voller Schub!",
+    "ring": "Achtung, der Rand fällt!",
+    "kick": "{name} fliegt!",
+    "out": "Runtergefallen!",
+    "outBy": "{name} hat dich runtergerammt!",
+    "watch": "Du bist raus und schaust zu",
+    "late": "Du fährst in der nächsten Runde mit",
+    "won": "Du bleibst oben!",
+    "wins": "{name} gewinnt die Runde",
+    "place": "Platz {n}",
+    "pts": "+{n} Punkte",
+    "total": "{n} Punkte insgesamt · Platz {rank}",
+    "end": "Das war's!"
+  },
+  "stats": {
+    "played": "Autoscooter gespielt",
+    "won": "Autoscooter gewonnen",
+    "wins": "Runden gewonnen",
+    "kicks": "Andere runtergerammt"
+  },
+  "ach": {
+    "sweeper": {
+      "name": "Abräumer",
+      "desc": "Drei andere in einer Runde von der Platte gerammt."
+    },
+    "gentle": {
+      "name": "Ganz ohne Schub",
+      "desc": "Eine Runde gegen mindestens zwei andere gewonnen, ohne einmal Schub zu zünden."
+    }
+  }
+}

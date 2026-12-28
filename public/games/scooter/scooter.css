@@ -1,0 +1,386 @@
+/* Autoscooter – TV and phone. */
+
+.scooter,
+.scooter-p {
+  --as-gold: #ffd23f;
+  --as-hot: #ff4057;
+  --as-glass: rgba(20, 12, 28, 0.78);
+}
+
+/* ---------------------------------------------------------------- the 3D view */
+.as-3d {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.as-3d canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+/* countdown and GO – TV and phone */
+.as-big {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 4;
+  font-size: 22vh;
+  color: #fff;
+  text-shadow:
+    0 0.6vh 0 #140c1c,
+    0 0 3vh rgba(0, 0, 0, 0.5);
+}
+.as-big.go {
+  color: var(--as-gold);
+}
+/* the next ring is about to fall */
+.as-alarm {
+  position: absolute;
+  left: 50%;
+  top: 3vh;
+  transform: translateX(-50%);
+  z-index: 3;
+  padding: 0.8vh 2vh;
+  background: var(--as-hot);
+  color: #fff;
+  font-size: max(3vh, 16px);
+  white-space: nowrap;
+  pointer-events: none;
+  animation: as-blink 0.4s steps(2, jump-none) infinite alternate;
+}
+@keyframes as-blink {
+  to {
+    opacity: 0.55;
+  }
+}
+
+/* ---------------------------------------------------------------- TV: the round */
+.as-play {
+  position: relative;
+  height: 100%;
+  overflow: hidden;
+}
+.as-top {
+  position: absolute;
+  left: 1.2vw;
+  top: 1.8vh;
+  display: flex;
+  gap: 0.6vw;
+  z-index: 2;
+}
+.as-chip {
+  padding: 0.5vh 1vw;
+  background: var(--as-glass);
+  color: var(--as-gold);
+  font-size: 2.6vh;
+  font-variant-numeric: tabular-nums;
+}
+.as-side {
+  position: absolute;
+  right: 1.2vw;
+  /* below the host's buttons */
+  top: 10vh;
+  width: 19vw;
+  display: flex;
+  flex-direction: column;
+  gap: 0.6vh;
+  z-index: 2;
+}
+.as-row {
+  display: flex;
+  align-items: center;
+  gap: 0.7vw;
+  padding: 0.5vh 0.7vw;
+  background: var(--as-glass);
+  border-left: 0.6vh solid var(--c, #fff);
+  font-size: 2.6vh;
+}
+.as-row.out {
+  opacity: 0.5;
+}
+.as-row.out .as-name {
+  text-decoration: line-through;
+}
+.as-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.as-kicks {
+  flex: none;
+  color: var(--as-gold);
+}
+.as-feed {
+  position: absolute;
+  left: 1.2vw;
+  bottom: 2vh;
+  display: flex;
+  flex-direction: column-reverse;
+  align-items: flex-start;
+  gap: 0.5vh;
+  z-index: 2;
+}
+.as-feed-line {
+  padding: 0.4vh 0.8vw;
+  background: var(--as-glass);
+  font-size: 2.4vh;
+  white-space: nowrap;
+  animation: as-in 0.3s ease-out;
+}
+@keyframes as-in {
+  from {
+    transform: translateX(-2vw);
+    opacity: 0;
+  }
+}
+.as-won {
+  position: absolute;
+  left: 50%;
+  top: 14vh;
+  transform: translateX(-50%);
+  z-index: 4;
+  padding: 1.4vh 3vh;
+  background: var(--as-glass);
+  border: 0.5vh solid var(--as-gold);
+  color: var(--as-gold);
+  font-size: 6vh;
+  white-space: nowrap;
+  animation: as-pop 0.35s ease-out;
+}
+@keyframes as-pop {
+  from {
+    transform: translateX(-50%) scale(1.5);
+    opacity: 0;
+  }
+}
+
+/* ---------------------------------------------------------------- TV: between the rounds */
+.as-break {
+  height: 100%;
+  box-sizing: border-box;
+  padding: 3vh 6vw;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2vh;
+  text-align: center;
+  font-size: 2.6vh;
+}
+.as-break h2 {
+  margin: 0;
+  font-size: 4vh;
+}
+.as-break-body {
+  display: grid;
+  grid-template-columns: 1.7fr 1fr;
+  gap: 2vw;
+  align-items: start;
+  text-align: left;
+}
+.as-results,
+.as-totals {
+  display: flex;
+  flex-direction: column;
+  gap: 0.7vh;
+}
+.as-res {
+  display: grid;
+  grid-template-columns: 5vh auto 1fr auto 6vh;
+  align-items: center;
+  gap: 1vw;
+  padding: 0.5vh 1vw;
+  background: rgba(0, 0, 0, 0.3);
+  border-left: 0.6vh solid var(--c, #fff);
+  font-size: 3vh;
+}
+.as-res.first {
+  background: rgba(255, 210, 63, 0.2);
+}
+.as-res-kicks {
+  font-size: 2.2vh;
+}
+.as-pts {
+  color: var(--as-gold);
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+.as-totals-title {
+  color: var(--as-gold);
+}
+.as-tot {
+  display: grid;
+  grid-template-columns: 4vh auto 1fr auto;
+  align-items: center;
+  gap: 0.7vw;
+}
+
+/* ---------------------------------------------------------------- phone: the round */
+.as-pad {
+  --pp-panel: #241a33;
+  --pp-pad-bg: #14102a;
+}
+/* the edge of the platform is close: red from all sides */
+.as-pad::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: var(--edge, 0);
+  box-shadow: inset 0 0 50px 8px var(--as-hot);
+}
+.as-pad .as-big {
+  font-size: 34vh;
+}
+.as-pad .as-alarm {
+  top: 17vh;
+}
+.as-hud {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  z-index: 3;
+  pointer-events: none;
+  padding: max(6px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 0
+    max(12px, env(safe-area-inset-left));
+  text-shadow: 0 2px 0 #140c1c;
+}
+.as-hud-l,
+.as-hud-r {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.as-up {
+  font-size: 24px;
+  color: var(--as-gold);
+}
+.as-charge {
+  display: flex;
+  gap: 5px;
+}
+.as-charge i {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  box-sizing: border-box;
+  background: rgba(20, 12, 28, 0.6);
+  border: 2px solid rgba(255, 255, 255, 0.45);
+}
+.as-charge i.on {
+  background: var(--as-gold);
+  border-color: #fff3a0;
+  box-shadow: 0 0 10px var(--as-gold);
+}
+.as-sound {
+  pointer-events: auto;
+  display: flex;
+  padding: 8px;
+  background: rgba(20, 12, 28, 0.6);
+  border: 0;
+  border-radius: 8px;
+}
+.as-left {
+  top: 25%;
+  width: 45%;
+}
+.as-left pp-joystick {
+  --pp-stick-glow: rgba(255, 210, 63, 0.6);
+}
+.as-right {
+  top: auto;
+}
+.as-thumb {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10vh;
+}
+/* (big buttons leave less room below the HUD) */
+.size-l .as-thumb {
+  gap: 7vh;
+}
+pp-button.as-boost {
+  --pp-btn-size: calc(min(30vw, 40vh) * var(--k));
+  --pp-btn-bg: radial-gradient(circle at 35% 30%, #ffd0a0, #ff9a3c 60%, #8a4a10);
+  font-size: 18px;
+  color: #fff;
+}
+pp-button.as-boost.empty {
+  opacity: 0.45;
+}
+pp-button.as-boost.full {
+  --pp-btn-bg: radial-gradient(circle at 35% 30%, #ffc0dc, #ff4f9a 60%, #8a1c4a);
+}
+pp-button.as-rear {
+  --pp-btn-size: calc(min(14vh, 64px) * var(--k));
+  --pp-btn-bg: rgba(20, 12, 28, 0.6);
+}
+/* out: nothing to drive any more, the emotes stay */
+.as-pad.watching .as-left,
+.as-pad.watching .as-right {
+  display: none;
+}
+.as-watch {
+  position: absolute;
+  left: 50%;
+  bottom: 22%;
+  transform: translateX(-50%);
+  z-index: 3;
+  padding: 6px 14px;
+  background: var(--as-glass);
+  font-size: 18px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.as-pad.watching .pp-pad-toast {
+  bottom: 38%;
+}
+.as-emotes {
+  position: absolute;
+  left: 50%;
+  bottom: max(6px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  max-width: 30vw;
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  z-index: 3;
+  padding: 4px;
+  touch-action: pan-x;
+}
+.as-emotes.hidden {
+  display: none;
+}
+.as-emotes::-webkit-scrollbar {
+  display: none;
+}
+.as-emote-btn {
+  flex: none;
+  background: rgba(20, 12, 28, 0.6);
+  border: 0;
+  border-radius: 8px;
+  padding: 4px;
+  touch-action: manipulation;
+}
+.as-emote-btn:active {
+  transform: scale(0.88);
+}
+.as-emotes.cool .as-emote-btn {
+  opacity: 0.35;
+}
+.as-pbreak {
+  text-align: center;
+}
