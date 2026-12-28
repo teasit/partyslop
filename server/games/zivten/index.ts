@@ -794,6 +794,7 @@ const zivten: GameDef<ZivtenSettings, ZivtenTypes> = {
   order: 45,
   // every phone shows its own view, the TV adds the map and the rumours
   screen: 'helps',
+  party: { rounds: 1 },
   beta: true,
   icon: '🚨',
   minPlayers: 4,

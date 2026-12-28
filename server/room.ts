@@ -25,7 +25,14 @@ import {
   MAX_TEAMS,
   TEAM_COLORS,
 } from './teams.ts';
-import { Party, PARTY_ROUNDS, partyFit, type PartyCandidate, type PartyCrowd } from './party.ts';
+import {
+  botsFor,
+  Party,
+  partyFit,
+  type PartyCandidate,
+  type PartyCrowd,
+  type PartyGame,
+} from './party.ts';
 import {
   actedAt,
   deadlineGrace,
@@ -41,6 +48,7 @@ import {
   stricter,
   MAX_SAY,
   SAY_MODES,
+  PARTY_ROUNDS,
   RELAYED_SOUNDS,
   type Rating,
 } from '../shared/protocol.ts';
@@ -61,6 +69,7 @@ import type {
 import type {
   AchievementInfo,
   GameInfo,
+  GameNeed,
   HostRoomMsg,
   HostToServer,
   HostView,
@@ -268,6 +277,9 @@ export class Room {
   lastSettings: Record<string, Settings> = {};
   /** game id → the rating lastSettings were chosen under and which keys are content selections (Room.lastValues) */
   lastRated: Record<string, { rating: Rating; multi: string[] }> = {};
+  /** the same for a Slop-Party: it keeps settings of its own (GameDef.party) */
+  partySettings: Record<string, Settings> = {};
+  partyRated: Record<string, { rating: Rating; multi: string[] }> = {};
   /** the running game – game specific messages are checked by the game itself */
   game: GameInstance<any> | null = null;
   gameId: string | null = null;
@@ -576,8 +588,23 @@ export class Room {
    * rating they were made under – after a switch the new rating's defaults apply (ratedSchema).
    */
   lastValues(gameId: string): Settings | null {
-    const last = this.lastSettings[gameId];
-    const rated = this.lastRated[gameId];
+    // a Slop-Party: what was chosen in one – before that the usual settings, some of them shorter
+    const own = this.partyMode ? this.partySettings[gameId] : undefined;
+    if (this.partyMode && !own) {
+      const preset = this.d.games.get(gameId)?.party;
+      const usual = this.ratedValues(this.lastSettings[gameId], this.lastRated[gameId]);
+      return preset ? { ...usual, ...preset } : usual;
+    }
+    return own
+      ? this.ratedValues(own, this.partyRated[gameId])
+      : this.ratedValues(this.lastSettings[gameId], this.lastRated[gameId]);
+  }
+
+  /** `last` without the content chosen under another rating. */
+  ratedValues(
+    last: Settings | undefined,
+    rated: { rating: Rating; multi: string[] } | undefined,
+  ): Settings | null {
     if (!last || !rated || rated.rating === this.rating) return last ?? null;
     const out = { ...last };
     for (const k of rated.multi) delete out[k];
@@ -713,6 +740,11 @@ export class Room {
     return this.d.i18n.t(`teams.names.${i}`);
   }
 
+  /** A Slop-Party runs, or the lobby is set up for one. */
+  get partyMode(): boolean {
+    return !!this.party || (this.phase === 'lobby' && this.partySetup.on);
+  }
+
   /** Teams for a whole Slop-Party (0: none, or no party): set up in the lobby, or running. */
   get partyTeams(): number {
     return this.party ? this.party.teams : this.partySetup.on ? this.partySetup.teams : 0;
@@ -731,7 +763,8 @@ export class Room {
         max: this.party ? party : MAX_TEAMS,
         list: list(party),
         of: Object.fromEntries(this.teamOf),
-        picking: this.phase === 'lobby' && this.lobbySetup,
+        // (they hold for every game: no need to wait for one's settings)
+        picking: this.phase === 'lobby',
       };
     const def = this.gameDef(this.selectedGame);
     const online = [...this.socks.keys()].filter((pid) => !this.watchers.has(pid));
@@ -1063,6 +1096,13 @@ export class Room {
     };
   }
 
+  /** What the phones need for the selected game, or for the games a Slop-Party may draw. */
+  selectedNeeds(): GameNeed[] {
+    const ids =
+      this.phase === 'lobby' && this.partySetup.on ? this.partySetup.pool : [this.selectedGame];
+    return [...new Set([...ids].flatMap((id) => this.d.games.get(id)?.needs ?? []))];
+  }
+
   roomMsgForPlayer(
     pid: string,
     players = this.playerList(),
@@ -1075,7 +1115,7 @@ export class Room {
       gameId: this.gameId,
       selectedGame: this.selectedGame,
       selectedName: this.d.i18n.t(`${this.selectedGame}.name`),
-      selectedNeeds: this.gameDef(this.selectedGame)?.needs || [],
+      selectedNeeds: this.selectedNeeds(),
       selectedScreen: this.gameDef(this.selectedGame)?.screen || 'own',
       players,
       teams,
@@ -1083,6 +1123,7 @@ export class Room {
       paused: this.pausedAt !== null,
       ...(this.heldUntil > Date.now() ? { resumeAt: this.heldUntil } : {}),
     };
+    if (this.phase === 'lobby' && this.partySetup.on) msg.partyRounds = this.partySetup.rounds;
     const say = this.sayInfo();
     if (say) msg.say = say;
     // a TV plays the game's sound: the PCs are quiet by default
@@ -1722,9 +1763,11 @@ export class Room {
       case 'setValues': {
         const g = games.get(msg.gameId);
         if (!g || !msg.values || typeof msg.values !== 'object') return;
+        // (a Slop-Party switched on while the schema loads: they were not meant for it)
+        const party = this.partyMode;
         const schema = this.ratedSchema(await g.settingsSchema(this.d));
         const wasSolo = this.isSolo(g);
-        const values = this.keepSettings(g.id, schema, msg.values);
+        const values = this.keepSettings(g.id, schema, msg.values, party);
         // the lobby shows or hides the teams
         if (this.isSolo(g) !== wasSolo) this.broadcastRoom();
         const out = { t: 'settings' as const, gameId: g.id, schema, values };
@@ -1820,13 +1863,15 @@ export class Room {
       case 'teamMode': {
         const def = this.gameDef(this.selectedGame);
         if (this.phase === 'game' || !def?.teams?.optional) return;
-        this.teamMode[def.id] = !!msg.on;
+        if (this.phase === 'party') this.partyTeamMode(def, !!msg.on);
+        else this.teamMode[def.id] = !!msg.on;
         this.broadcastRoom();
         break;
       }
       case 'lobbyStep': {
         const setup = msg.setup === true;
-        if (this.phase !== 'lobby' || setup === this.lobbySetup) return;
+        // (a Slop-Party has no step for one game's settings)
+        if (this.phase !== 'lobby' || setup === this.lobbySetup || this.partySetup.on) return;
         this.lobbySetup = setup;
         this.broadcastRoom();
         break;
@@ -2097,10 +2142,15 @@ export class Room {
   // ------------------------------------------------------------- game flow
 
   /** Checks the settings of a game and remembers them (see lastValues). */
-  keepSettings(gameId: string, schema: SchemaField[], raw: Record<string, unknown>): Settings {
+  keepSettings(
+    gameId: string,
+    schema: SchemaField[],
+    raw: Record<string, unknown>,
+    party = this.partyMode,
+  ): Settings {
     const settings = this.normalizeSettings(schema, raw);
-    this.lastSettings[gameId] = settings;
-    this.lastRated[gameId] = {
+    (party ? this.partySettings : this.lastSettings)[gameId] = settings;
+    (party ? this.partyRated : this.lastRated)[gameId] = {
       rating: this.rating,
       multi: schema.filter((f) => f.type === 'multi').map((f) => f.key),
     };
@@ -2538,20 +2588,38 @@ export class Room {
     };
   }
 
+  partyGame(def: GameDef): PartyGame {
+    return {
+      id: def.id,
+      minPlayers: def.minPlayers,
+      maxPlayers: def.maxPlayers,
+      teams: def.teams,
+      untranslated: this.untranslated(def),
+      solo: this.isSolo(def),
+      motion: !!def.needs?.includes('motion'),
+    };
+  }
+
   partyFit(def: GameDef, crowd = this.partyCrowd()) {
-    return partyFit(
-      {
-        id: def.id,
-        minPlayers: def.minPlayers,
-        maxPlayers: def.maxPlayers,
-        teams: def.teams,
-        untranslated: this.untranslated(def),
-        solo: this.isSolo(def),
-        motion: !!def.needs?.includes('motion'),
-      },
-      crowd,
-      !crowd.teams && this.isTeamGame(def.id),
+    return partyFit(this.partyGame(def), crowd, !crowd.teams && this.isTeamGame(def.id));
+  }
+
+  /** The drawn game in teams or everybody against everybody, if who is here can play it both ways. */
+  partyModes(def: GameDef | undefined) {
+    if (!def?.teams?.optional) return null;
+    const [team, single] = [true, false].map((on) =>
+      botsFor(this.partyGame(def), this.partyCrowd(), on),
     );
+    return 'unfit' in team || 'unfit' in single ? null : { team, single };
+  }
+
+  /** The host decides whether the drawn game is played in teams. */
+  partyTeamMode(def: GameDef, team: boolean) {
+    const next = this.party?.next;
+    const modes = this.partyModes(def);
+    if (!next || !modes || this.partyStarting) return;
+    if (!this.party!.teams) this.teamMode[def.id] = team;
+    Object.assign(next, team ? modes.team : modes.single, { team });
   }
 
   /** The games of the pool that can be drawn now. */
@@ -2583,7 +2651,12 @@ export class Room {
       round: Math.max(1, Math.min(p.rounds, p.done + (this.phase === 'podium' ? 0 : 1))),
       rounds: p.rounds,
       over: p.over,
-      next: p.next && { gameId: p.next.gameId, team: p.next.team, bots: p.next.bots },
+      next: p.next && {
+        gameId: p.next.gameId,
+        team: p.next.team,
+        bots: p.next.bots,
+        either: !!this.partyModes(this.d.games.get(p.next.gameId)),
+      },
       players: p.standings(),
       teams: p.teamStandings(),
     };
@@ -2594,7 +2667,10 @@ export class Room {
       case 'setup':
         if (this.phase === 'lobby') {
           const { min, max } = PARTY_ROUNDS;
-          if (typeof msg.on === 'boolean') this.partySetup.on = msg.on;
+          if (typeof msg.on === 'boolean') {
+            this.partySetup.on = msg.on;
+            this.lobbySetup = false;
+          }
           if (Number.isInteger(msg.rounds))
             this.partySetup.rounds = Math.max(min, Math.min(max, msg.rounds!));
           const n = msg.teams;

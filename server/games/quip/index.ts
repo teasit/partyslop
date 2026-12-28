@@ -471,6 +471,7 @@ const quip: GameDef<QuipSettings, QuipTypes> = {
   minutes: 10,
   difficulty: 1,
   screen: 'own',
+  party: { rounds: 1 },
   audience: true,
   achievements: [
     { id: 'pointe', icon: '💥' },

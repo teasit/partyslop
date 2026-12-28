@@ -7,7 +7,6 @@ import { MAX_BOTS } from '../shared/protocol.ts';
 import type { PartyStanding, PartyTeamStanding, PartyUnfit, TeamRule } from '../shared/protocol.ts';
 import { teamRange } from './teams.ts';
 
-export const PARTY_ROUNDS = { min: 3, max: 15, default: 5 };
 /** Points for the places 1, 2 and 3; everybody else gets none. */
 export const PARTY_POINTS = [3, 2, 1];
 /** Fewer than this play no game: a person alone gets a bot. */
@@ -194,17 +193,17 @@ export class Party {
 
   /**
    * Draws the game of this round: by chance, no game twice before the others had their turn. In a
-   * party with teams, team games and the others take turns as long as the pool has both.
+   * party with teams, team games and the others take turns as long as the pool has both; a game
+   * that can be played either way is a team game then.
    */
   draw(candidates: PartyCandidate[]): PartyDraw | null {
     this.next = null;
     if (this.over) return null;
     let list = candidates;
     if (this.teams) {
-      const kind = this.played.team <= this.played.single ? 'team' : 'single';
-      const same = list.filter((c) => c[kind]);
-      if (same.length)
-        list = same.map((c) => ({ id: c.id, team: null, single: null, [kind]: c[kind] }));
+      const team = this.played.team <= this.played.single;
+      const same = list.filter((c) => !!c.team === team);
+      if (same.length) list = same;
     }
     if (!list.length) return null;
     let fresh = list.filter((c) => !this.used.has(c.id));

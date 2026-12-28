@@ -388,6 +388,7 @@ const geo: GameDef<GeoSettings, GeoTypes> = {
   minutes: 6,
   difficulty: 1,
   screen: 'own',
+  party: { rounds: 5 },
   achievements: [
     { id: 'bullseye', icon: '🎯' },
     { id: 'navi', icon: '🧭' },

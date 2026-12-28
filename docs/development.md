@@ -232,7 +232,8 @@ client/            browser code (bundled to dist/web/assets; imports use the URL
                    the other sections in files of their own
   js/preview/      preview (/preview.html): TV and phone screens from fixtures, fake players
   js/ui/           Preact kit: screen() for screenRouter, components, pad hooks, countdown signals;
-                  lobby.tsx: the lobby's controls, the same on the TV and the owner's phone
+                  lobby.tsx: the lobby's controls, the same on the TV and the owner's phone;
+                  party.tsx: the Slop-Party's
   games/<id>/      host.tsx + player.tsx of each game (Preact) + fixtures.ts: sample screens
 public/            static files: HTML, CSS (incl. games/<id>/*.css), images
 types/             declarations for the untyped bits of packages (qrcode)

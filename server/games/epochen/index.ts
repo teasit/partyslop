@@ -475,6 +475,7 @@ const epochen: GameDef<EpochenSettings, EpochenTypes> = {
   minutes: 15,
   difficulty: 3,
   screen: 'shared',
+  party: { length: 'short' },
   teams: { min: 2, max: 2, minPerTeam: 1 },
   demo: { length: 'short', roles: true },
   moderator: {

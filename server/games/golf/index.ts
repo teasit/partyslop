@@ -761,6 +761,7 @@ const golf: GameDef<GolfSettings, GolfTypes> = {
   minutes: 15,
   difficulty: 2,
   screen: 'shared',
+  party: { holes: 2 },
   needs: ['motion'],
   achievements: [
     { id: 'hole_in_one', icon: '🎯' },

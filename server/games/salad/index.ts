@@ -714,6 +714,7 @@ const salad: GameDef<SaladSettings, SaladTypes> = {
   minutes: 12,
   difficulty: 2,
   screen: 'own',
+  party: { rounds: 1 },
   audience: true,
   achievements: [
     { id: 'volltreffer', icon: '🎯' },

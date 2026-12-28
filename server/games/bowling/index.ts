@@ -520,6 +520,7 @@ const bowling: GameDef<BowlingSettings, BowlingTypes> = {
   minutes: 10,
   difficulty: 1,
   screen: 'shared',
+  party: { frames: 3, training: false },
   needs: ['motion'],
   achievements: [
     { id: 'turkey', icon: '🦃' },

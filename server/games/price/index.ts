@@ -37,6 +37,7 @@ const price: GameDef<QuizSettings, QuizTypes> = {
   minutes: 8,
   difficulty: 1,
   screen: 'own',
+  party: { rounds: 5 },
   achievements: [
     { id: 'perfect_answer', icon: '🎯' },
     { id: 'close_call', icon: '🤏' },

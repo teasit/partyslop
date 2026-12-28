@@ -224,6 +224,9 @@ test('draw: with party teams, team games and the others take turns', () => {
   assert.equal(p.draw(pool), null, 'all rounds are played');
   // only one kind in the pool: that one
   assert.equal(new Party(3, 2).draw([single('s1')])!.team, false);
+  // one that can be played either way: in teams
+  const either = { ...inTeams('e'), single: single('e').single };
+  assert.equal(new Party(3, 2).draw([either])!.team, true);
 });
 
 // ------------------------------------------------------------ on the server
@@ -302,6 +305,12 @@ test('the setup is checked, only the VIP decides', async () => {
   // an empty pool: no party
   host.send({ t: 'party', a: 'setup', on: true, pool: [] });
   host.send({ t: 'party', a: 'start' });
+  // the phones know about it, and what the games of the pool need
+  host.send({ t: 'party', a: 'setup', rounds: 4, pool: ['quiz', 'golf'] });
+  const told = await phones[0].ws.wait(isRoom((x) => x.partyRounds === 4));
+  assert.deepEqual(told.selectedNeeds, ['motion']);
+  host.send({ t: 'party', a: 'setup', on: false });
+  await phones[0].ws.wait(isRoom((x) => !x.partyRounds && !x.selectedNeeds.length));
   const e = await host.wait((x) => x.t === 'error');
   assert.equal(e.key, 'errors.partyNoGame');
   host.close();
@@ -410,6 +419,8 @@ test('teams for the whole party: they stay, bots join the smaller one', async ()
   host.send({ t: 'party', a: 'setup', on: true, teams: 2, pool: ['taboo', 'quiz'] });
   const lobby = await host.wait(isRoom((m) => m.teams.enabled && m.teams.count === 2));
   assert.equal(lobby.partySetup.teams, 2);
+  // nobody waits for a game's settings to pick a team
+  assert.equal(lobby.teams.picking, true);
   const team = (pid: string) => (pid === phones[3].pid ? 1 : 0);
   for (const p of phones) host.send({ t: 'setTeam', pid: p.pid, team: team(p.pid) });
   const m = await startParty(host, {});
@@ -426,4 +437,47 @@ test('teams for the whole party: they stay, bots join the smaller one', async ()
     [1],
   );
   host.close();
+});
+
+test('a party has settings of its own: presets of the games, the usual ones stay', async () => {
+  const { host, phones, room } = await setupTable(srv, ['P1', 'P2', 'P3', 'P4']);
+  const values = async (gameId: string) => {
+    host.send({ t: 'settings', gameId });
+    return host.wait((m) => m.t === 'settings' && m.gameId === gameId, 5000, gameId);
+  };
+  host.send({ t: 'setValues', gameId: 'quiz', values: { rounds: 12, answerTime: 20 } });
+  host.send({ t: 'party', a: 'setup', on: true, teams: 2, pool: ['tanks'] });
+  await host.wait(isRoom((m) => m.partySetup.on));
+  // every preset is a setting the game has, with a value it takes
+  const dir = new URL('../server/games/', import.meta.url);
+  for (const g of room.games) {
+    const { default: def } = await import(new URL(`${g.id}/index.ts`, dir).href);
+    if (!def.party) continue;
+    const got = (await values(g.id)).values;
+    for (const [k, v] of Object.entries(def.party)) {
+      assert.ok(k in got, `${g.id}.${k}`);
+      assert.deepEqual(got[k], v, `${g.id}.${k}`);
+    }
+  }
+  const quiz = (await values('quiz')).values;
+  assert.deepEqual([quiz.rounds, quiz.answerTime], [5, 20], 'the rest as usual');
+
+  // a game for teams or not: in teams at first, the host can change it before the round
+  host.send({ t: 'party', a: 'start' });
+  const m = await host.wait(between(1));
+  assert.deepEqual([m.party.next.team, m.party.next.either], [true, true]);
+  host.send({ t: 'teamMode', on: false });
+  await host.wait(isRoom((x) => x.party?.next?.team === false));
+  host.send({ t: 'setValues', gameId: 'tanks', values: { rounds: 4 } });
+  host.send({ t: 'teamMode', on: true });
+  await host.wait(isRoom((x) => x.party?.next?.team === true));
+  assert.equal((await values('tanks')).values.rounds, 4, 'chosen in the party');
+  host.send({ t: 'party', a: 'end' });
+  await host.wait(isRoom((x) => x.phase === 'lobby' && !x.party));
+  host.send({ t: 'party', a: 'setup', on: false });
+  await host.wait(isRoom((x) => !x.partySetup.on));
+  assert.equal((await values('quiz')).values.rounds, 12);
+  assert.notEqual((await values('tanks')).values?.rounds, 4);
+  host.close();
+  for (const p of phones) p.ws.close();
 });

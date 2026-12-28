@@ -1348,3 +1348,86 @@ html.popover-open iframe {
 .sort-value i.on {
   background: var(--cyan);
 }
+
+/* ---------------------------------------------- Slop-Party (client/js/ui/party.tsx, TV and phone) */
+.party-options,
+.pool-chips,
+.party-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: calc(var(--px) * 3);
+}
+.party-options {
+  gap: calc(var(--px) * 3) calc(var(--px) * 10);
+}
+.pool-chips {
+  margin: calc(var(--px) * 4) 0;
+}
+.pool-chips .btn {
+  margin: 0;
+}
+.pool-chips .btn[aria-pressed='mixed'] {
+  --bc: var(--cyan);
+}
+/* a game's card in a Slop-Party: not drawn (not in the pool, or it can't be played now) */
+.game-card.out,
+.remote-game.out {
+  background: var(--panel);
+  opacity: 1;
+  filter: none;
+}
+.game-card.out > :not(.badge-unfit),
+.remote-game.out > :not(.badge-unfit) {
+  opacity: 0.35;
+}
+/* (not on the name: a filter would take the BETA badge out of the card's corner) */
+.game-card.out > .emoji,
+.remote-game.out > .emoji {
+  filter: grayscale(1);
+}
+/* in the pool, but not with who is here now: why (over the bottom right corner) */
+.badge-unfit {
+  display: inline-block;
+  font-family: var(--title);
+  font-size: 0.45rem;
+  line-height: 1;
+  padding: 2px 4px;
+  background: var(--red);
+  color: #fff;
+  white-space: nowrap;
+}
+.game-card .badge-unfit,
+.remote-game .badge-unfit {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  z-index: 1;
+}
+.party-next {
+  text-align: center;
+}
+.party-no {
+  font-family: var(--title);
+  color: var(--cyan);
+}
+.party-game {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+.party-game h2 {
+  color: var(--yellow);
+  overflow-wrap: anywhere;
+}
+.party-buttons {
+  justify-content: center;
+}
+.party-buttons .btn {
+  margin: 0;
+  justify-content: center;
+}
+.party-counts,
+.party-last {
+  color: var(--green);
+}

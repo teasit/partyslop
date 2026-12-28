@@ -561,6 +561,7 @@ const poker: GameDef<PokerSettings, PokerTypes> = {
   minutes: 25,
   difficulty: 3,
   screen: 'own',
+  party: { maxHands: 8 },
   achievements: [
     { id: 'bluff', icon: '😎' },
     { id: 'all_in_win', icon: '💥' },

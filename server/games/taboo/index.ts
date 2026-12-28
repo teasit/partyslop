@@ -355,6 +355,7 @@ const taboo: GameDef<TabooSettings, TabooTypes> = {
   minutes: 6,
   difficulty: 1,
   screen: 'own',
+  party: { rounds: 1 },
   teams: { min: 2, max: 4, minPerTeam: 2 },
   achievements: [
     { id: 'talker', icon: '🗣️' },

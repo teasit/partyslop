@@ -561,6 +561,7 @@ const kanu: GameDef<KanuSettings, KanuTypes> = {
   solo: (settings) => settings.training === true,
   needs: ['motion'],
   screen: 'shared',
+  party: { races: 1, training: false },
   moderator: {
     talk: 0.3,
     about:

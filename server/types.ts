@@ -449,6 +449,11 @@ export interface GameDef<S = any, G = any> {
    * the others watch. `settings`: the room's current ones, {} before anybody changed them.
    */
   solo?(settings: Settings): boolean;
+  /**
+   * What is preset differently in a Slop-Party, on top of the settings the lobby has for the game:
+   * several games in a row should each be short. The host can still change it before the round.
+   */
+  party?: Settings;
   /** watching phones get their own view (`ctx.audience`) */
   audience?: boolean;
   /** what the phones need (e.g. motion sensors): the lobby marks players whose phone lacks it */

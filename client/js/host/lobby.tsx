@@ -1,5 +1,6 @@
 import { h, clear, toast, type Child } from '../common/dom.js';
 import { copyLink, lobbyLink, qrSrc } from '../common/share.js';
+import { t } from '../common/i18n.js';
 import { betaBadge, confirmBtn, favButton } from '../common/ui.js';
 import type { HostApi } from '../common/api.js';
 import type { HostScreen } from './main.js';
@@ -20,6 +21,14 @@ import {
 } from '../ui/lobby.js';
 import { GameSortBar, sortValue } from '../ui/game-sort.js';
 import { sortGames, standardSort } from '../common/game-sort.js';
+import {
+  PartyGroups,
+  PartyHint,
+  PartyOptions,
+  partyReady,
+  poolLook,
+  togglePool,
+} from '../ui/party.js';
 import { wordmark } from '../common/brand.js';
 
 /**
@@ -52,13 +61,97 @@ function setChildren(el: HTMLElement, els: HTMLElement[]) {
   el.replaceChildren(...els);
 }
 
+type Game = HostRoomMsg['games'][number];
+
+/** "This game has not been translated to <language> yet …" */
+const untranslatedText = (repoUrl: string | undefined) =>
+  t('errors.untranslated', { language: t('_language'), url: repoUrl || '' });
+
+/**
+ * The cards of the games: to pick one in the lobby – or, in a Slop-Party (`partySetup.on`), its
+ * pool, there and between two rounds (./party.tsx). `onPick`: a click on a card outside of a party.
+ */
+export function gamePicker(api: HostApi, onPick?: (gameId: string) => void) {
+  // columns of their own, filled row by row: a two-line name makes only its own tile taller
+  const cols = Array.from({ length: 4 }, () => h('div.game-col'));
+  const cards = keeper();
+  let room: HostRoomMsg;
+  // this screen's own order, until the page is left
+  let sort = standardSort();
+  let selectedCard: HTMLElement | null = null;
+  const bar = h('div.game-sort-bar');
+  const el = h('div.game-picker', ...cols);
+  /** (the card on screen, if nothing in the game changed) */
+  const card = (g: Game) =>
+    cards.get(g.id, [g, sort.by], () =>
+      h(
+        // no content in this language yet: greyed out, still selectable (shows why it can't start)
+        `div.card.game-card${g.untranslated ? '.untranslated' : ''}`,
+        {
+          title: g.untranslated ? untranslatedText(room.repoUrl) : null,
+          onclick: () => {
+            if (!room.partySetup.on) return onPick?.(g.id);
+            api.audio.click();
+            togglePool(room.partySetup, g.id, (m) => api.send(m));
+          },
+        },
+        api.gameIcon(g.id, 40, g.icon),
+        h('div.gname', g.name, betaBadge(g.beta)),
+        sortValue(g, sort),
+        favButton(g.favorite, () => api.send({ t: 'favorite', gameId: g.id, on: !g.favorite })),
+      ),
+    );
+  /** Shows the games and marks the selected one, or the pool. */
+  function update(r: HostRoomMsg) {
+    room = r;
+    const party = r.partySetup.on ? r.partySetup : null;
+    draw(
+      bar,
+      <GameSortBar
+        title={t(party ? 'party.pool' : 'lobby.chooseGame')}
+        sort={sort}
+        onSort={(s) => {
+          api.audio.click();
+          sort = s;
+          update(room);
+          el.scrollTop = 0;
+        }}
+      />,
+    );
+    const games = sortGames(r.games, sort, t('_locale'));
+    const tiles = games.map(card);
+    cols.forEach((col, c) =>
+      setChildren(
+        col,
+        tiles.filter((_, i) => i % cols.length === c),
+      ),
+    );
+    cards.keep(new Set(r.games.map((g) => g.id)));
+    selectedCard = null;
+    games.forEach((g, i) => {
+      const selected = !party && g.id === r.selectedGame;
+      tiles[i].classList.toggle('selected', selected);
+      poolLook(tiles[i], g.id, party);
+      if (selected) selectedCard = tiles[i];
+    });
+  }
+  return {
+    el,
+    bar,
+    update,
+    selected: () => selectedCard,
+    /** (the open menu listens on the whole page) */
+    destroy: () => draw(bar, null),
+  };
+}
+
 /**
  * Lobby: join info (QR + code) on the left, the connected players on the right and in between two
  * steps: 1. pick a game ("Next") → 2. its settings and – for team games – the teams ("Start").
  * Kick mode signs out single players (or all of them); profiles are managed on the admin page.
  */
 export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
-  const { t, audio, faceEl, emojiImg, gameIcon } = api;
+  const { audio, faceEl, emojiImg, gameIcon } = api;
   el.classList.add('lobby');
 
   const send = (cmd: HostToServer) => {
@@ -70,15 +163,12 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
   let shownPlayers = new Set<string>();
   // what is on screen, kept while nothing in it changed (keeper below)
   const rows = keeper();
-  const cards = keeper();
   const title = keeper();
   /**
    * pick = the game list, setup = settings (+ teams) of the selected game – the room's step
    * (HostRoomMsg.setup): every screen shows the same, and the players pick teams only in setup
    */
   let step: 'pick' | 'setup' = 'pick';
-  /** the selected game's card in the picker, scrolled into view when the selection changes */
-  let selectedCard: HTMLElement | null = null;
 
   // -------------------------------------------------------------- left
   const qrImg = h('img.px', { alt: 'QR' });
@@ -135,26 +225,12 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
   );
 
   // ----------------------------------------------------- middle, step 1: pick a game
-  // columns of their own, filled row by row: a two-line name makes only its own tile taller
-  const pickerCols = Array.from({ length: 4 }, () => h('div.game-col'));
-  const picker = h('div.game-picker', ...pickerCols);
-  // this screen's own order, until the page is left
-  let sort = standardSort();
-  const sortBar = h('div.game-sort-bar');
-  const renderSort = () =>
-    draw(
-      sortBar,
-      <GameSortBar
-        sort={sort}
-        onSort={(s) => {
-          audio.click();
-          sort = s;
-          renderSort();
-          renderPicker();
-          picker.scrollTop = 0;
-        }}
-      />,
-    );
+  const picker = gamePicker(api, (gameId) => {
+    // a second click on the selected game goes on to its settings
+    if (gameId === room?.selectedGame) return setStep('setup');
+    audio.click();
+    api.send({ t: 'select', gameId });
+  });
   // the tiles show icon and name only: the selected game's tagline and players are down here
   const picked = h('div.picked');
   const nextHint = h('span.picked-hint');
@@ -164,12 +240,17 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
     t('lobby.next'),
     emojiImg('▶️', 28),
   );
-  const pickPanel = h(
-    'div.panel.game-panel.pick-panel',
-    sortBar,
-    picker,
-    h('div.start-row.dock-row', picked, nextBtn),
+  // a Slop-Party: its rounds and teams, and the cards show its pool instead of the selected game
+  const partyEl = h('div.party-setup.hidden');
+  const partyHint = h('div.party-hints');
+  const partyBtn = h(
+    'button.btn.big.yellow',
+    { onclick: () => send({ t: 'party', a: 'start' }) },
+    emojiImg('▶️', 28),
+    t('party.start'),
   );
+  const pickDock = h('div.start-row.dock-row', picked, nextBtn);
+  const pickPanel = h('div.panel.game-panel.pick-panel', partyEl, picker.bar, picker.el, pickDock);
 
   // ----------------------------------------------- middle, step 2: settings (+ teams)
   const setupTitle = h('div.setup-title');
@@ -287,21 +368,29 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
     return needsMotion() && p.motion !== 'ok' && p.motion !== 'unknown';
   }
 
+  /** a Slop-Party with teams (its options have the tools for them) */
+  const partyTeams = () => !!room?.partySetup.on && room.partySetup.teams > 0;
+
   function renderPlayers() {
     if (!room) return;
     // players whose phone is reconnecting keep their place (greyed out)
     const list = room.players.filter((p) => p.online || p.reconnecting);
     playersCount.textContent = String(list.length);
+    // (a Slop-Party brings the bots it needs)
+    addBotBtn.classList.toggle('hidden', room.partySetup.on);
     addBotBtn.disabled = list.filter((p) => p.bot).length >= MAX_BOTS;
     const here = new Set(list.map((p) => p.id));
     rows.keep(here);
     const teams = room.teams;
     const tools =
-      step === 'setup' && !!teams && (teams.optional || (teams.enabled && !!list.length));
+      step === 'setup' &&
+      !partyTeams() &&
+      !!teams &&
+      (teams.optional || (teams.enabled && !!list.length));
     teamTools.classList.toggle('hidden', !tools);
     draw(teamTools, tools && <TeamTools teams={teams} send={send} />);
-    // teams are decided on the settings page (step 2)
-    if (step === 'setup' && teams?.enabled && list.length) {
+    // teams are decided on the settings page (step 2) – those of a Slop-Party hold for all games
+    if ((step === 'setup' || partyTeams()) && teams?.enabled && list.length) {
       clear(playersGrid).classList.add('teams');
       // a PC plays: its page is this screen, the player joins a team with a click on it
       const pc = teams.picking ? pcTeam() : null;
@@ -352,31 +441,32 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
     shownPlayers = here;
   }
 
+  /** A Slop-Party's setup, over the cards of the games. */
+  function renderParty(r: HostRoomMsg) {
+    const { partySetup: party, games, players } = r;
+    partyEl.classList.toggle('hidden', !party.on);
+    setChildren(pickDock, party.on ? [partyHint, partyBtn] : [picked, nextBtn]);
+    if (!party.on) return;
+    partyBtn.disabled = !partyReady(party, games, players);
+    draw(partyHint, <PartyHint party={party} games={games} players={players} />);
+    draw(
+      partyEl,
+      <>
+        <PartyOptions party={party} send={send} />
+        <PartyGroups party={party} games={games} send={send} />
+      </>,
+    );
+  }
+
   function renderPicker() {
     if (!room) return;
     const r = room;
-    const games = sortGames(r.games, sort, t('_locale'));
-    const tiles = games.map(gameCard);
-    pickerCols.forEach((col, c) =>
-      setChildren(
-        col,
-        tiles.filter((_, i) => i % pickerCols.length === c),
-      ),
-    );
-    cards.keep(new Set(r.games.map((g) => g.id)));
-    selectedCard = null;
-    games.forEach((g, i) => {
-      const card = tiles[i];
-      const selected = g.id === r.selectedGame;
-      card.classList.toggle('selected', selected);
-      if (selected) selectedCard = card;
-    });
+    picker.update(r);
     const sel = r.games.find((g) => g.id === r.selectedGame);
     setChildren(setupTitle, sel ? [title.get('setup', sel, () => gameTitle(sel))] : []);
     setChildren(picked, sel ? [title.get('pick', sel, () => pickedGame(sel))] : []);
   }
 
-  type Game = HostRoomMsg['games'][number];
   const range = (g: Game) => t('lobby.playerRange', { min: g.minPlayers, max: g.maxPlayers });
 
   /** The selected game in full, on top of its settings. */
@@ -399,30 +489,6 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
         h('div.picked-info', h('span.picked-range', range(g)), nextHint),
       ),
     );
-
-  /** A game to pick (the card on screen, if nothing in it changed). */
-  const gameCard = (g: Game) =>
-    cards.get(g.id, [g, sort.by], () =>
-      h(
-        // no content in this language yet: greyed out, still selectable (shows why it can't start)
-        `div.card.game-card${g.untranslated ? '.untranslated' : ''}`,
-        {
-          title: g.untranslated ? untranslatedText() : null,
-          onclick: () => {
-            // a second click on the selected game goes on to its settings
-            if (g.id === room?.selectedGame) return setStep('setup');
-            audio.click();
-            api.send({ t: 'select', gameId: g.id });
-          },
-        },
-        gameIcon(g.id, 40, g.icon),
-        h('div.gname', g.name, betaBadge(g.beta)),
-        sortValue(g, sort),
-        favButton(g.favorite, () => api.send({ t: 'favorite', gameId: g.id, on: !g.favorite })),
-      ),
-    );
-
-  renderSort();
 
   function renderSettings() {
     if (!room) return;
@@ -461,11 +527,6 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
     nextHint.textContent = startHint.textContent;
     if (!g?.untranslated && !settings.valid(room.selectedGame)) ok = false;
     startBtn.disabled = !ok;
-  }
-
-  /** "This game has not been translated to <language> yet …" */
-  function untranslatedText(): string {
-    return t('errors.untranslated', { language: t('_language'), url: room?.repoUrl || '' });
   }
 
   /** The settings step of a game without content in this language: why, and where to help. */
@@ -539,9 +600,13 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
       const first = !room;
       const prevGame = room?.selectedGame;
       const prevRating = room?.rating;
+      const prevParty = room?.partySetup.on;
       room = r;
       // another rating: other content sets are offered and selected
-      if (prevRating && prevRating !== r.rating) settings.forget();
+      // (a Slop-Party has settings of its own)
+      const other =
+        (prevRating && prevRating !== r.rating) || (room && prevParty !== r.partySetup.on);
+      if (other) settings.forget();
       showStep(r.setup ? 'setup' : 'pick');
       // the QR code leads straight into this lobby: <joinUrl>/<code>
       const joinWithCode = lobbyLink(r.joinUrl, r.code);
@@ -571,14 +636,17 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
       renderMod();
       renderPlayers();
       renderPicker();
-      if (first || prevGame !== r.selectedGame || prevRating !== r.rating) {
+      renderParty(r);
+      if (first || prevGame !== r.selectedGame || other) {
         const sel = r.games.find((g) => g.id === r.selectedGame);
         // picked (here or on the VIP remote) a game that has no content in this language yet
         if (!first && sel?.untranslated)
-          toast(untranslatedText(), { cls: 'err', icon: emojiImg('🌍', 28), ms: 7000 });
+          toast(untranslatedText(r.repoUrl), { cls: 'err', icon: emojiImg('🌍', 28), ms: 7000 });
         renderSettings();
         // picked on a phone (VIP remote): the TV list follows so everyone sees the choice
-        selectedCard?.scrollIntoView({ behavior: first ? 'auto' : 'smooth', block: 'nearest' });
+        picker
+          .selected()
+          ?.scrollIntoView({ behavior: first ? 'auto' : 'smooth', block: 'nearest' });
       } else updateStart();
     },
     onSettingsChanged: (gameId: string) => settings.changed(gameId, room?.selectedGame === gameId),
@@ -588,7 +656,7 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
     },
     destroy() {
       closeMod();
-      draw(sortBar, null);
+      picker.destroy();
     },
   };
 }

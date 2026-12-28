@@ -507,6 +507,7 @@ const koffer: GameDef<KofferSettings, KofferTypes> = {
   difficulty: 2,
   // every phone shows its own bay
   screen: 'own',
+  party: { goal: 8 },
   audience: true,
   teams: { min: 2, max: 4, minPerTeam: 1, optional: true },
   achievements: [

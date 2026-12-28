@@ -1359,3 +1359,39 @@ body.tv-split:has(.pad-dock) .tv-pane {
   margin-top: 4px;
   font-size: 17px;
 }
+
+/* Slop-Party: its setup and the drawn game on the remote, the own place between two games */
+.party-setup {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.party-hint {
+  color: var(--muted);
+}
+.party-next {
+  padding: 14px;
+}
+.party-game {
+  gap: 6px;
+  margin: 12px 0 16px;
+}
+.party-buttons .btn {
+  flex: 1 1 100%;
+  min-height: 48px;
+}
+.party-panel {
+  margin-top: 14px;
+}
+.party-view .party-no {
+  font-size: 14px;
+}
+.party-ours {
+  font-family: var(--title);
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--team);
+}
+.party-last {
+  font-size: 1.2em;
+}

@@ -690,3 +690,70 @@ body.embed .sound-hint {
   width: 0.6vw;
   height: 0.6vw;
 }
+
+/* Slop-Party: the setup in the lobby (instead of the picker), the table between two games */
+.party-setup {
+  flex: none;
+}
+.party-hints {
+  flex: 1;
+  min-width: 0;
+  font-size: 1rem;
+  line-height: 1.3;
+}
+.party-screen .party-round {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 26vw;
+  gap: 2vw;
+}
+.party-next {
+  order: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2vh;
+  min-height: 0;
+  /* clear of the top bar */
+  margin-top: max(0px, calc(var(--topbar-h, 0px) - 2vh));
+}
+.party-no {
+  font-size: 0.8rem;
+}
+.party-game {
+  gap: 1.4vh;
+  font-size: 1.2rem;
+}
+.party-game h2 {
+  font-size: 1.3rem;
+  hyphens: auto;
+}
+.party-buttons .btn {
+  flex: 1 1 40%;
+}
+.party-buttons .party-go {
+  flex-basis: 100%;
+  font-size: 1rem;
+}
+.party-table,
+.party-panel {
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2vh;
+}
+.party-table .g-standings {
+  padding-inline: 1vw;
+}
+.party-panel .settings,
+.party-panel .game-picker {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+/* the picture without its buttons: the choice still shows (host.css) */
+.viewer #app .party-options .btn.selected {
+  visibility: visible;
+}

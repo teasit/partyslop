@@ -783,6 +783,7 @@ const songs: GameDef<SongSettings, SongTypes> = {
   // everybody for themselves by default; the lobby can switch to teams that take turns
   teams: { min: 2, max: 4, minPerTeam: 1, optional: true },
   screen: 'shared',
+  party: { rounds: 8, target: 5 },
   achievements: [
     { id: 'name_that_tune', icon: '🎤' },
     { id: 'perfect_year', icon: '📅' },

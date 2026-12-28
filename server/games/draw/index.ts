@@ -604,6 +604,7 @@ const draw: GameDef<DrawSettings, DrawTypes> = {
   minutes: 15,
   difficulty: 1,
   screen: 'own',
+  party: { rounds: 1 },
   audience: true,
   achievements: [
     { id: 'artist', icon: '🎨' },

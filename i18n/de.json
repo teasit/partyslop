@@ -195,6 +195,62 @@
     "kidsSet": "Für Kinder – nur in Kinder-Lobbys vorausgewählt",
     "kickPlayer": "{name} rauswerfen"
   },
+  "party": {
+    "mode": "Slop-Party",
+    "modeOn": "Slop-Party an: mehrere Spiele hintereinander, am Ende steht der Gesamtsieger fest.",
+    "modeOff": "Slop-Party: mehrere Spiele hintereinander, am Ende steht der Gesamtsieger fest.",
+    "roundCount": "{n} Runden",
+    "teamsLabel": "Teams",
+    "noTeams": "Keine",
+    "all": "Alle Spiele",
+    "groups": {
+      "motion": "Bewegungssensoren",
+      "shared": "Gemeinsamer Bildschirm",
+      "teams": "Nur im Team",
+      "beta": "Beta"
+    },
+    "groupHint": "{n} von {total} im Pool – antippen für alle oder keines",
+    "pool": "Spielepool",
+    "poolCount": "{n} von {total} Spielen im Pool",
+    "poolEmpty": "Hak mindestens ein Spiel an",
+    "unfit": {
+      "untranslated": "Noch nicht in eurer Sprache",
+      "solo": "Ist auf Übung für eine Person gestellt",
+      "motion": "Jemand hat kein Handy mit Bewegungssensoren verbunden",
+      "tooMany": "Mehr Leute, als mitspielen können",
+      "teams": "Passt nicht zu euren Teams"
+    },
+    "start": "Party starten",
+    "needPeople": "Noch niemand da",
+    "round": "Runde {n} von {total}",
+    "done": "Alle {n} Runden gespielt",
+    "nextGame": "Nächstes Spiel",
+    "asTeam": "Zählt fürs Team",
+    "asSingle": "Zählt für jeden selbst",
+    "bots": "{n} Bots springen ein",
+    "bot": "1 Bot springt ein",
+    "redraw": "Neu ziehen",
+    "end": "Party beenden",
+    "toLobby": "Zur Lobby",
+    "noFit": "Kein Spiel aus dem Pool passt gerade zu euch.",
+    "standings": "Zwischenstand",
+    "final": "Endstand",
+    "phone": {
+      "planned": "Gleich: Slop-Party mit {n} Runden",
+      "place": "Platz {rank} von {total}",
+      "team": "{name}: Platz {rank}, {points}",
+      "last": "+{n} in der letzten Runde",
+      "next": "Gleich: {name}",
+      "waiting": "Du bist ab der nächsten Runde dabei"
+    },
+    "badge": {
+      "untranslated": "Sprache",
+      "solo": "Übung",
+      "motion": "Handy fehlt",
+      "tooMany": "Zu viele",
+      "teams": "Teams"
+    }
+  },
   "admin": {
     "title": "Admin",
     "nav": {
@@ -277,7 +333,8 @@
       "lobby": "Lobby",
       "game": "Spiel läuft",
       "podium": "Siegerehrung",
-      "stats": "Statistik"
+      "stats": "Statistik",
+      "party": "Slop-Party"
     },
     "profiles": "Profile",
     "empty": "Noch keine Profile.",

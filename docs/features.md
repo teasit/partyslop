@@ -185,6 +185,33 @@ is connected – it is where the game is seen.
   above a game's player limit, watches. Games can let the audience vote or guess along without
   points. Watching is no choice: back in the lobby everybody plays the next game.
 
+## Slop-Party 🏆
+
+Several games in a row with one table: only the place in each game counts – 3 points for the first,
+2 for the second, 1 for the third, none for the others, however the game itself scores. The host
+switches it on in the lobby (**Slop-Party**, on the TV, a PC or the remote); instead of one game to
+pick, the lobby then shows:
+
+- **Rounds** (3–15) and **teams for the whole party** (none, or 2–4). With teams there are two
+  tables: team games count for the team only, all other games for the players themselves only. The
+  players pick their team in the lobby on their phone; it stays for the whole party (the host can
+  still move somebody).
+- **The game pool:** the same cards as always, grey is what isn't drawn. A tap puts a game in or
+  out, the chips on top a whole group (all, motion sensors, shared screen, teams only, beta). Beta
+  games are out at first. A game of the pool that can't be played with who is there is grey, too,
+  with a badge that says why (_Handy fehlt_, _Zu viele_, _Teams_ …).
+
+A party has settings of its own: at first the usual ones, with some games made shorter
+(`GameDef.party`), and in a party with teams every game that can be is played in teams. What the
+host changes between two rounds holds for the parties of this lobby only.
+
+**Party starten** draws the first game. Between two games the TV shows the table and the drawn game
+– the host starts it, changes its settings (or teams / everybody
+against everybody) or the pool, draws another one or ends the party – and
+every phone its own place. A game that is broken off doesn't count, and another one is drawn. Who
+comes later joins with 0 points. Bots only fill up a game that needs more people (or uneven teams);
+they get no points.
+
 ## TV view
 
 `/tv/<code>` is the lobby's shared screen. On a device with the host login of the lobby's VIP it is

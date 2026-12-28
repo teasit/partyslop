@@ -410,6 +410,7 @@ const horde: GameDef<HordeSettings, HordeTypes> = {
   difficulty: 2,
   // the phones can show the arena themselves (client/games/horde/phoneview.ts)
   screen: 'helps',
+  party: { waves: 5 },
   demo: { waves: 3, map: 'random', difficulty: 'easy' },
   moderator: {
     talk: 0.3,

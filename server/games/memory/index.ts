@@ -384,6 +384,7 @@ const memory: GameDef<MemorySettings, MemoryTypes> = {
   minutes: 6,
   difficulty: 1,
   screen: 'own',
+  party: { pairs: 8 },
   // free-for-all by default; the lobby can switch to two teams
   teams: { min: 2, max: 2, minPerTeam: 1, optional: true },
   achievements: [

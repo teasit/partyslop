@@ -265,6 +265,7 @@ const scooter: GameDef<ScooterSettings, ScooterTypes> = {
   },
   // every phone shows its own car in 3D
   screen: 'own',
+  party: { rounds: 3 },
   icon: '🎪',
   emoteCooldown: EMOTE_CD,
   phoneEmotes: true,

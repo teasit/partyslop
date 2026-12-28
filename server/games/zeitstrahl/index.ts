@@ -427,6 +427,7 @@ const zeitstrahl: GameDef<ZeitSettings, ZeitTypes> = {
   minutes: 12,
   difficulty: 2,
   screen: 'own',
+  party: { rounds: 10, target: 5 },
   achievements: [
     { id: 'exact', icon: '🎯' },
     { id: 'streak5', icon: '🔗' },

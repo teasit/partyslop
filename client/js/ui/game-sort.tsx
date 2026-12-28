@@ -11,9 +11,11 @@ import type { GameInfo } from '/shared/protocol.js';
 
 /** The list's heading with the button that opens the menu. */
 export function GameSortBar({
+  title,
   sort,
   onSort,
 }: {
+  title: string;
   sort: GameSort;
   onSort: (sort: GameSort) => void;
 }) {
@@ -42,7 +44,7 @@ export function GameSortBar({
   );
   return (
     <div class="game-sort">
-      <h3>{t('lobby.chooseGame')}</h3>
+      <h3>{title}</h3>
       <div class="game-sort-menu" ref={menu}>
         <button
           class={`btn small ${by === 'standard' ? 'ghost' : 'cyan'} game-sort-btn`}
