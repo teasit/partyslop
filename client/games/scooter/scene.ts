@@ -28,7 +28,14 @@ import { HeadEmotes } from '/js/common/head-emotes.js';
 import { Shake } from '/js/common/shake.js';
 import type { Look } from '/js/common/pixel.js';
 import type { Emote } from '/shared/protocol.js';
-import { MAX_CHARGE, sliding, speedOf, type Car, type ChipRow } from '/shared/games/scooter.js';
+import {
+  MAX_CHARGE,
+  sliding,
+  speedOf,
+  TURN,
+  type Car,
+  type ChipRow,
+} from '/shared/games/scooter.js';
 import { bumperCar } from '/shared/models/packs/fairground.js';
 import { coin } from '/shared/models/packs/pickups.js';
 import { buildFair, GROUND_Y, Platform } from './arena.js';
@@ -485,7 +492,7 @@ export class ScooterScene {
     const to = c.a;
     if (this.yaw === null) this.yaw = to;
     const d = Math.atan2(Math.sin(to - this.yaw), Math.cos(to - this.yaw));
-    this.yaw += d * Math.min(1, dt * (c.daze > 0 || Math.abs(c.w) > 1 ? 2.5 : 8));
+    this.yaw += d * Math.min(1, dt * (c.daze > 0 || Math.abs(c.w) > TURN + 0.3 ? 2.5 : 8));
     if (rear !== this.rear) this.chase.reset();
     this.rear = rear;
     const v = speedOf(c);

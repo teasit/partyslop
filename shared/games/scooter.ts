@@ -27,16 +27,18 @@ export const BOOST_V = [0, 9.5, 13.5, 17];
 /** no second boost before this (s) */
 export const BOOST_CD = 0.5;
 /** the engine: top speed forwards and backwards (m/s), acceleration, brake, rolling out (m/s²) */
-export const TOP_V = 6.5;
+export const TOP_V = 5.5;
 const BACK_V = 3;
-const GAS = 11;
-const BRAKE = 14;
+const GAS = 6;
+const BRAKE = 10;
 const ROLL = 4;
 /** what a car loses while it slides: after a boost, or after being hit (m/s²) */
 export const SLIDE = 9;
-/** how fast it turns (rad/s): driving, and while it slides */
-const TURN = 2.9;
-const TURN_SLIDE = 1.1;
+/** how fast it turns with the stick all the way over (rad/s): driving, and while it slides */
+export const TURN = 1.9;
+const TURN_SLIDE = 0.8;
+/** a heavy car: the turning follows the stick at this rate, and a spin fades with it (1/s) */
+const YAW = 5;
 /** sliding, the wheels bend the way it goes by so much (rad/s) */
 const BEND = 0.45;
 /** the grip of the tyres: a sideways speed is gone at this rate (1/s) */
@@ -84,7 +86,7 @@ export interface Car {
   a: number;
   vx: number;
   vy: number;
-  /** spinning after a hit (rad/s) */
+  /** how fast it turns right now (rad/s): steered, or spun round by a hit */
   w: number;
   /** chips on board, 0 … MAX_CHARGE */
   charge: number;
@@ -142,8 +144,9 @@ export function drive(c: Car, s: Stick, dt: number): number {
   c.held = down;
   const slide = sliding(c);
   c.daze = Math.max(0, c.daze - dt);
-  c.w *= Math.exp(-3.5 * dt);
-  c.a += (s.x * (slide ? TURN_SLIDE : TURN) + c.w) * dt;
+  const turn = s.x * (slide ? TURN_SLIDE : TURN);
+  c.w = turn + (c.w - turn) * Math.exp(-YAW * dt);
+  c.a += c.w * dt;
   if (slide) {
     const v = speedOf(c);
     const left = Math.max(0, v - SLIDE * dt);
