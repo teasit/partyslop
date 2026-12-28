@@ -359,6 +359,10 @@ lobby's owner has no ✕. **🤖 +** adds a bot.
 6. **Favorite games:** the ♥ in the top right of a game card marks it as a favorite; favorites come
    first in the game selection, sorted by name, the other games follow in their usual order. They
    are stored per VIP: the TV and the remote show the favorites of the VIP who opened the lobby.
+7. **Sort the games:** the button above the game list (TV, PC and remote) sorts it by name, length
+   or difficulty, in either direction; the cards then show the value. Lengths are rough: default
+   settings, about five players. Every screen has its own order and starts with _Standard_ (the
+   favorites first).
 
 ## AI moderator and Discord bot
 

@@ -921,6 +921,8 @@ export class Room {
       tagline: t(`${g.id}.tagline`),
       minPlayers: g.minPlayers,
       maxPlayers: this.isSolo(g) ? 1 : g.maxPlayers,
+      minutes: g.minutes,
+      difficulty: g.difficulty,
       teams: g.teams || null,
       audience: !!g.audience,
       needs: g.needs || [],

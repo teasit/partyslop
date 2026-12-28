@@ -11,17 +11,21 @@ let openCount = 0;
  */
 export function dismissOutside(inside: Node[], close: () => void): (open: boolean) => void {
   let isOpen = false;
+  const onPress = (e: Event) => {
+    if (!inside.some((n) => n.contains(e.target as Node))) close();
+  };
+  const onKey = (e: KeyboardEvent) => {
+    if (e.key === 'Escape') close();
+  };
   const setOpen = (open: boolean) => {
     if (open === isOpen) return;
     isOpen = open;
     openCount += open ? 1 : -1;
+    // (only while it is open: a popover that is thrown away closed leaves nothing behind)
+    const listen = open ? 'addEventListener' : 'removeEventListener';
+    document[listen]('pointerdown', onPress);
+    document[listen]('keydown', onKey as EventListener);
     document.documentElement.classList.toggle('popover-open', openCount > 0);
   };
-  document.addEventListener('pointerdown', (e) => {
-    if (isOpen && !inside.some((n) => n.contains(e.target as Node))) close();
-  });
-  document.addEventListener('keydown', (e) => {
-    if (isOpen && e.key === 'Escape') close();
-  });
   return setOpen;
 }

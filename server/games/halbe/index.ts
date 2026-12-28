@@ -368,6 +368,8 @@ const halbe: GameDef<HalbeSettings, HalbeTypes> = {
   icon: '🔪',
   minPlayers: 1,
   maxPlayers: MAX_PLAYERS,
+  minutes: 4,
+  difficulty: 1,
   // every phone shows its own board
   screen: 'own',
   audience: true,

@@ -120,6 +120,21 @@
     "players": "Spieler",
     "noPlayers": "Noch niemand da… zückt eure Handys!",
     "chooseGame": "Spiel wählen",
+    "sort": {
+      "title": "Sortieren",
+      "by": "Sortieren nach",
+      "order": "Reihenfolge",
+      "keys": {
+        "standard": "Standard",
+        "name": "Name",
+        "minutes": "Dauer",
+        "difficulty": "Schwierigkeit"
+      },
+      "up": { "name": "A bis Z", "minutes": "Kurz zuerst", "difficulty": "Leicht zuerst" },
+      "down": { "name": "Z bis A", "minutes": "Lang zuerst", "difficulty": "Schwer zuerst" },
+      "minutes": "{n} Min.",
+      "levels": ["Leicht", "Mittel", "Knifflig"]
+    },
     "settings": "Einstellungen",
     "start": "Spiel starten",
     "next": "Weiter",

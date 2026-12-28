@@ -17,6 +17,8 @@ import {
   TeamTools,
 } from '../ui/lobby.js';
 import { Emoji } from '../ui/components.js';
+import { GameSortBar, sortValue } from '../ui/game-sort.js';
+import { sortGames, standardSort } from '../common/game-sort.js';
 import {
   MAX_BOTS,
   type GameInfo,
@@ -80,6 +82,9 @@ export function createRemote({
   /** the switches (or the moderator alone) and the moderator's settings: components, updated in place */
   const switches = h('div.remote-switches');
   const modPanel = h('div.mod-settings');
+  /** the game list's heading with its sort menu, and this phone's order (until the page is left) */
+  const sortBar = h('div.game-sort-bar');
+  let sort = standardSort();
   /** "Weiter" or "Zurück" + "Spiel starten": always in reach at the bottom of the sheet */
   const dock = h('div.remote-dock.dock-row');
   /** the lobby's step on screen, and where the game list was scrolled to when it was left */
@@ -159,6 +164,7 @@ export function createRemote({
 
   function close() {
     leaveMod();
+    draw(sortBar, null);
     view = 'main';
     sheet?.remove();
     sheet = null;
@@ -330,6 +336,7 @@ export function createRemote({
     lastPaused = r.paused;
     lastLocked = remote.locked;
     clear(body);
+    if (setup || r.phase !== 'lobby') draw(sortBar, null);
     if (!setup) body.append(h('h2', emojiImg('⭐', 22), ` ${t('remote.title')}`));
     updateSound();
 
@@ -338,7 +345,17 @@ export function createRemote({
       renderDock(false, r.selectedGame, true);
       body.append(invite(r, remote.joinUrl, remote.code));
       const games = h('div.remote-games');
-      for (const g of remote.games) {
+      draw(
+        sortBar,
+        <GameSortBar
+          sort={sort}
+          onSort={(s) => {
+            sort = s;
+            render();
+          }}
+        />,
+      );
+      for (const g of sortGames(remote.games, sort, t('_locale'))) {
         // no content in this language yet: greyed out (the TV explains it when picked)
         games.append(
           h(
@@ -347,7 +364,7 @@ export function createRemote({
               onclick: () => vip({ t: 'select', gameId: g.id }),
             },
             gameIcon(g.id, 28, g.icon),
-            h('span', g.name, betaBadge(g.beta)),
+            h('span', g.name, betaBadge(g.beta), sortValue(g, sort)),
             favButton(g.favorite, () => vip({ t: 'favorite', gameId: g.id, on: !g.favorite })),
           ),
         );
@@ -361,7 +378,7 @@ export function createRemote({
         h('h3', t('remote.sound')),
         sound,
         players(r),
-        h('h3', t('lobby.chooseGame')),
+        sortBar,
         games,
         confirmBtn('btn.block.red', t('lobby.close'), () => vip({ t: 'closeLobby' })),
       ]);

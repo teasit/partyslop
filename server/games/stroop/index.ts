@@ -280,6 +280,8 @@ const stroop: GameDef<StroopSettings, StroopTypes> = {
   icon: '🎨',
   minPlayers: 1,
   maxPlayers: 16,
+  minutes: 4,
+  difficulty: 1,
   screen: 'own',
   achievements: [
     { id: 'flawless', icon: '🎯' },

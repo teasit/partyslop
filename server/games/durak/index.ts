@@ -331,6 +331,8 @@ const durak: GameDef<DurakSettings, DurakTypes> = {
   icon: '🤡',
   minPlayers: 2,
   maxPlayers: 6,
+  minutes: 10,
+  difficulty: 3,
   screen: 'own',
   achievements: [
     { id: 'dummkopf', icon: '🤡' },

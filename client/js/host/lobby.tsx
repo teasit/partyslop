@@ -18,6 +18,8 @@ import {
   ModeratorPanel,
   TeamTools,
 } from '../ui/lobby.js';
+import { GameSortBar, sortValue } from '../ui/game-sort.js';
+import { sortGames, standardSort } from '../common/game-sort.js';
 import { wordmark } from '../common/brand.js';
 
 /**
@@ -136,6 +138,23 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
   // columns of their own, filled row by row: a two-line name makes only its own tile taller
   const pickerCols = Array.from({ length: 4 }, () => h('div.game-col'));
   const picker = h('div.game-picker', ...pickerCols);
+  // this screen's own order, until the page is left
+  let sort = standardSort();
+  const sortBar = h('div.game-sort-bar');
+  const renderSort = () =>
+    draw(
+      sortBar,
+      <GameSortBar
+        sort={sort}
+        onSort={(s) => {
+          audio.click();
+          sort = s;
+          renderSort();
+          renderPicker();
+          picker.scrollTop = 0;
+        }}
+      />,
+    );
   // the tiles show icon and name only: the selected game's tagline and players are down here
   const picked = h('div.picked');
   const nextHint = h('span.picked-hint');
@@ -147,6 +166,7 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
   );
   const pickPanel = h(
     'div.panel.game-panel.pick-panel',
+    sortBar,
     picker,
     h('div.start-row.dock-row', picked, nextBtn),
   );
@@ -335,7 +355,8 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
   function renderPicker() {
     if (!room) return;
     const r = room;
-    const tiles = r.games.map(gameCard);
+    const games = sortGames(r.games, sort, t('_locale'));
+    const tiles = games.map(gameCard);
     pickerCols.forEach((col, c) =>
       setChildren(
         col,
@@ -344,7 +365,7 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
     );
     cards.keep(new Set(r.games.map((g) => g.id)));
     selectedCard = null;
-    r.games.forEach((g, i) => {
+    games.forEach((g, i) => {
       const card = tiles[i];
       const selected = g.id === r.selectedGame;
       card.classList.toggle('selected', selected);
@@ -381,7 +402,7 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
 
   /** A game to pick (the card on screen, if nothing in it changed). */
   const gameCard = (g: Game) =>
-    cards.get(g.id, g, () =>
+    cards.get(g.id, [g, sort.by], () =>
       h(
         // no content in this language yet: greyed out, still selectable (shows why it can't start)
         `div.card.game-card${g.untranslated ? '.untranslated' : ''}`,
@@ -396,9 +417,12 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
         },
         gameIcon(g.id, 40, g.icon),
         h('div.gname', g.name, betaBadge(g.beta)),
+        sortValue(g, sort),
         favButton(g.favorite, () => api.send({ t: 'favorite', gameId: g.id, on: !g.favorite })),
       ),
     );
+
+  renderSort();
 
   function renderSettings() {
     if (!room) return;
@@ -564,6 +588,7 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
     },
     destroy() {
       closeMod();
+      draw(sortBar, null);
     },
   };
 }

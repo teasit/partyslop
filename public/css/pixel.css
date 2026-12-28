@@ -1274,3 +1274,68 @@ html.popover-open iframe {
 .resume-count.hidden {
   display: none;
 }
+
+/* ------------------------------------------ sorting the lobby's games (js/ui/game-sort.tsx) */
+.game-sort {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.game-sort h3,
+.game-sort .btn {
+  margin: 0;
+}
+.sort-dir {
+  display: inline-block;
+  margin-left: 0.35em;
+  border: 0.42em solid transparent;
+  border-top: 0;
+  border-bottom: 0.62em solid currentColor;
+}
+.sort-dir.down {
+  transform: scaleY(-1);
+}
+.game-sort-pop {
+  position: absolute;
+  z-index: 30;
+  top: calc(100% + 6px);
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin: 0;
+  padding: 14px;
+}
+.game-sort-pop > .btn {
+  justify-content: flex-start;
+}
+.game-sort-order {
+  display: flex;
+  gap: 8px;
+}
+.game-sort-order .btn {
+  flex: 1 1 0;
+  justify-content: center;
+  padding-inline: 2px;
+  white-space: nowrap;
+}
+.sort-value {
+  display: block;
+  font-family: var(--body);
+  line-height: 1;
+  color: var(--cyan);
+}
+.sort-value.level {
+  display: flex;
+  gap: 3px;
+}
+.sort-value i {
+  width: 9px;
+  height: 9px;
+  background: var(--line);
+  box-shadow: 0 0 0 1px var(--panel3);
+}
+.sort-value i.on {
+  background: var(--cyan);
+}

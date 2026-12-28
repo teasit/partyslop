@@ -325,6 +325,8 @@ const geo: GameDef<GeoSettings, GeoTypes> = {
   icon: '🗺️',
   minPlayers: 1,
   maxPlayers: 24,
+  minutes: 6,
+  difficulty: 1,
   screen: 'own',
   achievements: [
     { id: 'bullseye', icon: '🎯' },

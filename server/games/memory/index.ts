@@ -381,6 +381,8 @@ const memory: GameDef<MemorySettings, MemoryTypes> = {
   icon: '🃏',
   minPlayers: 1,
   maxPlayers: 16,
+  minutes: 6,
+  difficulty: 1,
   screen: 'own',
   // free-for-all by default; the lobby can switch to two teams
   teams: { min: 2, max: 2, minPerTeam: 1, optional: true },

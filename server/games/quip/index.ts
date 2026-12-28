@@ -468,6 +468,8 @@ const quip: GameDef<QuipSettings, QuipTypes> = {
   icon: '🎤',
   minPlayers: 3,
   maxPlayers: 12,
+  minutes: 10,
+  difficulty: 1,
   screen: 'own',
   audience: true,
   achievements: [

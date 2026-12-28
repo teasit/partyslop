@@ -888,6 +888,8 @@ const kart: GameDef<KartSettings, KartTypes> = {
   phoneEmotes: true,
   minPlayers: 1,
   maxPlayers: MAX_PLAYERS,
+  minutes: 8,
+  difficulty: 2,
   // everybody for themselves by default; the lobby can switch to teams
   teams: { min: 2, max: 4, minPerTeam: 1, optional: true },
   achievements: [

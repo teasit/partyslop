@@ -503,6 +503,8 @@ const koffer: GameDef<KofferSettings, KofferTypes> = {
   icon: '🧳',
   minPlayers: 1,
   maxPlayers: MAX_PLAYERS,
+  minutes: 8,
+  difficulty: 2,
   // every phone shows its own bay
   screen: 'own',
   audience: true,

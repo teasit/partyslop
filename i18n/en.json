@@ -120,6 +120,21 @@
     "players": "Players",
     "noPlayers": "Nobody here yet… grab your phones!",
     "chooseGame": "Choose a game",
+    "sort": {
+      "title": "Sort",
+      "by": "Sort by",
+      "order": "Order",
+      "keys": {
+        "standard": "Standard",
+        "name": "Name",
+        "minutes": "Length",
+        "difficulty": "Difficulty"
+      },
+      "up": { "name": "A to Z", "minutes": "Short first", "difficulty": "Easy first" },
+      "down": { "name": "Z to A", "minutes": "Long first", "difficulty": "Hard first" },
+      "minutes": "{n} min",
+      "levels": ["Easy", "Medium", "Tricky"]
+    },
     "settings": "Settings",
     "start": "Start game",
     "next": "Next",

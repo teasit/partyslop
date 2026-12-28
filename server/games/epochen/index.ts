@@ -472,6 +472,8 @@ const epochen: GameDef<EpochenSettings, EpochenTypes> = {
   icon: '🏰',
   minPlayers: 2,
   maxPlayers: 8,
+  minutes: 15,
+  difficulty: 3,
   screen: 'shared',
   teams: { min: 2, max: 2, minPerTeam: 1 },
   demo: { length: 'short', roles: true },

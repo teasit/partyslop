@@ -798,6 +798,8 @@ const zivten: GameDef<ZivtenSettings, ZivtenTypes> = {
   icon: '🚨',
   minPlayers: 4,
   maxPlayers: MAX_PLAYERS,
+  minutes: 20,
+  difficulty: 3,
   moderator: {
     talk: 0.5,
     about:

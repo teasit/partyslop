@@ -458,6 +458,9 @@ export interface TeamRule {
   optional?: boolean;
 }
 
+/** How hard a game is to get into: 1 = easy … 3 = tricky (GameDef.difficulty). */
+export type Difficulty = 1 | 2 | 3;
+
 export interface GameInfo {
   id: string;
   icon: string;
@@ -465,6 +468,9 @@ export interface GameInfo {
   tagline: string;
   minPlayers: number;
   maxPlayers: number;
+  /** roughly how long it takes with the default settings */
+  minutes: number;
+  difficulty: Difficulty;
   teams: TeamRule | null;
   audience: boolean;
   needs: GameNeed[];
