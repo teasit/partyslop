@@ -6,6 +6,7 @@
 
 = Frodo Beutlin
 auch: Frodo, Frodo Baggins
+typ: Kind, Mann
 wiki: en:Frodo Baggins
 - Ich wohne in einer Höhle mit runder Tür.
 - Mein Onkel hat mir etwas sehr Gefährliches vererbt.
@@ -15,6 +16,7 @@ wiki: en:Frodo Baggins
 
 = Lord Voldemort
 auch: Voldemort, Tom Riddle, Tom Vorlost Riddle, Du-weißt-schon-wer
+typ: Schurke, Mann
 wiki: en:Lord Voldemort
 - Ich wuchs in einem Waisenhaus auf.
 - Ich habe meine Seele in sieben Teile gespalten.
@@ -24,6 +26,7 @@ wiki: en:Lord Voldemort
 
 = Albus Dumbledore
 auch: Dumbledore
+typ: Zauberer, Mann
 wiki: en:Albus Dumbledore
 - Ich mag Brausebonbons und Zitronenbrause.
 - Mein Phönix heißt Fawkes.
@@ -33,6 +36,7 @@ wiki: en:Albus Dumbledore
 
 = Luke Skywalker
 auch: Luke
+typ: Sternenkrieger, Mann
 wiki: en:Luke Skywalker
 - Ich wuchs bei Onkel und Tante auf einem Wüstenplaneten auf.
 - Ein alter Einsiedler namens Ben brachte mir die ersten Lektionen bei.
@@ -42,6 +46,7 @@ wiki: en:Luke Skywalker
 
 = Prinzessin Leia
 auch: Leia, Leia Organa
+typ: Sternenkrieger, Frau
 wiki: en:Princess Leia
 - Ich wurde auf Alderaan adoptiert.
 - Ich versteckte die Pläne des Todessterns in einem kleinen Droiden.
@@ -51,6 +56,7 @@ wiki: en:Princess Leia
 
 = Chewbacca
 auch: Chewie
+typ: Monster
 - Ich bin über 200 Jahre alt.
 - Ich stamme vom Planeten Kashyyyk.
 - Ich bin Co-Pilot des Millennium Falken.
@@ -59,6 +65,7 @@ auch: Chewie
 
 = Captain Kirk
 auch: Kirk, James T. Kirk, James Kirk
+typ: Sternenkrieger, Mann
 wiki: en:James T. Kirk
 - Ich habe als Kadett einen unlösbaren Test durch Schummeln bestanden.
 - Mein bester Freund ist ein Halb-Vulkanier.
@@ -68,6 +75,7 @@ wiki: en:James T. Kirk
 
 = Paddington
 auch: Paddington Bär, Paddington Bear
+typ: Tier
 wiki: en:Paddington Bear
 - Ich komme aus dem dunkelsten Peru.
 - Ich trage einen Hut und einen blauen Dufflecoat.
@@ -77,6 +85,7 @@ wiki: en:Paddington Bear
 
 = Winnie Puuh
 auch: Winnie Pooh, Pu der Bär, Puuh
+typ: Tier
 wiki: en:Winnie-the-Pooh
 - Ich lebe im Hundertmorgenwald.
 - Mein bester Freund ist ein kleines Ferkel.
@@ -85,6 +94,7 @@ wiki: en:Winnie-the-Pooh
 - Ich bin ein Bär von sehr geringem Verstand.
 
 = Garfield
+typ: Tier
 wiki: en:Garfield (character)
 - Ich wurde in der Küche eines italienischen Restaurants geboren.
 - Mein Besitzer heißt Jon.
@@ -93,6 +103,7 @@ wiki: en:Garfield (character)
 - Ich bin ein dicker, fauler, orangefarbener Kater.
 
 = Snoopy
+typ: Tier
 wiki: en:Snoopy
 - Ich habe einen Vogel als besten Freund, er heißt Woodstock.
 - In meiner Fantasie kämpfe ich gegen den Roten Baron.
@@ -101,6 +112,7 @@ wiki: en:Snoopy
 - Ich bin ein weißer Beagle aus den „Peanuts“.
 
 = Bugs Bunny
+typ: Tier
 wiki: en:Bugs Bunny
 - Ich habe einen Stern auf dem Hollywood Walk of Fame.
 - Ein Jäger namens Elmer Fudd ist hinter mir her.
@@ -110,6 +122,7 @@ wiki: en:Bugs Bunny
 
 = Donald Duck
 auch: Donald
+typ: Tier
 wiki: en:Donald Duck
 - Ich habe drei Neffen: Tick, Trick und Track.
 - Mein Onkel ist der reichste Erpel der Welt.
@@ -119,6 +132,7 @@ wiki: en:Donald Duck
 
 = Dagobert Duck
 auch: Onkel Dagobert, Scrooge McDuck
+typ: Schurke, Mann
 wiki: en:Scrooge McDuck
 - Ich habe mein Vermögen beim Goldrausch am Klondike gemacht.
 - Mein erster selbst verdienter Kreuzer ist mein Glückszehner.
@@ -127,6 +141,7 @@ wiki: en:Scrooge McDuck
 - Ich bin der reichste Erpel der Welt.
 
 = Obelix
+typ: Wikinger, Mann
 wiki: en:Obelix
 - Ich bin als Kind in einen Kessel mit Zaubertrank gefallen.
 - Ich liebe Wildschweinbraten.
@@ -135,6 +150,7 @@ wiki: en:Obelix
 - Ich bin nicht dick!
 
 = Lucky Luke
+typ: Cowboy, Mann
 wiki: en:Lucky Luke
 - Am Ende jedes Abenteuers reite ich in den Sonnenuntergang.
 - Mein Pferd heißt Jolly Jumper.
@@ -144,6 +160,7 @@ wiki: en:Lucky Luke
 
 = Tim
 auch: Tintin
+typ: Abenteurer, Mann
 wiki: en:Tintin (character)
 - Mein Freund Kapitän Haddock flucht gern.
 - Ich bin Reporter, schreibe aber fast nie einen Artikel.
@@ -153,6 +170,7 @@ wiki: en:Tintin (character)
 
 = Dr. Watson
 auch: Watson, Dr. Watson, John Watson
+typ: Detektiv, Mann
 wiki: en:Dr. Watson
 - Ich war Militärarzt in Afghanistan.
 - Ich wohne mit einem Detektiv in der Baker Street.
@@ -162,6 +180,7 @@ wiki: en:Dr. Watson
 
 = Hercule Poirot
 auch: Poirot
+typ: Detektiv, Mann
 wiki: en:Hercule Poirot
 - Ich bin Belgier – kein Franzose!
 - Mein Schnurrbart ist mein ganzer Stolz.
@@ -171,6 +190,7 @@ wiki: en:Hercule Poirot
 
 = Miss Marple
 auch: Jane Marple, Marple
+typ: Detektiv, Frau
 wiki: en:Miss Marple
 - Ich lebe im englischen Dorf St. Mary Mead.
 - Ich stricke gern, während ich nachdenke.
@@ -179,6 +199,7 @@ wiki: en:Miss Marple
 - Ich bin Agatha Christies Hobby-Detektivin.
 
 = Pinocchio
+typ: Kind, Mann
 wiki: en:Pinocchio
 - Ein Holzschnitzer namens Geppetto hat mich gemacht.
 - Eine Grille sollte mein Gewissen sein.
@@ -187,6 +208,7 @@ wiki: en:Pinocchio
 - Meine Nase wächst beim Lügen.
 
 = Peter Pan
+typ: Kind, Mann
 wiki: en:Peter Pan
 - Mein Schatten ist mir einmal davongelaufen.
 - Ich lebe im Nimmerland mit den verlorenen Jungs.
@@ -195,6 +217,7 @@ wiki: en:Peter Pan
 - Ich bin der Junge, der niemals erwachsen wird.
 
 = Aladdin
+typ: Kind, Mann
 wiki: en:Aladdin (Disney character)
 - Ich bin ein Straßenjunge aus Agrabah.
 - Mein Affe heißt Abu.
@@ -203,6 +226,7 @@ wiki: en:Aladdin (Disney character)
 - Ich fand eine Wunderlampe.
 
 = Simba
+typ: Tier
 wiki: en:Simba
 - Ich bin auf dem Königsfelsen geboren.
 - Ein Erdmännchen und ein Warzenschwein haben mich großgezogen.
@@ -211,6 +235,7 @@ wiki: en:Simba
 - Ich bin der König der Löwen.
 
 = Nemo
+typ: Tier
 wiki: en:Finding Nemo
 - Meine rechte Flosse ist kleiner als die linke.
 - Ich wurde von einem Taucher gefangen und landete in einem Aquarium.
@@ -219,6 +244,7 @@ wiki: en:Finding Nemo
 - Ich bin ein kleiner Clownfisch.
 
 = Woody
+typ: Cowboy, Mann
 wiki: en:Woody (Toy Story)
 - Ich trage einen Sheriff-Stern.
 - An meinem Rücken ist eine Schnur, an der man ziehen kann.
@@ -227,6 +253,7 @@ wiki: en:Woody (Toy Story)
 - Ich bin der Cowboy aus „Toy Story“.
 
 = Hulk
+typ: Monster
 wiki: en:Hulk
 - Mein Name ist eigentlich Bruce Banner.
 - Ich bin Wissenschaftler und wurde von Gammastrahlen getroffen.
@@ -236,6 +263,7 @@ wiki: en:Hulk
 
 = Iron Man
 auch: Tony Stark
+typ: Superheld, Mann
 wiki: en:Iron Man
 - Mein Vater Howard war ein berühmter Erfinder.
 - Ich wurde in Afghanistan entführt und baute mir eine Rüstung.
@@ -244,6 +272,7 @@ wiki: en:Iron Man
 - Ich trage eine rot-goldene Rüstung und gehöre zu den Avengers.
 
 = Wonder Woman
+typ: Superheld, Frau
 wiki: en:Wonder Woman
 - Ich bin eine Prinzessin der Amazonen.
 - Ich stamme von der Insel Themyscira.
@@ -253,6 +282,7 @@ wiki: en:Wonder Woman
 
 = Der Grinch
 auch: Grinch
+typ: Monster
 wiki: en:The Grinch
 - Mein Herz ist zwei Nummern zu klein.
 - Mein Hund heißt Max.
@@ -262,6 +292,7 @@ wiki: en:The Grinch
 
 = Der kleine Prinz
 auch: kleiner Prinz
+typ: Kind, Mann
 wiki: en:The Little Prince
 - Ich lebe auf einem Asteroiden, der kaum größer ist als ein Haus.
 - Ich kümmere mich um eine eitle Rose.
@@ -270,6 +301,7 @@ wiki: en:The Little Prince
 - „Man sieht nur mit dem Herzen gut.“
 
 = Heidi
+typ: Kind, Frau
 wiki: en:Heidi
 - Mein Großvater heißt Alm-Öhi.
 - Meine Freundin Klara sitzt im Rollstuhl.
@@ -279,6 +311,7 @@ wiki: en:Heidi
 
 = Räuber Hotzenplotz
 auch: Hotzenplotz
+typ: Räuber, Mann
 wiki: de:Der Räuber Hotzenplotz
 - Ich habe einen Zauberer namens Petrosilius Zwackelmann als Freund.
 - Ich stahl der Großmutter ihre Kaffeemühle.
@@ -288,6 +321,7 @@ wiki: de:Der Räuber Hotzenplotz
 
 = Michel aus Lönneberga
 auch: Michel, Emil
+typ: Kind, Mann
 wiki: en:Emil of Lönneberga
 - Ich wohne auf dem Hof Katthult in Småland.
 - Ich habe meinen Kopf in einer Suppenschüssel stecken lassen.
@@ -297,6 +331,7 @@ wiki: en:Emil of Lönneberga
 
 = Mowgli
 auch: Mogli
+typ: Kind, Mann
 wiki: en:Mowgli
 - Ich wurde von Wölfen großgezogen.
 - Der Tiger Shir Khan will mich fressen.

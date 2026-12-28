@@ -5,6 +5,7 @@
 @order: 1
 
 = Pelé
+type: footballer, man
 - My real name is Edson Arantes do Nascimento.
 - I played almost my whole career for Santos FC.
 - At the end of my career I played for the New York Cosmos.
@@ -13,6 +14,7 @@
 
 = Diego Maradona
 alias: Maradona
+type: footballer, man
 - I grew up in a poor neighbourhood of Buenos Aires.
 - I won the Italian league twice with Napoli.
 - In 1986 I scored a goal with the "Hand of God".
@@ -21,6 +23,7 @@ alias: Maradona
 
 = Zinédine Zidane
 alias: Zidane, Zizou, Zinedine Zidane
+type: footballer, man
 - My parents come from Algeria.
 - As coach of Real Madrid I won the Champions League three times in a row.
 - In the 2006 World Cup final I was sent off for a headbutt.
@@ -29,6 +32,7 @@ alias: Zidane, Zizou, Zinedine Zidane
 
 = David Beckham
 alias: Beckham, Becks
+type: footballer, man
 - My wife was a member of the Spice Girls.
 - I played for Manchester United, Real Madrid and LA Galaxy.
 - A film about a girl who loves football has my name in its title.
@@ -37,6 +41,7 @@ alias: Beckham, Becks
 
 = Rafael Nadal
 alias: Nadal, Rafa
+type: tennis, man
 - I come from the island of Mallorca.
 - I play left-handed, although I'm right-handed.
 - After every big win I bit the trophy.
@@ -45,6 +50,7 @@ alias: Nadal, Rafa
 
 = Novak Djokovic
 alias: Djokovic, Nole
+type: tennis, man
 - I come from Belgrade.
 - As a child I trained during bombing raids.
 - I have more Grand Slam titles than any other man.
@@ -53,6 +59,7 @@ alias: Djokovic, Nole
 
 = Tiger Woods
 alias: Woods
+type: champion, man
 - My real first name is Eldrick.
 - At the age of two I was already playing golf on TV.
 - On the final day of a tournament I always wear a red shirt.
@@ -61,6 +68,7 @@ alias: Woods
 
 = LeBron James
 alias: LeBron, King James
+type: basketball, man
 - I come from Akron, Ohio.
 - I played for Cleveland, Miami and the Los Angeles Lakers.
 - I am the top scorer in the history of the NBA.
@@ -69,6 +77,7 @@ alias: LeBron, King James
 
 = Ayrton Senna
 alias: Senna
+type: racer, man
 - I come from São Paulo.
 - In the rain I was almost unbeatable.
 - My biggest rival was Alain Prost.
@@ -77,6 +86,7 @@ alias: Senna
 
 = Niki Lauda
 alias: Lauda
+type: racer, man
 - I later founded my own airline.
 - I always wore a red cap.
 - In 1976 I survived a terrible fiery crash at the Nürburgring.
@@ -85,6 +95,7 @@ alias: Lauda
 
 = Mike Tyson
 alias: Tyson
+type: boxer, man
 - I grew up in Brooklyn and got into trouble early.
 - At 20 I became the youngest heavyweight champion of the world.
 - I have a tattoo on my face next to my left eye.
@@ -93,6 +104,7 @@ alias: Tyson
 
 = Muhammad Ali
 alias: Ali, Cassius Clay
+type: boxer, man
 - I won Olympic gold in Rome in 1960.
 - I refused to be drafted into the army for the Vietnam War.
 - I fought the "Rumble in the Jungle" and the "Thrilla in Manila".
@@ -101,6 +113,7 @@ alias: Ali, Cassius Clay
 
 = Tom Brady
 alias: Brady
+type: champion, man
 - I was only picked in the sixth round of the draft – as number 199.
 - I played 20 years for the New England Patriots.
 - I won my seventh title with Tampa Bay.
@@ -109,6 +122,7 @@ alias: Brady
 
 = Kobe Bryant
 alias: Kobe, Bryant
+type: basketball, man
 - I spent part of my childhood in Italy.
 - I played my whole career for the Los Angeles Lakers.
 - In one game I scored 81 points.
@@ -117,6 +131,7 @@ alias: Kobe, Bryant
 
 = Alexander the Great
 alias: Alexander
+type: ancient, man
 - My teacher was the philosopher Aristotle.
 - As a boy I tamed the wild horse Bucephalus.
 - I cut through the Gordian Knot.
@@ -125,6 +140,7 @@ alias: Alexander
 
 = Genghis Khan
 alias: Temujin, Chinggis Khan
+type: knight, man
 - My father was poisoned when I was still a child.
 - I grew up on the steppes of Central Asia.
 - I united the Mongol tribes.
@@ -132,6 +148,7 @@ alias: Temujin, Chinggis Khan
 - I founded the Mongol Empire.
 
 = Marco Polo
+type: renaissance, man
 - I was a merchant from Venice.
 - I lived for many years at the court of Kublai Khan.
 - I dictated my travel book in a prison in Genoa.
@@ -140,6 +157,7 @@ alias: Temujin, Chinggis Khan
 
 = Cleopatra
 alias: Cleopatra VII
+type: ancient, woman
 - I was the last active ruler of the Ptolemaic Kingdom.
 - My family originally came from Macedonia, not Egypt.
 - Julius Caesar and Mark Antony were both my lovers.
@@ -147,6 +165,7 @@ alias: Cleopatra VII
 - I was the most famous queen of Ancient Egypt.
 
 = Marie Antoinette
+type: rococo, woman
 - I was born in Vienna – a daughter of Empress Maria Theresa.
 - At 14 I was married to the heir to the French throne.
 - A famous line about cake is attributed to me – I never said it.
@@ -155,6 +174,7 @@ alias: Cleopatra VII
 
 = Queen Victoria
 alias: Victoria
+type: monarch, woman
 wiki: en:Queen Victoria
 - I became queen at the age of 18.
 - My nine children married into royal families all over Europe.
@@ -164,6 +184,7 @@ wiki: en:Queen Victoria
 
 = Napoleon Bonaparte
 alias: Napoleon, Napoléon
+type: general, man
 - I was born on the island of Corsica.
 - I was not actually short – that's a myth.
 - I crowned myself Emperor of the French.
@@ -172,6 +193,7 @@ alias: Napoleon, Napoléon
 
 = Mikhail Gorbachev
 alias: Gorbachev, Gorby
+type: politician, man
 - I had a striking birthmark on my forehead.
 - I introduced "glasnost" and "perestroika".
 - In 1990 I received the Nobel Peace Prize.
@@ -180,6 +202,7 @@ alias: Gorbachev, Gorby
 
 = Che Guevara
 alias: Che, Ernesto Guevara
+type: activist, man
 - I was a trained doctor from Argentina.
 - I rode across South America on a motorbike.
 - I fought with Fidel Castro in the Cuban Revolution.
@@ -188,6 +211,7 @@ alias: Che, Ernesto Guevara
 
 = King Charles III
 alias: Charles, Prince Charles, Charles III
+type: monarch, man
 wiki: en:Charles III
 - I was the longest-waiting heir to the throne in British history.
 - I care a lot about the environment and organic farming.
@@ -197,6 +221,7 @@ wiki: en:Charles III
 
 = Prince Harry
 alias: Harry
+type: monarch, man
 wiki: en:Prince Harry, Duke of Sussex
 - I served as a soldier in Afghanistan.
 - I founded the Invictus Games for wounded soldiers.
@@ -206,6 +231,7 @@ wiki: en:Prince Harry, Duke of Sussex
 
 = Joe Biden
 alias: Biden
+type: politician, man
 - I stuttered as a child.
 - I was Vice President under Barack Obama for eight years.
 - I was a senator for Delaware for more than 35 years.

@@ -7,6 +7,7 @@ import { useEverySecond, useTimeLeft } from '/js/ui/time.js';
 import type { GamePart } from '/shared/protocol.js';
 import type { HostApi } from '/js/common/api.js';
 import type { Guess, WhoAmIHostView, WhoAmITypes } from '/shared/games/whoami.js';
+import { figureLook } from './figure.js';
 
 type Api = HostApi<WhoAmITypes>;
 /** Fire-and-forget events of the game. */
@@ -345,7 +346,8 @@ function Play({ data: x, api }: Props<'play'>) {
 function Reveal({ data: d, api }: Props<'reveal'>) {
   const { t, audio } = api;
   const winner = d.winner ? api.player(d.winner) : null;
-  // drum roll, then the mystery head is replaced by the real face
+  const figure = useMemo(() => figureLook(d.look, d.color, d.face), [d.key]);
+  // drum roll, then the mystery head is replaced by the figure in its costume
   const [shown, setShown] = useState(false);
   useEffect(() => {
     audio.setIntensity(0);
@@ -377,12 +379,7 @@ function Reveal({ data: d, api }: Props<'reveal'>) {
           <div class={shown ? 'wa-figure reveal flash' : 'wa-figure reveal'}>
             <div class="wa-flash" />
             {shown ? (
-              <Avatar
-                p={{ color: d.color, avatar: d.face }}
-                pose={winner ? 'happy' : 'idle'}
-                scale={7}
-                hd={4}
-              />
+              <Avatar p={figure} pose={winner ? 'happy' : 'idle'} scale={7} hd={4} />
             ) : (
               <Mystery scale={7} />
             )}

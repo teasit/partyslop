@@ -25,7 +25,6 @@ services:
       # THEME: nachtblau        # Farben: bildroehre (Standard) | nachtblau | violett | kohle
       MUSIC_MODE: auto # download | stream | auto
       YTDLP_UPDATE: '1' # yt-dlp beim Start aktualisieren
-      # FACE_LOOKUP: "0"        # "Wer bin ich?": keine Gesichter von Wikipedia laden
       # GOOGLE_MAPS_KEY: "…"    # Kartenraten mit Google Street View, siehe docs/games/kartenraten.md
       # GOOGLE_MAPS_LIMIT: "5000"  # Panoramen pro Monat, danach Pause (auch auf der Admin-Seite einstellbar)
       # Discord-Bot: postet offene Lobbys in Kanäle (dort /join eingeben), siehe docs/discord-bot.md

@@ -5,6 +5,7 @@
 
 = Thomas Gottschalk
 auch: Gottschalk
+typ: Showmaster, Mann
 - Ich bin in Bamberg geboren und in Kulmbach aufgewachsen.
 - Schrille Outfits und blonde Locken sind mein Markenzeichen.
 - Mit Mike Krüger spielte ich in den „Supernasen“.
@@ -12,6 +13,7 @@ auch: Gottschalk
 - Ich war der Moderator von „Wetten, dass..?“.
 
 = Heidi Klum
+typ: Model, Frau
 - Ich komme aus Bergisch Gladbach.
 - In den USA moderierte ich die Designershow „Project Runway“.
 - Zu Halloween verkleide ich mich jedes Jahr spektakulär.
@@ -20,6 +22,7 @@ auch: Gottschalk
 
 = Stefan Raab
 auch: Raab
+typ: Showmaster, Mann
 - Ich habe eine Metzgerlehre gemacht.
 - Mit dem „Maschendrahtzaun“ landete ich einen Hit.
 - Ich holte Lena zum Eurovision-Sieg 2010.
@@ -28,6 +31,7 @@ auch: Raab
 
 = Kim Kardashian
 auch: Kardashian
+typ: Model, Frau
 - Mein Vater war einer der Anwälte von O. J. Simpson.
 - Die Reality-Show meiner Familie lief 20 Staffeln lang.
 - Ich war mit Kanye West verheiratet.
@@ -35,6 +39,7 @@ auch: Kardashian
 - Mit meinen Schwestern Kourtney und Khloé bin ich ein Reality-TV-Phänomen.
 
 = Karl Lagerfeld
+typ: Model, Mann
 - Ich bin in Hamburg geboren.
 - Meine Katze Choupette hatte eine eigene Fangemeinde.
 - Jogginghosen hielt ich für ein Zeichen der Niederlage.
@@ -42,6 +47,7 @@ auch: Kardashian
 - Ich war jahrzehntelang Chefdesigner von Chanel.
 
 = Lady Diana
+typ: König, Frau
 wiki: en:Diana, Princess of Wales
 auch: Diana, Lady Di, Prinzessin Diana, Princess Diana, Diana Spencer, Prinzessin Di
 nachname: nein
@@ -53,6 +59,7 @@ nachname: nein
 
 = Elon Musk
 auch: Musk
+typ: Unternehmer, Mann
 - Ich bin in Pretoria, Südafrika, geboren.
 - Ich habe einen Online-Bezahldienst mitgegründet, aus dem PayPal wurde.
 - Meine Raketen landen wieder senkrecht.
@@ -60,6 +67,7 @@ auch: Musk
 - Ich bin Chef von Tesla und SpaceX.
 
 = Dieter Bohlen
+typ: Sänger, Mann
 ausschnitt: 0.52 0.03 0.32
 - Ich habe in Göttingen Betriebswirtschaft studiert.
 - In den 80ern hatte ich mit Thomas Anders Welthits.
@@ -68,7 +76,7 @@ ausschnitt: 0.52 0.03 0.32
 - Ich bin der Chefjuror von „Deutschland sucht den Superstar“.
 
 = Barbie
-bild: keins
+typ: Model, Frau
 - Ich wurde 1959 auf einer Spielwarenmesse in New York vorgestellt.
 - Mein voller Name ist Barbara Millicent Roberts.
 - Mein Freund heißt Ken.
@@ -77,6 +85,7 @@ bild: keins
 
 = Mark Zuckerberg
 auch: Zuckerberg
+typ: Unternehmer, Mann
 - Ich habe mein Studium in Harvard abgebrochen.
 - Der Film „The Social Network“ erzählt meine Geschichte.
 - Ich trug jahrelang fast immer graues T-Shirt und Kapuzenpullover.
@@ -85,6 +94,7 @@ auch: Zuckerberg
 
 = Loriot
 auch: Vicco von Bülow
+typ: Komiker, Mann
 - Ich stamme aus einer alten Adelsfamilie und bin in Brandenburg an der Havel geboren.
 - Meine typische Zeichenfigur ist ein Männchen mit Knollennase.
 - „Früher war mehr Lametta“ stammt von mir.
@@ -92,6 +102,7 @@ auch: Vicco von Bülow
 - In meinem Sketch streiten zwei Herren in der Badewanne um ein Quietscheentchen.
 
 = Bob Ross
+typ: Maler, Mann
 - Ich war 20 Jahre lang bei der US-Luftwaffe.
 - Mein Markenzeichen ist eine riesige Lockenmähne.
 - In meiner Fernsehsendung malte ich in einer halben Stunde ein ganzes Bild.

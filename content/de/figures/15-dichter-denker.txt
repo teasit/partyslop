@@ -6,6 +6,7 @@
 
 = William Shakespeare
 auch: Shakespeare
+typ: Renaissance, Mann
 wiki: en:William Shakespeare
 - Ich lebte im 16. und 17. Jahrhundert in England.
 - Mein Theater hieß „The Globe“.
@@ -15,6 +16,7 @@ wiki: en:William Shakespeare
 
 = Franz Kafka
 auch: Kafka
+typ: Autor, Mann
 wiki: en:Franz Kafka
 - Ich wurde 1883 in Prag geboren.
 - Ich arbeitete bei einer Versicherung.
@@ -23,6 +25,7 @@ wiki: en:Franz Kafka
 - Ich schrieb „Die Verwandlung“ und „Der Process“.
 
 = Thomas Mann
+typ: Autor, Mann
 wiki: en:Thomas Mann
 - Ich wurde 1875 in Lübeck geboren.
 - Ich bekam 1929 den Literaturnobelpreis.
@@ -32,6 +35,7 @@ wiki: en:Thomas Mann
 
 = Agatha Christie
 auch: Christie
+typ: Autor, Frau
 wiki: en:Agatha Christie
 - Ich verschwand 1926 für elf Tage spurlos.
 - Mein Theaterstück „Die Mausefalle“ läuft seit über 70 Jahren.
@@ -41,6 +45,7 @@ wiki: en:Agatha Christie
 
 = Ernest Hemingway
 auch: Hemingway
+typ: Autor, Mann
 wiki: en:Ernest Hemingway
 - Ich fuhr im Ersten Weltkrieg Krankenwagen.
 - Ich liebte Stierkampf, Hochseefischen und Kuba.
@@ -50,6 +55,7 @@ wiki: en:Ernest Hemingway
 
 = J. R. R. Tolkien
 auch: Tolkien
+typ: Autor, Mann
 wiki: en:J. R. R. Tolkien
 - Ich war Professor in Oxford.
 - Ich erfand eigene Sprachen, zum Beispiel Elbisch.
@@ -59,6 +65,7 @@ wiki: en:J. R. R. Tolkien
 
 = Erich Kästner
 auch: Kästner
+typ: Autor, Mann
 wiki: en:Erich Kästner
 - Ich wurde 1899 in Dresden geboren.
 - Die Nazis verbrannten meine Bücher – ich sah zu.
@@ -68,6 +75,7 @@ wiki: en:Erich Kästner
 
 = Michael Ende
 auch: Ende
+typ: Autor, Mann
 wiki: en:Michael Ende
 - Ich wurde 1929 in Garmisch-Partenkirchen geboren.
 - Ich erfand einen Lokomotivführer namens Lukas.
@@ -76,6 +84,7 @@ wiki: en:Michael Ende
 - Ich schrieb „Die unendliche Geschichte“.
 
 = Sokrates
+typ: Antike, Mann
 wiki: en:Socrates
 - Ich lebte im 5. Jahrhundert vor Christus in Athen.
 - Ich habe selbst kein einziges Buch geschrieben.
@@ -85,6 +94,7 @@ wiki: en:Socrates
 
 = Immanuel Kant
 auch: Kant
+typ: Rokoko, Mann
 wiki: en:Immanuel Kant
 - Ich habe meine Heimatstadt Königsberg fast nie verlassen.
 - Die Leute sollen ihre Uhren nach meinem Spaziergang gestellt haben.
@@ -94,6 +104,7 @@ wiki: en:Immanuel Kant
 
 = Friedrich Nietzsche
 auch: Nietzsche
+typ: Gelehrter, Mann
 wiki: en:Friedrich Nietzsche
 - Ich war mit 24 Jahren schon Professor in Basel.
 - Ich hatte einen gewaltigen Schnurrbart.
@@ -103,6 +114,7 @@ wiki: en:Friedrich Nietzsche
 
 = Michelangelo
 auch: Michelangelo Buonarroti
+typ: Renaissance, Mann
 wiki: en:Michelangelo
 - Ich war Bildhauer, Maler und Architekt in der Renaissance.
 - Ich meißelte eine über fünf Meter große Statue aus einem einzigen Marmorblock.
@@ -112,6 +124,7 @@ wiki: en:Michelangelo
 
 = Rembrandt
 auch: Rembrandt van Rijn
+typ: Renaissance, Mann
 wiki: en:Rembrandt
 - Ich lebte im 17. Jahrhundert in Amsterdam.
 - Ich malte fast 100 Selbstporträts und Studien von mir.
@@ -121,6 +134,7 @@ wiki: en:Rembrandt
 
 = Claude Monet
 auch: Monet
+typ: Maler, Mann
 wiki: en:Claude Monet
 - Ich lebte in Giverny und legte dort einen berühmten Garten an.
 - Ich malte dieselbe Kathedrale immer wieder bei anderem Licht.
@@ -129,6 +143,7 @@ wiki: en:Claude Monet
 - Ich bin der bekannteste Maler des Impressionismus.
 
 = Banksy
+typ: Maler
 wiki: en:Banksy
 - Niemand weiß sicher, wer ich bin.
 - Ich komme aus Bristol.
@@ -138,6 +153,7 @@ wiki: en:Banksy
 
 = Johannes Gutenberg
 auch: Gutenberg
+typ: Renaissance, Mann
 wiki: en:Johannes Gutenberg
 - Ich lebte im 15. Jahrhundert in Mainz.
 - Ich erfand bewegliche Lettern aus Metall.
@@ -147,6 +163,7 @@ wiki: en:Johannes Gutenberg
 
 = Carl Benz
 auch: Karl Benz, Benz
+typ: Gelehrter, Mann
 wiki: en:Carl Benz
 - Ich wurde 1844 in Karlsruhe geboren.
 - Meine Frau Bertha machte mit meinem Wagen die erste Fernfahrt – ohne mich zu fragen.
@@ -156,6 +173,7 @@ wiki: en:Carl Benz
 
 = Rudolf Diesel
 auch: Diesel
+typ: Gelehrter, Mann
 wiki: en:Rudolf Diesel
 - Ich wurde 1858 in Paris geboren.
 - Ich verschwand 1913 bei einer Überfahrt nach England von einem Schiff.
@@ -165,6 +183,7 @@ wiki: en:Rudolf Diesel
 
 = Wilhelm Conrad Röntgen
 auch: Röntgen
+typ: Gelehrter, Mann
 wiki: en:Wilhelm Röntgen
 - Ich forschte an der Universität Würzburg.
 - Das erste Bild meiner Entdeckung zeigte die Hand meiner Frau mit Ehering.
@@ -174,6 +193,7 @@ wiki: en:Wilhelm Röntgen
 
 = Konrad Zuse
 auch: Zuse
+typ: Forscher, Mann
 wiki: en:Konrad Zuse
 - Ich baute meine erste Maschine im Wohnzimmer meiner Eltern in Berlin.
 - Meine Maschine Z3 lief ab 1941.

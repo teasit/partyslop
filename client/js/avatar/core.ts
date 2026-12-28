@@ -77,6 +77,11 @@ export function itemCatalog(): Promise<Map<string, CatalogItem>> {
     .then((list) => new Map(list.map((it) => [it.id, it])));
   return catalog;
 }
+/** Costume pieces a game brings along: avatars can wear them by id, the shop doesn't know them. */
+export async function addCostumes(pieces: CatalogItem[]): Promise<void> {
+  const items = await itemCatalog();
+  for (const it of pieces) items.set(it.id, it);
+}
 
 /** Pixels in the marker colours (PLAYER_MARKS) → the player's colour and its shades. */
 const MARKS = Object.entries(PLAYER_MARKS).map(([k, hex]) => ({ k, rgb: hexToRgb(hex) }));

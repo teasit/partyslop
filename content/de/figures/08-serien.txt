@@ -7,6 +7,7 @@
 = Mickey Mouse
 nachname: nein
 auch: Micky Maus, Mickey
+typ: Tier
 wiki: en:Mickey Mouse
 - Mein erster großer Auftritt war 1928 auf einem Dampfschiff.
 - Meine Stimme sprach anfangs mein Erfinder selbst.
@@ -15,6 +16,7 @@ wiki: en:Mickey Mouse
 - Ich bin das Maskottchen von Walt Disney.
 
 = Shrek
+typ: Monster
 wiki: en:Shrek (character)
 - Mein Zuhause ist ein Sumpf, und ich mag es, wenn man mich in Ruhe lässt.
 - Ein sprechender Esel ist mein bester Freund.
@@ -24,6 +26,7 @@ wiki: en:Shrek (character)
 
 = Forrest Gump
 auch: Forrest
+typ: Abenteurer, Mann
 wiki: en:Forrest Gump (character)
 - Als Kind trug ich Beinschienen.
 - Ich habe drei amerikanische Präsidenten getroffen.
@@ -33,6 +36,7 @@ wiki: en:Forrest Gump (character)
 
 = Indiana Jones
 auch: Indy
+typ: Abenteurer, Mann
 wiki: en:Indiana Jones (character)
 - Eigentlich heiße ich Henry, meinen Spitznamen habe ich vom Hund der Familie.
 - Ich bin Archäologieprofessor.
@@ -42,6 +46,7 @@ wiki: en:Indiana Jones (character)
 
 = Jack Sparrow
 auch: Captain Jack Sparrow
+typ: Pirat, Mann
 wiki: en:Jack Sparrow
 - Mein Schiff wurde mir von meiner eigenen Mannschaft gestohlen.
 - Ich trage einen Kompass, der nicht nach Norden zeigt.
@@ -51,6 +56,7 @@ wiki: en:Jack Sparrow
 
 = Walter White
 auch: Heisenberg
+typ: Forscher, Mann
 wiki: en:Walter White (Breaking Bad)
 - Ich war einmal Mitgründer einer erfolgreichen Firma – und verkaufte meinen Anteil viel zu früh.
 - Ich unterrichtete Chemie an einer Highschool in Albuquerque.
@@ -60,6 +66,7 @@ wiki: en:Walter White (Breaking Bad)
 
 = Sheldon Cooper
 auch: Sheldon
+typ: Forscher, Mann
 - Ich habe einen festen Platz auf dem Sofa – niemand sonst darf dort sitzen.
 - Ich klopfe immer dreimal und sage den Namen der Person, bei der ich klopfe.
 - Ich wohne mit Leonard zusammen in Pasadena.
@@ -68,6 +75,7 @@ auch: Sheldon
 
 = Daenerys Targaryen
 auch: Daenerys, Khaleesi
+typ: Prinzessin, Frau
 - Ich wurde auf einer Insel während eines Sturms geboren.
 - Mein Bruder verheiratete mich mit einem Reiterkönig.
 - Ich gehe unverbrannt aus einem Feuer.
@@ -75,6 +83,7 @@ auch: Daenerys, Khaleesi
 - Ich will den Eisernen Thron in „Game of Thrones“.
 
 = Yoda
+typ: Monster
 - Ich bin ungefähr 900 Jahre alt geworden.
 - Ich lebte zuletzt im Exil auf einem Sumpfplaneten.
 - Ich bilde seit Jahrhunderten Ritter aus.
@@ -82,6 +91,7 @@ auch: Daenerys, Khaleesi
 - Ich bin ein Jedi-Meister aus „Star Wars“.
 
 = Elsa
+typ: Prinzessin, Frau
 wiki: en:Elsa (Frozen)
 - Ich habe eine jüngere Schwester namens Anna.
 - Jahrelang versteckte ich meine Kräfte hinter verschlossenen Türen.
@@ -90,6 +100,7 @@ wiki: en:Elsa (Frozen)
 - Ich bin die Eiskönigin und singe „Lass jetzt los“.
 
 = Winnetou
+typ: Abenteurer, Mann
 - Mein Vater heißt Intschu tschuna, meine Schwester Nscho-tschi.
 - Mein Gewehr ist eine mit silbernen Nägeln beschlagene Silberbüchse.
 - Mein bester Freund heißt Old Shatterhand.
@@ -97,6 +108,7 @@ wiki: en:Elsa (Frozen)
 - Ich bin der Häuptling der Apachen aus den Büchern von Karl May.
 
 = Pumuckl
+typ: Kind, Mann
 wiki: en:Pumuckl
 - Ich blieb an einem Leimtopf kleben und wurde dadurch sichtbar.
 - Ich wohne in einer Schreinerwerkstatt in München.
@@ -106,6 +118,7 @@ wiki: en:Pumuckl
 
 = Biene Maja
 auch: Maja
+typ: Tier
 wiki: en:Maya the Bee
 - Ein Buch über mich erschien schon 1912.
 - Ich bin früh aus meinem Stock ausgeflogen, um die Welt zu sehen.
@@ -115,6 +128,7 @@ wiki: en:Maya the Bee
 
 = Spider-Man
 auch: Spiderman, Peter Parker
+typ: Superheld, Mann
 wiki: en:Spider-Man
 - Meine Tante May hat mich großgezogen.
 - Ich arbeite nebenher als Fotograf für eine Zeitung.
@@ -124,6 +138,7 @@ wiki: en:Spider-Man
 
 = Superman
 auch: Clark Kent
+typ: Superheld, Mann
 - Mein Heimatplanet heißt Krypton.
 - Ich wuchs auf einer Farm in Kansas auf.
 - Ich arbeite als Reporter beim „Daily Planet“ und trage eine Brille.
@@ -132,6 +147,7 @@ auch: Clark Kent
 
 = Dracula
 auch: Graf Dracula
+typ: Vampir, Mann
 wiki: en:Count Dracula
 - Mein Schöpfer war ein irischer Schriftsteller.
 - Ich lebe in einem Schloss in Transsilvanien.
@@ -141,6 +157,7 @@ wiki: en:Count Dracula
 
 = Mr. Bean
 auch: Mister Bean
+typ: Komiker, Mann
 wiki: en:Mr. Bean (character)
 - Ich spreche fast nie ein Wort.
 - Mein bester Freund ist ein Teddybär.
@@ -149,6 +166,7 @@ wiki: en:Mr. Bean (character)
 - Rowan Atkinson spielt mich.
 
 = Lara Croft
+typ: Abenteurer, Frau
 wiki: en:Lara Croft
 - Ich bin die Tochter eines britischen Adeligen.
 - Ich trage gern zwei Pistolen am Gürtel.
@@ -158,6 +176,7 @@ wiki: en:Lara Croft
 
 = Gollum
 auch: Sméagol, Smeagol
+typ: Monster
 - Früher war ich ein Hobbit-ähnlicher Fischer.
 - Ich lebte jahrhundertelang in einer Höhle unter dem Nebelgebirge.
 - Ich spreche mit mir selbst.
@@ -166,6 +185,7 @@ auch: Sméagol, Smeagol
 
 = Hermine Granger
 auch: Hermine, Hermione Granger
+typ: Zauberer, Frau
 wiki: en:Hermione Granger
 - Meine Eltern sind Zahnärzte.
 - Ich gründete eine Organisation für die Rechte von Hauselfen.

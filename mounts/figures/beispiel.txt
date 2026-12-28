@@ -8,16 +8,23 @@
 # @icon: 👪
 #
 # = Oma Erna                       ← Name (wird in der letzten Runde Buchstabe für Buchstabe aufgedeckt)
+# typ: Koch, Frau                  ← optional: Verkleidung beim Auflösen (Liste unten), Mann oder Frau
 # auch: Oma, Erna                  ← optional: weitere richtige Antworten, mit Komma getrennt
-# bild: oma.jpg                    ← optional: Bilddatei neben dieser Datei oder https-Adresse
+# bild: oma.jpg                    ← optional: Bilddatei neben dieser Datei, wird das Gesicht
 # ausschnitt: 0.5 0.1 0.6          ← optional: Gesichtsausschnitt – Mitte x, oben y, Größe (Anteile 0–1)
 # - Ich bin 1938 in Königsberg geboren.          ← Hinweise, vom schwersten zum leichtesten
 # - Mein Apfelkuchen ist legendär.
 # - Ich habe fünf Enkel.
 #
 # Weitere Felder:
-#   wiki: de:Artikelname           ← Wikipedia-Artikel, dessen Bild als Gesicht dient (Standard: en:<Name>)
 #   nachname: nein                 ← den Nachnamen allein NICHT als richtige Antwort zählen
-#   bild: keins                    ← kein Bild suchen, einfacher Pixelkopf
 #
-# Ohne Bild (und ohne Wikipedia-Treffer) bekommt die Figur einen einfachen Pixelkopf.
+# Ohne Typ und ohne Bild bekommt die Figur einen einfachen Pixelkopf.
+#
+# Typen: Sänger, Rocker, Rapper, DJ, Komponist, Schauspieler, Regisseur, Showmaster, Komiker, Model,
+#   Influencer, Politiker, Unternehmer, König, Feldherr, Aktivist, Antike, Renaissance, Barock,
+#   Rokoko, Gelehrter, Forscher, Autor, Maler, Geistlicher, Astronaut, Pilot, Abenteurer,
+#   Fußballer, Torwart, Tennis, Basketball, Rennfahrer, Boxer, Schwimmer, Wintersport, Champion,
+#   Kampfkunst, Zauberer, Superheld, Detektiv, Agent, Pirat, Cowboy, Ritter, Wikinger,
+#   Prinzessin, Räuber, Sternenkrieger, Vampir, Monster, Schurke, Roboter, Tier, Kind,
+#   Handwerker, Koch

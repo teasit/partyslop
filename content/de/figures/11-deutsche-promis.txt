@@ -6,6 +6,7 @@
 
 = Günther Jauch
 auch: Jauch
+typ: Showmaster, Mann
 - Ich moderierte früher „Stern TV“.
 - Ich besitze ein Weingut an der Saar.
 - Bei mir gibt es Telefon-, Publikums- und 50:50-Joker.
@@ -14,6 +15,7 @@ auch: Jauch
 
 = Otto Waalkes
 auch: Otto
+typ: Komiker, Mann
 - Ich komme aus Emden in Ostfriesland.
 - Ich habe einen Ottifanten erfunden.
 - Ich sprach Sid das Faultier in „Ice Age“ auf Deutsch.
@@ -22,6 +24,7 @@ auch: Otto
 
 = Hape Kerkeling
 auch: Kerkeling
+typ: Komiker, Mann
 - Ich wurde als „Königin Beatrix“ verkleidet vor dem Schloss Bellevue vorgefahren.
 - Ich schrieb ein Buch über meinen Weg nach Santiago de Compostela.
 - „Ich bin dann mal weg“ ist mein Bestseller.
@@ -30,6 +33,7 @@ auch: Kerkeling
 
 = Michael „Bully“ Herbig
 auch: Bully Herbig, Bully, Michael Herbig
+typ: Regisseur, Mann
 - Ich komme aus München und hatte eine Radio-Comedy-Sendung.
 - In meiner TV-Show „Bullyparade“ spielte ich Winnetous Bruder und Mr. Spuck.
 - Ich drehte „(T)Raumschiff Surprise“.
@@ -38,6 +42,7 @@ auch: Bully Herbig, Bully, Michael Herbig
 
 = Barbara Schöneberger
 auch: Schöneberger
+typ: Showmaster, Frau
 - Ich bin in München aufgewachsen; mein Vater war Klarinettist.
 - Ich habe auch Musikalben mit Swing und Chansons veröffentlicht.
 - Ich moderiere seit Jahren den deutschen ESC-Vorentscheid.
@@ -45,6 +50,7 @@ auch: Schöneberger
 - Ich bin eine blonde Moderatorin mit großer Klappe – „Blondes Gift“.
 
 = Heino
+typ: Sänger, Mann
 - Mein Geburtsname ist Heinz Georg Kramm.
 - Ich war gelernter Bäcker und Konditor.
 - 2013 nahm ich ein Album mit Rock- und Metal-Coverversionen auf.
@@ -53,6 +59,7 @@ auch: Schöneberger
 
 = Florian Silbereisen
 auch: Silbereisen
+typ: Sänger, Mann
 - Ich habe schon als Kind Steirische Harmonika gespielt.
 - Ich spiele seit 2019 den Kapitän auf dem „Traumschiff“.
 - Ich war lange mit Helene Fischer zusammen.
@@ -61,6 +68,7 @@ auch: Silbereisen
 
 = Jan Böhmermann
 auch: Böhmermann
+typ: Showmaster, Mann
 - Ich komme aus Bremen.
 - Ich sorgte 2016 mit einem Schmähgedicht über den türkischen Präsidenten für eine Staatsaffäre.
 - Mit Olli Schulz mache ich den Podcast „Fest & Flauschig“.
@@ -69,6 +77,7 @@ auch: Böhmermann
 
 = Joachim Löw
 auch: Löw, Jogi Löw, Jogi
+typ: Fußballer, Mann
 - Ich spielte als Stürmer für den SC Freiburg.
 - Ich war zuerst Co-Trainer von Jürgen Klinsmann.
 - Ich trage gern Schal und eng geschnittene Hemden.
@@ -77,6 +86,7 @@ auch: Löw, Jogi Löw, Jogi
 
 = Oliver Kahn
 auch: Kahn, Titan
+typ: Torwart, Mann
 - Ich wurde in Karlsruhe geboren.
 - Bei der WM 2002 wurde ich zum besten Spieler des Turniers gewählt – als Torwart.
 - Mein Spitzname stammt aus der griechischen Göttersage.
@@ -85,6 +95,7 @@ auch: Kahn, Titan
 
 = Bastian Schweinsteiger
 auch: Schweinsteiger, Schweini
+typ: Fußballer, Mann
 - Ich war als Kind auch ein guter Skirennfahrer.
 - Ich bin mit der Tennisspielerin Ana Ivanović verheiratet.
 - Im WM-Finale 2014 blutete ich unter dem Auge und kämpfte weiter.
@@ -93,6 +104,7 @@ auch: Schweinsteiger, Schweini
 
 = Mario Götze
 auch: Götze
+typ: Fußballer, Mann
 - Ich spielte für Dortmund, Bayern, Eindhoven und Frankfurt.
 - Ich wurde in Memmingen geboren.
 - Joachim Löw sagte zu mir: „Zeig der Welt, dass du besser bist als Messi.“
@@ -101,6 +113,7 @@ auch: Götze
 
 = Jan Ullrich
 auch: Ullrich
+typ: Champion, Mann
 - Ich wuchs in Rostock auf.
 - Ich wurde 1997 Deutschlands Sportler des Jahres.
 - Mein großer Rivale war Lance Armstrong.
@@ -109,6 +122,7 @@ auch: Ullrich
 
 = Katarina Witt
 auch: Witt, Kati Witt
+typ: Wintersport, Frau
 - Ich wuchs in Karl-Marx-Stadt auf.
 - Man nannte mich „das schönste Gesicht des Sozialismus“.
 - Ich posierte 1998 für den „Playboy“.
@@ -117,6 +131,7 @@ auch: Witt, Kati Witt
 
 = Franziska van Almsick
 auch: van Almsick, Franzi
+typ: Schwimmer, Frau
 - Ich bin in Ost-Berlin geboren.
 - Mit 14 Jahren gewann ich bei Olympia 1992 vier Medaillen.
 - 2002 schwamm ich Weltrekord über 200 Meter Freistil.
@@ -125,6 +140,7 @@ auch: van Almsick, Franzi
 
 = Helmut Schmidt
 auch: Schmidt
+typ: Politiker, Mann
 - Ich war 1962 als Innensenator der Krisenmanager bei der Sturmflut in Hamburg.
 - Ich rauchte sogar in Talkshows Menthol-Zigaretten.
 - Ich trug oft eine Schiffermütze.
@@ -133,6 +149,7 @@ auch: Schmidt
 
 = Konrad Adenauer
 auch: Adenauer
+typ: Politiker, Mann
 - Ich war vorher Oberbürgermeister von Köln.
 - Die Nazis setzten mich ab.
 - Man nannte mich „der Alte“.
@@ -141,6 +158,7 @@ auch: Adenauer
 
 = Gerhard Schröder
 auch: Schröder
+typ: Politiker, Mann
 - Ich rüttelte einmal am Zaun des Kanzleramts: „Ich will da rein!“
 - Ich war Ministerpräsident von Niedersachsen.
 - Ich war schon fünfmal verheiratet.
@@ -149,6 +167,7 @@ auch: Schröder
 
 = Olaf Scholz
 auch: Scholz
+typ: Politiker, Mann
 - Ich war Erster Bürgermeister von Hamburg.
 - Man nannte mich wegen meiner nüchternen Art den „Scholzomat“.
 - Ich war Finanzminister unter Angela Merkel.
@@ -157,6 +176,7 @@ auch: Scholz
 
 = Karl Marx
 auch: Marx
+typ: Gelehrter, Mann
 - Ich wurde in Trier geboren.
 - Ich lebte lange im Exil in London und bin dort begraben.
 - Mein Freund Friedrich Engels unterstützte mich finanziell.
@@ -165,6 +185,7 @@ auch: Marx
 
 = Johann Sebastian Bach
 auch: Bach
+typ: Barock, Mann
 - Ich hatte 20 Kinder.
 - Ich war Thomaskantor in Leipzig.
 - Ich bin in Eisenach geboren.
@@ -173,6 +194,7 @@ auch: Bach
 
 = Brüder Grimm
 auch: Grimm, Jacob und Wilhelm Grimm, Gebrüder Grimm
+typ: Gelehrter, Mann
 wiki: en:Brothers Grimm
 - Wir waren Sprachwissenschaftler und begannen ein riesiges Wörterbuch.
 - Wir wurden in Hanau geboren.
@@ -182,6 +204,7 @@ wiki: en:Brothers Grimm
 
 = Claudia Schiffer
 auch: Schiffer
+typ: Model, Frau
 - Ich komme aus Rheinberg am Niederrhein.
 - Ich wurde in einer Düsseldorfer Disko entdeckt.
 - Ich war mit dem Zauberer David Copperfield verlobt.
@@ -190,6 +213,7 @@ auch: Schiffer
 
 = Lena Meyer-Landrut
 auch: Lena
+typ: Sänger, Frau
 - Ich komme aus Hannover.
 - Ich wurde in der Castingshow „Unser Star für Oslo“ entdeckt.
 - Ich war Coach bei „The Voice Kids“.
@@ -198,6 +222,7 @@ auch: Lena
 
 = Till Lindemann
 auch: Lindemann
+typ: Rocker, Mann
 - Ich war in meiner Jugend Leistungsschwimmer in der DDR.
 - Ich habe eine Ausbildung zum Pyrotechniker gemacht.
 - Auf der Bühne fange ich gern Feuer.
@@ -206,6 +231,7 @@ auch: Lindemann
 
 = Nina Hagen
 auch: Hagen
+typ: Rocker, Frau
 - Meine Mutter Eva-Maria war ebenfalls Schauspielerin und Sängerin.
 - Ich sang „Du hast den Farbfilm vergessen“.
 - Ich zog 1976 aus der DDR in den Westen.
@@ -214,6 +240,7 @@ auch: Hagen
 
 = Elyas M'Barek
 auch: M'Barek, Elyas MBarek
+typ: Schauspieler, Mann
 - Ich bin in München geboren und habe tunesische Wurzeln.
 - Ich spielte in der Serie „Türkisch für Anfänger“.
 - Ich spielte im Film „Der Fall Collini“ einen Anwalt.
@@ -222,6 +249,7 @@ auch: M'Barek, Elyas MBarek
 
 = Wolfgang Petry
 auch: Wolle, Petry
+typ: Sänger, Mann
 - Ich komme aus Köln.
 - Ich habe mich 2006 von der Bühne zurückgezogen.
 - Ich trug immer Freundschaftsbänder am Handgelenk.
@@ -230,6 +258,7 @@ auch: Wolle, Petry
 
 = Heinz Erhardt
 auch: Erhardt
+typ: Komiker, Mann
 - Ich wurde in Riga geboren.
 - Ich war ein Meister der Wortspiele.
 - Mein Markenzeichen war eine dicke Hornbrille.
@@ -238,6 +267,7 @@ auch: Erhardt
 
 = Rudi Carrell
 auch: Carrell
+typ: Showmaster, Mann
 - Ich bin in den Niederlanden geboren.
 - In meiner Show „Am laufenden Band“ gewannen Kandidaten, was sie sich merken konnten.
 - Ich sang „Wann wird's mal wieder richtig Sommer?“

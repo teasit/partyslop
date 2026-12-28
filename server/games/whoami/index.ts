@@ -1,11 +1,9 @@
-import path from 'node:path';
 import { loadFigureSets, pickFigures, matchesFigure, nameMask, maskView } from './figures.ts';
-import { FaceCache } from './faces.ts';
+import { faceOf } from './faces.ts';
 import { shuffle } from '../../util.ts';
 import { RoundGame } from '../base.ts';
 import { countEntries, builtinDir, gameError, setOption, type Picked } from '../../content.ts';
 import type { Figure } from './figures.ts';
-import type { Config } from '../../config.ts';
 import type { GameDef } from '../../types.ts';
 import type { ContentReport } from '../../report.ts';
 import type {
@@ -27,13 +25,6 @@ const FAST_LETTER_MS = 700;
 const MAX_GUESS_LEN = 60;
 const FIGURE_COLORS = ['#ff9a3c', '#4a8cff', '#6fdc4a', '#ff4f9a', '#3ee0d0', '#b36bff', '#ffd23f'];
 
-let faceCache: FaceCache | null = null;
-function faces(config: Config): FaceCache {
-  if (!faceCache || faceCache.dir !== path.join(config.dataDir, 'cache', 'faces'))
-    faceCache = new FaceCache(config);
-  return faceCache;
-}
-
 /** Points for a correct answer in step `step` (1-based) of a figure with `hints` hints. */
 export function pointsFor(step: number, hints: number): number {
   return step <= hints ? hints - step + 2 : 1;
@@ -53,7 +44,8 @@ export const speedBonus = (order: number) => SPEED_BONUS[order] || 0;
 class WhoAmI extends RoundGame<WhoAmITypes, WhoAmISettings> {
   declare phase: WhoAmIPhase;
   figures: Picked<Figure>[];
-  faces: FaceCache;
+  /** own pictures of the figures (null: none), looked up while the intro and the hints run */
+  faces: Map<Figure, Promise<string | null>>;
   /** figures shown so far */
   n = 0;
   /** pid → figures guessed in this game */
@@ -81,9 +73,7 @@ class WhoAmI extends RoundGame<WhoAmITypes, WhoAmISettings> {
     );
     this.figures = pickFigures(sets, s.figures, ctx.content());
     if (!this.figures.length) throw gameError('whoami.errors.noFigures', 'no figures');
-    this.faces = faces(ctx.config);
-    // look the faces up while the intro and the hints run
-    for (const f of this.figures) this.faces.ensure(f);
+    this.faces = new Map(this.figures.map((f) => [f, faceOf(f, ctx.config.dataDir)]));
   }
 
   override start() {
@@ -302,15 +292,8 @@ class WhoAmI extends RoundGame<WhoAmITypes, WhoAmISettings> {
       .map(([pid, r]) => ({ pid, ...r }))
       .sort((a, b) => a.order - b.order);
     const standings = this.standings();
-    // the face is normally ready long before; wait a moment if the game was very quick
-    let face = this.faces.url(fig);
-    if (!face && !fig.noImage) {
-      face = await Promise.race([
-        this.faces.ensure(fig),
-        new Promise<null>((r) => setTimeout(() => r(null), 2_500)),
-      ]);
-      if (ctx.disposed) return;
-    }
+    const face = (await this.faces.get(fig)) ?? null;
+    if (ctx.disposed) return;
     const view: Extract<WhoAmIHostView, { screen: 'reveal' }> = {
       screen: 'reveal',
       key: `r${this.n}`,
@@ -318,6 +301,7 @@ class WhoAmI extends RoundGame<WhoAmITypes, WhoAmISettings> {
       figures: this.figures.length,
       name: fig.name,
       face,
+      look: fig.look,
       color: this.color,
       hints: fig.hints,
       hintCount: this.hintCount,
@@ -334,6 +318,7 @@ class WhoAmI extends RoundGame<WhoAmITypes, WhoAmISettings> {
         key: `r${this.n}`,
         name: fig.name,
         face,
+        look: fig.look,
         color: this.color,
         winner: view.winner,
         won: !!mine,

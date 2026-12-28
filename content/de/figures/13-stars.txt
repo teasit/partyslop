@@ -6,6 +6,7 @@
 
 = Céline Dion
 auch: Celine Dion, Dion
+typ: Sänger, Frau
 - Ich bin das jüngste von 14 Kindern einer Familie aus Québec.
 - 1988 gewann ich den Eurovision Song Contest – für die Schweiz.
 - Ich hatte jahrelang eine feste Show in Las Vegas.
@@ -13,6 +14,7 @@ auch: Celine Dion, Dion
 - Ich sang „My Heart Will Go On“ für den Film „Titanic“.
 
 = Adele
+typ: Sänger, Frau
 - Ich komme aus Tottenham in London.
 - Meine Alben sind nach meinem Alter benannt, als ich sie schrieb.
 - Mein Album „21“ war eines der meistverkauften des Jahrhunderts.
@@ -21,6 +23,7 @@ auch: Celine Dion, Dion
 
 = Bruno Mars
 auch: Mars
+typ: Sänger, Mann
 - Mein richtiger Name ist Peter Hernandez.
 - Als Kind trat ich auf Hawaii als Elvis-Imitator auf.
 - Ich sang mit Lady Gaga „Die with a Smile“.
@@ -29,6 +32,7 @@ auch: Mars
 
 = Dua Lipa
 auch: Lipa
+typ: Sänger, Frau
 - Meine Eltern stammen aus dem Kosovo.
 - Ich habe als Model angefangen und in London gekellnert.
 - Mein Name bedeutet auf Albanisch „Liebe“.
@@ -37,6 +41,7 @@ auch: Lipa
 
 = Harry Styles
 auch: Styles
+typ: Sänger, Mann
 - Ich arbeitete als Jugendlicher in einer Bäckerei.
 - Ich wurde in der Castingshow „The X Factor“ entdeckt.
 - Ich spielte im Film „Dunkirk“ mit.
@@ -45,6 +50,7 @@ auch: Styles
 
 = Britney Spears
 auch: Britney
+typ: Sänger, Frau
 - Als Kind war ich im „Mickey Mouse Club“ – mit Justin Timberlake.
 - Ich war 13 Jahre lang unter der Vormundschaft meines Vaters.
 - Ich küsste Madonna 2003 auf der Bühne der MTV Awards.
@@ -52,6 +58,7 @@ auch: Britney
 - „…Baby One More Time“ machte mich mit 16 berühmt.
 
 = Cher
+typ: Sänger, Frau
 - Mein Vater stammte aus einer armenischen Familie.
 - Ich hatte schon in den 1960ern mit Sonny Hits.
 - Ich gewann einen Oscar für „Mondsüchtig“.
@@ -60,6 +67,7 @@ auch: Britney
 
 = Dolly Parton
 auch: Dolly
+typ: Sänger, Frau
 - Ich bin das vierte von zwölf Kindern einer armen Familie aus Tennessee.
 - Ich habe einen eigenen Freizeitpark namens Dollywood.
 - Ich schrieb „I Will Always Love You“, das Whitney Houston berühmt machte.
@@ -67,6 +75,7 @@ auch: Dolly
 - Ich bin die Königin der Country-Musik mit blonder Lockenpracht.
 
 = Prince
+typ: Sänger, Mann
 - Ich kam aus Minneapolis und blieb dort mein Leben lang.
 - Zeitweise nannte ich mich nur mit einem Symbol.
 - Ich spielte fast alle Instrumente auf meinen Alben selbst.
@@ -75,6 +84,7 @@ auch: Dolly
 
 = John Lennon
 auch: Lennon
+typ: Rocker, Mann
 - Ich wuchs bei meiner Tante Mimi in Liverpool auf.
 - Mit meiner Frau Yoko Ono machte ich ein „Bed-in“ für den Frieden.
 - Ich schrieb „Imagine“.
@@ -83,6 +93,7 @@ auch: Lennon
 
 = Paul McCartney
 auch: McCartney
+typ: Sänger, Mann
 - Ich spiele Bass – und zwar als Linkshänder.
 - Die Melodie zu „Yesterday“ kam mir im Traum.
 - Nach meiner ersten Band gründete ich „Wings“.
@@ -91,6 +102,7 @@ auch: McCartney
 
 = Mick Jagger
 auch: Jagger
+typ: Rocker, Mann
 - Ich studierte an der London School of Economics.
 - Mit über 80 stehe ich immer noch tanzend auf der Bühne.
 - Ein Song von Maroon 5 trägt meinen Namen im Titel.
@@ -99,6 +111,7 @@ auch: Jagger
 
 = Bob Dylan
 auch: Dylan
+typ: Rocker, Mann
 - Mein Geburtsname ist Robert Zimmerman.
 - 1965 spielte ich zum Entsetzen der Folk-Fans plötzlich E-Gitarre.
 - Ich spiele Mundharmonika.
@@ -107,6 +120,7 @@ auch: Dylan
 
 = Johnny Cash
 auch: Cash
+typ: Rocker, Mann
 - Ich war bei der US-Luftwaffe in Landsberg am Lech stationiert.
 - Ich gab Konzerte in Gefängnissen.
 - Man nannte mich „The Man in Black“.
@@ -115,6 +129,7 @@ auch: Cash
 
 = Amy Winehouse
 auch: Winehouse
+typ: Sänger, Frau
 - Ich wurde in London geboren und liebte Jazz.
 - Meine Frisur war ein riesiger toupierter Beehive.
 - Mein Album „Back to Black“ gewann fünf Grammys.
@@ -123,6 +138,7 @@ auch: Winehouse
 
 = Robbie Williams
 auch: Robbie
+typ: Sänger, Mann
 - Ich wurde mit 16 Mitglied einer erfolgreichen Boyband.
 - Ich verließ Take That 1995.
 - Mein Lied „Angels“ wird auf vielen Beerdigungen gespielt.
@@ -131,6 +147,7 @@ auch: Robbie
 
 = Snoop Dogg
 auch: Snoop, Snoop Lion
+typ: Rapper, Mann
 - Mein Geburtsname ist Calvin Broadus.
 - Ich komme aus Long Beach in Kalifornien.
 - Mit Martha Stewart hatte ich eine Kochshow.
@@ -139,6 +156,7 @@ auch: Snoop, Snoop Lion
 
 = Tom Cruise
 auch: Cruise
+typ: Schauspieler, Mann
 - Mein Geburtsname endet mit „Mapother IV“.
 - Ich mache meine gefährlichen Stunts fast immer selbst.
 - Ich hing am Burj Khalifa und an einem startenden Flugzeug.
@@ -147,6 +165,7 @@ auch: Cruise
 
 = Julia Roberts
 auch: Roberts
+typ: Schauspieler, Frau
 - Ich wuchs in Georgia auf.
 - Ich gewann einen Oscar für „Erin Brockovich“.
 - Mein Lachen ist berühmt.
@@ -155,6 +174,7 @@ auch: Roberts
 
 = Scarlett Johansson
 auch: Johansson
+typ: Schauspieler, Frau
 - Ich wurde in New York geboren, mein Vater stammt aus Dänemark.
 - Ich spielte in „Lost in Translation“ in Tokio.
 - Ich sprach die Computerstimme im Film „Her“.
@@ -163,6 +183,7 @@ auch: Johansson
 
 = Margot Robbie
 auch: Robbie
+typ: Schauspieler, Frau
 - Ich komme aus Australien und spielte dort in der Soap „Nachbarn“.
 - Ich spielte die Eiskunstläuferin Tonya Harding.
 - Ich spielte Harley Quinn.
@@ -171,6 +192,7 @@ auch: Robbie
 
 = Ryan Reynolds
 auch: Reynolds
+typ: Schauspieler, Mann
 - Ich komme aus Vancouver in Kanada.
 - Ich bin Miteigentümer des walisischen Fußballclubs Wrexham.
 - Ich bin mit Blake Lively verheiratet.
@@ -179,6 +201,7 @@ auch: Reynolds
 
 = Clint Eastwood
 auch: Eastwood
+typ: Cowboy, Mann
 - Ich war Bürgermeister der Stadt Carmel in Kalifornien.
 - Ich spielte in Italowestern den „Mann ohne Namen“.
 - Ich spielte den Polizisten „Dirty Harry“.
@@ -187,6 +210,7 @@ auch: Eastwood
 
 = Steven Spielberg
 auch: Spielberg
+typ: Regisseur, Mann
 - Mit zwölf Jahren drehte ich meine ersten Amateurfilme.
 - Ich drehte „Der weiße Hai“ – den ersten Sommer-Blockbuster.
 - Ich erfand mit George Lucas „Indiana Jones“.
@@ -195,6 +219,7 @@ auch: Spielberg
 
 = Quentin Tarantino
 auch: Tarantino
+typ: Regisseur, Mann
 - Ich arbeitete früher in einer Videothek.
 - In meinen Filmen spielen Füße oft eine auffällige Rolle.
 - Ich drehte „Inglourious Basterds“ – auch in Deutschland.
@@ -203,6 +228,7 @@ auch: Tarantino
 
 = Alfred Hitchcock
 auch: Hitchcock
+typ: Regisseur, Mann
 - Ich hatte in fast allen meinen Filmen einen kurzen Gastauftritt.
 - Man nannte mich den „Master of Suspense“.
 - Ich drehte „Die Vögel“.
@@ -211,6 +237,7 @@ auch: Hitchcock
 
 = Christoph Waltz
 auch: Waltz
+typ: Schauspieler, Mann
 - Ich wurde in Wien geboren.
 - Ich spielte lange in deutschen Fernsehkrimis.
 - Ich spielte den Bond-Bösewicht Blofeld.
@@ -219,6 +246,7 @@ auch: Waltz
 
 = Sandra Bullock
 auch: Bullock
+typ: Schauspieler, Frau
 - Meine Mutter war eine deutsche Opernsängerin – ich wuchs teilweise in Nürnberg auf.
 - Ich spreche fließend Deutsch.
 - Ich steuerte in „Speed“ einen Bus, der nicht langsamer als 80 km/h werden durfte.
