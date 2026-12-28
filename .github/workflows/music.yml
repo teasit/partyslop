@@ -1,8 +1,9 @@
 name: Music
 
 # Renders the chiptune songs to audio files (npm run music, see docs/dev/audio-performance.md) and
-# hands public/music/ on as an artifact of the calling run: tests.yml gives it to every test job,
-# docker.yml and pr-image.yml put it into the image, docker.yml attaches it to a release as a ZIP.
+# hands public/music/ on as an artifact of the calling run: tests.yml gives it to the full tests,
+# docker.yml puts it into the image and attaches it to a release as a ZIP (pr-image.yml has the same
+# steps in its own job, to save the wait for a second runner).
 # The files depend only on the engine, the songs and the render settings: they are cached under
 # their input hash (`npm run music -- --hash`), so a commit that changes none of them renders
 # nothing.

@@ -4,16 +4,13 @@ name: Tests
 # stable release image on these tests. Pull requests run the tests their changes can affect,
 # everything else runs all of them – see docs/dev/testing.md.
 #
-#   select ─┬─ games      one job per game's test file (test/snake.test.ts …)
-#   music  ─┴─ platform   one job per other test file (e2e, browser, browser-previews-1 …)
-#   build                 type check, bundle, formatting of the changed files
+#   build ──┬─ Tests passed       required: a pull request can merge after about 2 minutes
+#   quick ──┘
+#     └─ full (1 … 8) ─ All tests passed    the whole selection, minutes longer; holds up nobody
 #
-# music (music.yml) renders the songs to audio files – cached, so usually it only restores them –
-# and every test job gets them in public/music/.
-#
-# Every test file is its own job (test-file.yml), so the run graph shows which file failed; the
-# files a change cannot affect are listed too, as skipped. The run's summary page says why each
-# file runs.
+# The full tests start after the quick ones, so they never take the runners (20 at once for the
+# whole account) from a check that a pull request waits for. Pull requests that nobody waits for –
+# the release PR and Dependabot's – need all tests: there "Tests passed" is the full result.
 
 on:
   push:
@@ -24,8 +21,10 @@ on:
 permissions:
   contents: read
 
+# main: one run at a time; of the pushes in the meantime only the newest is tested. Called by
+# docker.yml (a release) the run has a group of its own: nothing may cancel it.
 concurrency:
-  group: ${{ github.event_name == 'pull_request' && format('tests-{0}', github.ref) || format('tests-{0}', github.run_id) }}
+  group: tests-${{ github.workflow == 'Tests' && github.ref || github.run_id }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
@@ -59,14 +58,71 @@ jobs:
             }
       - run: npm run build
 
+  # the part a pull request waits for (quick() in scripts/test-impact.ts)
+  quick:
+    name: quick tests (${{ matrix.part }}/4)
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [1, 2, 3, 4]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # The pre-rendered music if it is in the cache already; a changed song is rendered for the
+      # full tests. Without the files the game plays its songs live, like a fresh checkout.
+      - id: hash
+        run: echo "hash=$(node scripts/render-music.ts --hash)" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache/restore@v6
+        with:
+          path: public/music
+          key: music-${{ steps.hash.outputs.hash }}
+      - run: node scripts/build-web.ts
+      # Two files at once (here and below): with one per core, tests that watch the clock or draw 3D
+      # without a graphics card fail now and then
+      - name: Quick tests
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PART: ${{ matrix.part }}
+        run: |
+          git fetch --no-tags --depth=1 origin "$BASE_SHA"
+          node scripts/test.ts -j 2 --quick --base "$BASE_SHA" --shard "$PART/4"
+
+  # The one check the main ruleset requires from this workflow. Runs even when a job above failed,
+  # and fails then; a cancelled job counts as failed too, so auto-merge never merges a cancelled run.
+  passed:
+    name: >-
+      ${{ github.event_name == 'pull_request'
+          && !startsWith(github.head_ref, 'release-please--')
+          && !startsWith(github.head_ref, 'dependabot/')
+          && 'Tests passed' || 'Quick tests passed' }}
+    needs: [build, quick]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "job results: $RESULTS"
+          case " $RESULTS " in
+            *" failure "*|*" cancelled "*) echo "::error title=Tests::the build or a quick test failed or was cancelled"; exit 1 ;;
+          esac
+
   # pull requests: the tests the changes can affect (scripts/test-impact.ts); main and the
   # release gate (docker.yml): every test
-  select:
-    name: select tests
+  plan:
+    name: plan full tests
+    needs: quick
+    if: ${{ !cancelled() }}
     runs-on: ubuntu-latest
     outputs:
-      games: ${{ steps.plan.outputs.games }}
-      platform: ${{ steps.plan.outputs.platform }}
+      shards: ${{ steps.plan.outputs.shards }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -79,48 +135,59 @@ jobs:
         run: |
           if [ "$EVENT" = pull_request ]; then
             git fetch --no-tags --depth=1 origin "$BASE_SHA"
-            node scripts/test.ts --matrix --base "$BASE_SHA"
+            node scripts/test.ts --shards --base "$BASE_SHA"
           else
-            node scripts/test.ts --matrix --all
+            node scripts/test.ts --shards --all
           fi
 
-  # the pre-rendered music (public/music/) for the test jobs
+  # the pre-rendered music (public/music/) for the full tests
   music:
+    needs: quick
+    if: ${{ !cancelled() }}
     uses: ./.github/workflows/music.yml
 
-  games:
-    name: ${{ matrix.name }}
-    needs: [select, music]
+  full:
+    name: full tests (${{ matrix.part }}/${{ strategy.job-total }})
+    needs: [plan, music]
+    if: ${{ !cancelled() && needs.plan.result == 'success' && needs.music.result == 'success' && needs.plan.outputs.shards != '[]' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
     strategy:
       fail-fast: false
-      matrix: ${{ fromJSON(needs.select.outputs.games) }}
-    uses: ./.github/workflows/test-file.yml
-    with:
-      file: ${{ matrix.file }}
-      run: ${{ matrix.run }}
-      limit: ${{ matrix.limit }}
-      why: ${{ matrix.why }}
+      matrix:
+        part: ${{ fromJSON(needs.plan.outputs.shards) }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v8
+        with:
+          name: music
+          path: public/music
+      # the bundle the server serves (the type check runs once, in the build job)
+      - run: node scripts/build-web.ts
+      - name: Tests
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          PART: ${{ matrix.part }}/${{ strategy.job-total }}
+        run: |
+          if [ "$EVENT" = pull_request ]; then
+            git fetch --no-tags --depth=1 origin "$BASE_SHA"
+            node scripts/test.ts -j 2 --shard "$PART" --base "$BASE_SHA"
+          else
+            node scripts/test.ts -j 2 --shard "$PART" --all
+          fi
 
-  platform:
-    name: ${{ matrix.name }}
-    needs: [select, music]
-    strategy:
-      fail-fast: false
-      matrix: ${{ fromJSON(needs.select.outputs.platform) }}
-    uses: ./.github/workflows/test-file.yml
-    with:
-      file: ${{ matrix.file }}
-      run: ${{ matrix.run }}
-      limit: ${{ matrix.limit }}
-      why: ${{ matrix.why }}
-
-  # The one check the main ruleset requires from this workflow: the jobs above change from PR to
-  # PR (one per test file), so they cannot be listed as required checks themselves. Runs even when
-  # a job above failed, and fails then; a cancelled job counts as failed too, so auto-merge never
-  # merges a cancelled run. Skipped test files (run: false) count as passed.
-  passed:
-    name: Tests passed
-    needs: [build, select, music, games, platform]
+  # The full result. Not required, except on the release PR and Dependabot's (see above).
+  all-passed:
+    name: >-
+      ${{ (startsWith(github.head_ref, 'release-please--') || startsWith(github.head_ref, 'dependabot/'))
+          && 'Tests passed' || 'All tests passed' }}
+    needs: [build, quick, plan, music, full]
     if: always()
     runs-on: ubuntu-latest
     steps:

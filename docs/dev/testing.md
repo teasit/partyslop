@@ -79,30 +79,44 @@ types still fails `npm test`.
 
 ## CI
 
-- **Pull requests:** the tests the pull request can affect (`--base <base commit>`).
-- **Push to `main` and the release gate** (`docker.yml` reuses `tests.yml`): every test.
+A pull request waits for the **quick tests** only; everything longer runs beside it.
 
-So a test that the selection missed shows up on `main` at the latest, before a release.
+| check                | what                                                                         | required      |
+| -------------------- | ---------------------------------------------------------------------------- | ------------- |
+| **Tests passed**     | type check, bundle, formatting and the quick tests: about 2 minutes          | yes           |
+| **All tests passed** | every test the pull request can affect, up to 8 jobs (`full tests (3/8)`, …) | no            |
+| push to `main`       | every test; one run at a time, of the pushes meanwhile only the newest       | –             |
+| a release            | every test (`docker.yml` reuses `tests.yml`)                                 | for `:latest` |
 
-Every test file is a job of its own, so the run graph shows at a glance which file failed and
-which ones the change could not affect:
+The quick tests (`node scripts/test.ts --quick`, `quick()` in `scripts/test-impact.ts`) are, of the
+tests the change can affect:
 
-```
-select tests ─┬─ games      blast, bowling, … snake, …   (test/<game>.test.ts)
-              └─ platform   browser, demo, e2e, …        (every other test file)
-build                       type check, bundle, formatting of the changed files
-```
+- every file that takes up to 20 s,
+- a changed game's own test and changed tests up to 75 s, at most four of them,
+- the previews in a browser, when they are limited to the changed games,
 
-- `select tests` runs `node scripts/test.ts --matrix` (same selection as `npm test`): it lists
-  **every** test file as a job and marks the ones to run. The others show up as _skipped_
-  (greyed out, no runner started). The run's summary page has a table of what runs and why.
-- Each job (`.github/workflows/test-file.yml`) is a fresh runner: `npm ci`, the bundle
-  (`build-web.ts`) and `node --test <file>` (with `TEST_GAMES` for a limited test over every
-  game). The whole output of the file is in the job's log.
-- One runner per file costs 15–30 s of setup per job (≈ 8× the runner minutes – free for a public
-  repository), but the files no longer share 4 cores: a full run took 1 min 51 s instead of
-  2 min 38 s, about as long as the slowest file plus its setup (Blast, Snake: ≈ 1.5 min each).
-- `fail-fast` is off: one failing file doesn't cancel the others.
+and always the smoke tests: bots play every game (`demo`; only the changed games if the change stays
+inside games), `platform`, `games`, `channels`, `web-build`, `keys`.
+
+Only the release PR and Dependabot's pull requests wait for all their tests: nobody is held up
+there, and nobody looks at the change before it is merged. There the two checks swap: the full
+result is called **Tests passed**, the quick one **Quick tests passed**.
+
+A test that fails after the merge shows up on `main`: fix it in a pull request of its own. A red
+`main` publishes `:beta` but never `:latest`.
+
+How the jobs are split:
+
+- The account gets 20 runners at once, for all pull requests together. One job per test file (as
+  it was) meant 100 jobs per run, which waited for each other and for other pull requests:
+  12 to 13 minutes, of them a good 2 minutes of waiting per job, and half of the runner time was `npm ci` and
+  the bundle. Now the files are packed into parts of about 5 minutes of tests (`--shard 2/8`, two
+  files at once), and the full tests start only after the quick ones.
+- `scripts/test-times.json` holds the measured seconds per file; the parts and the quick selection
+  use it. A file that is not listed counts as 10 s, so a new test needs no entry. Measure again
+  with `node scripts/test.ts --all --save-times`.
+- A failed file is an annotation on the run's page, with its whole output in the job's log. The
+  run's summary page has a table of what runs and why.
 
 ## The browser tests
 
@@ -115,7 +129,7 @@ page that records its errors from [`test/browser-kit.ts`](../../test/browser-kit
   Besiedeln dice, the arcade pause, the busts, the sound).
 - `test/browser-previews-1.test.ts`, `-2`: every TV and phone preview of every game with fixtures
   (400-odd pages, `TEST_GAMES` limits them), every second page each – the sweep took ¾ of the
-  browser test's time, so its parts get runners of their own on CI. The pages of a part share one
+  browser test's time, so its parts can run side by side. The pages of a part share one
   browser context, so the bundle is loaded once and not for every page. The 3D screens cost the
   most (WebGL in software, SwiftShader); taking every second page shares them out evenly. With
   more fixtures, another part is another three-line file.

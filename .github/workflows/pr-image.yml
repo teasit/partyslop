@@ -19,41 +19,24 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.head_ref }}
   cancel-in-progress: true
 
+env:
+  BRANCH: ${{ github.head_ref }}
+  # Prints the image tag of $BRANCH. Docker tags: [A-Za-z0-9_.-], at most 128 characters, not
+  # starting with . or - (room is left for the "-sha-abc1234" suffix)
+  IMAGE_TAG_SH: |
+    tag=$(printf '%s' "$BRANCH" | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9_.-]+/-/g; s/^[.-]+//' | cut -c1-100)
+    case "$tag" in ''|latest|beta|sha-*|[0-9]*) tag="branch-$tag" ;; esac
+    echo "$tag"
+
 jobs:
-  tag:
-    if: github.event.pull_request.head.repo.full_name == github.repository
-    runs-on: ubuntu-latest
-    outputs:
-      tag: ${{ steps.tag.outputs.tag }}
-      sha: ${{ steps.tag.outputs.sha }}
-    steps:
-      - id: tag
-        env:
-          BRANCH: ${{ github.head_ref }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        # Docker tags: [A-Za-z0-9_.-], at most 128 characters, not starting with . or -
-        # (room is left for the "-sha-abc1234" suffix)
-        run: |
-          tag=$(printf '%s' "$BRANCH" | tr '[:upper:]' '[:lower:]' | sed -E 's/[^a-z0-9_.-]+/-/g; s/^[.-]+//' | cut -c1-100)
-          case "$tag" in ''|latest|beta|sha-*|[0-9]*) tag="branch-$tag" ;; esac
-          echo "tag=$tag" >> "$GITHUB_OUTPUT"
-          echo "sha=$(printf '%s' "$HEAD_SHA" | cut -c1-7)" >> "$GITHUB_OUTPUT"
-          echo "image tag: $tag"
-
-  # the pre-rendered music of the branch for the image (cached: usually it is only restored)
-  music:
-    needs: tag
-    if: github.event.action != 'closed'
-    uses: ./.github/workflows/music.yml
-    with:
-      ref: ${{ github.event.pull_request.head.sha }}
-
   build:
     # a required check in the main ruleset: renaming it means updating the ruleset. Skipped for
-    # pull requests from forks (no tag job), which counts as passed.
+    # pull requests from forks, which counts as passed. One job from start to end, because every
+    # further job would wait for a runner first.
     name: PR image
-    needs: [tag, music]
-    if: github.event.action != 'closed'
+    if: >-
+      github.event.action != 'closed' &&
+      github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -64,11 +47,33 @@ jobs:
         with:
           # the branch itself, not the merge commit GitHub makes for the PR
           ref: ${{ github.event.pull_request.head.sha }}
-      # into the build context: the Dockerfile copies public/ with it
-      - uses: actions/download-artifact@v8
+      - id: tag
+        env:
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          echo "tag=$(sh -c "$IMAGE_TAG_SH")" >> "$GITHUB_OUTPUT"
+          echo "sha=$(printf '%s' "$HEAD_SHA" | cut -c1-7)" >> "$GITHUB_OUTPUT"
+      # the pre-rendered music of the branch, into the build context: the Dockerfile copies public/
+      # with it. As in music.yml (same cache): usually it is only restored
+      - uses: actions/setup-node@v7
         with:
-          name: music
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - id: hash
+        run: echo "hash=$(node scripts/render-music.ts --hash)" >> "$GITHUB_OUTPUT"
+      - id: music
+        uses: actions/cache@v6
+        with:
           path: public/music
+          key: music-${{ steps.hash.outputs.hash }}
+      - name: Render the music
+        if: steps.music.outputs.cache-hit != 'true'
+        run: |
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          npm run music
       # Docker Hub limits anonymous pulls from GitHub's shared runners (429, or a bogus "incorrect
       # username or password"): the build's images come from Google's copy of Docker Hub instead
       - uses: docker/setup-qemu-action@v4
@@ -100,8 +105,8 @@ jobs:
           images: ghcr.io/${{ github.repository }}
           flavor: latest=false
           tags: |
-            type=raw,value=${{ needs.tag.outputs.tag }}
-            type=raw,value=${{ needs.tag.outputs.tag }}-sha-${{ needs.tag.outputs.sha }}
+            type=raw,value=${{ steps.tag.outputs.tag }}
+            type=raw,value=${{ steps.tag.outputs.tag }}-sha-${{ steps.tag.outputs.sha }}
       - uses: docker/build-push-action@v7
         with:
           context: .
@@ -113,15 +118,16 @@ jobs:
             RELEASE_CHANNEL=beta
             YTDLP_VERSION=${{ steps.ytdlp.outputs.version }}
             GIT_SHA=${{ github.event.pull_request.head.sha }}
-            IMAGE_TAG=${{ needs.tag.outputs.tag }}
+            IMAGE_TAG=${{ steps.tag.outputs.tag }}
+          # The cache of main (docker.yml), read only: writing one per pull request took longer than
+          # the build itself, and filled the 10 GB that all caches share
           cache-from: type=gha
-          cache-to: type=gha,mode=max
       # one comment per PR with the pull command (not repeated on later pushes)
       - name: Comment the image on the PR
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR: ${{ github.event.pull_request.number }}
-          IMAGE: ghcr.io/${{ github.repository }}:${{ needs.tag.outputs.tag }}
+          IMAGE: ghcr.io/${{ github.repository }}:${{ steps.tag.outputs.tag }}
         run: |
           marker='<!-- pr-image -->'
           if ! gh api "repos/$GITHUB_REPOSITORY/issues/$PR/comments" --paginate --jq '.[].body' | grep -qF "$marker"; then
@@ -130,17 +136,18 @@ jobs:
           fi
 
   # the PR is closed or merged: delete its image versions (the branch tag and the per-commit tags)
-  # and its build cache (only this PR can use it; it would otherwise fill the repository's 10 GB
-  # Actions cache and push out the cache of main, which every build starts from)
+  # and its caches (npm, music: only this PR can use them; they would otherwise fill the
+  # repository's 10 GB Actions cache and push out the cache of main, which every build starts from)
   cleanup:
-    needs: tag
-    if: github.event.action == 'closed'
+    if: >-
+      github.event.action == 'closed' &&
+      github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     permissions:
       packages: write
       actions: write
     steps:
-      - name: Delete the PR's build cache
+      - name: Delete the PR's caches
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           PR: ${{ github.event.pull_request.number }}
@@ -148,15 +155,15 @@ jobs:
       - name: Delete the PR's image versions
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAG: ${{ needs.tag.outputs.tag }}
           OWNER: ${{ github.repository_owner }}
           PACKAGE: ${{ github.event.repository.name }}
         run: |
+          TAG=$(sh -c "$IMAGE_TAG_SH")
           case "$(gh api "users/$OWNER" --jq .type)" in
             Organization) base="orgs/$OWNER/packages/container/$PACKAGE" ;;
             *) base="users/$OWNER/packages/container/$PACKAGE" ;;
           esac
-          # $TAG only holds [a-z0-9_.-] (see the tag job): safe inside the jq string
+          # $TAG only holds [a-z0-9_.-] (see IMAGE_TAG_SH): safe inside the jq string
           ids=$(gh api "$base/versions" --paginate --jq ".[] | select(.metadata.container.tags | any(. == \"$TAG\" or startswith(\"$TAG-sha-\"))) | .id")
           if [ -z "$ids" ]; then echo "no versions tagged $TAG"; exit 0; fi
           for id in $ids; do

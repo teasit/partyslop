@@ -2,7 +2,7 @@
 // tests, shared code runs everything that loads it, docs run nothing.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { Graph, matrix, plan, select } from '../scripts/test-impact.ts';
+import { Graph, plan, quick, select, shard, shardCount } from '../scripts/test-impact.ts';
 
 const g = new Graph();
 const pick = (...changed: string[]) => select(changed, g);
@@ -83,16 +83,36 @@ test('test impact: docs run nothing, infrastructure runs everything', () => {
   assert.equal(pick('docs/partyslop.svg').files.has('test/platform.test.ts'), true);
 });
 
-test('test impact: CI has a job per test file – the unaffected ones skipped, not left out', () => {
-  const p = plan({ changed: ['server/games/snake/index.ts'] }, g);
-  const m = matrix(p, g);
-  const jobs = [...m.games, ...m.platform];
-  assert.deepEqual(jobs.map((j) => j.file).sort(), [...p.every].sort());
-  const job = (name: string) => jobs.find((j) => j.name === name)!;
-  assert.ok(m.games.includes(job('snake')) && m.platform.includes(job('e2e')));
-  assert.equal(job('snake').run, true);
-  assert.equal(job('e2e').run, false);
-  assert.equal(job('demo').limit, 'snake');
-  assert.equal(job('snake').limit, '');
-  assert.ok(matrix(plan({ changed: ['package.json'] }, g), g).platform.every((j) => j.run));
+test('test impact: the CI parts run every selected test exactly once', () => {
+  for (const p of [plan({ all: true }, g), plan({ changed: ['server/games/snake/index.ts'] }, g)]) {
+    const n = shardCount(p);
+    assert.ok(n >= 1 && n <= 8, String(n));
+    const parts = Array.from({ length: n }, (_, i) => shard(p, i + 1, n));
+    assert.deepEqual(parts.flat().sort(), [...p.run.keys()].sort());
+    assert.ok(parts.every((files) => files.length));
+  }
+  assert.equal(shardCount(plan({ all: true }, g)), 8);
+  assert.equal(shardCount(plan({ changed: ['README.md'] }, g)), 0, 'docs start no test job');
+});
+
+test('test impact: a pull request waits for the quick checks only', () => {
+  const part = (...changed: string[]) => {
+    const p = plan({ changed }, g);
+    const q = quick(p);
+    return { q, n: [...q.run.keys()].map((f) => f.replace(/^test\/|\.test\.ts$/g, '')) };
+  };
+  const smoke = ['demo', 'platform', 'games', 'channels', 'web-build', 'keys'];
+  // a game: its own test although it plays a whole round, its previews, bots playing it
+  const snake = part('server/games/snake/index.ts');
+  for (const t of ['snake', 'browser-previews-1', ...smoke]) assert.ok(snake.n.includes(t), t);
+  assert.deepEqual([...snake.q.limit.get('test/demo.test.ts')!], ['snake']);
+  // shared code: the short tests of all it can affect, not the minutes-long ones
+  const core = part('server/room.ts');
+  for (const t of ['memory', 'reconnect', ...smoke]) assert.ok(core.n.includes(t), t);
+  for (const t of ['snake', 'browser-models']) assert.ok(!core.n.includes(t), t);
+  // even a changed test does not hold up the merge for minutes
+  assert.ok(part('test/snake.test.ts').n.includes('snake'));
+  assert.ok(!part('test/browser-models.test.ts').n.includes('browser-models'));
+  // docs: nothing to wait for
+  assert.equal(part('README.md').q.run.size, 0);
 });

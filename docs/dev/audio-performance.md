@@ -176,7 +176,7 @@ songs and playlists (80 KB less to load and run on every page).
   (Dec 2026); Opus 122 MB, AAC 161 MB in all.
 - **CI:** [`music.yml`](../../.github/workflows/music.yml) renders (cached by the input hash with
   `actions/cache`, so usually it only restores) and hands `public/music/` on as an artifact: to
-  every test job (`tests.yml` → `test-file.yml`), into the build context of the images
+  every full test job (`tests.yml`), into the build context of the images
   (`docker.yml`, `pr-image.yml`; the Dockerfile copies `public/`), and to every release as
   `partyslop-music-<version>.zip` (`docker.yml`, job `music-release`). An image built without it
   (`docker build` of a fresh checkout) has no music files, and plays no music.
