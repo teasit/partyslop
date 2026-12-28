@@ -1817,7 +1817,7 @@ function sendCaps() {
 }
 onMotionChange((motion) => {
   state.ws?.send({ t: 'caps', motion });
-  if (state.view?.screen === 'lobby') renderView();
+  if (state.view?.screen === 'lobby' || state.view?.screen === 'party') renderView();
 });
 
 /** Lobby hint when the selected game needs motion sensors this phone doesn't deliver. */
@@ -1924,7 +1924,7 @@ function onMessage(m: ServerToPlayer) {
         state.me = me;
         setHeader(true);
       } else if (buttonsChanged && state.me) setHeader(true);
-      if (state.view?.screen === 'lobby') renderView();
+      if (state.view?.screen === 'lobby' || state.view?.screen === 'party') renderView();
       remote.onRoom();
       saySheet.onRoom();
       break;
@@ -2186,7 +2186,14 @@ async function renderView() {
       avatarBox,
       lobbyInfo(),
       h('div.big', t('player.inLobby')),
-      h('div.muted', game ? t('player.nextGame', { name: game.name }) : t('player.waitHost')),
+      h(
+        'div.muted',
+        state.room?.partyRounds
+          ? t('party.phone.planned', { n: state.room.partyRounds })
+          : game
+            ? t('player.nextGame', { name: game.name })
+            : t('player.waitHost'),
+      ),
       teamPicker,
       motionHint(),
     );
@@ -2202,6 +2209,10 @@ async function renderView() {
         h('div.big', t(v.audience ? 'player.audience' : 'player.spectate')),
       ),
     );
+  } else if (v.screen === 'party') {
+    leaveView();
+    current = { key: 'party', inst: {} };
+    showParty();
   } else if (v.screen === 'result') {
     leaveView();
     current = { key: 'result', inst: {} };
@@ -2280,6 +2291,51 @@ function fitLobbyAvatar(box: HTMLElement) {
     while (scale > 2 && main.scrollHeight > main.clientHeight) draw(--scale);
   };
   lobbyFit();
+}
+
+/** Between the games of a Slop-Party: the own place, the team's and what comes next. */
+function showParty() {
+  const r = state.room;
+  const party = r?.party;
+  if (!party) return;
+  const mine = party.players.find((s) => s.id === state.me?.id);
+  const team = r.players.find((p) => p.id === state.me?.id)?.team;
+  const ours = party.teams?.find((s) => s.id === team);
+  // a round counts for the teams or for the players themselves
+  const last = (ours?.last ?? 0) || (mine?.last ?? 0);
+  watchScreen(
+    h(
+      'div.p-center.party-view',
+      h(
+        'div.party-no',
+        party.over ? t('party.final') : t('party.round', { n: party.round, total: party.rounds }),
+      ),
+      avatarEl(state.me, { pose: 'idle', scale: 5 }),
+      // (before the first points everybody would be first)
+      mine
+        ? party.players.some((s) => s.points) &&
+            h(
+              'div.result-title',
+              t('party.phone.place', { rank: mine.rank, total: party.players.length }),
+            )
+        : h('div.big', t('party.phone.waiting')),
+      mine ? h('div.big', points(mine.points)) : null,
+      ours
+        ? h(
+            'div.party-ours',
+            { style: { '--team': r.teams.list[ours.id]?.color } },
+            t('party.phone.team', {
+              name: r.teams.list[ours.id]?.name ?? '',
+              rank: ours.rank,
+              points: points(ours.points),
+            }),
+          )
+        : null,
+      last ? h('div.party-last', t('party.phone.last', { n: last })) : null,
+      party.next ? h('div.muted', t('party.phone.next', { name: r.selectedName })) : null,
+      party.over ? null : motionHint(),
+    ),
+  );
 }
 
 function showResult(v: Extract<PlayerView, { screen: 'result' }>) {

@@ -20,6 +20,7 @@ import {
 } from '../common/pixel.js';
 import { mountLobby } from './lobby.js';
 import { createModerator } from './moderator.js';
+import { mountParty } from './party.js';
 import { mountPodium, mountStats } from './results.js';
 import { confirmBtn } from '../common/ui.js';
 import { chipSound, soundButton } from '../common/sound-panel.js';
@@ -416,8 +417,10 @@ if (!embed) {
 } else {
   // no bar of its own: nothing to keep clear of – unless the page around it says so (a PC's top
   // bar hovering over the picture, tvview.ts)
-  document.documentElement.style.setProperty('--topbar-w', '0px');
-  document.documentElement.style.setProperty('--topbar-h', '0px');
+  // (which it may have done already, while the translations loaded)
+  const root = document.documentElement.style;
+  for (const v of ['--topbar-w', '--topbar-h'])
+    if (!root.getPropertyValue(v)) root.setProperty(v, '0px');
 }
 
 /**
@@ -506,6 +509,9 @@ async function render() {
     mountScreen(`game:${v.game}`, (el) => mod.mount(el, api)).update?.(v.data);
   } else if (v.screen === 'podium') {
     mountScreen('podium', (el) => mountPodium(el, api, v));
+  } else if (v.screen === 'party') {
+    mountScreen('party', (el) => mountParty(el, api)).update?.(room);
+    audio.playMusic('menu');
   } else if (v.screen === 'stats') {
     mountScreen('stats', (el) => mountStats(el, api, v));
   } else {

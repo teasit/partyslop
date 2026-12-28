@@ -477,6 +477,7 @@ const bluff: GameDef<BluffSettings, BluffTypes> = {
   minutes: 12,
   difficulty: 1,
   screen: 'own',
+  party: { rounds: 3 },
   audience: true,
   achievements: [
     { id: 'pinocchio', icon: '🤥' },

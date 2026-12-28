@@ -378,6 +378,7 @@ const snake: GameDef<SnakeSettings, SnakeTypes> = {
   difficulty: 1,
   // the phones can show the pit themselves (client/games/snake/player.tsx)
   screen: 'helps',
+  party: { rounds: 2 },
   achievements: [
     { id: 'giant', icon: '🐉' },
     { id: 'hunter', icon: '🎯' },

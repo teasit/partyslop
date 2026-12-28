@@ -526,7 +526,7 @@ export interface TeamsInfo {
   of: Record<string, number>;
   /**
    * the players pick their teams now: the host went on to the game's settings ("Weiter" on the TV
-   * or the phone's remote, see HostRoomMsg.setup)
+   * or the phone's remote, see HostRoomMsg.setup) – those of a Slop-Party at any time in the lobby
    */
   picking: boolean;
 }
@@ -538,6 +538,9 @@ export interface TeamsInfo {
  * alone, somebody lacks motion sensors, more people than it seats, or it doesn't fit the teams.
  */
 export type PartyUnfit = 'untranslated' | 'solo' | 'motion' | 'tooMany' | 'teams';
+
+/** How many rounds a Slop-Party can have. */
+export const PARTY_ROUNDS = { min: 3, max: 15, default: 5 };
 
 /** What the host sets up in the lobby (server/party.ts). */
 export interface PartySetup {
@@ -573,7 +576,13 @@ export interface PartyState {
   /** all rounds are played: the tables are final */
   over: boolean;
   /** this round's game; null: no game of the pool fits (or the party is over) */
-  next: { gameId: string; team: boolean; bots: number } | null;
+  next: {
+    gameId: string;
+    team: boolean;
+    bots: number;
+    /** it can be played in teams or not: the host may change it (`teamMode`) */
+    either: boolean;
+  } | null;
   players: PartyStanding[];
   /** a party with teams: team games count here only, all others for the players only */
   teams: PartyTeamStanding[] | null;
@@ -937,13 +946,15 @@ export interface PlayerRoomMsg {
   gameId: string | null;
   selectedGame: string;
   selectedName: string;
-  /** what the selected game needs from the phones */
+  /** what the selected game (a lobby set up for a Slop-Party: any of its pool) needs from the phones */
   selectedNeeds: GameNeed[];
   /** what the selected (or running) game needs from a shared screen: phones light up 📺 for `shared` */
   selectedScreen: GameScreen;
   players: RoomPlayer[];
   /** the running Slop-Party */
   party: PartyState | null;
+  /** the lobby is set up for a Slop-Party of so many rounds */
+  partyRounds?: number;
   teams: TeamsInfo;
   /** the running game is paused by the host */
   paused: boolean;

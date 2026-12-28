@@ -669,6 +669,7 @@ const blast: GameDef<BlastSettings, BlastTypes> = {
   difficulty: 1,
   // the phones can show the arena themselves (client/games/blast/phoneview.tsx)
   screen: 'helps',
+  party: { rounds: 3 },
   teams: { min: 2, max: 4, minPerTeam: 1, optional: true },
   achievements: [
     { id: 'chain', icon: '⛓️' },

@@ -195,6 +195,7 @@ const drawing: GameDef<DrawingSettings, DrawingTypes> = {
   minutes: 10, // roughly, with the default settings and about five players: the lobby sorts by it
   difficulty: 1, // how much there is to learn first: 1 easy, 2 medium, 3 tricky (sorted by, too)
   screen: 'own', // what it needs from a shared screen: own, helps or shared (below)
+  party: { rounds: 1 }, // presets for a Slop-Party (several games in a row): shorter, optional
   achievements: [{ id: 'liked_by_all', icon: '❤️' }], // texts in i18n: ach.<id>.name/desc
   // a crude name: { id, icon, nsfw: true } – SFW lobbies show ach.<id>.sfwName/sfwDesc (else ★-masked)
   stats: ['likes'], // keys of profile.stats.games.<id> shown in the profile (i18n: stats.<key>)

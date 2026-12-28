@@ -50,6 +50,7 @@ test('test impact: client code runs the browser tests and its unit tests', () =>
     'browser-models',
     'browser-music',
     'browser-pairing',
+    'browser-party',
     'browser-previews-1',
     'browser-previews-2',
     'browser-scooter',

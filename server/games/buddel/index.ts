@@ -409,6 +409,7 @@ const buddel: GameDef<BuddelSettings, BuddelTypes> = {
   minutes: 15,
   difficulty: 2,
   screen: 'own',
+  party: { rounds: 1 },
   teams: { min: 2, max: 2, minPerTeam: 2 },
   achievements: [
     { id: 'clear_channel', icon: '📻' },

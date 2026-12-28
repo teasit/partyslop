@@ -16,6 +16,15 @@ import {
   ModeratorSwitch,
   TeamTools,
 } from '../ui/lobby.js';
+import {
+  PartyGroups,
+  PartyHint,
+  PartyOptions,
+  partyReady,
+  PartyRound,
+  poolLook,
+  togglePool,
+} from '../ui/party.js';
 import { Emoji } from '../ui/components.js';
 import { GameSortBar, sortValue } from '../ui/game-sort.js';
 import { sortGames, standardSort } from '../common/game-sort.js';
@@ -77,6 +86,8 @@ export function createRemote({
   let roomPhase: Phase | null = null;
   /** the lobby's rating the cached settings belong to (18+ sets come and go, kids sets are selected or not) */
   let lastRating: Rating | null = null;
+  /** … or to a Slop-Party, which has its own */
+  let lastParty = false;
   /** main panel or the AI moderator submenu */
   let view: 'main' | 'mod' = 'main';
   /** the switches (or the moderator alone) and the moderator's settings: components, updated in place */
@@ -85,6 +96,10 @@ export function createRemote({
   /** the game list's heading with its sort menu, and this phone's order (until the page is left) */
   const sortBar = h('div.game-sort-bar');
   let sort = standardSort();
+  /** a Slop-Party: its setup in the lobby, the drawn game between two rounds */
+  const partySetup = h('div.party-setup');
+  const partyRound = h('div');
+  let settingsNo = 0;
   /** "Weiter" or "Zurück" + "Spiel starten": always in reach at the bottom of the sheet */
   const dock = h('div.remote-dock.dock-row');
   /** the lobby's step on screen, and where the game list was scrolled to when it was left */
@@ -197,7 +212,9 @@ export function createRemote({
   }
 
   /** The lobby's docked buttons (updated in place: a tap during a room message still counts). */
-  function renderDock(setup: boolean, gameId: string, ready: boolean) {
+  function renderDock(r: PlayerRoomMsg, setup: boolean, ready: boolean) {
+    const gameId = r.selectedGame;
+    const party = r.vip?.partySetup.on ? r.vip.partySetup : null;
     const step = (on: boolean) => vip({ t: 'lobbyStep', setup: on });
     draw(
       dock,
@@ -215,6 +232,15 @@ export function createRemote({
             <Emoji e="▶️" size={20} /> {t('lobby.start')}
           </button>
         </>
+      ) : party ? (
+        <button
+          key="party"
+          class="btn yellow"
+          disabled={!partyReady(party, r.vip!.games, r.players)}
+          onClick={() => vip({ t: 'party', a: 'start' })}
+        >
+          <Emoji e="▶️" size={20} /> {t('party.start')}
+        </button>
       ) : (
         <button key="next" class="btn yellow" onClick={() => step(true)}>
           {t('lobby.next')} <Emoji e="▶️" size={20} />
@@ -228,7 +254,7 @@ export function createRemote({
     const gid = r.selectedGame;
     const game = games.find((g) => g.id === gid);
     const form = h('div.settings');
-    const refresh = () => renderDock(true, gid, !game?.untranslated && settings.valid(gid));
+    const refresh = () => renderDock(r, true, !game?.untranslated && settings.valid(gid));
     if (game?.untranslated)
       form.append(
         h('div.untranslated-hint', t('lobby.untranslatedText', { language: t('_language') })),
@@ -310,11 +336,50 @@ export function createRemote({
       t('remote.addBot'),
     ) as HTMLButtonElement;
     addBot.disabled = bots >= MAX_BOTS;
+    // (a Slop-Party brings the bots it needs)
+    addBot.classList.toggle('hidden', !!r.vip?.partySetup.on);
     return h(
       'div.remote-players-box',
       h('h3', h('span', `${t('lobby.players')} (${r.players.length})`), addBot),
       list,
     );
+  }
+
+  /** The heading of the game list, with its sort menu. */
+  function renderSort(remote: NonNullable<PlayerRoomMsg['vip']>) {
+    draw(
+      sortBar,
+      <GameSortBar
+        title={t(remote.partySetup.on ? 'party.pool' : 'lobby.chooseGame')}
+        sort={sort}
+        onSort={(s) => {
+          sort = s;
+          render();
+        }}
+      />,
+    );
+  }
+
+  /** The games: one to pick, or the pool of a Slop-Party. */
+  function gameCards(r: PlayerRoomMsg, remote: NonNullable<PlayerRoomMsg['vip']>): HTMLElement {
+    const party = remote.partySetup.on ? remote.partySetup : null;
+    const games = h('div.remote-games');
+    for (const g of sortGames(remote.games, sort, t('_locale'))) {
+      // no content in this language yet: greyed out (the TV explains it when picked)
+      const card = h(
+        `button.card.remote-game${!party && g.id === r.selectedGame ? '.selected' : ''}${g.untranslated ? '.untranslated' : ''}`,
+        {
+          onclick: () =>
+            party ? togglePool(party, g.id, vip) : vip({ t: 'select', gameId: g.id }),
+        },
+        gameIcon(g.id, 28, g.icon),
+        h('span', g.name, betaBadge(g.beta), sortValue(g, sort)),
+        favButton(g.favorite, () => vip({ t: 'favorite', gameId: g.id, on: !g.favorite })),
+      );
+      poolLook(card, g.id, party);
+      games.append(card);
+    }
+    return games;
   }
 
   function render(): void {
@@ -336,39 +401,27 @@ export function createRemote({
     lastPaused = r.paused;
     lastLocked = remote.locked;
     clear(body);
-    if (setup || r.phase !== 'lobby') draw(sortBar, null);
+    if (setup || (r.phase !== 'lobby' && r.phase !== 'party')) draw(sortBar, null);
+    // (the next round starts with its settings and the pool closed)
+    if (r.phase !== 'party') draw(partyRound, null);
     if (!setup) body.append(h('h2', emojiImg('⭐', 22), ` ${t('remote.title')}`));
     updateSound();
 
     if (setup) append(body, setupStep(r, remote.games));
     else if (r.phase === 'lobby') {
-      renderDock(false, r.selectedGame, true);
+      renderDock(r, false, true);
       body.append(invite(r, remote.joinUrl, remote.code));
-      const games = h('div.remote-games');
-      draw(
-        sortBar,
-        <GameSortBar
-          sort={sort}
-          onSort={(s) => {
-            sort = s;
-            render();
-          }}
-        />,
-      );
-      for (const g of sortGames(remote.games, sort, t('_locale'))) {
-        // no content in this language yet: greyed out (the TV explains it when picked)
-        games.append(
-          h(
-            `button.card.remote-game${g.id === r.selectedGame ? '.selected' : ''}${g.untranslated ? '.untranslated' : ''}`,
-            {
-              onclick: () => vip({ t: 'select', gameId: g.id }),
-            },
-            gameIcon(g.id, 28, g.icon),
-            h('span', g.name, betaBadge(g.beta), sortValue(g, sort)),
-            favButton(g.favorite, () => vip({ t: 'favorite', gameId: g.id, on: !g.favorite })),
-          ),
+      const party = remote.partySetup;
+      if (party.on)
+        draw(
+          partySetup,
+          <>
+            <PartyOptions party={party} send={vip} />
+            <PartyGroups party={party} games={remote.games} send={vip} />
+            <PartyHint party={party} games={remote.games} players={r.players} />
+          </>,
         );
-      }
+      renderSort(remote);
       draw(switches, <LobbySwitches lobby={remote} send={vip} onModerator={openMod} />);
       // append() skips the missing parts (the DOM's own append would print "null")
       append(body, [
@@ -378,8 +431,10 @@ export function createRemote({
         h('h3', t('remote.sound')),
         sound,
         players(r),
+        party.on ? h('h3', t('party.mode')) : null,
+        party.on ? partySetup : null,
         sortBar,
-        games,
+        gameCards(r, remote),
         confirmBtn('btn.block.red', t('lobby.close'), () => vip({ t: 'closeLobby' })),
       ]);
     } else if (r.phase === 'game') {
@@ -406,17 +461,40 @@ export function createRemote({
             ),
         confirmBtn('btn.block.red', t('game.abort'), () => vip({ t: 'abort' })),
       ]);
+    } else if (r.phase === 'party' && r.party) {
+      renderSort(remote);
+      draw(
+        partyRound,
+        <PartyRound
+          party={r.party}
+          pool={remote.partySetup}
+          games={remote.games}
+          cards={gameCards(r, remote)}
+          sortBar={sortBar}
+          settings={settings}
+          settingsNo={settingsNo}
+          send={vip}
+        />,
+      );
+      body.append(partyRound);
     } else {
       append(body, [
         h('button.btn.block.cyan', { onclick: () => vip({ t: 'next' }) }, t('common.next')),
-        remote.canAgain
+        // (after a game of a Slop-Party its table comes next)
+        remote.canAgain && !r.party
           ? h(
               'button.btn.block.yellow',
               { onclick: () => vip({ t: 'again' }) },
               t('statsScreen.again'),
             )
           : null,
-        h('button.btn.block.ghost', { onclick: () => vip({ t: 'lobby' }) }, t('statsScreen.lobby')),
+        r.party
+          ? null
+          : h(
+              'button.btn.block.ghost',
+              { onclick: () => vip({ t: 'lobby' }) },
+              t('statsScreen.lobby'),
+            ),
       ]);
     }
     // in a game and after it: the moderator and the sound below the game's buttons (in the lobby
@@ -483,12 +561,16 @@ export function createRemote({
     /** room message arrived */
     onRoom() {
       const r = room();
-      if (r?.vip && lastRating !== null && r.vip.rating !== lastRating) {
+      const party = !!r?.vip?.partySetup.on;
+      if (r?.vip && lastRating !== null && (r.vip.rating !== lastRating || party !== lastParty)) {
         // the 18+ sets come or go, other sets are selected: fetch the settings again
         settings.forget();
         lastGame = null;
       }
-      if (r?.vip) lastRating = r.vip.rating;
+      if (r?.vip) {
+        lastRating = r.vip.rating;
+        lastParty = party;
+      }
       const started = r?.phase === 'game' && roomPhase !== 'game';
       roomPhase = r?.phase ?? null;
       if (!sheet) return;
@@ -504,12 +586,14 @@ export function createRemote({
         r.selectedGame !== lastGame ||
         r.paused !== lastPaused ||
         r.vip.locked !== lastLocked ||
-        r.phase === 'lobby'
+        r.phase === 'lobby' ||
+        r.phase === 'party'
       )
         render();
     },
     onSettings(m: SettingsMsg) {
       settings.onSettings(m);
+      settingsNo++;
       if (view === 'main' && room()?.selectedGame === m.gameId) render();
     },
   };

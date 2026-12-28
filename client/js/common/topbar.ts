@@ -34,7 +34,8 @@ const saveFolded = (on: boolean) => {
 };
 
 export type TopbarCmd = 'next' | 'abort' | 'pause' | 'resume';
-/** what the game buttons show; null: none (a lobby, or this is no host) */
+/** what the game buttons show; null: none (a lobby, or this is no host). A Slop-Party between two
+ * games has buttons of its own (ui/party.tsx) */
 export interface TopbarGame {
   phase: string;
   paused: boolean;
@@ -103,7 +104,7 @@ export function createTopbar({
       const inGame = g?.phase === 'game';
       paused = inGame && !!g?.paused;
       skipBtn.classList.toggle('hidden', !g || paused || !(inGame || g.phase === 'podium'));
-      abortBtn.classList.toggle('hidden', !g || g.phase === 'lobby');
+      abortBtn.classList.toggle('hidden', !g || g.phase === 'lobby' || g.phase === 'party');
       pauseBtn.classList.toggle('hidden', !(inGame && g?.pausable));
       clear(pauseBtn).append(emojiImg(paused ? '▶️' : '⏸️', 28));
       titled(pauseBtn, plain(t(paused ? 'game.resume' : 'game.pause')));

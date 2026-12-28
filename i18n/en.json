@@ -195,6 +195,62 @@
     "kidsSet": "For kids – only preselected in kids lobbies",
     "kickPlayer": "Remove {name}"
   },
+  "party": {
+    "mode": "Slop party",
+    "modeOn": "Slop party on: several games in a row, at the end there is an overall winner.",
+    "modeOff": "Slop party: several games in a row, at the end there is an overall winner.",
+    "roundCount": "{n} rounds",
+    "teamsLabel": "Teams",
+    "noTeams": "None",
+    "all": "All games",
+    "groups": {
+      "motion": "Motion sensors",
+      "shared": "Shared screen",
+      "teams": "Teams only",
+      "beta": "Beta"
+    },
+    "groupHint": "{n} of {total} in the pool – tap for all or none",
+    "pool": "Game pool",
+    "poolCount": "{n} of {total} games in the pool",
+    "poolEmpty": "Tick at least one game",
+    "unfit": {
+      "untranslated": "Not in your language yet",
+      "solo": "Set to practice for one person",
+      "motion": "Somebody has no phone with motion sensors connected",
+      "tooMany": "More people than can play",
+      "teams": "Doesn't fit your teams"
+    },
+    "start": "Start party",
+    "needPeople": "Nobody here yet",
+    "round": "Round {n} of {total}",
+    "done": "All {n} rounds played",
+    "nextGame": "Next game",
+    "asTeam": "Counts for the team",
+    "asSingle": "Counts for each player",
+    "bots": "{n} bots fill in",
+    "bot": "1 bot fills in",
+    "redraw": "Draw again",
+    "end": "End party",
+    "toLobby": "To the lobby",
+    "noFit": "No game of the pool fits you right now.",
+    "standings": "Standings",
+    "final": "Final standings",
+    "phone": {
+      "planned": "Up next: a slop party with {n} rounds",
+      "place": "Place {rank} of {total}",
+      "team": "{name}: place {rank}, {points}",
+      "last": "+{n} in the last round",
+      "next": "Up next: {name}",
+      "waiting": "You play along from the next round on"
+    },
+    "badge": {
+      "untranslated": "Language",
+      "solo": "Practice",
+      "motion": "No phone",
+      "tooMany": "Too many",
+      "teams": "Teams"
+    }
+  },
   "admin": {
     "title": "Admin",
     "nav": {
@@ -277,7 +333,8 @@
       "lobby": "Lobby",
       "game": "In game",
       "podium": "Award ceremony",
-      "stats": "Stats"
+      "stats": "Stats",
+      "party": "Slop party"
     },
     "profiles": "Profiles",
     "empty": "No profiles yet.",

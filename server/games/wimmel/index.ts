@@ -436,6 +436,7 @@ const wimmel: GameDef<WimmelSettings, WimmelTypes> = {
   minutes: 6,
   difficulty: 1,
   screen: 'own',
+  party: { rounds: 3 },
   demo: { rounds: 2, searchTime: 20, difficulty: 'easy', maps: [...MAP_IDS], hints: true },
   moderator: {
     talk: 0.7,

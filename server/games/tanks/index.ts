@@ -914,6 +914,7 @@ const tanks: GameDef<TanksSettings, TanksTypes> = {
   minutes: 12,
   difficulty: 2,
   screen: 'own',
+  party: { rounds: 2 },
   teams: { min: 2, max: 4, minPerTeam: 1, optional: true },
   achievements: [
     { id: 'bullseye', icon: '🎯' },

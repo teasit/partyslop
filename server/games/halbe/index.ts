@@ -372,6 +372,7 @@ const halbe: GameDef<HalbeSettings, HalbeTypes> = {
   difficulty: 1,
   // every phone shows its own board
   screen: 'own',
+  party: { rounds: 5 },
   audience: true,
   // one team alone: two friends without opponents
   teams: { min: 1, max: MAX_PLAYERS, minPerTeam: 1, maxPerTeam: PER_CREW, optional: true },

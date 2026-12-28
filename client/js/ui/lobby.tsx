@@ -30,7 +30,7 @@ export type LobbySend = (cmd: HostToServer) => void;
 /** What the controls show: the TV's room message has it, the remote's in `vip`. */
 export type LobbyState = Pick<
   HostRoomMsg,
-  'rating' | 'ratingFloor' | 'newProfiles' | 'locked' | 'discord' | 'moderator'
+  'rating' | 'ratingFloor' | 'newProfiles' | 'locked' | 'discord' | 'moderator' | 'partySetup'
 >;
 
 // ---------------------------------------------------------------- switches
@@ -59,7 +59,10 @@ function Switch({
   );
 }
 
-/** The lobby's options: new code (and what the screen adds), Discord, AI moderator, rating, new profiles. */
+/**
+ * The lobby's options: new code (and what the screen adds), Discord, AI moderator, rating, new
+ * profiles, lock, Slop-Party.
+ */
 export function LobbySwitches({
   lobby,
   send,
@@ -72,6 +75,7 @@ export function LobbySwitches({
   children?: ComponentChildren;
 }) {
   const { rating, ratingFloor, discord, newProfiles } = lobby;
+  const party = lobby.partySetup.on;
   // 18+ (default) → SFW → kids; a VIP the admin limited to SFW only switches between the last two
   const next = nextRating(rating, ratingFloor);
   return (
@@ -111,6 +115,15 @@ export function LobbySwitches({
         onClick={() => send({ t: 'newProfiles', on: !newProfiles })}
       />
       <LockSwitch locked={lobby.locked} send={send} />
+      {/* several games in a row (./party.tsx) */}
+      <Switch
+        icon="🏆"
+        label={t('party.mode')}
+        title={t(party ? 'party.modeOn' : 'party.modeOff')}
+        look={party ? 'cyan' : 'ghost'}
+        pressed={party}
+        onClick={() => send({ t: 'party', a: 'setup', on: !party })}
+      />
     </>
   );
 }

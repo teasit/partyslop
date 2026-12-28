@@ -866,6 +866,7 @@ const rap: GameDef<RapSettings, RapTypes> = {
   minutes: 10,
   difficulty: 2,
   screen: 'own',
+  party: { rounds: 1 },
   audience: true,
   achievements: [
     { id: 'micdrop', icon: '🎤' },
