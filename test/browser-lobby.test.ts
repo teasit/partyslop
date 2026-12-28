@@ -340,6 +340,7 @@ test(
     };
     const owners = await phoneOf(cookie);
     let guests: typeof owners | null = null;
+    let late: Client | null = null;
     try {
       const { page: owner, errors } = await b.openIn(owners, '/?host');
       await owner.waitForURL(/\/[A-Z]{5}$/, { timeout: 10_000 });
@@ -349,9 +350,13 @@ test(
       // the guest looks at their profile meanwhile
       await guest.click('.profile-btn');
       await guest.locator('.sheet-who').waitFor({ timeout: 10_000 });
+      const lateCookie = await guestOf(code, 'CloseSpaet');
       await owner.click('.remote-fab');
       const close = owner.locator('.remote .btn.red', { hasText: 'Lobby schließen' });
       await close.click();
+      // somebody joins between the two taps: the button still waits for the second one
+      late = new Client(`ws://127.0.0.1:${b.srv.PP}/ws?room=${code}`, lateCookie);
+      await owner.locator('.remote-players-box', { hasText: 'CloseSpaet' }).waitFor();
       // (the second tap confirms it)
       await owner.locator('.remote > .btn.red').click();
       for (const page of [owner, guest]) {
@@ -367,6 +372,7 @@ test(
         await owner.screenshot({ path: `${process.env.SHOTS}/lobby-closed.png` });
       assert.deepEqual([...errors, ...guestErrors], []);
     } finally {
+      late?.ws.close();
       await guests?.close();
       await owners.close();
     }

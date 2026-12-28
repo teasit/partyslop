@@ -36,6 +36,7 @@ import {
   type PlayerRoomMsg,
   type PlayerToServer,
   type Rating,
+  type RoomPlayer,
   type SettingsMsg,
 } from '/shared/protocol.js';
 
@@ -105,6 +106,17 @@ export function createRemote({
   /** the lobby's step on screen, and where the game list was scrolled to when it was left */
   let lastSetup = false;
   let pickScroll = 0;
+  // made once per opened sheet: a room message between the two taps re-renders the panel, and a new
+  // button would ask "Sicher?" again
+  let closeLobbyBtn: HTMLElement;
+  let abortBtn: HTMLElement;
+  const kickBtns = new Map<string, HTMLElement>();
+  function kickBtn(p: RoomPlayer): HTMLElement {
+    const key = `${p.id} ${p.name}`;
+    const btn = kickBtns.get(key) ?? kickButton(p, vip);
+    kickBtns.set(key, btn);
+    return btn;
+  }
 
   // TV sound: built once and updated in place – the lobby panel re-renders often, a slider being
   // dragged must not be replaced (or moved) under the finger
@@ -186,6 +198,9 @@ export function createRemote({
   }
 
   function open() {
+    closeLobbyBtn = confirmBtn('btn.block.red', t('lobby.close'), () => vip({ t: 'closeLobby' }));
+    abortBtn = confirmBtn('btn.block.red', t('game.abort'), () => vip({ t: 'abort' }));
+    kickBtns.clear();
     body = h('div.sheet-body.remote');
     sheetEl = h(
       'div.panel.sheet',
@@ -321,12 +336,7 @@ export function createRemote({
     for (const p of r.players) {
       const self = p.id === me();
       list.append(
-        h(
-          'div.remote-player',
-          faceEl(p, 28),
-          h('span.grow', p.name),
-          self ? null : kickButton(p, vip),
-        ),
+        h('div.remote-player', faceEl(p, 28), h('span.grow', p.name), self ? null : kickBtn(p)),
       );
     }
     const addBot = h(
@@ -435,7 +445,7 @@ export function createRemote({
         party.on ? partySetup : null,
         sortBar,
         gameCards(r, remote),
-        confirmBtn('btn.block.red', t('lobby.close'), () => vip({ t: 'closeLobby' })),
+        closeLobbyBtn,
       ]);
     } else if (r.phase === 'game') {
       append(body, [
@@ -459,7 +469,7 @@ export function createRemote({
               { onclick: () => vip({ t: 'next' }) },
               ...iconText(t('game.skip')),
             ),
-        confirmBtn('btn.block.red', t('game.abort'), () => vip({ t: 'abort' })),
+        abortBtn,
       ]);
     } else if (r.phase === 'party' && r.party) {
       renderSort(remote);
