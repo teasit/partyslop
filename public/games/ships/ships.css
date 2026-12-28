@@ -1,0 +1,310 @@
+/* Schiffe versenken – TV, phone and PC. */
+
+.ships,
+.ships-p {
+  --sv-hot: #ff4057;
+  --sv-gold: #ffd23f;
+  --sv-glass: rgba(20, 12, 28, 0.78);
+}
+
+/* ---------------------------------------------------------------- the sea */
+.sv-sea {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  container-type: size;
+  /* the size of everything written on it */
+  --u: clamp(16px, 3cqh, 26px);
+  background: #1f6ac0;
+}
+.sv-3d {
+  position: absolute;
+  inset: 0;
+}
+.sv-3d canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+
+/* a captain's name and what is left of the fleet */
+.sv-tag {
+  position: absolute;
+  z-index: 1;
+  transform: translate(-50%, 0);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 calc(var(--u) * 0.8);
+  box-sizing: border-box;
+  width: var(--w, auto);
+  padding: calc(var(--u) * 0.2) calc(var(--u) * 0.5);
+  background: var(--sv-glass);
+  border-top: 3px solid var(--c);
+  color: #fff;
+  font-size: var(--u);
+  line-height: 1.1;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.sv-tag.on {
+  background: var(--c);
+  color: #140c1c;
+}
+.sv-tag.out {
+  opacity: 0.6;
+}
+.sv-name {
+  display: flex;
+  flex: 1 1 5.5em;
+  gap: 0.5em;
+  min-width: 0;
+}
+.sv-name b {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sv-note {
+  margin-left: auto;
+  color: var(--sv-gold);
+}
+.sv-tag.on .sv-note {
+  color: inherit;
+}
+.sv-pips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0.35em;
+}
+.sv-pip {
+  display: inline-flex;
+  gap: 1px;
+}
+.sv-pip i {
+  width: 0.42em;
+  height: 0.5em;
+  background: currentColor;
+}
+.sv-pip.gone i {
+  background: var(--sv-hot);
+  opacity: 0.55;
+  height: 0.16em;
+  align-self: center;
+}
+.sv-pip.big i {
+  width: 1em;
+  height: 1em;
+  background: #a9a3c4;
+}
+
+/* a ship goes down */
+.sv-sunk,
+.sv-end {
+  position: absolute;
+  left: 0;
+  right: 0;
+  z-index: 3;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0 4cqw;
+  color: #fff;
+  font-size: var(--u);
+  text-align: center;
+  text-shadow: 0 2px 0 #140c1c;
+  pointer-events: none;
+}
+.sv-sunk {
+  bottom: 5cqh;
+  animation: sv-in 0.35s steps(5) both;
+}
+.sv-sunk-big {
+  padding: 0.35em 0.7em;
+  background: var(--sv-hot);
+  color: #fff;
+  font-family: var(--title);
+  font-size: min(calc(var(--u) * 2), 6cqw);
+  line-height: 1.3;
+}
+.sv-sunk-who,
+.sv-sunk-out {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  padding: 0.25em 0.7em;
+  background: var(--sv-glass);
+  font-size: 1.15em;
+}
+.sv-sunk-out {
+  color: var(--sv-gold);
+}
+@keyframes sv-in {
+  from {
+    transform: scale(1.7);
+    opacity: 0;
+  }
+}
+
+/* ---------------------------------------------------------------- TV */
+.sv-play {
+  position: absolute;
+  inset: 0;
+  --u: clamp(14px, 2.2vh, 30px);
+}
+.sv-top {
+  position: absolute;
+  left: 2vw;
+  top: 2vh;
+  right: max(2vw, var(--topbar-room, 0px));
+  z-index: 2;
+}
+.sv-status {
+  display: flex;
+  align-items: baseline;
+  gap: 1.2em;
+  margin-bottom: 0.4em;
+  color: #fff;
+  font-size: 3.6vh;
+  text-shadow: 0 0.4vh 0 #140c1c;
+}
+.sv-small {
+  font-size: 2.6vh;
+}
+.sv-end {
+  bottom: 4vh;
+}
+.sv-end .sv-small {
+  padding: 0.25em 0.7em;
+  background: var(--sv-glass);
+}
+.sv-end .sv-sunk-big {
+  font-size: calc(var(--u) * 1.7);
+}
+.sv-faces .g-faces {
+  padding: 0.4em 0.8em;
+  background: var(--sv-glass);
+}
+.sv-fleet {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6em;
+}
+.sv-fleet h2 {
+  margin: 0;
+  font-size: 1.1em;
+}
+.sv-fleet-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.4em;
+}
+
+/* ---------------------------------------------------------------- phone and PC */
+.svp {
+  flex: 1;
+  gap: 8px;
+}
+.svp-box {
+  position: relative;
+  width: 100%;
+  /* the page without its header, the emote bar and the buttons below */
+  height: calc(var(--app-h, 100dvh) - 350px);
+  min-height: 240px;
+}
+.svw .svp-box {
+  height: auto;
+}
+.svp-touch {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: crosshair;
+}
+.svp-touch.drag {
+  cursor: grab;
+}
+.svp-status {
+  min-height: 1.3em;
+  font-size: 22px;
+  line-height: 1.2;
+  text-align: center;
+}
+.svp-status.mine {
+  color: var(--sv-gold);
+}
+.svp-controls,
+.svp-mine {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+.svp-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.svp-row .btn,
+.svp-controls .btn,
+.svp-mine .btn {
+  width: 100%;
+  margin: 0;
+}
+.svp-row .btn {
+  padding-inline: 4px;
+}
+.svp-fire:not(:disabled) {
+  background: var(--sv-hot);
+  color: #fff;
+}
+.svp-tabs {
+  display: flex;
+  gap: 4px;
+}
+.svp-tab {
+  position: relative;
+  display: flex;
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  height: 44px;
+  padding: 0;
+  background: var(--panel);
+  border: 3px solid var(--c, var(--line));
+  cursor: pointer;
+}
+.svp-tab.on {
+  background: var(--c, var(--line));
+}
+.svp-tab.out {
+  opacity: 0.4;
+}
+.svp-count {
+  position: absolute;
+  right: -3px;
+  top: -5px;
+  min-width: 18px;
+  background: var(--sv-gold);
+  color: #140c1c;
+  font-size: 16px;
+  font-style: normal;
+  line-height: 18px;
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .svp-row .btn .inline {
+    display: none;
+  }
+  .svp-box {
+    width: min(calc(var(--pcols-h) * 1.35), var(--pcols-pic-max));
+    height: 100%;
+    min-height: 0;
+    flex: none;
+  }
+}

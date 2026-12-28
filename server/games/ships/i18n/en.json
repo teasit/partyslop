@@ -1,0 +1,95 @@
+{
+  "name": "Sea Battle",
+  "tagline": "Hide your fleet, take aim, fire away – and watch them go down!",
+  "label": "{n} points",
+  "settings": {
+    "mode": "Who shoots?",
+    "sea": "Sea and fleet",
+    "shots": "Shots per salvo",
+    "aimTime": "Time to aim",
+    "ghosts": "Sunk players keep shooting"
+  },
+  "mode": {
+    "auto": "Automatic (two players: by turns)",
+    "turns": "By turns",
+    "salvo": "Everybody at once"
+  },
+  "sea": {
+    "auto": "Automatic (by number of players)",
+    "small": "Small: 7×7, 3 ships",
+    "medium": "Medium: 8×8, 4 ships",
+    "large": "Large: 10×10, 5 ships"
+  },
+  "ship": {
+    "2": "Submarine",
+    "3": "Destroyer",
+    "4": "Battleship",
+    "5": "Aircraft carrier"
+  },
+  "intro": {
+    "hide": "Hide your fleet on your phone. Ships must not touch, not even at the corners.",
+    "turns": "You shoot by turns. Whoever hits shoots again!",
+    "salvo": "Everybody aims at the same time, then the whole salvo flies. You each have {n} shots at any opponents.",
+    "salvo1": "Everybody aims at the same time, then the whole salvo flies. You each have one shot at any opponent.",
+    "points": "A hit: 10 points. A ship sunk: 20 more. The last fleet afloat: 50 more.",
+    "ghosts": "Fleet gone? You still have one shot from the lifeboat.",
+    "fleet": "The fleet"
+  },
+  "place": {
+    "title": "Hide your fleets!",
+    "sub": "Move and turn the ships on your phone",
+    "ready": "{n} of {total} ready"
+  },
+  "board": {
+    "aim": "Everybody takes aim …",
+    "turn": "{name} takes aim …",
+    "fire": "Fire!",
+    "sunk": "{ship} sunk!",
+    "sunkBy": "{name} hits the fleet of {victim}",
+    "out": "Fleet destroyed!",
+    "wins": "The fleet of {name} is still afloat!",
+    "draw": "All fleets have been sunk!",
+    "found": "This is where the ships were",
+    "down": "sunk",
+    "salvo": "Salvo {n}"
+  },
+  "player": {
+    "place": "Drag to move, tap to turn",
+    "shuffle": "Shuffle",
+    "ready": "Ready",
+    "change": "Change it again",
+    "waitReady": "Waiting for the others ({n}/{total})",
+    "touching": "Ships must not touch",
+    "aimOne": "Tap a square",
+    "aim": "Choose {n} more targets",
+    "aimLast": "Choose one more target",
+    "go": "Ready to fire!",
+    "fire": "FIRE!",
+    "fired": "Fired! Waiting for the others …",
+    "wait": "{name} takes aim …",
+    "watch": "Your fleet has been sunk",
+    "lifeboat": "Lifeboat: one shot",
+    "mine": "Your fleet",
+    "all": "All seas",
+    "sea": "{name}'s sea",
+    "error": {
+      "fleet": "The fleet can't lie like that",
+      "aim": "You can't shoot there"
+    }
+  },
+  "stats": {
+    "played": "Sea Battle played",
+    "won": "Sea Battle won",
+    "sunk": "Ships sunk",
+    "hits": "Hits"
+  },
+  "ach": {
+    "spree": { "name": "Gunnery Officer", "desc": "Landed four hits in a row." },
+    "double": { "name": "Double Whammy", "desc": "Sank two ships with one salvo." },
+    "untouched": { "name": "Unsinkable", "desc": "Won without losing a single ship." },
+    "ghost": {
+      "name": "Lifeboat Revenge",
+      "desc": "Sank a ship when your own fleet was already on the seabed."
+    }
+  }
+}

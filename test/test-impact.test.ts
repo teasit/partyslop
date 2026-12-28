@@ -58,6 +58,7 @@ test('test impact: client code runs the browser tests and its unit tests', () =>
     'browser-rope',
     'browser-scooter',
     'browser-selfie',
+    'browser-ships',
     'browser-stages',
     'pad-menu',
   ];
