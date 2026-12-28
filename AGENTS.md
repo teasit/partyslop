@@ -44,11 +44,28 @@ A pull request that changes shared code or an existing test is checked against t
 Claude (the required check **Core review**, see
 [docs/development.md](docs/development.md#core-review)). Only the owner can overrule it.
 
+## When a merged feature is redesigned
+
+The release notes are made from the messages of merged commits. So if your change replaces, reverts
+or redesigns a feature that is merged but **not released yet**, the notes would announce something
+that no longer exists. Notice this yourself, without being asked:
+
+1. Is the feature's commit newer than the last release (`CHANGELOG.md`, the latest tag)? If it is
+   already released, leave its PR alone: your own PR title describes the change.
+2. If not, add a `BEGIN_COMMIT_OVERRIDE` block to the description of the **old, merged PR**, just
+   before your PR is merged. Never rewrite `main` for this. The format, the timing and the limits
+   for PRs with several commits are in
+   [Correcting the release notes](docs/development.md#correcting-the-release-notes).
+3. Say in your PR description which PR you corrected and how. If you can't edit it, say that
+   instead, with the block ready to paste.
+
 ## Before you open a PR
 
 - Did you search the kit for what you built? Could another game use what you built?
 - Did you delete, skip or loosen a test, or raise a limit? Then say why in the PR description.
 - Did you change shared code? Then every game that uses it is updated, and the docs too.
 - Did you add a dependency? Then the PR description says why the existing stack can't do it.
+- Does it replace something merged since the last release? Then
+  [correct the old PR's release note](#when-a-merged-feature-is-redesigned).
 - Is the PR title a [Conventional Commit](docs/development.md#commits--releases) with the game
   or area as scope?
