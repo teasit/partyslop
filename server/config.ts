@@ -62,6 +62,7 @@ export function publicUrl(v: string | undefined): string {
 export type ModeratorProvider = 'openai' | 'anthropic' | 'mock';
 
 const isOff = (v: string | undefined) => v === '0' || v === 'false' || v === 'off';
+const isOn = (v: string | undefined) => v === '1' || v === 'true' || v === 'on';
 
 /**
  * The AI moderator (server/moderator/): one server-wide API key, a provider, optional speech
@@ -71,6 +72,8 @@ export function moderatorConfig(e: NodeJS.ProcessEnv) {
   const openaiKey = (e.OPENAI_API_KEY || '').trim();
   const anthropicKey = (e.ANTHROPIC_API_KEY || '').trim();
   const generic = (e.MODERATOR_API_KEY || '').trim();
+  /** notes and pictures of strangers only when the operator wants it */
+  const isPublic = isOn(e.PUBLIC_SERVER);
   const wanted = String(e.MODERATOR_PROVIDER || '')
     .trim()
     .toLowerCase();
@@ -138,9 +141,9 @@ export function moderatorConfig(e: NodeJS.ProcessEnv) {
     maxPerHour: int(e.MODERATOR_MAX_PER_HOUR, 120),
     maxPerDay: int(e.MODERATOR_MAX_PER_DAY, 600),
     /** notes about players (a markdown file per profile, server/moderator/memory.ts) – MODERATOR_MEMORY=0 switches it off */
-    memory: !isOff(e.MODERATOR_MEMORY),
+    memory: isPublic ? isOn(e.MODERATOR_MEMORY) : !isOff(e.MODERATOR_MEMORY),
     /** profile pictures are described once by the model (vision) so it knows how players look – MODERATOR_PICTURES=0: never sent */
-    pictures: !isOff(e.MODERATOR_PICTURES),
+    pictures: isPublic ? isOn(e.MODERATOR_PICTURES) : !isOff(e.MODERATOR_PICTURES),
     /** in the lobby (no game running) a remark every this many seconds – about the players or the wait (0 = off) */
     lobbySeconds: int(e.MODERATOR_LOBBY_SECONDS, 60),
     /** gold a player pays to have the moderator say something (0 = free, null = "off": not offered) */
@@ -192,7 +195,7 @@ export const config = {
    * A server for everybody on the internet (PUBLIC_SERVER=1): only the games released for that
    * (`GameDef.public`), no music library, and new lobbies start family-friendly. Off for self-hosted servers.
    */
-  publicServer: env.PUBLIC_SERVER === '1' || env.PUBLIC_SERVER === 'true',
+  publicServer: isOn(env.PUBLIC_SERVER),
   /** show `version` in grey in the lobby's top-left corner: SHOW_VERSION=1/0 overrides, otherwise only in the beta channel */
   showVersion:
     env.SHOW_VERSION !== undefined && env.SHOW_VERSION !== ''
@@ -239,6 +242,8 @@ export const config = {
   googleMapsKey: (env.GOOGLE_MAPS_KEY || '').trim(),
   /** … panoramas per month, then Street View pauses (default: what Google gives for free; 0 = no limit) */
   googleMapsLimit: Math.max(0, int(env.GOOGLE_MAPS_LIMIT, 5000)),
+  /** … whose key it is: '' the server's, otherwise the VIP's own one (server/vip-keys.ts) */
+  googleMapsAccount: '',
   contentDir,
   /** Lügenbaron questions, Preisfieber products, Kartenraten places, Kritzeln words, Wortverbot cards, Pointen Duell prompts (*.txt). */
   bluffDir: path.join(contentDir, 'luegenbaron'),
@@ -302,6 +307,8 @@ export const config = {
   drawingsDir: path.resolve(env.DRAWINGS_DIR || 'mounts/drawings'),
   /** New lobbies let phones create new profiles (default off: existing profiles and guests only – the VIP can switch it on per lobby). */
   newProfiles: env.NEW_PROFILES === '1' || env.NEW_PROFILES === 'true',
+  /** Lobbies a VIP may have open at the same time (0: no limit; a public server: 3). */
+  maxLobbies: Math.max(0, int(env.MAX_LOBBIES, isOn(env.PUBLIC_SERVER) ? 3 : 0)),
   /** Gold every new profile starts with (default 0 – gold is won in games, see server/gold.ts). */
   startGold: int(env.START_GOLD, 0),
   reportUrl: (env.REPORT_URL ?? 'https://github.com/teasit/partyslop').trim().replace(/\/+$/, ''),

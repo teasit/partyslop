@@ -130,8 +130,16 @@
         "minutes": "Length",
         "difficulty": "Difficulty"
       },
-      "up": { "name": "A to Z", "minutes": "Short first", "difficulty": "Easy first" },
-      "down": { "name": "Z to A", "minutes": "Long first", "difficulty": "Hard first" },
+      "up": {
+        "name": "A to Z",
+        "minutes": "Short first",
+        "difficulty": "Easy first"
+      },
+      "down": {
+        "name": "Z to A",
+        "minutes": "Long first",
+        "difficulty": "Hard first"
+      },
       "minutes": "{n} min",
       "levels": ["Easy", "Medium", "Tricky"]
     },
@@ -808,6 +816,40 @@
       "playing": "You play on your phone",
       "playingText": "This screen shows the game. Afterwards you go on here.",
       "expired": "The link has expired – get a new one on the PC."
+    },
+    "keys": {
+      "title": "Your own API keys",
+      "intro": "This server has no key of its own for this. With yours it works in the lobbies you host. The provider bills you.",
+      "anthropic": "Claude key (writes the comments)",
+      "openai": "OpenAI key (speaks them, also writes them without a Claude key)",
+      "google": "Google Maps key",
+      "streetView": "Street View in Map Guess",
+      "googleHint": "Restrict the key at Google to the website {url} and the Maps JavaScript API: your players' phones receive it.",
+      "get": "Create a key",
+      "save": "Save",
+      "checking": "Checking …",
+      "remove": "Remove",
+      "saved": "Key saved.",
+      "removed": "Key removed.",
+      "models": {
+        "claude-haiku-5-5": "Haiku (cheap)",
+        "claude-opus-5-5": "Opus (smarter, far more expensive)"
+      },
+      "limits": {
+        "perHour": "Comments per hour, at most",
+        "perDay": "Comments per day, at most",
+        "panoramas": "Views per month, at most"
+      },
+      "used": "{n} comments today. About ${usd} in the last 30 days (estimate).",
+      "usedMaps": "{n} views this month. Google gives 5,000 for free.",
+      "lastError": "Last error: {error}",
+      "errors": {
+        "format": "That doesn't look like an API key of this provider.",
+        "rejected": "The provider rejects this key.",
+        "unreachable": "The provider isn't answering right now. Try again in a moment.",
+        "too_many": "Too many attempts. Try again later.",
+        "value": "That value isn't possible."
+      }
     }
   },
   "editor": {
@@ -1100,6 +1142,7 @@
     "github": "GITHUB"
   },
   "host": {
+    "tooManyLobbies": "You already have too many lobbies open. Close one of them first.",
     "title": "Host a lobby",
     "hint": "Pick your VIP profile. Only VIPs can open a lobby.",
     "loggedIn": "signed in",

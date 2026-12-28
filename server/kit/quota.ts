@@ -19,6 +19,8 @@ export interface GameQuota {
   limit(config: Config): number;
   /** where the service's month begins at midnight, e.g. 'America/Los_Angeles' */
   timeZone: string;
+  /** whose account pays: '' the server's, otherwise a VIP's id – each is counted on its own */
+  account?(config: Config): string;
 }
 
 interface Stored {
@@ -46,7 +48,13 @@ export interface QuotaState {
 const KEEP_MONTHS = 12;
 export const MAX_LIMIT = 10_000_000;
 
-const stored = (data: Record<string, any>): Stored => (data.quota ??= { months: {} });
+const stored = (data: Record<string, any>, account = ''): Stored =>
+  account ? ((data.quotaOf ??= {})[account] ??= { months: {} }) : (data.quota ??= { months: {} });
+
+/** Forgets the uses of a VIP's account (the profile was deleted). */
+export function clearQuotaAccount(data: Record<string, any>, account: string) {
+  if (data.quotaOf) delete data.quotaOf[account];
+}
 
 /** 'YYYY-MM' in the time zone. */
 export function monthIn(timeZone: string, now = Date.now()): string {
@@ -65,7 +73,7 @@ export function quotaState(
   config: Config,
   now = Date.now(),
 ): QuotaState {
-  const s = stored(data);
+  const s = stored(data, quota.account?.(config));
   const month = monthIn(quota.timeZone, now);
   const used = s.months[month] ?? 0;
   const defaultLimit = quota.limit(config);
@@ -94,7 +102,7 @@ export function takeQuota(
 ): boolean {
   const { reached, month } = quotaState(data, quota, config, now);
   if (reached) return false;
-  const { months } = stored(data);
+  const { months } = stored(data, quota.account?.(config));
   months[month] = (months[month] ?? 0) + 1;
   for (const m of Object.keys(months).sort().slice(0, -KEEP_MONTHS)) delete months[m];
   return true;

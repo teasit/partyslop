@@ -41,6 +41,8 @@ export const LOCK_RULES = {
   pinProfile: { max: 5, windowMs: 15 * MIN, lockMs: 15 * MIN },
   /** wrong PINs per IP, for any profile */
   pinIp: { max: 15, windowMs: 60 * MIN, lockMs: 60 * MIN },
+  /** API keys a VIP tries (each one is asked for at its provider) */
+  keys: { max: 15, windowMs: 60 * MIN, lockMs: 60 * MIN },
   /** new profiles per IP (every creation counts) */
   profiles: { max: envInt('PROFILE_LIMIT', 30), windowMs: 60 * MIN, lockMs: 60 * MIN },
 } satisfies Record<string, LockRule>;

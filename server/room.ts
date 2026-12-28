@@ -249,7 +249,13 @@ function musicSync(raw: MusicSync | null | undefined): MusicSync | null {
 }
 
 export class Room {
-  d: Deps;
+  /** the shared services */
+  private shared: Deps;
+  /** … as this lobby has them: with its VIP's own API keys, if they have some (server/vip-keys.ts) */
+  get d(): Deps {
+    const { shared } = this;
+    return (this.manager && shared.vipKeys?.depsFor(this.owner, shared)) || shared;
+  }
   /** the lobby code, also the URL (/<code>) */
   code: string;
   manager: RoomManager | null;
@@ -379,7 +385,7 @@ export class Room {
    * @param code the lobby code (also the URL: /<code>)
    */
   constructor(deps: Deps, code = genCode(), manager: RoomManager | null = null) {
-    this.d = deps;
+    this.shared = deps;
     this.code = code;
     this.manager = manager;
     // the first game that can be played in the configured language
@@ -404,6 +410,13 @@ export class Room {
   lobbySince = Date.now();
   lobbyTalks = 0;
   lobbySeen = new Set<string>();
+
+  /** The owner's API keys changed, or the lobby has another owner. */
+  keysChanged() {
+    this.startLobbyTalk();
+    this.broadcastRoom();
+    this.toHosts({ t: 'settingsChanged', gameId: this.selectedGame });
+  }
 
   /** Starts the lobby small talk (once per room; it checks the phase itself). */
   startLobbyTalk() {
@@ -461,6 +474,11 @@ export class Room {
   /** The moderator of this lobby – null without API key or in demo rooms. */
   get mod(): RoomModerator | null {
     const svc = this.d.moderator;
+    // another key (the VIP's own one changed, or another VIP took the lobby over)
+    if (this.modInst && this.modInst.svc !== svc) {
+      this.modInst.retired = true;
+      this.modInst = null;
+    }
     if (!svc?.enabled || !this.manager) return null;
     if (!this.modInst) {
       const room = this;
@@ -1406,6 +1424,8 @@ export class Room {
     );
     // everybody gets the new room (the new VIP's phone its remote), the TVs a changed rating
     this.ratingChanged(before);
+    // … and the lobby works with the new VIP's own API keys, not with those of the one who left
+    this.keysChanged();
     this.notifyLobby();
     return true;
   }
@@ -2221,7 +2241,9 @@ export class Room {
     const ctx: GameCtx = {
       gameId,
       t: i18n.t,
-      config: this.d.config,
+      get config() {
+        return room.d.config;
+      },
       get sfw() {
         return room.sfw;
       },

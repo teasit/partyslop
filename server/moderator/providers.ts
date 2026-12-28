@@ -46,7 +46,12 @@ export class AnthropicLlm implements Llm {
 
   constructor(cfg: ModConfig) {
     this.cfg = cfg;
-    this.client = new Anthropic({ apiKey: cfg.apiKey, maxRetries: 0, timeout: cfg.timeoutMs });
+    this.client = new Anthropic({
+      apiKey: cfg.apiKey,
+      authToken: null,
+      maxRetries: 0,
+      timeout: cfg.timeoutMs,
+    });
   }
 
   async comment({ system, user, image }: CommentRequest): Promise<CommentResult> {

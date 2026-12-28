@@ -45,7 +45,9 @@ and lakes (public domain; the borders via the `world-atlas` package) and cached 
 
 The mode shows [Google Street View](https://developers.google.com/maps/documentation/javascript/streetview)
 and needs a Google key of your own. Without `GOOGLE_MAPS_KEY` the lobby doesn't offer it and the
-places are named.
+places are named – unless the VIP who hosts has entered their own Google key (profile → **Eigene
+API-Keys**, see [A VIP's own key](../ai-moderator.md#a-vips-own-key)). It is counted apart, with a
+limit of its own, and the steps below are the same.
 
 1. In the [Google Cloud console](https://console.cloud.google.com/), create a project and link a
    billing account to it.

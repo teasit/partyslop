@@ -104,6 +104,12 @@ export class RoomManager {
     return [...this.rooms.values()].filter((r) => r.tvs.has(tv)).pop() ?? null;
   }
 
+  /** The VIP has as many lobbies open as they may (MAX_LOBBIES). */
+  full(owner: string): boolean {
+    const max = this.deps.config.maxLobbies;
+    return !!max && [...this.rooms.values()].filter((r) => r.owner === owner).length >= max;
+  }
+
   /** Opens a lobby for a VIP – with the given code when it is free (a TV reloading /tv/<code> after a restart). */
   create(owner: string | null, code: string | null = null): Room {
     const c = code && CODE_RE.test(code) && !this.rooms.has(code) ? code : this.newCode();
@@ -123,11 +129,13 @@ export class RoomManager {
 
   /**
    * The lobby for a host screen of `owner`: the one in the URL – or, when it doesn't exist (any
-   * more, e.g. after a restart), a new one with that code. Null: the lobby belongs to another VIP.
+   * more, e.g. after a restart), a new one with that code. Null: the lobby belongs to another VIP, or
+   * this one has too many open.
    */
   forHost(code: string | null, owner: string): Room | null {
     const room = this.get(code);
     if (room) return room.owner === owner ? room : null;
+    if (this.full(owner)) return null;
     return this.create(owner, String(code || '').toUpperCase());
   }
 
@@ -191,6 +199,11 @@ export class RoomManager {
 
   disconnectProfile(pid: string, code: number, reason: string) {
     for (const r of this.rooms.values()) r.disconnectProfile(pid, code, reason);
+  }
+
+  /** A VIP's own API keys changed: the moderator and the game settings of their lobbies follow. */
+  keysChanged(vip: string) {
+    for (const r of this.rooms.values()) if (r.owner === vip) r.keysChanged();
   }
 
   settingsChanged(gameId: string) {
@@ -286,6 +299,7 @@ export class RoomManager {
     store.deleteProfile(id);
     // what the AI moderator noted about the player goes with the profile
     this.deps.moderator?.memory.remove(id);
+    this.deps.vipKeys?.remove(id);
     for (const r of this.rooms.values()) {
       r.participants.delete(id);
       r.dropped.delete(id);

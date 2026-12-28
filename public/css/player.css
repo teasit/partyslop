@@ -750,6 +750,23 @@ h3 {
 .pin-change {
   margin-top: 12px;
 }
+.own-keys h4 {
+  margin: 12px 0 4px;
+  font-size: 16px;
+}
+.own-key .input {
+  min-width: 0;
+}
+.own-key code {
+  font-family: inherit;
+}
+.own-limit {
+  margin: 6px 0;
+}
+.own-limit .input {
+  flex: none;
+  width: 104px;
+}
 
 /* toasts */
 #toasts {

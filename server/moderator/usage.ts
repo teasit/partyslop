@@ -88,21 +88,24 @@ export class ModeratorUsage {
   recent: ModUsageEntry[] = [];
   lastError: { at: number; message: string } | null = null;
 
-  constructor(cfg: Config['moderator'], store: Store) {
+  /** '' the server's usage, otherwise that of a VIP with an own key (its profile id) */
+  account: string;
+
+  constructor(cfg: Config['moderator'], store: Store, account = '') {
     this.cfg = cfg;
     this.store = store;
+    this.account = account;
   }
 
   data(): StoredUsage {
     const now = new Date();
     const hour = Math.floor(now.getTime() / 3_600_000);
     const day = localDay(now);
-    const u = (this.store.data.moderatorUsage ??= {
-      hour,
-      hourCount: 0,
-      day,
-      dayCount: 0,
-    }) as StoredUsage;
+    const empty = (): StoredUsage => ({ hour, hourCount: 0, day, dayCount: 0 });
+    const { data } = this.store;
+    const u = this.account
+      ? ((data.moderatorUsageOf ??= {})[this.account] ??= empty())
+      : (data.moderatorUsage ??= empty());
     if (u.hour !== hour) Object.assign(u, { hour, hourCount: 0 });
     if (u.day !== day) Object.assign(u, { day, dayCount: 0 });
     return u;

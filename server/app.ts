@@ -22,6 +22,7 @@ import {
   type FitFace,
 } from '../shared/items.ts';
 import type { Deps } from './types.ts';
+import { OWN_KEYS } from '../shared/protocol.ts';
 import { arcadeBest, arcadeGame, recordArcade } from './arcade.ts';
 import { WebApp, serveMusic } from './web.ts';
 import { MUSIC_URL } from '../shared/music-manifest.ts';
@@ -190,8 +191,35 @@ async function hostApi(
     const code = (await readJson(req))?.code;
     if (code !== undefined && !rooms.reserved.has(String(code)))
       return sendJson(res, 404, { error: 'gone' });
+    if (rooms.full(session.rec.profileId)) return sendJson(res, 429, { error: 'too_many_lobbies' });
     const room = rooms.create(session.rec.profileId, code === undefined ? null : String(code));
     return sendJson(res, 200, { code: room.code });
+  }
+
+  // the VIP's own API keys: they go in, only their last characters come out
+  // (the profile this phone plays with goes before a host login of another VIP on it)
+  const mine = store.profile(auth.device(req)?.rec.profileId);
+  const vip = mine?.vip ? mine.id : session.rec.profileId;
+  const keys = deps.vipKeys;
+  if (keys && p === '/api/host/keys') {
+    if (m === 'PATCH') {
+      if (!keys.setOptions(vip, (await readJson(req)) ?? {}))
+        return sendJson(res, 400, { error: 'bad_value' });
+      rooms.keysChanged(vip);
+    } else if (m !== 'GET') return sendJson(res, 404, { error: 'not_found' });
+    return sendJson(res, 200, keys.info(vip, deps));
+  }
+  const which = OWN_KEYS.find((k) => p === `/api/host/keys/${k}`);
+  if (keys && which && (m === 'PUT' || m === 'DELETE')) {
+    if (m === 'PUT') {
+      const wait = auth.lockedFor(`keys:${vip}`);
+      if (wait) return sendJson(res, 429, { error: 'too_many', retry: Math.ceil(wait / 1000) });
+      auth.fail(`keys:${vip}`, LOCK_RULES.keys);
+      const r = await keys.set(vip, which, (await readJson(req))?.key);
+      if (r !== 'ok') return sendJson(res, r === 'unreachable' ? 502 : 400, { error: r });
+    } else keys.remove(vip, which);
+    rooms.keysChanged(vip);
+    return sendJson(res, 200, keys.info(vip, deps));
   }
 
   return sendJson(res, 404, { error: 'not_found' });

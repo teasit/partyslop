@@ -51,6 +51,7 @@ const QUOTA: GameQuota = {
   env: 'GOOGLE_MAPS_LIMIT',
   configured: (config) => !!config.googleMapsKey,
   limit: (config) => config.googleMapsLimit,
+  account: (config) => config.googleMapsAccount,
   timeZone: 'America/Los_Angeles',
 };
 
@@ -228,6 +229,8 @@ class Geo extends RoundGame<GeoTypes, GeoSettings> {
    */
   keyFor(who: string, page: unknown): string | null | undefined {
     if (!this.streetKey || typeof page !== 'string' || !/^[\w-]{8,40}$/.test(page)) return;
+    // another host with another Google account took the lobby over: this one's key isn't handed out
+    if (this.ctx.config.googleMapsKey !== this.streetKey) return null;
     let pages = this.pages.get(who);
     if (!pages) this.pages.set(who, (pages = new Set()));
     if (pages.has(page)) return this.streetKey;
@@ -407,7 +410,7 @@ const geo: GameDef<GeoSettings, GeoTypes> = {
     return [
       { key: 'rounds', type: 'number', min: 1, max: 30, step: 1, default: 8 },
       { key: 'guessTime', type: 'number', min: 10, max: 120, step: 5, default: 30, unit: 's' },
-      // Street View needs the server's own Google key (GOOGLE_MAPS_KEY): without it no choice
+      // Street View needs a Google key, the server's (GOOGLE_MAPS_KEY) or the host's own: without it no choice
       ...(paused
         ? [
             {

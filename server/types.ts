@@ -44,6 +44,7 @@ import type {
   TeamRule,
   NoType,
 } from '../shared/protocol.ts';
+import type { VipKeys } from './vip-keys.ts';
 import type { ModeratorService } from './moderator/index.ts';
 import type { StoredUsage } from './moderator/usage.ts';
 
@@ -139,6 +140,8 @@ export interface DbData {
   discord?: DiscordState;
   /** AI moderator: the limit (MODERATOR_MAX_PER_HOUR/_DAY) and usage counters (server/moderator/usage.ts) */
   moderatorUsage?: StoredUsage;
+  /** … of the VIPs with an API key of their own, by profile id (server/vip-keys.ts) */
+  moderatorUsageOf?: Record<string, StoredUsage>;
   /** item prices set in the admin panel (over DEFAULT_PRICES, shared/items.ts) */
   shopPrices?: Partial<ItemPrices>;
 }
@@ -212,6 +215,8 @@ export interface Deps {
   discord?: DiscordService;
   /** the AI moderator (always there; `enabled` is false without an API key) */
   moderator?: ModeratorService;
+  /** the VIPs' own API keys */
+  vipKeys?: VipKeys;
 }
 
 // ------------------------------------------------------------------ websockets
