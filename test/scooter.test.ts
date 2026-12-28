@@ -23,6 +23,7 @@ import {
   STEP,
   TICK_MS,
   TOP_V,
+  TURN,
   unpackCar,
   WARN_S,
   type Car,
@@ -77,6 +78,32 @@ describe('driving', () => {
     const r = newCar(0, 0, 0);
     driveFor(r, { x: 0.7, y: -0.7, b: 0 }, 0.4);
     assert.ok(r.a > 0.3 && r.y > 0);
+  });
+
+  test('a car is heavy: it swings into a turn, swings on, and takes a while to top speed', () => {
+    const c = newCar(0, 0, 0);
+    const right = { x: 1, y: 0, b: 0 };
+    driveFor(c, right, 0.1);
+    assert.ok(c.a > 0 && c.a < (TURN * 0.1) / 2, `${c.a}`);
+    driveFor(c, right, 0.4);
+    const before = c.a;
+    driveFor(c, NO_STICK, 0.5);
+    assert.ok(c.a > before + 0.15, 'it turns on for a moment');
+    // a quarter turn takes about a second
+    const q = newCar(0, 0, 0);
+    driveFor(q, right, 0.5);
+    driveFor(q, right, 0.3);
+    assert.ok(q.a < Math.PI / 2, `${q.a}`);
+    const g = newCar(0, 0, 0);
+    driveFor(g, GAS, 0.5);
+    assert.ok(speedOf(g) < TOP_V * 0.7, `${speedOf(g)}`);
+  });
+
+  test('from full speed it brakes within two metres', () => {
+    const c: Car = { ...newCar(0, 0, 0), vx: TOP_V };
+    for (let i = 0; speedOf(c) > 0.1 && c.vx > 0 && i < 240; i++)
+      drive(c, { x: 0, y: 1, b: 0 }, STEP);
+    assert.ok(c.x < 2, `${c.x} m`);
   });
 
   test('more chips: faster and further, a full boost from the middle goes over the edge', () => {

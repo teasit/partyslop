@@ -20,6 +20,8 @@ has no barrier.
   in the kart game: the stick on the left drives, brakes, reverses and steers, the big **SCHUB** button on
   the right boosts, 👀 above it looks back while held. A computer shows the same picture: WASD or the
   arrows, Space, R.
+- **The cars are heavy.** They need a second for a quarter turn and to get up to speed, and swing on
+  for a moment when you let go of the stick. The brake grips quickly.
 - **Chips** lie on the platform. You can carry three; the coins on the back of a car show everybody
   how many it has. SCHUB burns all of them at once: the more, the faster.
 - **A hit gives your speed to the other car.** It flies, you stop. **If you miss**, you slide on –
