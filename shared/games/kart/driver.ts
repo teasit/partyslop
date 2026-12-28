@@ -1,5 +1,5 @@
 /**
- * Vollgas – a driver that turns the track ahead into inputs: the bots on the server, and the
+ * Kart – a driver that turns the track ahead into inputs: the bots on the server, and the
  * phone's own kart after the finish line (a lap of honour). It sees what a phone sees (the track
  * and its own kart) and feeds the same physics as a human thumb.
  *

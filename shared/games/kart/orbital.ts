@@ -1,5 +1,5 @@
 /**
- * Vollgas – the orbital strike: three lasers from space circle in on the first kart, melt into one,
+ * Kart – the orbital strike: three lasers from space circle in on the first kart, melt into one,
  * and after a short build-up a huge beam burns the driver down to the bones. Every screen plays it
  * along from its start; the target's phone says whether it was hit.
  */

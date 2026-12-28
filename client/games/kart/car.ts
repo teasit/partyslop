@@ -1,5 +1,5 @@
 /**
- * Vollgas – what a player set up on this phone: their kart (garage.tsx) and whether the race shows
+ * Kart – what a player set up on this phone: their kart (garage.tsx) and whether the race shows
  * the speedometer. Kept in localStorage, so the next race and the next party start with it.
  */
 import { cleanCar, type Car } from '/shared/games/kart.js';

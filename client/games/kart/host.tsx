@@ -63,7 +63,7 @@ function silent(api: Api): boolean {
 }
 
 /**
- * TV of Vollgas: the race as a split screen, a picture from behind every player's kart (the bots'
+ * TV of Kart: the race as a split screen, a picture from behind every player's kart (the bots'
  * only when nobody else drives), the live order and the track map on the right; between the races
  * the results.
  */

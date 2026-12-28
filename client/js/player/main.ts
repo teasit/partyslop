@@ -1799,7 +1799,7 @@ function unlockSound() {
 }
 if (!isPhone() && soundOn()) void audio.autostart();
 onGesture(unlockSound);
-// the 🔊 here, or a game's own sound button (Vollgas has one in the race)
+// the 🔊 here, or a game's own sound button (Kart has one in the race)
 audio.onVolumeChange(syncSound);
 // in the background the phone stays quiet (Android keeps playing a hidden tab's sound) – a PC
 // plays on in a background tab, like the TV

@@ -2,7 +2,7 @@
  * The arranger: tracks written out bar by bar with chord symbols ('Dm9 G13 | Cmaj9') and melodies as
  * text (see phrase) for a band of instruments, drum patterns, comping and bass figures. The smooth
  * music of the puzzle games (../music-puzzle.ts), the party music of the lobby and the podium
- * (../music-party.ts) and the race music of Vollgas (../music-kart.ts) are written with it.
+ * (../music-party.ts) and the race music of Kart (../music-kart.ts) are written with it.
  *
  * It is part of the music's input hash: a change here renders every track again.
  */

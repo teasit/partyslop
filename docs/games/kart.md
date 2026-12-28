@@ -1,4 +1,4 @@
-# 🏎️ Vollgas
+# 🏎️ Kart
 
 > Drift, jump, loop the loop – your phone is the steering wheel!
 

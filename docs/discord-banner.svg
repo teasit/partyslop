@@ -43,12 +43,12 @@
 
   <!-- chips, bottom right: Discord's avatar covers the bottom left -->
   <g id="chips">
-    <g transform="translate(194 176)" style="color: #ffcf3a"> <!-- 22 games -->
+    <g transform="translate(194 176)" style="color: #ffcf3a"> <!-- 23 games -->
       <path class="frame-edge" d="M4 0H123V4H127V36H123V40H4V36H0V4H4Z"/>
       <rect class="frame-fill" x="4" y="4" width="119" height="32"/>
       <rect x="4" y="4" width="6" height="32" fill="currentColor"/>
       <text class="icon" x="26" y="27">🎮</text>
-      <text class="chip" x="42" y="27">22 games</text>
+      <text class="chip" x="42" y="27">23 games</text>
     </g>
     <g transform="translate(331 176)" style="color: #62efd9"> <!-- join via QR -->
       <path class="frame-edge" d="M4 0H149V4H153V36H149V40H4V36H0V4H4Z"/>

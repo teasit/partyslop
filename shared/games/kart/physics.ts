@@ -1,5 +1,5 @@
 /**
- * Vollgas – the driving physics. The same code runs on every phone (its own kart, 240 steps a
+ * Kart – the driving physics. The same code runs on every phone (its own kart, 240 steps a
  * second, no input lag), in the bots on the server, and coasts the other karts between network
  * updates.
  *

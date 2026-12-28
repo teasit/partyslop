@@ -398,7 +398,7 @@ test('music: the party and podium tracks play through, the same at any intensity
   for (const name of Object.keys(playlists)) assert.ok(!songs[name], `${name}: song and playlist`);
 });
 
-test('music: every race track of Vollgas has its own tunes, faster from lap to lap', async () => {
+test('music: every race track of Kart has its own tunes, faster from lap to lap', async () => {
   const { TRACK_IDS, getTrack } = await import('../shared/games/kart/tracks.ts');
   const { KART_SONGS } = await import('../client/js/common/music-kart.ts');
   const lists = TRACK_IDS.map((id) => getTrack(id).def.music);

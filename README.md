@@ -4,7 +4,7 @@
 ![Docker Build Status](https://img.shields.io/github/actions/workflow/status/teasit/partyslop/docker.yml?logo=docker&label=beta%20build&branch=main)
 ![Tests](https://img.shields.io/github/actions/workflow/status/teasit/partyslop/tests.yml?logo=nodedotjs&label=tests&branch=main)
 
-<a href="docs/features.md"><img src="docs/partyslop.svg" alt="PARTYSLOP – friendslop for parties: play with phones, 22 games, avatars, achievements, AI moderator, Discord bot, self-hosted" width="100%"></a>
+<a href="docs/features.md"><img src="docs/partyslop.svg" alt="PARTYSLOP – friendslop for parties: play with phones, 23 games, avatars, achievements, AI moderator, Discord bot, self-hosted" width="100%"></a>
 All features in detail: [docs/features.md](docs/features.md).
 
 ## Games
@@ -44,8 +44,8 @@ How far each language is translated. To add or complete one, see
 
 | Language       | UI strings | Playable games |
 | -------------- | ---------- | -------------- |
-| Deutsch (`de`) | 100 %      | 22 / 22        |
-| English (`en`) | 99 %       | 21 / 22        |
+| Deutsch (`de`) | 100 %      | 23 / 23        |
+| English (`en`) | 99 %       | 22 / 23        |
 
 Playable games count the games of the release image (`:latest`). Missing UI strings fall back to German.
 
@@ -85,7 +85,7 @@ Playable games count the games of the release image (`:latest`). Missing UI stri
 | <img src="public/img/games/blast.svg" alt="" width="24" height="24">      | Bombenstimmung / Blast Party                        | ✓     | ✓    |
 | <img src="public/img/games/horde.svg" alt="" width="24" height="24">      | Hordenalarm / Horde Alert (beta)                    | ✓     | ✓    |
 | <img src="public/img/games/snake.svg" alt="" width="24" height="24">      | Schlangengrube / Snake Pit                          | ✓     | ✓    |
-| <img src="public/img/games/kart.svg" alt="" width="24" height="24">       | Vollgas (beta)                                      | ✓     | ✓    |
+| <img src="public/img/games/kart.svg" alt="" width="24" height="24">       | Kart                                                | ✓     | ✓    |
 | <img src="public/img/games/epochen.svg" alt="" width="24" height="24">    | Epochenschlacht / Age Clash (beta)                  | ✓     | ✓    |
 | <img src="public/img/games/wimmel.svg" alt="" width="24" height="24">     | Wimmelbild / Seek & Find (beta)                     | ✓     | ✓    |
 | <img src="public/img/games/stroop.svg" alt="" width="24" height="24">     | Blaumacher / Colour Clash (beta)                    | ✓     | ✓    |

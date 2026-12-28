@@ -1,5 +1,5 @@
 /**
- * Vollgas – what the wheels leave on the road: black rubber behind a sliding kart, a rainbow behind
+ * Kart – what the wheels leave on the road: black rubber behind a sliding kart, a rainbow behind
  * one with a rainbow. One mesh for all karts: a ring of quads, the oldest is painted over by the
  * newest, and all of them fade. Only the quads that changed go to the graphics chip: the whole ring
  * in every frame was most of what a phone uploaded.

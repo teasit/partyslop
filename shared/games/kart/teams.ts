@@ -1,5 +1,5 @@
 /**
- * Vollgas – the points of a team race.
+ * Kart – the points of a team race.
  *
  * - Every place is worth one point more than the next: with n karts n, n − 1 … 1. So a team with the
  *   1st and the 4th has as many as one with the 2nd and the 3rd: no single winner carries a team, and

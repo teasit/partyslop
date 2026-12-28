@@ -1,5 +1,5 @@
 /**
- * Vollgas – the track model, shared by the server, the phones, the TV and the bots.
+ * Kart – the track model, shared by the server, the phones, the TV and the bots.
  *
  * A track is a closed ribbon: a centre line with a frame at every point (T forward, U up = the
  * road's normal, B left = U × T), sampled every DS metres. Everything on the track lives in track

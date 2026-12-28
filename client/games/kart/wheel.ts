@@ -1,5 +1,5 @@
 /**
- * Vollgas – the phone as a steering wheel: held sideways in both hands, turning it like a wheel
+ * Kart – the phone as a steering wheel: held sideways in both hands, turning it like a wheel
  * steers. The angle comes from gravity (DeviceMotionEvent `accelerationIncludingGravity`) in the
  * plane of the screen, so it works whether the phone is held upright or leaning back a lot – only
  * the rotation around the axis through the screen counts.

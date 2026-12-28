@@ -1,5 +1,5 @@
 /**
- * Vollgas – the lands with a file of their own: their ground, water and plants as meshes, the curtain
+ * Kart – the lands with a file of their own: their ground, water and plants as meshes, the curtain
  * over a secret shortcut, and what moves. What stands around the track is planned by the file of the
  * same name in shared/games/kart/lands/.
  */

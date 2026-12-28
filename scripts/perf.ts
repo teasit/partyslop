@@ -435,7 +435,7 @@ async function run(game: string, o: Args, srv: TestServer, browser: Browser | nu
     const [k, value] = cookie.split('=');
     await ctx.addCookies([{ name: k, value, url: srv.P }]);
     await ctx.addInitScript(instrument);
-    // Vollgas: nobody touches this phone, its kart accelerates by itself
+    // Kart: nobody touches this phone, its kart accelerates by itself
     await ctx.addInitScript(() => localStorage.setItem('kart.car', '{"autoGas":true}'));
     const page = await ctx.newPage();
     page.on('pageerror', (e) => errors.push(`${name}: ${e.message}`));

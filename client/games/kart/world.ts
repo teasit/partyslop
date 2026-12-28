@@ -1,5 +1,5 @@
 /**
- * Vollgas – the static world as meshes: the road ribbon with kerbs, grass and barriers, the shortcuts
+ * Kart – the static world as meshes: the road ribbon with kerbs, grass and barriers, the shortcuts
  * with their signs and ramps, the start line, the boost pads and the landscape: the ground, water
  * and lava, a volcano, and what shared/games/kart/decor.ts puts around the track (the models of
  * shared/models/).

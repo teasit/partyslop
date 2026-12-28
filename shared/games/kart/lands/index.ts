@@ -1,5 +1,5 @@
 /**
- * Vollgas – the lands with a file of their own: what stands around their track. The ground and the
+ * Kart – the lands with a file of their own: what stands around their track. The ground and the
  * tunnels' surroundings are drawn by the file of the same name in client/games/kart/lands/.
  */
 import type { Planner } from '../planner.ts';

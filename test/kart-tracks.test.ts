@@ -1,4 +1,4 @@
-// Vollgas: tunnels, hills and tracks without a ground (shared/games/kart/track.ts, terrain.ts).
+// Kart: tunnels, hills and tracks without a ground (shared/games/kart/track.ts, terrain.ts).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { decorOf } from '../shared/games/kart/decor.ts';

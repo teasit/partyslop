@@ -1,5 +1,5 @@
 /**
- * Vollgas – the tracks. See track.ts for how a track is written (turtle segments).
+ * Kart – the tracks. See track.ts for how a track is written (turtle segments).
  * Turns sum to 360° (or 0: a figure of eight), pitches to 0 (a loop counts as 0), turns never on a slope.
  * Shortcuts (`cuts`) leave and join on flat road without bank, and only pay off with a risk: mud is
  * slower than the way round unless the kart boosts through it, a jump needs speed and a good aim.

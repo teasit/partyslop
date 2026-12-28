@@ -1,5 +1,5 @@
 {
-  "name": "Vollgas",
+  "name": "Kart",
   "tagline": "Drift, jump, loop the loop – your phone is the steering wheel!",
   "label": "{n} points",
   "teamLabel": "{team} · {n} points",
@@ -215,8 +215,8 @@
     "teamPts": "+{n} for the team"
   },
   "stats": {
-    "played": "Vollgas played",
-    "won": "Vollgas won",
+    "played": "Kart played",
+    "won": "Kart won",
     "wins": "Races won",
     "races": "Races driven",
     "hits": "Rocket & oil hits"

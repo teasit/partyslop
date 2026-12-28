@@ -1,5 +1,5 @@
 /**
- * Vollgas – Frostgipfel, drawn: hills of blue-white snow with rock on their steep faces, peaks, firs,
+ * Kart – Frostgipfel, drawn: hills of blue-white snow with rock on their steep faces, peaks, firs,
  * chalets with light in their windows, the ice over the cave, the walls of the crevasse, the frozen
  * lake, the ski jump, the lift and the yeti. Moving: the gondolas, a sleigh, and the snow.
  */

@@ -1,5 +1,5 @@
 /**
- * Dev scenes of Vollgas for scripts/scene3d.ts: the tracks with a few karts doing different things
+ * Dev scenes of Kart for scripts/scene3d.ts: the tracks with a few karts doing different things
  * and named camera poses. Not used by the game.
  *
  * Any other place: `<track>@<s>`, with more numbers after commas for back, high (m) and around (rad),

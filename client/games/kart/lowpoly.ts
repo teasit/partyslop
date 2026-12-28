@@ -1,5 +1,5 @@
 /**
- * Vollgas – the look of a `PhongMaterial` with `flatShading` for low-poly shapes, at a fraction of
+ * Kart – the look of a `PhongMaterial` with `flatShading` for low-poly shapes, at a fraction of
  * the price: every face has one normal and one colour, so its light is worked out at its corners and
  * not again for every pixel. A weak graphics chip (Raspberry Pi 4) is short of exactly that.
  *

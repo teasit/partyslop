@@ -1,5 +1,5 @@
 /**
- * Vollgas – the flight over the track before the countdown, on the TV and on every phone: how far it
+ * Kart – the flight over the track before the countdown, on the TV and on every phone: how far it
  * is, and what stands over the picture. The camera: `KartScene.flyover`.
  */
 import { h } from '/js/common/dom.js';

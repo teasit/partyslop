@@ -96,7 +96,7 @@ const HURT_TEXT = {
 } as const;
 
 /**
- * Phone of Vollgas: the own kart in 3D from behind, driven right here (no waiting for the
+ * Phone of Kart: the own kart in 3D from behind, driven right here (no waiting for the
  * server), with the HUD and the controls on top – the phone as a steering wheel, or a thumb
  * stick, as its player chose in the garage before the race (./garage.tsx).
  */

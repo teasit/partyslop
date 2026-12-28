@@ -1,5 +1,5 @@
 /**
- * The bot of Vollgas (demo mode, lobby bots, scripts/bots.ts): a virtual phone. It drives its own
+ * The bot of Kart (demo mode, lobby bots, scripts/bots.ts): a virtual phone. It drives its own
  * kart with exactly the code a phone runs (shared/games/kart/racer.ts: physics, item boxes,
  * hits, bumps) and a driver instead of a thumb (shared/games/kart/driver.ts), stepping every
  * 50 ms. It uses its items like a quick player: a rocket when somebody is ahead, oil when somebody

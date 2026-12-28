@@ -1,5 +1,5 @@
 /**
- * Vollgas – Korallenriff: an atoll with a village on its beach and a lagoon in its middle; piers go
+ * Kart – Korallenriff: an atoll with a village on its beach and a lagoon in its middle; piers go
  * out over the sea and round a lighthouse, and a glass tunnel lies on the sea floor between a sunken
  * galleon and the pillars of a drowned temple. The water, the reef, the galleon and the fish are drawn
  * in client/games/kart/lands/reef.ts.

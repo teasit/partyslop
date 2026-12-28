@@ -1,4 +1,4 @@
-// Vollgas: the shortcuts, the homing rocket and its bazooka, oil, and team races.
+// Kart: the shortcuts, the homing rocket and its bazooka, oil, and team races.
 import { AIM_R, AIM_S, BLAST_MS, orbitalAt, STRIKE_MS } from '../shared/games/kart/orbital.ts';
 import { test, describe, before, after } from 'node:test';
 import assert from 'node:assert/strict';

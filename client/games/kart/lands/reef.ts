@@ -1,5 +1,5 @@
 /**
- * Vollgas – Korallenriff: the sea as a sheet with holes where the glass tunnel goes through it, the
+ * Kart – Korallenriff: the sea as a sheet with holes where the glass tunnel goes through it, the
  * piers, the rock of the lighthouse, and the sea floor: corals, kelp, the pillars of a temple and the
  * galleon that lies over the secret shortcut. Whoever has the camera under water sees blue haze,
  * the bright surface from below and shafts of light; fish, bubbles and a whale move by themselves.
