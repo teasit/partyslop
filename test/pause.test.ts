@@ -25,6 +25,7 @@ const ARENAS: Record<string, { screen: string; players?: number; settings?: obje
   snake: { screen: 'play' },
   horde: { screen: 'play' },
   epochen: { screen: 'play', settings: { roles: false } },
+  siege: { screen: 'play' },
   zivten: { screen: 'play', players: 4 },
   snapshot: { screen: 'field' },
   kart: { screen: 'race', settings: { laps: 3 } },

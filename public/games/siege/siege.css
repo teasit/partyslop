@@ -1,0 +1,575 @@
+/* Turmsturm – TV and phone. The battlefield (.siege-field) is a container: what lies over it is
+   measured in its width. */
+.siege-tv,
+.siege-p {
+  --siege-gold: #ffd23f;
+  --siege-hot: #ff4057;
+  --siege-ink: #140c1c;
+}
+
+/* ---------------------------------------------------------------- the battlefield */
+.siege-field {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  container-type: inline-size;
+  overflow: hidden;
+  background: #2a1c3c;
+}
+.siege-stage {
+  position: absolute;
+  inset: 0;
+}
+.siege-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+}
+.siege-site {
+  position: absolute;
+  width: max(9cqw, 34px);
+  aspect-ratio: 1;
+  padding: 0;
+  transform: translate(-50%, -58%);
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  touch-action: manipulation;
+}
+.siege-site.free::after {
+  content: '+';
+  position: absolute;
+  left: 50%;
+  top: 58%;
+  transform: translate(-50%, -54%);
+  font-size: 5.2cqw;
+  line-height: 1;
+  color: #fff;
+  text-shadow: 0 0 0.8cqw var(--siege-ink);
+}
+.siege-start {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  box-sizing: border-box;
+  min-width: 4cqw;
+  padding: 0.5cqw 0.8cqw;
+  border: 0.4cqw solid var(--siege-ink);
+  border-radius: 0.8cqw;
+  font: inherit;
+  font-size: 2.4cqw;
+  line-height: 1;
+  text-align: center;
+  color: var(--siege-ink);
+  background: var(--route);
+}
+.siege-p .siege-start {
+  min-width: 24px;
+  padding: 4px;
+  border-width: 2px;
+  font-size: 14px;
+}
+.siege-start.shut {
+  opacity: 0.55;
+}
+.siege-start.on {
+  outline: 3px solid #fff;
+}
+.r0 {
+  --route: #ffd23f;
+}
+.r1 {
+  --route: #ff8ad0;
+}
+.r2 {
+  --route: #54e2f0;
+}
+.siege-banner {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  transform: translate(-50%, -50%);
+  max-width: 90%;
+  padding: 1.6cqw 3cqw;
+  border: 0.4cqw solid var(--siege-gold);
+  font-size: 4.4cqw;
+  text-align: center;
+  color: #fff;
+  background: rgba(20, 12, 28, 0.88);
+  animation: siege-pop 0.25s ease-out;
+  pointer-events: none;
+}
+@keyframes siege-pop {
+  from {
+    transform: translate(-50%, -50%) scale(0.6);
+    opacity: 0;
+  }
+}
+.siege-toast {
+  position: absolute;
+  left: 50%;
+  bottom: 6px;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 94%;
+  padding: 4px 10px;
+  font-size: 16px;
+  text-align: center;
+  color: #fff;
+  background: rgba(20, 12, 28, 0.88);
+  pointer-events: none;
+}
+.siege-hearts.low {
+  color: var(--siege-hot);
+}
+
+/* ---------------------------------------------------------------- TV */
+.siege-play {
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  container-type: size;
+}
+.siege-play .siege-field {
+  width: min(100cqw, 100cqh * 16 / 9);
+}
+.siege-hud {
+  position: absolute;
+  inset: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 1.6cqw;
+  padding: 0.6cqw var(--topbar-room, 12cqw) 0.6cqw 1.2cqw;
+  font-size: 2cqw;
+  color: #fff;
+  background: rgba(20, 12, 28, 0.82);
+}
+.siege-hud > span {
+  display: flex;
+  align-items: center;
+  gap: 0.5cqw;
+  white-space: nowrap;
+}
+.siege-hud small,
+.siege-hud .siege-next {
+  font-size: 1.5cqw;
+  opacity: 0.8;
+}
+.siege-tag {
+  padding: 0.3cqw 0.8cqw;
+  border-bottom: 0.4cqw solid var(--team);
+}
+.siege-hud .siege-wave {
+  margin: 0 auto;
+  gap: 1cqw;
+  color: var(--siege-gold);
+}
+.siege-hud .siege-next {
+  color: #fff;
+}
+.siege-teams {
+  display: flex;
+  flex-direction: column;
+  gap: 2vh;
+}
+.siege-team {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6vh;
+  padding: 1vh 1vw;
+  border-left: 0.8vh solid var(--team);
+  background: rgba(0, 0, 0, 0.25);
+}
+.siege-team-name {
+  font-size: 1.15em;
+}
+.siege-team-note {
+  color: var(--siege-gold);
+}
+.siege-faces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+/* ---------------------------------------------------------------- the result of a half */
+.siege-half {
+  height: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3vh;
+  padding: 6vh 6vw;
+  font-size: 2.8vh;
+  text-align: center;
+}
+.siege-half > .tbar {
+  width: min(100%, 60vw);
+}
+.siege-results {
+  display: flex;
+  gap: 3vw;
+}
+.siege-result {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1vh;
+  min-width: 26vw;
+  padding: 2vh 2vw;
+  border: 4px solid var(--team);
+  background: var(--panel);
+}
+.siege-result.won {
+  box-shadow: 0 0 0 6px var(--siege-gold);
+}
+.siege-result-time {
+  font-size: 3em;
+  line-height: 1.1;
+  color: var(--siege-gold);
+}
+.siege-result-wave {
+  opacity: 0.8;
+}
+.siege-best {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.siege-swap {
+  font-size: 1.3em;
+}
+.siege-half.phone {
+  height: auto;
+  min-height: 100%;
+  gap: 14px;
+  padding: 12px;
+  font-size: 18px;
+}
+.phone .siege-results {
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+.phone .siege-result {
+  gap: 2px;
+  padding: 8px;
+  border-width: 3px;
+}
+.siege-half.phone > .tbar {
+  width: 100%;
+}
+.phone .siege-result-time {
+  font-size: 34px;
+}
+
+/* ---------------------------------------------------------------- phone */
+.siege-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border-bottom: 4px solid var(--team);
+  background: var(--panel);
+}
+.siege-cols {
+  gap: 8px;
+}
+.siege-cols .siege-field,
+.siege-cols .siege-head,
+.siege-controls {
+  width: 100%;
+}
+.siege-head {
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 8px;
+  border-bottom: 4px solid var(--team);
+  font-size: 18px;
+  line-height: 1.1;
+  background: var(--panel);
+}
+.siege-head > span {
+  white-space: nowrap;
+}
+.siege-head small,
+.siege-head .siege-next {
+  display: block;
+  font-size: 14px;
+  opacity: 0.8;
+}
+.siege-gold {
+  color: var(--siege-gold);
+  text-align: right;
+}
+.siege-controls {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.siege-controls.over {
+  opacity: 0.4;
+  pointer-events: none;
+}
+.siege-controls button {
+  font: inherit;
+  color: #fff;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+.siege-controls button:active:not(:disabled) {
+  filter: brightness(1.35);
+}
+.siege-hint {
+  font-size: 17px;
+  text-align: center;
+}
+.siege-hint.call {
+  color: var(--siege-gold);
+}
+.siege-price {
+  white-space: nowrap;
+  font-size: 16px;
+  color: var(--siege-gold);
+}
+.siege-price.no {
+  color: #ff9aa6;
+}
+.siege-routes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+}
+.siege-route {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 2px 4px;
+  border: 3px solid var(--route, transparent);
+  font-size: 16px;
+  line-height: 1.1;
+  background: var(--panel);
+}
+.siege-controls .siege-route.on {
+  color: var(--siege-ink);
+  background: var(--route);
+}
+.siege-route.new {
+  border: 3px dashed var(--siege-gold);
+}
+.siege-route.new:disabled,
+.siege-route.shut {
+  opacity: 0.55;
+}
+.siege-units {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+}
+.siege-unit {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.siege-unit.locked {
+  opacity: 0.45;
+}
+.siege-send,
+.siege-train,
+.siege-build,
+.siege-btn {
+  border: 0;
+  background: var(--panel2);
+}
+.siege-send {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 2px 4px;
+}
+.siege-train {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  column-gap: 4px;
+  min-height: 40px;
+  padding: 2px;
+  border-top: 2px solid var(--siege-ink);
+  font-size: 13px;
+  line-height: 1.05;
+  background: var(--panel3);
+}
+.siege-train .siege-price {
+  font-size: 14px;
+}
+.siege-stars {
+  color: var(--siege-gold);
+}
+.siege-send.no,
+.siege-train.no .siege-price,
+.siege-build.no {
+  opacity: 0.6;
+}
+.siege-send.ask,
+.siege-build.ask,
+.siege-btn.ask,
+.siege-route.ask {
+  box-shadow: inset 0 0 0 2px var(--siege-gold);
+}
+.siege-pic {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+}
+.siege-pic canvas {
+  max-width: 100%;
+  height: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.siege-name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 14px;
+}
+.siege-towers {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+.siege-build {
+  display: grid;
+  grid-template-columns: 52px 1fr;
+  grid-template-areas: 'pic name' 'pic about' 'pic price';
+  align-items: center;
+  column-gap: 8px;
+  padding: 8px;
+  text-align: left;
+}
+.siege-build:disabled {
+  opacity: 0.5;
+}
+.siege-build.on {
+  outline: 3px solid #fff;
+}
+.siege-build .siege-pic {
+  grid-area: pic;
+  height: 60px;
+}
+.siege-build .siege-name {
+  font-size: 17px;
+}
+.siege-build small {
+  grid-area: about;
+  font-size: 14px;
+  line-height: 1.05;
+  opacity: 0.85;
+}
+.siege-build .siege-price {
+  grid-area: price;
+}
+.siege-tower {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.siege-tower-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 18px;
+}
+.siege-tower-head .siege-pic {
+  width: 64px;
+  height: 72px;
+}
+.siege-close {
+  width: 48px;
+  height: 48px;
+  margin-left: auto;
+  border: 0;
+  font-size: 22px;
+  background: var(--panel2);
+}
+.siege-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 52px;
+  font-size: 19px;
+}
+.siege-controls .siege-btn.up,
+.siege-controls .siege-btn.yes {
+  background: #2f8a3a;
+}
+.siege-controls .siege-btn.up.no {
+  background: var(--panel2);
+}
+.siege-controls .siege-btn.sell {
+  background: #6a3040;
+}
+.siege-ask {
+  padding: 10px;
+  border: 3px solid var(--siege-gold);
+  font-size: 18px;
+  text-align: center;
+  background: var(--panel);
+}
+.siege-ask.small {
+  padding: 4px;
+  font-size: 16px;
+}
+.siege-yesno {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+/* held sideways: the battlefield left, the controls right */
+@media (orientation: landscape) and (max-height: 500px) {
+  .siege-cols .siege-field {
+    width: min(calc(var(--pcols-h) * 16 / 9), var(--pcols-pic-max));
+  }
+  .siege-head {
+    flex-wrap: wrap;
+    font-size: 16px;
+  }
+  .siege-units {
+    grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+  }
+  .siege-build {
+    grid-template-columns: 34px 1fr;
+    column-gap: 4px;
+    padding: 6px;
+  }
+}
+
+/* a PC: the battlefield as big as the window allows */
+.siege-widestage {
+  container-type: size;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.siege-widestage .siege-field {
+  width: min(100cqw, 100cqh * 16 / 9);
+}
+.siege-wide .siege-head {
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}

@@ -67,6 +67,7 @@ import {
   type Turret,
   type Vote,
 } from '../../../shared/games/epochen.ts';
+import { tally } from '../../../shared/kit/pool.ts';
 
 export interface Cmd {
   id: string;
@@ -409,18 +410,16 @@ export class World {
     const v = this.votes.get(team);
     if (!v) return;
     const s = this.sides[team];
-    const all = s.cmds.every((c) => c.id in v.votes);
-    if (!all && !force && this.now < v.endsAt) return;
-    let yes = 0,
-      no = 0;
-    for (const c of s.cmds) {
-      if (v.votes[c.id] === false) no++;
-      else yes++;
-    }
+    const result = tally(
+      s.cmds.map((c) => c.id),
+      v.votes,
+      force || this.now >= v.endsAt,
+    );
+    if (result === 'open') return;
     this.votes.delete(team);
     const price = this.ageUpPrice(team);
     const shares =
-      yes > no
+      result === 'yes'
         ? ageUpShares(
             s.cmds.map((c) => c.gold),
             price,
