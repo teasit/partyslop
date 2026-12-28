@@ -550,6 +550,7 @@ export function aimOf(c: Course, b: BoatState): number {
 const kanu: GameDef<KanuSettings, KanuTypes> = {
   id: 'kanu',
   order: 155,
+  public: true,
   icon: '🛶',
   // boats on the water in real time: no pause
   pausable: false,

@@ -22,6 +22,7 @@ const price: GameDef<QuizSettings, QuizTypes> = {
   id: 'price',
   bot: quizBot,
   order: 60,
+  public: true,
   demo: { rounds: 3, answerTime: 10 },
   moderator: {
     talk: 0.85,

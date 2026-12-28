@@ -373,6 +373,7 @@ const memory: GameDef<MemorySettings, MemoryTypes> = {
   id: 'memory',
   bot: memoryBot,
   order: 140,
+  public: true,
   demo: { pairs: 8, turnTime: 15 },
   moderator: {
     talk: 0.25,

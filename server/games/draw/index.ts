@@ -590,6 +590,7 @@ const draw: GameDef<DrawSettings, DrawTypes> = {
   id: 'draw',
   bot: drawBot,
   order: 70,
+  public: true,
   demo: { rounds: 1, drawTime: 30, choices: 3, hints: 2 },
   moderator: {
     talk: 1,

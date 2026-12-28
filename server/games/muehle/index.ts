@@ -259,6 +259,7 @@ const muehle: GameDef<MuehleSettings, MuehleTypes> = {
   id: 'muehle',
   bot: muehleBot,
   order: 130,
+  public: true,
   demo: { flying: true, moveTime: 10 },
   moderator: { talk: 0.25, about: 'Mühle: Das klassische Brettspiel für zwei.' },
   beta: false,

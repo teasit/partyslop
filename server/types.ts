@@ -482,6 +482,11 @@ export interface GameDef<S = any, G = any> {
    */
   beta?: boolean;
   /**
+   * Also offered on a server for everybody (PUBLIC_SERVER=1). Off until somebody checked that the
+   * game may be offered to strangers: rights to its content and names, no paid service behind it.
+   */
+  public?: boolean;
+  /**
    * Demo mode (server/demo.ts): short settings for the 60-second bot demo on the join page (the
    * rest are the game's defaults). Without it the game has no demo.
    */

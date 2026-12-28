@@ -457,6 +457,7 @@ const quip: GameDef<QuipSettings, QuipTypes> = {
   id: 'quip',
   bot: quipBot,
   order: 110,
+  public: true,
   demo: { rounds: 1, writeTime: 30, voteTime: 10, finalRound: false },
   moderator: {
     talk: 0.5,

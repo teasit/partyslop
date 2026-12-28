@@ -394,6 +394,7 @@ const whoami: GameDef<WhoAmISettings, WhoAmITypes> = {
   id: 'whoami',
   bot: whoamiBot,
   order: 40,
+  public: true,
   demo: { figures: 1, hintTime: 5, letterTime: 1 },
   moderator: {
     talk: 0.4,

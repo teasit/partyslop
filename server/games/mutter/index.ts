@@ -995,6 +995,7 @@ const mutter: GameDef<MutterSettings, MutterTypes> = {
   bot: mutterBot,
   beta: false,
   order: 115,
+  public: true,
   demo: {
     mode: 'tournament',
     bestOf: '3',

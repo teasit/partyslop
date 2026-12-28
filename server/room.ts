@@ -388,6 +388,7 @@ export class Room {
       [...deps.games.values()][0]
     )?.id;
     this.newProfiles = !!deps.config?.newProfiles;
+    if (deps.config?.publicServer) this.ratingChosen = 'sfw';
     this.partySetup = {
       on: false,
       rounds: PARTY_ROUNDS.default,

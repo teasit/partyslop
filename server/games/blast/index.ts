@@ -643,6 +643,7 @@ const blast: GameDef<BlastSettings, BlastTypes> = {
   id: 'blast',
   bot: blastBot,
   order: 190,
+  public: true,
   demo: {
     rounds: 2,
     roundTime: 90,

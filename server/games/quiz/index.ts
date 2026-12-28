@@ -453,6 +453,7 @@ const quiz: GameDef<QuizSettings, QuizTypes> = {
   id: 'quiz',
   bot: quizBot,
   order: 10,
+  public: true,
   demo: { rounds: 3, answerTime: 10 },
   moderator: {
     talk: 0.85,

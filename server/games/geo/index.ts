@@ -373,6 +373,7 @@ const geo: GameDef<GeoSettings, GeoTypes> = {
   id: 'geo',
   bot: geoBot,
   order: 90,
+  public: true,
   demo: { rounds: 3, guessTime: 10, mode: 'name' },
   moderator: {
     talk: 0.85,

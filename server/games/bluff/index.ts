@@ -463,6 +463,7 @@ const bluff: GameDef<BluffSettings, BluffTypes> = {
   id: 'bluff',
   bot: bluffBot,
   order: 50,
+  public: true,
   demo: { rounds: 1, writeTime: 20, voteTime: 10, doubleLast: false },
   moderator: {
     talk: 0.5,

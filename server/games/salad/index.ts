@@ -698,6 +698,7 @@ const salad: GameDef<SaladSettings, SaladTypes> = {
   id: 'salad',
   bot: saladBot,
   order: 170,
+  public: true,
   demo: { rounds: 1, writeTime: 30, buildTime: 45, voteTime: 10, finalRound: false },
   moderator: {
     talk: 0.5,
