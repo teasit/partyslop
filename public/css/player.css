@@ -760,14 +760,34 @@ h3 {
 .toast {
   font-size: 1.1em;
 }
-.toast-kicker {
-  font-family: var(--title);
-  font-size: 9px;
-  color: var(--yellow);
-  margin-bottom: 4px;
-}
 .toast span {
   display: block;
+}
+/* an achievement (client/js/common/achievement-toast.ts): one line in the height of the header bar
+   (a PC: of the top bar), so that it covers nothing of the game; taps go through it */
+.ach-line {
+  position: fixed;
+  z-index: 1000;
+  top: calc(max(10px, env(safe-area-inset-top)) + 7px);
+  left: max(14px, env(safe-area-inset-left));
+  max-width: calc(100vw - 28px);
+  height: 34px;
+  padding: 0 10px;
+  gap: 8px;
+  pointer-events: none;
+}
+.ach-line span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ach-line.out {
+  animation: ach-line-out 0.25s steps(4) forwards;
+}
+@keyframes ach-line-out {
+  to {
+    opacity: 0;
+  }
 }
 
 .qp-rules {
