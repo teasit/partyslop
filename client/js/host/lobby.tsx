@@ -14,7 +14,7 @@ import {
   draw,
   ExtraSwitch,
   gameSettings,
-  kickButton,
+  kickButtons,
   LobbySwitches,
   ModeratorPanel,
   TeamTools,
@@ -163,6 +163,7 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
   let shownPlayers = new Set<string>();
   // what is on screen, kept while nothing in it changed (keeper below)
   const rows = keeper();
+  const kickBtn = kickButtons(send);
   const title = keeper();
   /**
    * pick = the game list, setup = settings (+ teams) of the selected game – the room's step
@@ -325,7 +326,7 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
         h('div.player-row-name', h('span', p.name), ...badges),
         h('div.player-row-title', p.title?.text || ''),
       ),
-      p.id === room?.owner ? null : kickButton(p, send),
+      p.id === room?.owner ? null : kickBtn(p),
     );
     if (!shownPlayers.has(p.id)) row.classList.add('pop-in');
     return row;

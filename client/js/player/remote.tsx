@@ -9,7 +9,7 @@ import { lobbyLink, qrSrc, shareLink } from '../common/share.js';
 import {
   draw,
   gameSettings,
-  kickButton,
+  kickButtons,
   LobbySwitches,
   ModeratorPanel,
   LockSwitch,
@@ -36,7 +36,6 @@ import {
   type PlayerRoomMsg,
   type PlayerToServer,
   type Rating,
-  type RoomPlayer,
   type SettingsMsg,
 } from '/shared/protocol.js';
 
@@ -110,13 +109,7 @@ export function createRemote({
   // button would ask "Sicher?" again
   let closeLobbyBtn: HTMLElement;
   let abortBtn: HTMLElement;
-  const kickBtns = new Map<string, HTMLElement>();
-  function kickBtn(p: RoomPlayer): HTMLElement {
-    const key = `${p.id} ${p.name}`;
-    const btn = kickBtns.get(key) ?? kickButton(p, vip);
-    kickBtns.set(key, btn);
-    return btn;
-  }
+  let kickBtn: ReturnType<typeof kickButtons>;
 
   // TV sound: built once and updated in place – the lobby panel re-renders often, a slider being
   // dragged must not be replaced (or moved) under the finger
@@ -200,7 +193,7 @@ export function createRemote({
   function open() {
     closeLobbyBtn = confirmBtn('btn.block.red', t('lobby.close'), () => vip({ t: 'closeLobby' }));
     abortBtn = confirmBtn('btn.block.red', t('game.abort'), () => vip({ t: 'abort' }));
-    kickBtns.clear();
+    kickBtn = kickButtons(vip);
     body = h('div.sheet-body.remote');
     sheetEl = h(
       'div.panel.sheet',

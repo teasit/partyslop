@@ -347,14 +347,29 @@ export function TeamTools({ teams, send }: { teams: HostRoomMsg['teams']; send: 
 
 // ----------------------------------------------------------------- players
 
-/** ✕ in a player's row: a bot goes at once, a person is signed out after a second click. */
-export function kickButton(p: RoomPlayer, send: LobbySend): HTMLElement {
-  const b = p.bot
-    ? h('button.btn.ghost.small.kick', { onclick: () => send({ t: 'removeBot', id: p.id }) }, '✕')
-    : confirmBtn('btn.ghost.small.kick', '✕', () => send({ t: 'kick', id: p.id }));
-  b.title = t('lobby.kickPlayer', { name: p.name });
-  b.setAttribute('aria-label', b.title);
-  return b;
+/**
+ * The ✕ in the players' rows: a bot goes at once, a person is signed out after a second click. One
+ * button per player, also when the row is drawn anew between the two clicks – a new button would
+ * ask "Sicher?" again.
+ */
+export function kickButtons(send: LobbySend): (p: RoomPlayer) => HTMLElement {
+  const buttons = new Map<string, HTMLElement>();
+  return (p) => {
+    let b = buttons.get(p.id);
+    if (!b) {
+      b = p.bot
+        ? h(
+            'button.btn.ghost.small.kick',
+            { onclick: () => send({ t: 'removeBot', id: p.id }) },
+            '✕',
+          )
+        : confirmBtn('btn.ghost.small.kick', '✕', () => send({ t: 'kick', id: p.id }));
+      buttons.set(p.id, b);
+    }
+    b.title = t('lobby.kickPlayer', { name: p.name });
+    b.setAttribute('aria-label', b.title);
+    return b;
+  };
 }
 
 // ---------------------------------------------------------- game settings
