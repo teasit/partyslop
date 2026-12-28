@@ -1,0 +1,147 @@
+{
+  "name": "Tower Storm",
+  "tagline": "One side builds towers, the other sends monsters – whose castle stands longer?",
+  "label": "held {t}",
+  "settings": {
+    "map": "Map",
+    "length": "Game length",
+    "how": "Phones are all you need, no TV required. Hold yours upright or sideways. After the first half you swap sides."
+  },
+  "map": {
+    "random": "Random",
+    "meadow": "Green Valley",
+    "canyon": "Desert Canyon",
+    "pass": "Snowy Pass"
+  },
+  "length": {
+    "short": "Short (about 7 min)",
+    "normal": "Normal (about 10 min)",
+    "long": "Long (about 13 min)"
+  },
+  "intro": {
+    "rule1": "One team defends the castle and builds towers. The other one sends in monsters.",
+    "rule2": "The castle always falls in the end. What counts is how long it stands!",
+    "rule3": "Attackers get gold with every wave: for monsters, training or a new path to the castle.",
+    "rule4": "Too expensive? Ask your team: if enough agree, everybody pays the same share.",
+    "rule5": "Then you swap sides. Whoever holds out longer wins.",
+    "attack": "attacks first",
+    "defend": "defends first",
+    "youAttack": "You attack first!",
+    "youDefend": "You defend first!"
+  },
+  "unit": {
+    "slime": "Slimes",
+    "wolf": "Wolves",
+    "knight": "Knight",
+    "ghost": "Ghost",
+    "bat": "Bats",
+    "golem": "Golem",
+    "dragon": "Dragon"
+  },
+  "hint": {
+    "slime": "cheap swarm",
+    "wolf": "fast",
+    "knight": "armour stops arrows",
+    "ghost": "shrugs off magic",
+    "bat": "fly over cannons",
+    "golem": "tough, takes 3 hearts",
+    "dragon": "flies, takes 5 hearts"
+  },
+  "tower": {
+    "archer": "Archer tower",
+    "mage": "Mage tower",
+    "cannon": "Cannon",
+    "barracks": "Barracks"
+  },
+  "about": {
+    "archer": "fast, hits flyers too",
+    "mage": "strong against armour",
+    "cannon": "hits groups on the ground",
+    "barracks": "soldiers hold monsters up"
+  },
+  "board": {
+    "attack": "Attack",
+    "defend": "Defence",
+    "wave": "Wave {n}",
+    "prep": "Build your towers!",
+    "starts": "Starts in {s}",
+    "next": "Next wave: {s}",
+    "target": "To beat: {t}",
+    "open": "A new path is open!",
+    "openBy": "The attackers break open a new path!",
+    "fell": "The castle has fallen!",
+    "beaten": "Time beaten!",
+    "half": "Half-time!",
+    "swap": "Now you swap sides.",
+    "won": "{team} wins!",
+    "draw": "It's a draw!",
+    "held": "held {t}",
+    "reached": "until wave {n}",
+    "pending": "up next",
+    "builder": "Best builder: {name}",
+    "raider": "Best attacker: {name}",
+    "hearts": "{n} hearts"
+  },
+  "player": {
+    "site": "Building site {n}",
+    "units": "Send monsters",
+    "defendHint": "Tap a building site.",
+    "attackPrep": "Starting soon. Your first gold comes with wave 1.",
+    "level": "Level {n}",
+    "up": "Upgrade",
+    "max": "Fully upgraded",
+    "sell": "Sell",
+    "sellTeam": "+{n} for the team",
+    "close": "Back",
+    "by": "by {name}",
+    "path": "Path {l}",
+    "newPath": "New path",
+    "from": "from wave {n}",
+    "allOpen": "All open",
+    "train": "Training {n}",
+    "trained": "Fully trained",
+    "team": "Team: {n}",
+    "ask": "Ask the team",
+    "asking": "Your team is voting …",
+    "askTitle": "{name} needs gold from the team: {what} for {p}",
+    "share": "Your share: about {n}",
+    "yes": "Yes",
+    "no": "No",
+    "whatBuild": "build {x}",
+    "whatUp": "upgrade {x}",
+    "whatSend": "send {x}",
+    "whatLevel": "train {x}",
+    "whatRoute": "new path",
+    "paid": "Everybody chips in: −{n}",
+    "denied": {
+      "gold": "Not enough gold!",
+      "taken": "There is a tower already.",
+      "no": "That doesn't work right now."
+    },
+    "won": "You win! 🏆",
+    "lost": "You lose!",
+    "youAttack": "Now you attack!",
+    "youDefend": "Now you defend!"
+  },
+  "stats": {
+    "played": "Tower Storm played",
+    "won": "Tower Storm won",
+    "towers": "Towers built",
+    "hearts": "Hearts stolen",
+    "paths": "Paths broken open"
+  },
+  "ach": {
+    "fortress": {
+      "name": "Mighty Fortress",
+      "desc": "Held the castle until wave 14."
+    },
+    "blitz": {
+      "name": "Lightning Storm",
+      "desc": "Took the castle by wave 5."
+    },
+    "dragon": {
+      "name": "Dragon Mail",
+      "desc": "Your dragon reached the castle."
+    }
+  }
+}

@@ -1,0 +1,147 @@
+{
+  "name": "Turmsturm",
+  "tagline": "Die einen bauen Türme, die anderen schicken Monster – wessen Burg steht länger?",
+  "label": "{t} gehalten",
+  "settings": {
+    "map": "Karte",
+    "length": "Spieldauer",
+    "how": "Geht nur mit dem Handy, ein Fernseher ist nicht nötig. Hochkant oder quer, wie du magst. Nach der ersten Halbzeit tauscht ihr die Seiten."
+  },
+  "map": {
+    "random": "Zufall",
+    "meadow": "Wiesental",
+    "canyon": "Wüstenschlucht",
+    "pass": "Schneepass"
+  },
+  "length": {
+    "short": "Kurz (ca. 7 Min.)",
+    "normal": "Normal (ca. 10 Min.)",
+    "long": "Lang (ca. 13 Min.)"
+  },
+  "intro": {
+    "rule1": "Ein Team verteidigt die Burg und baut Türme. Das andere schickt Monster hinein.",
+    "rule2": "Die Burg fällt am Ende immer. Es zählt, wie lange sie steht!",
+    "rule3": "Angreifer bekommen jede Welle Gold: für Monster, Training oder einen neuen Weg zur Burg.",
+    "rule4": "Zu teuer? Frag dein Team: Sind genug dafür, zahlen alle gleich viel.",
+    "rule5": "Danach tauscht ihr die Seiten. Wer länger durchhält, gewinnt.",
+    "attack": "greift zuerst an",
+    "defend": "verteidigt zuerst",
+    "youAttack": "Du greifst zuerst an!",
+    "youDefend": "Du verteidigst zuerst!"
+  },
+  "unit": {
+    "slime": "Schleime",
+    "wolf": "Wölfe",
+    "knight": "Ritter",
+    "ghost": "Geist",
+    "bat": "Fledermäuse",
+    "golem": "Golem",
+    "dragon": "Drache"
+  },
+  "hint": {
+    "slime": "billiger Schwarm",
+    "wolf": "schnell",
+    "knight": "Rüstung hält Pfeile ab",
+    "ghost": "kaum Schaden durch Magie",
+    "bat": "fliegen über Kanonen",
+    "golem": "zäh, kostet 3 Herzen",
+    "dragon": "fliegt, kostet 5 Herzen"
+  },
+  "tower": {
+    "archer": "Bogenturm",
+    "mage": "Magierturm",
+    "cannon": "Kanone",
+    "barracks": "Kaserne"
+  },
+  "about": {
+    "archer": "schnell, trifft auch Flieger",
+    "mage": "stark gegen Rüstung",
+    "cannon": "trifft Gruppen am Boden",
+    "barracks": "Soldaten halten Monster auf"
+  },
+  "board": {
+    "attack": "Angriff",
+    "defend": "Verteidigung",
+    "wave": "Welle {n}",
+    "prep": "Baut eure Türme!",
+    "starts": "Los in {s}",
+    "next": "Nächste Welle: {s}",
+    "target": "Zu schlagen: {t}",
+    "open": "Ein neuer Weg ist offen!",
+    "openBy": "Die Angreifer brechen einen neuen Weg auf!",
+    "fell": "Die Burg ist gefallen!",
+    "beaten": "Zeit geschlagen!",
+    "half": "Halbzeit!",
+    "swap": "Jetzt tauscht ihr die Seiten.",
+    "won": "{team} gewinnt!",
+    "draw": "Unentschieden!",
+    "held": "{t} gehalten",
+    "reached": "bis Welle {n}",
+    "pending": "ist gleich dran",
+    "builder": "Bester Turmbauer: {name}",
+    "raider": "Bester Angreifer: {name}",
+    "hearts": "{n} Herzen"
+  },
+  "player": {
+    "site": "Bauplatz {n}",
+    "units": "Monster schicken",
+    "defendHint": "Tippe auf einen Bauplatz.",
+    "attackPrep": "Gleich geht es los. Dein erstes Gold kommt mit Welle 1.",
+    "level": "Stufe {n}",
+    "up": "Ausbauen",
+    "max": "Voll ausgebaut",
+    "sell": "Verkaufen",
+    "sellTeam": "+{n} fürs Team",
+    "close": "Zurück",
+    "by": "von {name}",
+    "path": "Weg {l}",
+    "newPath": "Neuer Weg",
+    "from": "ab Welle {n}",
+    "allOpen": "Alle offen",
+    "train": "Training {n}",
+    "trained": "Voll trainiert",
+    "team": "Team: {n}",
+    "ask": "Team fragen",
+    "asking": "Dein Team stimmt ab …",
+    "askTitle": "{name} braucht Gold vom Team: {what} für {p}",
+    "share": "Dein Anteil: etwa {n}",
+    "yes": "Dafür",
+    "no": "Dagegen",
+    "whatBuild": "{x} bauen",
+    "whatUp": "{x} ausbauen",
+    "whatSend": "{x} schicken",
+    "whatLevel": "{x} trainieren",
+    "whatRoute": "Neuer Weg",
+    "paid": "Alle zahlen mit: −{n}",
+    "denied": {
+      "gold": "Nicht genug Gold!",
+      "taken": "Da steht schon ein Turm.",
+      "no": "Das geht gerade nicht."
+    },
+    "won": "Gewonnen! 🏆",
+    "lost": "Verloren!",
+    "youAttack": "Jetzt greifst du an!",
+    "youDefend": "Jetzt verteidigst du!"
+  },
+  "stats": {
+    "played": "Turmsturm gespielt",
+    "won": "Turmsturm gewonnen",
+    "towers": "Türme gebaut",
+    "hearts": "Herzen geraubt",
+    "paths": "Wege aufgebrochen"
+  },
+  "ach": {
+    "fortress": {
+      "name": "Eine feste Burg",
+      "desc": "Die Burg bis Welle 14 gehalten."
+    },
+    "blitz": {
+      "name": "Blitzsturm",
+      "desc": "Die Burg bis Welle 5 eingenommen."
+    },
+    "dragon": {
+      "name": "Drachenpost",
+      "desc": "Dein Drache hat die Burg erreicht."
+    }
+  }
+}

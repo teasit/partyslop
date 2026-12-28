@@ -205,28 +205,8 @@ export const VOTE_MS = 10_000;
 /** a rejected request: the same player can ask again after this */
 export const REJECT_CD = 20_000;
 
-/**
- * Who pays how much of an age-up: equal shares; whoever can't pay their share pays all they
- * have, and the rest comes from the others in proportion to what they have left.
- * Returns null when the team can't afford it.
- */
-export function ageUpShares(gold: number[], price: number): number[] | null {
-  const total = gold.reduce((a, b) => a + b, 0);
-  if (price <= 0 || total + 1e-6 < price) return null;
-  const share = price / gold.length;
-  const pay = gold.map((g) => Math.min(g, share));
-  let missing = price - pay.reduce((a, b) => a + b, 0);
-  // a few rounds: the richest left cover the rest in proportion
-  for (let round = 0; round < 8 && missing > 1e-6; round++) {
-    const left = gold.map((g, i) => g - pay[i]);
-    const sum = left.reduce((a, b) => a + b, 0);
-    if (sum <= 1e-9) break;
-    const add = left.map((l) => Math.min(l, (missing * l) / sum));
-    add.forEach((a, i) => (pay[i] += a));
-    missing -= add.reduce((a, b) => a + b, 0);
-  }
-  return pay.map((p) => Math.round(p * 100) / 100);
-}
+/** who pays how much of an age-up */
+export { poolShares as ageUpShares } from '../kit/pool.ts';
 
 // ------------------------------------------------------------------ roles
 

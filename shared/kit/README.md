@@ -60,14 +60,15 @@ from the [models](../models/README.md), the screens and the network from the
 | trees, stones, coins spread evenly; start places far apart     | `scatter`, `farApart`                                                                                             |
 | monsters and bots that patrol, notice, remember, hesitate      | [`brain.ts`](brain.ts): `Machine`, `canSee`, `Memory`, `Patrol`, `Cooldowns`, `choose`, `Reaction`, `shakyAim`    |
 | somebody hangs in a door                                       | `Stuck`                                                                                                           |
+| a team buys something together: equal shares, a vote           | [`pool.ts`](pool.ts): `poolShares`, `tally`                                                                       |
 
 Every file begins with an example. Around it you need the usual parts: `RealtimeLoop` for the heartbeat,
 `History` for fair hits, `Predictor` for smooth pictures
 ([kit at a glance](../../server/games/README.md#kit-at-a-glance)).
 
 **Who uses it already:** Hordenalarm (grid, movement, crowd, shots, spawns), Zivten (sight, ways),
-Schnappschuss Spektakel (obstacles, noise), Kart (item dice, laps), Schlangengrube (turning), and
-the shuffles of Bombenstimmung, Pärchenjagd and Wimmelbild.
+Schnappschuss Spektakel (obstacles, noise), Kart (item dice, laps), Schlangengrube (turning),
+Epochenschlacht and Turmsturm (paying together), and the shuffles of Bombenstimmung, Pärchenjagd and Wimmelbild.
 
 ## A moving thing: model and mechanics from one line
 

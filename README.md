@@ -87,6 +87,7 @@ Playable games count the games of the release image (`:latest`). Missing UI stri
 | <img src="public/img/games/snake.svg" alt="" width="24" height="24">      | Schlangengrube / Snake Pit                          | ✓     | ✓    |
 | <img src="public/img/games/kart.svg" alt="" width="24" height="24">       | Kart                                                | ✓     | ✓    |
 | <img src="public/img/games/epochen.svg" alt="" width="24" height="24">    | Epochenschlacht / Age Clash (beta)                  | ✓     | ✓    |
+| <img src="public/img/games/siege.svg" alt="" width="24" height="24">      | Turmsturm / Tower Storm (beta)                      | ✓     | ✓    |
 | <img src="public/img/games/wimmel.svg" alt="" width="24" height="24">     | Wimmelbild / Seek & Find (beta)                     | ✓     | ✓    |
 | <img src="public/img/games/stroop.svg" alt="" width="24" height="24">     | Blaumacher / Colour Clash (beta)                    | ✓     | ✓    |
 | <img src="public/img/games/ludo.svg" alt="" width="24" height="24">       | Rauswurf! / Knock Out! (beta)                       | ✓     | ✓    |
