@@ -12,6 +12,7 @@ import {
 } from '../shared/items.ts';
 import { prepareItems, type ItemDef } from './items.ts';
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import { sendFile } from './web.ts';
 import type { Config } from './config.ts';
 import type { Store } from './store.ts';
 import type { Profile } from './types.ts';
@@ -187,6 +188,16 @@ export class Media {
     if (gif)
       return (
         SAFE_ID.test(gif[1]) && this.send(res, this.emoteLib.cached(gif[1], 'gif'), 'image/gif')
+      );
+    // the shapes of a map (server/geo.ts): some hundred KB of text, sent compressed; the name
+    // carries a version
+    const shapes = pathname.match(/^\/media\/maps\/([\w-]+\.json)$/);
+    if (shapes && req)
+      return sendFile(
+        req,
+        res,
+        path.join(this.cacheDir, 'maps', shapes[1]),
+        'public, max-age=86400',
       );
     const m = pathname.match(/^\/media\/(avatars|emotes|faces|maps|photos|wimmel)\/([\w-]+)\.png$/);
     if (!m || !SAFE_ID.test(m[2])) return false;

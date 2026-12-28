@@ -5,3 +5,4 @@ mounts/
 shots/
 .claude/
 package-lock.json
+server/geo-water.json

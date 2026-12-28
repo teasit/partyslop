@@ -528,6 +528,48 @@ test('geo: projection, distance, points, built-in places', async () => {
   assert.equal(Object.keys(REGIONS).length, 3);
 });
 
+test('geo: the shapes of a map stay on it, rivers only when wanted', async () => {
+  const { mapDetail, clipRing } = await import('../server/geo.ts');
+  // a ring around a corner of the box: cut at both edges
+  const cut = clipRing(
+    [
+      [-5, -5],
+      [5, -5],
+      [5, 5],
+      [-5, 5],
+    ],
+    [0, 0, 10, 10],
+  );
+  assert.deepEqual(cut.map(String).sort(), ['0,0', '0,5', '5,0', '5,5']);
+  assert.deepEqual(
+    clipRing(
+      [
+        [20, 20],
+        [30, 20],
+        [30, 30],
+      ],
+      [0, 0, 10, 10],
+    ),
+    [],
+  );
+  for (const region of ['world', 'europe', 'de'] as const) {
+    const plain = mapDetail(region, false, 2000);
+    assert.equal(plain.rivers.length + plain.lakes.length, 0);
+    const wet = mapDetail(region, true, 2000);
+    assert.deepEqual(wet.land, plain.land, 'the same borders');
+    assert.ok(wet.rivers.length > 50 && wet.lakes.length > 3, region);
+    assert.ok(
+      wet.rivers.some((r) => r.zoom <= 1) && wet.rivers.some((r) => r.zoom > 1),
+      'small rivers wait for the zoom',
+    );
+    for (const s of [...wet.land, ...wet.lakes]) {
+      const [x0, y0, x1, y1] = s.box;
+      assert.ok(x0 >= -40 && y0 >= -40 && x1 <= 2040 && y1 <= wet.height + 40, region);
+      assert.doesNotMatch(s.d, /NaN|Infinity/);
+    }
+  }
+});
+
 test('kartenraten: pins, distances, map image', { timeout: 30_000 }, async () => {
   fs.mkdirSync(path.join(srv.tmp, 'content', 'kartenraten'), { recursive: true });
   fs.writeFileSync(
@@ -542,7 +584,7 @@ test('kartenraten: pins, distances, map image', { timeout: 30_000 }, async () =>
   host.send({
     t: 'start',
     gameId: 'geo',
-    settings: { rounds: 1, guessTime: 30, mode: 'name', sets: [opt.value] },
+    settings: { rounds: 1, guessTime: 30, mode: 'name', rivers: true, sets: [opt.value] },
   });
   await host.game('intro');
   host.send({ t: 'next' });
@@ -550,6 +592,18 @@ test('kartenraten: pins, distances, map image', { timeout: 30_000 }, async () =>
   assert.equal(g.name, 'Berlin');
   const img = await fetch(`${srv.P}${g.map.url}`);
   assert.equal(img.headers.get('content-type'), 'image/png');
+  const shapes = await fetch(`${srv.P}${g.map.detail}`, {
+    headers: { 'accept-encoding': 'br' },
+  });
+  assert.equal(shapes.headers.get('content-encoding'), 'br', 'some hundred KB: compressed');
+  const br = path.join(srv.tmp, 'data/cache/maps', `${path.basename(g.map.detail)}.br`);
+  assert.equal(
+    Number(shapes.headers.get('content-length')),
+    fs.statSync(br).size,
+    'the copy made with the map',
+  );
+  const detail = await shapes.json();
+  assert.ok(detail.land.length > 5 && detail.rivers.length > 20);
   const { projection } = await import('../server/geo.ts');
   const [x, y] = projection('de').toXY(13.405, 52.52);
   phones[0].ws.send({ t: 'game', a: 'pin', x, y });

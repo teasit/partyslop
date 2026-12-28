@@ -1158,6 +1158,10 @@ html.popover-open iframe {
   image-rendering: pixelated;
   pointer-events: none;
 }
+.pm-sharp {
+  position: absolute;
+  pointer-events: none;
+}
 .pm-over,
 .pm-markers {
   position: absolute;

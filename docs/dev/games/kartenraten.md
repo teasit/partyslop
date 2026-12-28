@@ -15,9 +15,21 @@ Game id `geo` · [Player docs](../../games/kartenraten.md) · general module con
 
 ## Maps
 
-`REGIONS` defines the three maps: longitude/latitude window, pixel width, topojson resolution and
-`scoreKm`. The server renders each map once as a small pixel image (cached in
-`/data/cache/maps`) and sends `MapInfo` (region, image URL, size, aspect). Pins travel as `XY`
+`REGIONS` defines the three maps: longitude/latitude window, pixel width, `waterRank` and
+`scoreKm`. The server makes two files of each map, once (cached in `/data/cache/maps`), and sends
+`MapInfo` (region, their URLs, size, aspect):
+
+- a small pixel image of the whole map: the TV, and phones until they zoom in;
+- `MapDetail`, the outlines in full detail (`mapDetail()`: 1:10m borders cut to the region, SVG path
+  data on a grid of 12,000 units, 15–370 KB compressed). A zoomed-in phone draws the part in view
+  from it on a canvas over the image (`PinMap`'s `detail` option), so borders are thin at every zoom.
+
+Both are made from the same outlines; raise `MAP_VERSION` when either changes. With the setting
+`rivers` they also have rivers and lakes from `server/geo-water.json` (made by
+[`scripts/geo-water.ts`](../../../scripts/geo-water.ts) from Natural Earth). Every river and lake has
+the `zoom` it shows up at: up to the region's `waterRank` always, then 1.5 ranks more per doubling.
+
+Pins travel as `XY`
 fractions of the map, so TV and phones of any size agree; the server's projection converts them
 back to longitude/latitude for the distance.
 
@@ -46,4 +58,5 @@ Achievements use the result: `bullseye` (1000), `navi` (rounds ≥ 500 points), 
 
 ## Tests
 
-[`test/games.test.ts`](../../../test/games.test.ts) (parser, scoring, projection).
+[`test/games.test.ts`](../../../test/games.test.ts) (parser, scoring, projection, shapes),
+[`test/browser.test.ts`](../../../test/browser.test.ts) (drawing while zoomed in).
