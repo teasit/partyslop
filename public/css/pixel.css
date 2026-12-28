@@ -840,8 +840,17 @@ img.emoji.inline {
   image-rendering: pixelated;
   image-rendering: crisp-edges;
 }
-/* split screen (MultiView): one canvas under all the cells of a positioned box, which passes on where
-   the grid starts (--left, --top, from onGrid) */
+/* split screen (MultiView.fill): one canvas under all the cells of a positioned box. The cells lie
+   exactly over their views: --cols, --cw, --ch, --gx, --gy, --left, --top come from its grid */
+.pp-cells {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 2), var(--cw, 30vw));
+  grid-auto-rows: var(--ch, 17vw);
+  gap: var(--gy, 8px) var(--gx, 8px);
+  place-content: start;
+  box-sizing: border-box;
+  padding: var(--top, 0) 0 0 var(--left, 0);
+}
 .pp-views {
   position: absolute;
   left: var(--left, 0);

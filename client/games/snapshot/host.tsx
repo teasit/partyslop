@@ -229,26 +229,7 @@ function Field({ data: x, api }: Props<'field'>) {
     cam.current = c;
     for (const p of x.photos.slice(-3)) addPhoto(p, false);
     // the grid: as big as the views fit (16:9 each), the cells exactly over their parts of the canvas
-    const box = views.current!;
-    const mv = stage.mv;
-    mv.mount(box);
-    mv.onGrid = (g) => {
-      const px = {
-        cw: g.w,
-        ch: g.h,
-        gx: g.gapX,
-        gy: g.gapY,
-        left: Math.max(0, Math.floor((box.clientWidth - g.width) / 2)),
-        top: Math.max(0, Math.floor((box.clientHeight - g.height) / 2)),
-      };
-      box.style.setProperty('--cols', String(g.cols));
-      for (const [k, v] of Object.entries(px)) box.style.setProperty(`--${k}`, `${v}px`);
-    };
-    const fit = () => mv.fit(box.clientWidth, box.clientHeight, 8);
-    fit();
-    const ro = new ResizeObserver(fit);
-    // (the grid changes the padding: only the size outside counts, or it would call itself)
-    ro.observe(box, { box: 'border-box' });
+    const unfill = stage.mv.fill(views.current!, 8);
     // what every player does right now: classes and texts on their cell (no re-render per frame,
     // the page is only touched when something changed)
     let raf = 0;
@@ -272,7 +253,7 @@ function Field({ data: x, api }: Props<'field'>) {
     loop();
     return () => {
       cancelAnimationFrame(raf);
-      ro.disconnect();
+      unfill();
       stage.destroy();
       c.destroy();
     };
@@ -318,7 +299,7 @@ function Field({ data: x, api }: Props<'field'>) {
 
   return (
     <div class="sn-wrap sn-field">
-      <div class="sn-views" ref={views}>
+      <div class="sn-views pp-cells" ref={views}>
         {x.order.map((pid, i) => (
           <ViewCell
             key={pid}

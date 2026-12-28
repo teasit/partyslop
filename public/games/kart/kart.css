@@ -31,13 +31,6 @@
   left: 1.2vw;
   right: 24.4vw;
   bottom: 1.5vh;
-  display: grid;
-  grid-template-columns: repeat(var(--cols, 2), var(--cw, 30vw));
-  grid-auto-rows: var(--ch, 17vw);
-  gap: var(--gy, 6px) var(--gx, 6px);
-  place-content: start;
-  box-sizing: border-box;
-  padding: var(--top, 0) 0 0 var(--left, 0);
 }
 .kt-cell {
   position: relative;

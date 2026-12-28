@@ -1,0 +1,376 @@
+/* Drahtseilakt – TV and phone. */
+
+/* ---------------------------------------------------------------- TV: the round */
+.hw-play {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  gap: 0.8vh;
+  padding: 0.6vh 0.8vw;
+}
+/* round, clock and what is coming, in the row of the TV's top bar */
+.hw-top {
+  display: flex;
+  align-items: center;
+  gap: 2vw;
+  font-size: 2.8vh;
+  height: max(5vh, calc(var(--topbar-h, 7vh) - 2.8vh));
+  padding-right: var(--topbar-room);
+}
+.hw-round {
+  color: var(--yellow);
+}
+.hw-clock {
+  font-variant-numeric: tabular-nums;
+}
+.hw-clock.hot {
+  color: #ff4057;
+}
+.hw-warn {
+  margin: 0 auto;
+  padding: 0.5vh 1.6vw;
+  color: #12202a;
+  background: #9fe8ff;
+  font-family: var(--title);
+  font-size: 2.2vh;
+  white-space: nowrap;
+  animation: hw-from-left 0.35s ease-out;
+}
+.hw-warn.right {
+  animation-name: hw-from-right;
+}
+.hw-warn.shake {
+  background: #ffd23f;
+  animation: hw-swing 0.25s ease-in-out 5 alternate;
+}
+.hw-warn.hidden {
+  display: none;
+}
+@keyframes hw-from-left {
+  from {
+    transform: translateX(-12vw);
+    opacity: 0;
+  }
+}
+@keyframes hw-from-right {
+  from {
+    transform: translateX(12vw);
+    opacity: 0;
+  }
+}
+@keyframes hw-swing {
+  from {
+    transform: translateX(-1vw) rotate(-1.5deg);
+  }
+  to {
+    transform: translateX(1vw) rotate(1.5deg);
+  }
+}
+.hw-views {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+.hw-cell {
+  position: relative;
+  overflow: hidden;
+  box-shadow: 0 0 0 0.35vh var(--c);
+}
+.hw-tag {
+  position: absolute;
+  left: 0.8vh;
+  top: 0.8vh;
+  display: flex;
+  align-items: center;
+  gap: 0.7vh;
+  max-width: calc(100% - 1.6vh);
+  padding: 0.3vh 0.9vh 0.3vh 0.3vh;
+  background: rgba(20, 12, 28, 0.78);
+  border-left: 0.5vh solid var(--c);
+  font-size: 2.1vh;
+}
+.hw-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hw-place {
+  color: var(--yellow);
+  font-family: var(--title);
+  font-size: 1.7vh;
+}
+/* the way to go: a roof between two ropes is a mark */
+.hw-way {
+  position: absolute;
+  left: 0.8vh;
+  right: 0.8vh;
+  bottom: 0.8vh;
+  height: 1vh;
+  background: rgba(20, 12, 28, 0.7);
+}
+.hw-way i {
+  position: absolute;
+  inset: 0;
+  background: var(--c);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.hw-way b {
+  position: absolute;
+  top: -0.4vh;
+  bottom: -0.4vh;
+  width: 0.4vh;
+  background: #f4f0ff;
+}
+.hw-shout,
+.hw-home {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 34%;
+  text-align: center;
+  font-family: var(--title);
+  font-size: 3.4vh;
+  text-shadow: 0 0.5vh 0 #140c1c;
+}
+.hw-shout {
+  display: none;
+  color: #ff8a7a;
+}
+.hw-cell.fell .hw-shout {
+  display: block;
+  animation: hw-shout 1.6s ease-in forwards;
+}
+@keyframes hw-shout {
+  to {
+    transform: translateY(8vh) scale(0.35);
+    opacity: 0;
+  }
+}
+.hw-home {
+  top: 22%;
+  color: var(--yellow);
+}
+.hw-count {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22vh;
+  color: #fff;
+  text-shadow: 0 1vh 0 #000;
+  pointer-events: none;
+}
+.hw-count.go {
+  color: var(--yellow);
+}
+.hw-count.hidden {
+  display: none;
+}
+
+/* ---------------------------------------------------------------- TV: between the rounds */
+.hw-break {
+  gap: 2vh;
+}
+
+.hw-results {
+  width: max-content;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 0.7vh;
+}
+.hw-res {
+  display: grid;
+  grid-template-columns: 2em 3.4vh 18vw 11vw 9vw 5vw 6vw;
+  align-items: center;
+  gap: 1vw;
+  padding-left: 0.6vw;
+  font-size: 2.7vh;
+  border-left: 0.5vh solid var(--c, transparent);
+}
+.hw-head {
+  font-size: 2vh;
+}
+.hw-head .hw-res-total {
+  grid-column: 7;
+}
+.hw-res.first {
+  color: var(--yellow);
+}
+.hw-res-name {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hw-res-falls {
+  color: #ff8a9a;
+}
+.hw-res-clean,
+.hw-res-pts {
+  color: #6fdc4a;
+}
+.hw-res-pts,
+.hw-res-total {
+  text-align: right;
+}
+
+/* ---------------------------------------------------------------- phone */
+/* the shell, the sides and the ⚙ panel: shared-player.css (.pp-pad …) */
+.hw-pad {
+  --pp-accent: #6fdc4a;
+  --pp-panel: var(--bg2);
+  --pp-pad-bg: linear-gradient(#46307c, #8a4490 60%, #d8607e);
+  border-top: 4px solid var(--c, #3ee0d0);
+}
+.hw-pad.fell {
+  --pp-pad-bg: linear-gradient(#2a1a2c, #5a1a2c);
+}
+.hw-pad pp-button.hw-walk {
+  --pp-btn-size: calc(min(34vw, 52vh) * var(--k));
+  --pp-btn-bg: radial-gradient(circle at 35% 30%, #fff2c0, #ffd23f 55%, #b87a10);
+  --pp-btn-ring: #f4f0ff;
+}
+.hw-hud {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+  padding: max(6px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) 0
+    max(10px, env(safe-area-inset-left));
+}
+.hw-hud .chip {
+  font-size: 20px;
+  background: rgba(0, 0, 0, 0.6);
+}
+.hw-hud .chip:empty {
+  display: none;
+}
+.hw-hud-r {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.hw-pwarn {
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  top: 17%;
+  transform: translateX(-50%);
+  padding: 5px 16px;
+  font-size: 22px;
+  white-space: nowrap;
+  color: #12202a;
+  background: #9fe8ff;
+}
+.hw-pwarn.shake {
+  background: #ffd23f;
+}
+.hw-pwarn.hidden,
+.hw-status.hidden,
+.hw-pcount.hidden {
+  display: none;
+}
+/* the walker from behind, as they lean right now */
+.hw-gauge {
+  --u: 1vh;
+  position: absolute;
+  left: 50%;
+  bottom: 16%;
+  width: 0;
+  height: 0;
+  color: #f4f0ff;
+}
+.hw-gauge.tight {
+  color: #ff5a4a;
+}
+.hw-man {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  transform-origin: 0 100%;
+  transition: transform 0.1s linear;
+}
+.hw-man i {
+  position: absolute;
+  background: currentColor;
+}
+.hw-head {
+  left: calc(-5 * var(--u));
+  bottom: calc(27 * var(--u));
+  width: calc(10 * var(--u));
+  height: calc(10 * var(--u));
+}
+.hw-body {
+  left: calc(-3 * var(--u));
+  bottom: 0;
+  width: calc(6 * var(--u));
+  height: calc(26 * var(--u));
+}
+.hw-pole {
+  left: calc(-24 * var(--u));
+  bottom: calc(17 * var(--u));
+  width: calc(48 * var(--u));
+  height: calc(2.4 * var(--u));
+  box-shadow: 0 0 0 calc(0.6 * var(--u)) #2a1d4f;
+}
+.hw-line {
+  position: absolute;
+  left: calc(-26 * var(--u));
+  width: calc(52 * var(--u));
+  height: calc(1.6 * var(--u));
+  background: #ffe9b0;
+}
+.hw-status {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 4%;
+  z-index: 3;
+  text-align: center;
+  font-size: 20px;
+  text-shadow: 0 2px 0 #140c1c;
+  pointer-events: none;
+}
+.hw-tiltbox {
+  align-items: flex-end;
+  pointer-events: none;
+  z-index: 3;
+}
+.hw-tiltbox .btn {
+  pointer-events: auto;
+}
+/* (the empty place of the stick) */
+.hw-pad.tilting .hw-left {
+  display: none;
+}
+.hw-pcount {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 40vh;
+  color: #fff;
+  text-shadow: 0 1vh 0 #000;
+  pointer-events: none;
+}
+.hw-ppts {
+  color: #6fdc4a;
+}
+/* a PC: the TV picture shows it all */
+.hw-pad.pad-hud {
+  border-top: 0;
+}
+.hw-pad.pad-hud :is(.hw-hud, .hw-gauge, .hw-pwarn, .hw-pcount, .hw-status) {
+  display: none;
+}

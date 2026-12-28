@@ -5,6 +5,7 @@
  *   <pp-button>    action button with cooldown ring (button.ts)
  *   <pp-tilt>      tilt of the phone (motion sensors, native range slider as fallback) (tilt.ts)
  *   <pp-look>      drag-to-look zone for 3D games (look.ts)
+ *   Wheel          the phone turned like a steering wheel, −1 … 1 (wheel.ts, no element)
  *
  * They are native custom elements (shadow DOM, Pointer Events) and work on their own; `Controller`
  * collects them into one `PadState` (shared/controller.ts) and sends it to the server: at most
@@ -27,6 +28,7 @@ import { PpTilt } from './tilt.js';
 import { PpLook, type LookDelta } from './look.js';
 
 export { PpJoystick, PpButton, PpTilt, PpLook };
+export { Wheel, type WheelState } from './wheel.js';
 export type { StickValue } from './joystick.js';
 export type { LookDelta } from './look.js';
 export type { TiltMark, TiltMode } from './tilt.js';

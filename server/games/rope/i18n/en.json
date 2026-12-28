@@ -1,0 +1,97 @@
+{
+  "name": "High Wire",
+  "tagline": "Balance from roof to roof – and whatever you do, don't look down!",
+  "settings": {
+    "rounds": "Rounds",
+    "wind": "Wind",
+    "length": "Rope length",
+    "control": "Keep your balance with",
+    "how": "Hold your phone sideways: it is your balancing pole. Tilt it left and right, hold 👣 to walk. Without sensors the stick does it, on a PC A/D and the space bar. {n} ropes per round."
+  },
+  "wind": {
+    "breeze": "Light breeze",
+    "windy": "Windy",
+    "storm": "Storm"
+  },
+  "control": {
+    "free": "As everybody likes",
+    "tilt": "Tilting the phone",
+    "touch": "Stick / keys"
+  },
+  "intro": {
+    "rule1tilt": "Your phone is the balancing pole: when you tip to the left, tilt it to the right – and the other way round.",
+    "rule1touch": "The stick is your balancing pole: when you tip to the left, push it to the right – and the other way round.",
+    "rule1free": "Your phone is the balancing pole: when you tip to the left, tilt it to the right – and the other way round. ⚙ switches to the stick.",
+    "rule2": "Hold 👣 to walk. Standing still is safer.",
+    "rule3": "Gusts and a swinging rope are announced shortly before they come.",
+    "rule4": "Fell off? You go on from the last roof. The first one across wins – {n} extra points without a fall.",
+    "mode": "{rounds} rounds, {ropes} ropes per round"
+  },
+  "howto": {
+    "left": "Tilt to the left",
+    "right": "Tilt to the right",
+    "steer": "Left thumb: keep your balance",
+    "walk": "Hold with the right thumb: walk"
+  },
+  "board": {
+    "round": "Round {n}/{total}",
+    "go": "GO!",
+    "gustLeft": "Gust from the left!",
+    "gustRight": "Gust from the right!",
+    "shake": "The rope is swinging!",
+    "fell": "Aaaaah!",
+    "home": "Place {n}!",
+    "togo": "{n} m",
+    "place": "{n}."
+  },
+  "break": {
+    "title": "After round {n}",
+    "ropes": "{n} of {of} ropes",
+    "clean": "no fall",
+    "falls": "{n} falls",
+    "total": "Total",
+    "next": "On we go …",
+    "end": "That was the last round!",
+    "fall": "1 fall"
+  },
+  "player": {
+    "balance": "Balance",
+    "walk": "Walk",
+    "tilt": "Balance by tilting",
+    "straight": "Set level",
+    "ask": "Allow sensors",
+    "noSensor": "No sensors found – the stick does it.",
+    "keys": "Keyboard: A/D or ←/→ = balance, hold Space = walk",
+    "place": "Place {n}",
+    "roof": "Safe on the roof",
+    "fell": "You fell! Back in {n} …",
+    "home": "You made it! Place {n}",
+    "look": "Watch the big screen!",
+    "pts": "+{n} points",
+    "total": "{n} points in total · place {rank}"
+  },
+  "stats": {
+    "played": "High Wire played",
+    "won": "High Wire won",
+    "ropes": "Ropes crossed",
+    "falls": "Falls"
+  },
+  "ach": {
+    "star": {
+      "name": "Star of the Ring",
+      "desc": "Won High Wire against at least two others."
+    },
+    "brink": {
+      "name": "On the Brink",
+      "desc": "Caught yourself at the last moment three times in one round."
+    },
+    "storm": {
+      "name": "Head for Heights",
+      "desc": "Made it across in a storm without a single fall."
+    },
+    "stubborn": {
+      "name": "Never Say Die",
+      "desc": "Fell five times in one round and still made it across."
+    }
+  }
+}

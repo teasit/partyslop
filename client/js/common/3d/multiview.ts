@@ -4,9 +4,7 @@
  * frames and names over it, in the grid that `fit` works out:
  *
  *   const mv = new MultiView(forestStage({ width: 480, height: 270 }), order.length, 'forest-tv');
- *   mv.mount(box);
- *   mv.onGrid = (g) => …;                         // where the cells are: CSS variables of the page
- *   mv.fit(box.clientWidth, box.clientHeight, 8); // and again when the box changes
+ *   const off = mv.fill(box, 8);                // the canvas under the cells of `box` (.pp-cells)
  *   mv.start({
  *     frame: (dt) => world.update(dt),            // once per animation frame
  *     view: (i, dt) => placeCameraFor(order[i]),  // before view i is rendered
@@ -94,6 +92,34 @@ export class MultiView {
       c.classList.add('pp-views');
       parent.prepend(c);
     });
+  }
+
+  /**
+   * Fills a box of the page: the canvas under what is there, the views as big as they fit, again
+   * whenever the box changes. Its children (class `pp-cells`, pixel.css) lie exactly over the views:
+   * --cols, --cw, --ch, --gx, --gy, --left, --top. Returns the function that stops it.
+   */
+  fill(box: HTMLElement, gap: number, onGrid?: (g: ViewGrid) => void): () => void {
+    this.mount(box);
+    this.onGrid = (g) => {
+      const px = {
+        cw: g.w,
+        ch: g.h,
+        gx: g.gapX,
+        gy: g.gapY,
+        left: Math.max(0, Math.floor((box.clientWidth - g.width) / 2)),
+        top: Math.max(0, Math.floor((box.clientHeight - g.height) / 2)),
+      };
+      box.style.setProperty('--cols', String(g.cols));
+      for (const [k, v] of Object.entries(px)) box.style.setProperty(`--${k}`, `${v}px`);
+      onGrid?.(g);
+    };
+    const fit = () => this.fit(box.clientWidth, box.clientHeight, gap);
+    fit();
+    const sized = new ResizeObserver(fit);
+    // (the grid changes the padding: only the size outside counts, or it would call itself)
+    sized.observe(box, { box: 'border-box' });
+    return () => sized.disconnect();
   }
 
   /** Lays the views out in a box of the page (CSS pixels), as big as they fit. */
