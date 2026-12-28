@@ -5,6 +5,8 @@ import { test, describe, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   addDirt,
+  arrowAim,
+  arrowTip,
   boomOf,
   bomberRun,
   buildWorld,
@@ -459,6 +461,37 @@ test('tanks: a shell flies a parabola; wind pushes it', () => {
   const expected = s.y - (s.vy * s.vy) / (2 * GRAVITY);
   assert.ok(Math.abs(top - expected) < 4, `apex ${top} ≈ ${expected}`);
   assert.ok(windy.pts.at(-1)![0] > calm.pts.at(-1)![0] + 20, 'blown along');
+});
+
+test('tanks: the aiming arrow – angle and power from its tip and back, on every side of a planet', () => {
+  const near = (a: number, b: number) => assert.ok(Math.abs(a - b) <= 1, `${a}, not ${b}`);
+  for (const [rot, radial] of [
+    [0, false],
+    [45, false],
+    [0, true],
+    [90, true],
+    [180, true],
+    [-120, true],
+  ] as const)
+    for (const angle of [5, 60, 90, 150])
+      for (const power of [20, 70, 100]) {
+        const got = arrowAim(...arrowTip(angle, power, rot, radial), rot, radial);
+        near(got.angle, angle);
+        near(got.power, power);
+      }
+  // it points where the shell flies
+  const s = shotFrom({ x: 200, y: 100, rot: 180 }, 60, 80, true);
+  const [x, y] = arrowTip(60, 80, 180, true);
+  assert.ok(Math.abs(Math.atan2(s.vy, s.vx) - Math.atan2(y, x)) < 1e-6);
+  // pulled too far: full power, the same direction; the tip comes along
+  const far = arrowAim(-3, -3, 0, false);
+  assert.equal(far.power, 100);
+  near(far.angle, 135);
+  near(Math.hypot(...far.tip) * 100, 100);
+  // pulled below the horizon: flat, the tip stays on it
+  const low = arrowAim(0.5, 0.4, 0, false);
+  near(low.angle, 0);
+  assert.ok(Math.abs(low.tip[1]) < 1e-9);
 });
 
 test('tanks: a direct hit hurts, a kill is credited; shots fly at once', () => {

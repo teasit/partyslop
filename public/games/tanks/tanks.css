@@ -609,39 +609,45 @@
   border-color: var(--tk-gold);
 }
 
+/* as high as the page (the touchpad takes what is left), not only as high as its parts */
+.tanks-p:has(> .tk-pad:not(.wf)) {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+.tk-pad .tk-pmain,
+.tk-controls {
+  flex: 1;
+  min-height: 0;
+}
 .tk-controls {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 9px;
 }
-.tk-row {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-/* the three bars (angle, power, fuel) look alike: a button left and right, the bar between */
+/* every button of the pad */
 .tk-hold,
-.tk-drive {
+.tk-drive,
+.tk-dir {
   flex: none;
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 56px;
-  height: 48px;
   padding: 0;
   font-size: 22px;
   font-family: var(--body);
   color: #fff;
   background: var(--panel2);
   border: 3px solid var(--line);
-  box-shadow: inset 0 -4px 0 rgba(0, 0, 0, 0.35);
+  box-shadow:
+    inset 0 3px 0 rgba(255, 255, 255, 0.12),
+    inset 0 -4px 0 rgba(0, 0, 0, 0.35);
   touch-action: none;
 }
 .tk-hold:active:not(:disabled),
 .tk-drive:active:not(:disabled) {
   background: var(--panel3);
-  transform: translateY(2px);
-  box-shadow: none;
+  box-shadow: inset 0 3px 0 rgba(0, 0, 0, 0.3);
 }
 .tk-drive.on {
   background: var(--cyan);
@@ -649,141 +655,213 @@
 }
 .tk-hold:disabled,
 .tk-drive:disabled,
+.tk-dir:disabled,
+.tk-now:disabled,
 .tk-weapon:disabled {
   opacity: 0.4;
 }
-.tk-drive-icon {
-  display: block;
+
+/* angle and power (or the mark and the bomber's direction), with buttons for the last bit */
+.tk-read {
+  flex: none;
+  display: flex;
+  gap: 4px;
+  height: 48px;
 }
-.tk-bar {
+.tk-hold {
+  width: 44px;
+}
+.tk-val {
   position: relative;
   flex: 1;
   min-width: 0;
-  height: 48px;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
   overflow: hidden;
-  background: rgba(0, 0, 0, 0.4);
-  border: 2px solid var(--line);
+  line-height: 0.95;
+  white-space: nowrap;
+  background: var(--line);
 }
-.tk-bar.touch {
-  touch-action: none;
-  cursor: ew-resize;
+.tk-val small,
+.tk-val b {
+  position: relative;
+  text-shadow: 0 2px 0 var(--line);
 }
-.tk-target .tk-bar-thumb {
-  background: #ff4057;
+.tk-val small {
+  font-size: 15px;
+  color: var(--muted);
 }
-/* the bomber: from the left or from the right */
-.tk-dir {
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  height: 44px;
+.tk-val b {
+  font-size: 23px;
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.tk-power small {
   color: #fff;
-  font-family: var(--body);
-  font-size: 20px;
-  background: rgba(0, 0, 0, 0.35);
-  border: 3px solid var(--line);
 }
-.tk-dir.on {
-  background: var(--panel3);
-  border-color: var(--tk-gold);
-}
-.tk-dir:disabled {
-  opacity: 0.4;
-}
-.tk-dir span {
-  display: inline-flex;
-}
-.tk-bar.off {
-  opacity: 0.55;
-}
-.tk-bar-fill {
+.tk-power i {
   position: absolute;
   left: 0;
   top: 0;
   bottom: 0;
-  opacity: 0.55;
+  background: #a5442c;
 }
-.tk-power .tk-bar-fill {
-  background: linear-gradient(90deg, var(--cyan), var(--tk-gold) 70%, var(--tk-hot));
+.tk-dir {
+  width: 68px;
+  touch-action: manipulation;
 }
-.tk-fuel .tk-bar-fill {
-  background: var(--orange);
-  transition: width 0.15s;
-}
-/* the angle: straight up in the middle, a mark where the barrel points */
-.tk-angle::before {
-  content: '';
-  position: absolute;
-  left: 50%;
-  top: 0;
-  bottom: 0;
-  width: 2px;
-  margin-left: -1px;
-  background: rgba(255, 255, 255, 0.18);
-}
-.tk-bar-thumb {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 6px;
-  margin-left: -3px;
+.tk-dir.on {
+  color: #000;
   background: var(--tk-gold);
-  box-shadow: 0 0 0 2px #140c1c;
 }
-.tk-bar-label {
-  position: relative;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  pointer-events: none;
-  text-shadow: 0 2px 0 #000;
-}
-.tk-val {
-  font-size: 24px;
-  font-variant-numeric: tabular-nums;
+.tk-plane-icon {
+  width: 48px;
 }
 
-.tk-weapons {
+/* the touchpad (<pp-look>): pixel dots that light up around the finger */
+.tk-touchbox {
+  flex: 1;
+  min-height: 120px;
   display: flex;
-  gap: 6px;
-  overflow-x: auto;
-  padding-bottom: 2px;
-  scrollbar-width: none;
 }
-.tk-weapon {
-  flex: none;
+.tk-touch {
+  --dots: radial-gradient(circle, currentColor 2px, transparent 2.5px) center / 18px 18px;
+  --pp-look-trail: var(--tk-gold);
+  flex: 1;
+  overflow: hidden;
+  color: rgba(98, 239, 217, 0.22);
+  background: var(--dots), var(--panel);
+  border: 3px solid var(--panel3);
+  box-shadow:
+    0 0 0 3px var(--line),
+    inset 0 0 0 4px rgba(var(--line-rgb), 0.45);
+}
+.tk-touch::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  color: var(--cyan);
+  background: var(--dots);
+  mask-image: radial-gradient(circle 95px at var(--fx, 50%) var(--fy, 50%), #000, transparent);
+  opacity: 0;
+  transition: opacity 0.25s;
+  pointer-events: none;
+}
+.tk-touch[active] {
+  border-color: var(--cyan);
+}
+.tk-touch[active]::before {
+  opacity: 1;
+}
+.tk-touch::part(hint) {
+  inset: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
-  min-width: 70px;
-  padding: 4px 6px;
+  justify-content: center;
+  gap: 8px;
+  padding: 8px 16px;
+  color: var(--text);
+  font: 19px/1.15 var(--body);
+}
+.tk-touch > b {
+  color: var(--tk-gold);
+  font: 15px/1.2 var(--title);
+}
+.tk-touch > span {
+  max-width: 300px;
+}
+.tk-pad.locked .tk-touch {
+  pointer-events: none;
+  opacity: 0.5;
+}
+
+/* drive, the weapon, FIRE */
+.tk-foot {
+  flex: none;
+  display: flex;
+  gap: 9px;
+}
+.tk-go {
+  flex: none;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 5px;
+  width: 128px;
+}
+.tk-drive {
+  height: 58px;
+}
+.tk-drive-icon {
+  display: block;
+  width: 39px;
+  height: 21px;
+}
+.tk-fuel {
+  grid-column: 1 / -1;
+  height: 9px;
+  background: var(--line);
+}
+.tk-fuel i {
+  display: block;
+  height: 100%;
+  background: var(--orange);
+  transition: width 0.15s;
+}
+.tk-now,
+.tk-weapon {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
   color: #fff;
   font-family: var(--body);
-  font-size: 14px;
-  background: rgba(0, 0, 0, 0.35);
-  border: 3px solid var(--line);
+  background: rgba(var(--line-rgb), 0.7);
+  border: 3px solid var(--panel2);
+}
+.tk-now {
+  flex: none;
+  flex-direction: column;
+  gap: 2px;
+  width: 88px;
+  height: 72px;
+  font-size: 15px;
+  background: var(--panel);
+  border-color: var(--tk-gold);
 }
 .tk-weapon.on {
   background: var(--panel3);
   border-color: var(--tk-gold);
 }
 .tk-wname {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  line-height: 1;
   white-space: nowrap;
 }
 .tk-wcount {
+  position: absolute;
+  right: 4px;
+  bottom: 2px;
+  font-size: 18px;
+  line-height: 1;
   color: var(--tk-gold);
+  text-shadow: 0 2px 0 #000;
 }
-
+.tk-now .tk-wcount {
+  top: 3px;
+  bottom: auto;
+}
 .tk-fire {
-  width: 100%;
-  min-height: 60px;
-  font-size: 24px;
+  flex: 1;
+  min-width: 0;
+  height: 72px;
+  padding: 0;
+  font-size: 19px;
   background: var(--tk-hot);
   color: #fff;
 }
@@ -793,8 +871,47 @@
 .tk-fire.done {
   background: var(--panel2);
   color: var(--tk-ok);
-  font-size: 16px;
+  font-size: 28px;
   opacity: 1;
+}
+/* every weapon, over the lower part of the pad */
+.tk-sheet {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 81px;
+  z-index: 5;
+  max-height: calc(100% - 90px);
+  overflow-y: auto;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+  padding: 10px;
+  background: var(--panel);
+  border: 3px solid var(--panel3);
+  box-shadow: 0 0 0 3px var(--line);
+}
+.tk-sheet .tk-weapon {
+  justify-content: flex-start;
+  gap: 8px;
+  min-height: 52px;
+  padding: 0 6px;
+  font-size: 19px;
+  text-align: left;
+}
+/* next to the name, so it never lies on the line below it */
+.tk-sheet .tk-wcount {
+  top: 5px;
+  bottom: auto;
+}
+.tk-weapon small {
+  display: block;
+  margin-top: 2px;
+  font-size: 16px;
+  color: var(--muted);
+}
+.tk-weapon.on small {
+  color: #fff;
 }
 .tk-pad.locked .tk-controls {
   filter: saturate(0.6);
@@ -836,30 +953,6 @@
   font-size: 14px;
 }
 
-/* portrait: use the height for bigger buttons */
-@media (orientation: portrait) {
-  .tk-controls {
-    gap: 10px;
-  }
-  .tk-hold,
-  .tk-drive,
-  .tk-bar {
-    height: 54px;
-  }
-  .tk-hold,
-  .tk-drive {
-    width: 64px;
-  }
-  .tk-weapon {
-    min-width: 78px;
-    padding: 6px;
-  }
-  .tk-fire {
-    min-height: 72px;
-    font-size: 28px;
-  }
-}
-
 /* narrow phones: everybody else on a line of their own */
 @media (max-width: 480px) {
   .tk-head {
@@ -874,58 +967,131 @@
     margin-left: auto;
   }
 }
-/* short phones: smaller controls, so FIRE still fits */
+/* narrow phones: the plane buttons leave room for the weapon's name */
+@media (max-width: 380px) {
+  .tk-dir {
+    width: 54px;
+  }
+  .tk-sheet .tk-weapon {
+    gap: 5px;
+    padding: 0 3px;
+    font-size: 17px;
+  }
+  .tk-weapon small {
+    font-size: 15px;
+  }
+  .tk-plane-icon {
+    width: 40px;
+  }
+  .tk-hold {
+    width: 38px;
+  }
+  .tk-go {
+    width: 112px;
+  }
+  .tk-now {
+    width: 78px;
+  }
+}
+/* short phones: a smaller map and smaller controls, so the touchpad keeps its room */
 @media (orientation: portrait) and (max-height: 700px) {
+  .tk-mapbox {
+    width: 82%;
+    align-self: center;
+  }
+  .tk-touch::part(hint) {
+    gap: 4px;
+    font-size: 17px;
+  }
   .tk-pad,
   .tk-pmain,
   .tk-controls {
     gap: 6px;
   }
-  .tk-hold,
-  .tk-drive,
-  .tk-bar {
+  .tk-touchbox {
+    min-height: 92px;
+  }
+  .tk-read {
     height: 42px;
   }
-  .tk-weapon {
-    min-width: 64px;
-    padding: 2px 4px;
+  .tk-drive {
+    height: 42px;
+  }
+  .tk-now,
+  .tk-fire {
+    height: 56px;
+  }
+  .tk-now img {
+    width: 28px;
+    height: 28px;
   }
   .tk-fire {
-    min-height: 50px;
-    font-size: 22px;
+    font-size: 17px;
+  }
+  .tk-sheet {
+    bottom: 62px;
   }
 }
 
-/* landscape phones: the map on the left, the controls on the right */
+/* landscape phones: the map on the left, the touchpad and the controls on the right */
 @media (orientation: landscape) and (max-height: 560px) {
   .tk-pad {
     font-size: 16px;
     gap: 6px;
   }
-  .tk-pmain {
+  .tk-pad .tk-pmain {
     flex-direction: row;
-    align-items: flex-start;
+    align-items: stretch;
   }
   .tk-mapbox {
     flex: 1.1;
+    min-width: 0;
   }
   .tk-controls {
-    flex: 1;
     min-width: 0;
     gap: 6px;
   }
-  .tk-hold,
-  .tk-drive,
-  .tk-bar {
+  .tk-read {
     height: 40px;
   }
+  .tk-hold {
+    width: 36px;
+  }
+  .tk-touchbox {
+    min-height: 90px;
+  }
+  .tk-touch::part(hint) {
+    gap: 4px;
+    font-size: 17px;
+  }
+  .tk-go {
+    width: 112px;
+  }
+  .tk-drive {
+    height: 42px;
+  }
+  .tk-now {
+    width: 76px;
+  }
+  .tk-now,
   .tk-fire {
-    min-height: 48px;
+    height: 56px;
+  }
+  .tk-now img {
+    width: 28px;
+    height: 28px;
+  }
+  .tk-fire {
+    font-size: 15px;
+  }
+  .tk-sheet {
+    bottom: 62px;
+    grid-template-columns: repeat(3, 1fr);
   }
 }
 
-/* the PC layout (the kit's frame, as a grid: the map widget stays in its box) – the battlefield
-   big on the left, my tank, the others, the timer and the controls on the right */
+/* a big screen (the kit's frame, as a grid: the map widget stays in its box) – a tablet: the
+   battlefield big on the left, my tank, the others, the timer, the touchpad and the controls right */
 .tk-pad.wf {
   display: grid;
   grid-template-columns: minmax(0, 1fr) clamp(400px, 34vw, 640px);
@@ -950,13 +1116,9 @@
   grid-row: 2 / span 6;
   align-self: start;
 }
-.tk-pad.wf > :not(.tk-pmain):not(.tk-toast):not(.tk-top),
+.tk-pad.wf > :where(:not(.tk-pmain, .tk-toast, .tk-top)),
 .tk-pad.wf .tk-controls {
   grid-column: 2;
-}
-/* my column starts below the top bar that hovers in the top right corner */
-body.pc .tk-pad.wf > .tk-head {
-  margin-top: var(--topbar-h, 0px);
 }
 /* wind and turn are in the line above the battlefield */
 .tk-pad.wf .tk-pwind,
@@ -966,10 +1128,114 @@ body.pc .tk-pad.wf > .tk-head {
 .tk-pad.wf .tk-head {
   flex-wrap: wrap;
 }
-/* a PC: every weapon in sight (no strip to swipe – a mouse can't), in rows */
-.tk-pad.wf .tk-weapons {
+.tk-pad.wf .tk-touchbox {
+  min-height: 260px;
+}
+/* every weapon in sight */
+.tk-pad.wf .tk-foot {
   flex-wrap: wrap;
-  overflow: visible;
+}
+.tk-weapons {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 5px;
+}
+.tk-pad.wf .tk-weapons {
+  order: -1;
+  flex-basis: 100%;
+}
+.tk-weapons .tk-weapon {
+  height: 52px;
+}
+
+/* a PC: no touchpad – the battlefield as big as the window allows (the mouse aims on it), below it
+   everything in one bar */
+.tk-pad.wf.dock {
+  --tk-dock: 128px;
+  /* the line above the battlefield, the page's padding and the gaps */
+  --tk-map: min(100%, (var(--app-h, 100dvh) - var(--tk-dock) - 80px) * 16 / 9);
+  grid-template-columns: minmax(300px, 1.1fr) 3fr;
+  gap: 8px 14px;
+}
+.tk-pad.wf.dock > .tk-top,
+.tk-pad.wf.dock .tk-mapbox {
+  grid-column: 1 / -1;
+  justify-self: center;
+  width: var(--tk-map);
+}
+.tk-pad.wf.dock > .tk-top {
+  min-height: 34px;
+  padding: 0;
+}
+.tk-pad.wf.dock .tk-mapbox {
+  grid-row: 2;
+  cursor: crosshair;
+}
+.tk-pad.wf.dock .zoom-ctl,
+.tk-pad.wf.dock .tk-touchbox,
+/* the clock and the bar on the TV's line say it already */
+.tk-pad.wf.dock > .tbar {
+  display: none;
+}
+.tk-pad.wf.dock .tk-controls {
+  display: contents;
+}
+.tk-pad.wf.dock > .tk-head {
+  grid-column: 1;
+  grid-row: 3;
+  flex-wrap: nowrap;
+  height: 34px;
+}
+.tk-pad.wf.dock .tk-read {
+  grid-column: 1;
+  grid-row: 4;
+  align-self: start;
+  height: 56px;
+}
+.tk-pad.wf.dock .tk-hold {
+  width: 38px;
+}
+.tk-pad.wf.dock .tk-dir {
+  width: 50px;
+}
+.tk-pad.wf.dock .tk-foot {
+  grid-column: 2;
+  grid-row: 3 / span 2;
+  display: grid;
+  grid-template-columns: 132px minmax(0, 1fr) clamp(150px, 16vw, 240px);
+  height: 98px;
+}
+.tk-pad.wf.dock .tk-go {
+  width: auto;
+  grid-template-rows: 1fr 9px;
+}
+.tk-pad.wf.dock .tk-drive,
+.tk-pad.wf.dock .tk-fire {
+  height: auto;
+}
+.tk-pad.wf.dock .tk-fire {
+  font-size: 22px;
+}
+.tk-pad.wf.dock .tk-weapons {
+  order: 0;
+}
+.tk-pad.wf.dock .tk-weapon {
+  height: auto;
+}
+.tk-weapon kbd {
+  position: absolute;
+  left: 4px;
+  top: 2px;
+  font: 15px/1 var(--body);
+  color: var(--muted);
+}
+.tk-pad.wf.dock > .tk-keys {
+  grid-column: 1 / -1;
+  grid-row: 5;
+}
+/* the floating emotes stay above the bar */
+body:has(.tk-pad.dock) {
+  --dock-h: 134px;
 }
 
 /* ---------------------------------------------------------------- phone: choose a vehicle */

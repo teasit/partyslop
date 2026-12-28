@@ -287,6 +287,46 @@ export function shotFrom(
   return { x, y, vx, vy };
 }
 
+/** the aiming arrow of the phone at full power, as a share of the field's width */
+export const ARROW = 0.26;
+
+/** Where the aiming arrow starts: over the middle of the tank (it doesn't jump with the gun's side). */
+export function arrowFrom(t: { x: number; y: number; rot: number }): [number, number] {
+  const [ux, uy] = rotUp(t.rot);
+  return [t.x + ux * PIVOT_Y, t.y + uy * PIVOT_Y];
+}
+
+/** The tip of the aiming arrow from its start: its direction is the shot's, length 1 = power 100. */
+export function arrowTip(
+  angle: number,
+  power: number,
+  rot: number,
+  radial: boolean,
+): [number, number] {
+  const a = (worldAngle(angle, rot, radial) * Math.PI) / 180;
+  return [(Math.cos(a) * power) / 100, (-Math.sin(a) * power) / 100];
+}
+
+/**
+ * The aim for an arrow pulled to (x, y) (as in arrowTip), and where its tip ends up: never below the
+ * tank's horizon (in space: its own, on whatever side of the planet) and never longer than full power.
+ */
+export function arrowAim(x: number, y: number, rot: number, radial: boolean) {
+  const [ux, uy] = radial ? rotUp(rot) : [0, -1];
+  let along = -x * uy + y * ux,
+    up = Math.max(0, x * ux + y * uy);
+  const d = Math.hypot(along, up);
+  if (d > 1) {
+    along /= d;
+    up /= d;
+  }
+  return {
+    angle: d ? clampAngle((Math.atan2(up, along) * 180) / Math.PI) : 90,
+    power: clampPower(Math.hypot(along, up) * 100),
+    tip: [-along * uy + up * ux, along * ux + up * uy] as [number, number],
+  };
+}
+
 /**
  * The flight of a plain shell: points every FRAME_MS until it hits the ground (or a fluid),
  * leaves the field or `maxMs` is over. `world` null: no ground (the phone's aiming guide). Tanks

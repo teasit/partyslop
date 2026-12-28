@@ -1388,7 +1388,7 @@ test(
 );
 
 test(
-  'browser: Panzerschlacht on a PC – the battlefield big, the controls next to it',
+  'browser: Panzerschlacht on a PC – the battlefield big, the controls below it, the mouse aims',
   { skip },
   async () => {
     const { page, errors, close } = await open('/preview.html?game=tanks&phone=aim&nosettle');
@@ -1396,12 +1396,87 @@ test(
       await page.waitForSelector('html[data-preview="ready"]', { timeout: 30_000 });
       await page.waitForSelector('.tk-pad.wf .tk-mapbox canvas', { timeout: 10_000 });
       const map = (await page.locator('.tk-mapbox').boundingBox())!;
-      const ctl = (await page.locator('.tk-controls').boundingBox())!;
+      const ctl = (await page.locator('.tk-foot').boundingBox())!;
       assert.ok(map.width > 700, `the map is big: ${map.width}px`);
-      assert.ok(ctl.x >= map.x + map.width, 'the controls are right of the map');
+      assert.ok(ctl.y >= map.y + map.height, 'the controls are below the map');
+      // no touchpad for the mouse: it pulls the arrow on the battlefield
+      assert.equal(await page.locator('.tk-touch').isVisible(), false);
+      const aim = () => page.locator('.tk-val b').allTextContents();
+      const before = await aim();
+      const [x, y] = [map.x + map.width / 2, map.y + 40];
+      await page.mouse.move(x, y);
+      await page.mouse.down();
+      await page.mouse.move(x - 60, y + 10, { steps: 4 });
+      await page.mouse.move(x + 60, y - 10, { steps: 4 });
+      await page.mouse.up();
+      assert.notDeepEqual(await aim(), before, 'dragging aims');
       assert.deepEqual(errors, []);
     } finally {
       await close();
+    }
+  },
+);
+
+test(
+  'browser: Panzerschlacht on a phone – the touchpad aims, two plane buttons turn an air strike',
+  { skip },
+  async () => {
+    const ctx = await b.browser.newContext({
+      viewport: { width: 390, height: 844 },
+      hasTouch: true,
+      isMobile: true,
+    });
+    try {
+      const sent = (page: Page, a: string) =>
+        page.evaluate<Record<string, number>[]>(
+          `window.__previewSent.filter((m) => m.a === '${a}')`,
+        );
+      const swipe = async (page: Page) => {
+        const box = (await page.locator('.tk-touch').boundingBox())!;
+        const at = (i: number) => ({
+          touchPoints: [{ x: box.x + box.width / 2 + i * 8, y: box.y + box.height / 2 - i * 3 }],
+        });
+        const cdp = await ctx.newCDPSession(page);
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', ...at(0) });
+        for (let i = 1; i <= 8; i++)
+          await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', ...at(i) });
+        await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      };
+      const p = await b.openIn(ctx, '/preview.html?game=tanks&phone=aim&nosettle');
+      await p.page.waitForSelector('html[data-preview="ready"]', { timeout: 30_000 });
+      await swipe(p.page);
+      await p.page.waitForFunction(`window.__previewSent.some((m) => m.a === 'aim')`, null, {
+        timeout: 5_000,
+      });
+      assert.deepEqual(p.errors, []);
+      await p.close();
+
+      const s = await b.openIn(ctx, '/preview.html?game=tanks&phone=strike&nosettle');
+      await s.page.waitForSelector('html[data-preview="ready"]', { timeout: 30_000 });
+      assert.equal(await s.page.locator('.tk-dir').count(), 2);
+      for (const [i, dir] of [
+        [0, -1],
+        [1, 1],
+      ]) {
+        await s.page.locator('.tk-dir').nth(i).tap();
+        await s.page.waitForFunction(
+          `window.__previewSent.some((m) => m.a === 'target' && m.dir === ${dir})`,
+          null,
+          { timeout: 5_000 },
+        );
+        assert.equal(await s.page.locator('.tk-dir.on').count(), 1);
+      }
+      const marks = (await sent(s.page, 'target')).length;
+      await swipe(s.page);
+      await s.page.waitForFunction(
+        `window.__previewSent.filter((m) => m.a === 'target').length > ${marks}`,
+        null,
+        { timeout: 5_000 },
+      );
+      assert.deepEqual(s.errors, []);
+      await s.close();
+    } finally {
+      await ctx.close();
     }
   },
 );

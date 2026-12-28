@@ -17,7 +17,7 @@
     "bedrock": "Bedrock (otherwise you can fall out of the map)",
     "weapons": "Starting weapons",
     "crateWeapons": "In the crates",
-    "how": "On the phone: set angle and power (drag along the bar or use the buttons), pick a weapon, drive a little, FIRE! Air strikes, dome, teleporter and Sun Eye: tap the map to mark the spot. Together: everybody aims at once, then all shots fly at the same time. One after another: one tank after the other aims and fires while the others watch."
+    "how": "On the phone: swipe on the touchpad. The arrow at your tank follows your finger: its direction is the angle, its length the power. Then pick a weapon, drive a little, FIRE! Air strikes, dome, teleporter and Sun Eye: the touchpad moves the mark, or tap the map. On a PC, drag with the mouse on the battlefield. Together: everybody aims at once, then all shots fly at the same time. One after another: one tank after the other aims and fires while the others watch."
   },
   "wind": {
     "off": "No wind",
@@ -114,6 +114,20 @@
     "sunEye": "A laser from space: three thin beams take aim, then the big beam strikes exactly on the mark – but not through the ground. Usually only from crates.",
     "fatman": "A heavy four-engine bomber drops a huge bomb onto the mark. Usually only from crates."
   },
+  "weaponShort": {
+    "shell": "Endless",
+    "triple": "Three at once",
+    "bouncer": "Bounces 3 times",
+    "cluster": "Bursts mid-air",
+    "roller": "Rolls downhill",
+    "dirt": "Builds a hill",
+    "hook": "Pulls you there",
+    "teleport": "Beams you away",
+    "airstrike": "Three bombs",
+    "dome": "A shield",
+    "sunEye": "Laser from above",
+    "fatman": "A huge bomb"
+  },
   "intro": {
     "rule1": "Every turn everybody aims at the same time on their phone – angle, power, weapon.",
     "rule2": "FIRE! locks your shot. When everybody is ready (or time is up) all shots fly at once.",
@@ -175,7 +189,7 @@
     "kill": "Kill: {name}!",
     "miss": "Missed …",
     "gift": "Supplies: {name}",
-    "keys": "Keyboard: ←/→ angle, ↑/↓ power, A/D drive, Q/E weapon, space = fire",
+    "keys": "Mouse: drag on the battlefield, wheel = power. Keys: arrows aim, A/D drive, 1–0 or Q/E weapon, space = fire",
     "turn": "Turn {n}/{total}",
     "place": "{n}. place",
     "pts": "+{n} points",
@@ -186,7 +200,11 @@
     "waitFor": "{name}'s turn …",
     "target": "Target (tap the map)",
     "fromLeft": "Fly in from the left",
-    "fromRight": "Fly in from the right"
+    "fromRight": "Fly in from the right",
+    "swipe": "Swipe here",
+    "swipeHint": "The arrow follows your finger. Slow aims finely, fast aims far.",
+    "mark": "Target",
+    "weapon": "Weapon"
   },
   "stats": {
     "played": "Tank Clash played",

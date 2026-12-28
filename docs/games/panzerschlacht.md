@@ -15,18 +15,19 @@ is still driving at the end of the round wins it.
   (_Nacheinander_): then the tanks take turns in the line-up's order, the one whose shot it is
   aims and fires alone while the others watch (their phone says whose turn it is and buzzes when
   it's theirs).
-- **Aiming:** drag along the **angle bar** (📐 – left end: the barrel points left, right end:
-  right) and the **power bar** (💪), or fine-tune with **◀ / ▶** and **− / +**; holding a button
-  repeats it. The phone shows the same battlefield as the TV (sky, avatars, health bars, every
+- **Aiming:** swipe on the **touchpad**. The arrow at your tank follows your finger: its direction
+  is the angle, its length the power. A slow finger aims finely, a fast one far. Fine-tune with
+  **◀ / ▶** (angle) and **− / +** (power); holding a button repeats it. The phone shows the same battlefield as the TV (sky, avatars, health bars, every
   shot) – pinch, scroll or use **+ − ⟲** to zoom in and look around (on bigger maps the tanks are
   small at full view). A fading line shows the first part of the flight – without the wind, that part
   is up to you.
-- **Weapons:** pick one in the row under the controls (see below). The shell is endless, the
+- **Weapons:** tap the weapon button next to FEUER! and pick one (see below; a tablet and a PC show
+  them all at once). The shell is endless, the
   specials come once or twice per round.
 - **Strikes from above** (Luftangriff, Dicker Brocken, Sonnenauge, Glaskuppel) and the
-  **Teleporter** aim at a spot instead: **tap the map** (or drag along the 🎯 bar, ◀ / ▶) to put
-  the red mark there. For the bombers choose whether they come **from the left or the right**;
-  the map shows where the bomb is released and its fall onto the mark.
+  **Teleporter** aim at a spot instead: the touchpad moves the red mark (or **tap the map**, or
+  ◀ / ▶). For the bombers two **plane buttons** choose whether they fly **to the left or to the
+  right**; the map shows where the bomb is released and its fall onto the mark.
 - **Your vehicle:** choose one on the phone during the intro and again between the rounds. They aim,
   shoot and are hit alike; only these things differ (setting _Fahrzeuge zur Wahl_, off: tanks only):
 
@@ -37,7 +38,7 @@ is still driving at the end of the round wins it.
   | Halbkette       | 90 %   | 60 px            | one more of each |
   | Schwerer Panzer | 115 %  | 24 px, slow      | as set           |
 
-- **Driving:** hold the **tank buttons** next to the fuel bar (⛽) to roll left or right – a
+- **Driving:** hold the **tank buttons** (the fuel bar is below them) to roll left or right – a
   little each turn (the fuel refills every turn). The tank tilts with the ground (in 15° steps)
   and rolls over small bumps and spikes; walls and very steep slopes stop you. In space you can
   drive all the way around your planet.
@@ -69,7 +70,9 @@ is still driving at the end of the round wins it.
   nearly destroyed, cheering when the round is won), a health bar, the damage flying off every
   hit; your phone shows what your shot did after every volley and buzzes. The emote bar stays
   on the phone during the game.
-- Keyboard on a computer: ←/→ angle, ↑/↓ power (Shift = 5 at a time), A/D drive, Q/E weapon,
+- **On a computer** there is no touchpad: drag with the mouse on the battlefield (the arrow follows
+  the pointer), the wheel changes the power, everything else is in the bar below. Keyboard: ←/→
+  angle, ↑/↓ power (Shift = 5 at a time; with a mark: ←/→ move it), A/D drive, 1–0 or Q/E weapon,
   Space fire.
 
 Players who join during the game start in the next round.
