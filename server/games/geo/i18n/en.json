@@ -10,18 +10,22 @@
   },
   "mode": {
     "name": "Place name",
-    "photo": "Photo",
-    "photoDesc": "A photo from Wikipedia instead of the name (without a photo the name is shown)"
+    "street": "Street View",
+    "streetDesc": "Look around in Google Street View instead of the name (loads pictures from Google)",
+    "mixed": "Mixed",
+    "mixedDesc": "In turns: one round Street View, one round the place name"
   },
   "intro": {
     "rule1": "A place is wanted – sometimes a city, sometimes a mountain, sometimes a tiny village.",
     "rule2": "Drop a pin on the map on your phone. Zoom with two fingers!",
     "rule3": "The closer, the more points – up to 1,000 per round.",
-    "rule4": "In photo mode you only see a picture of the place. Good luck!",
+    "rule4": "You are somewhere in Street View. Look around on your phone and find out where!",
+    "ruleMixed": "In turns you are somewhere in Street View (look around on your phone!) or get the name of the place.",
     "info": "{rounds} rounds · {time} seconds per place"
   },
   "whereIs": "Where is…",
-  "whereWas": "Where was this photo taken?",
+  "whereWas": "Where are we?",
+  "loading": "Loading Street View …",
   "done": "{n}/{total} have guessed",
   "km": "{n} km",
   "noGuesses": "Nobody guessed.",
@@ -29,6 +33,8 @@
     "tapMap": "Tap the map to drop your pin.",
     "confirm": "Here!",
     "sent": "Pin dropped!",
+    "look": "Look around",
+    "map": "To the map",
     "zoomIn": "+",
     "zoomOut": "−",
     "distance": "{n} km off",

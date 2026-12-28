@@ -243,4 +243,5 @@ Use it only where you are allowed to, for private use at your own party; your ow
 (`MUSIC_MODE=stream` or files in `/music`) avoid downloads altogether. The same goes for
 UltraStar karaoke files and their audio, which you add yourself. Pictures for _Wer bin ich?_ are
 loaded from Wikipedia/Wikimedia Commons at runtime and stay under their authors' licenses
-(`FACE_LOOKUP=0` turns this off).
+(`FACE_LOOKUP=0` turns this off). The Street View mode of _Kartenraten_ loads Google Street View
+with your own key under [Google's terms](docs/games/kartenraten.md#street-view-mode); without a key it is off.

@@ -72,13 +72,31 @@
   text-shadow: 4px 4px 0 var(--line);
   word-break: break-word;
 }
-.geo-photo {
-  width: 100%;
-  image-rendering: pixelated;
-  box-shadow: 0 0 0 var(--px) var(--line);
+.geo-name.street {
+  font-size: 1.3rem;
 }
-.geo-photo.small {
-  width: 60%;
+/* Google Street View, TV and phone: its logo and links stay free (Google's terms) */
+.geo-street {
+  position: relative;
+  min-height: 0;
+  background: var(--panel);
+  box-shadow: 0 0 0 var(--px, 3px) var(--line);
+}
+.geo-street-view {
+  position: absolute !important;
+  inset: 0;
+  z-index: 1;
+  visibility: hidden;
+}
+.geo-street-view.on {
+  visibility: inherit;
+}
+.geo-street-load {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
 }
 .geo-count {
   font-family: var(--title);
@@ -131,11 +149,18 @@
   text-align: center;
   word-break: break-word;
 }
-.geo-pphoto {
-  width: 70%;
+.geo-look {
   align-self: center;
-  image-rendering: pixelated;
-  box-shadow: 0 0 0 3px var(--line);
+}
+/* over the map, which keeps its size and zoom */
+.geo-map-wrap .geo-street {
+  position: absolute;
+  inset: 6px;
+  z-index: 3;
+  visibility: hidden;
+}
+.geo-map-wrap.looking .geo-street {
+  visibility: visible;
 }
 .geo-map-wrap {
   position: relative;
@@ -197,7 +222,4 @@
 }
 .geo-p.wf .wf-mine {
   align-items: stretch;
-}
-.geo-p.wf .geo-pphoto {
-  width: 100%;
 }

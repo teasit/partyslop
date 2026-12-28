@@ -3,9 +3,10 @@ import { useCss, screenRouter } from '/js/common/ui.js';
 import { screen, useGameEvent, type ScreenProps, useMusic } from '/js/ui/screen.js';
 import { DoneFaces, Face, HostIntro, TimerBar, useMount, useWidget } from '/js/ui/components.js';
 import { GeoMap } from './map.js';
+import { StreetBox } from './street-box.js';
 import type { GamePart } from '/shared/protocol.js';
 import type { HostApi } from '/js/common/api.js';
-import type { GeoHostView, GeoTypes } from '/shared/games/geo.js';
+import type { GeoHostView, GeoTypes, MapInfo } from '/shared/games/geo.js';
 import { Scores } from '/js/ui/scores.js';
 
 type Api = HostApi<GeoTypes>;
@@ -31,7 +32,8 @@ export function mount(root: HTMLElement, api: Api) {
 function Intro({ data: d, api }: Props<'intro'>) {
   const { t } = api;
   const rules = [1, 2, 3].map((n) => t(`geo.intro.rule${n}`));
-  if (d.mode === 'photo') rules.push(t('geo.intro.rule4'));
+  if (d.mode === 'street') rules.push(t('geo.intro.rule4'));
+  if (d.mode === 'mixed') rules.push(t('geo.intro.ruleMixed'));
   return (
     <HostIntro
       game="geo"
@@ -50,22 +52,28 @@ function Header({ api, d }: { api: Api; d: { round: number; rounds: number } }) 
   );
 }
 
-function Prompt({ api, d }: { api: Api; d: { photo: string | null; name: string | null } }) {
+function Prompt({ api, d }: { api: Api; d: { name: string | null } }) {
   const { t } = api;
-  if (d.photo && !d.name)
+  if (!d.name)
     return (
       <div class="geo-prompt">
-        <div class="geo-q">{t('geo.whereWas')}</div>
-        <img class="px geo-photo pop-in" src={d.photo} alt="" />
+        <div class="geo-name street pop-in">{t('geo.whereWas')}</div>
       </div>
     );
   return (
     <div class="geo-prompt">
       <div class="geo-q">{t('geo.whereIs')}</div>
       <div class="geo-name pop-in">{d.name}</div>
-      {d.photo && <img class="px geo-photo small" src={d.photo} alt="" />}
     </div>
   );
+}
+
+function EmptyMap({ map: info }: { map: MapInfo }) {
+  const map = useWidget(
+    () => new GeoMap(info),
+    (m) => m.destroy(),
+  );
+  return <div class="geo-map-box" ref={useMount<HTMLDivElement>(map.el)} />;
 }
 
 function Guess({ data: x, api }: Props<'guess'>) {
@@ -74,11 +82,6 @@ function Guess({ data: x, api }: Props<'guess'>) {
   useGameEvent<Ev>((e) => {
     if (e.e === 'done') audio.submit();
   });
-  const map = useWidget(
-    () => new GeoMap(x.map),
-    (m) => m.destroy(),
-  );
-  const box = useMount<HTMLDivElement>(map.el);
   const done = new Set(x.done);
   return (
     <>
@@ -96,7 +99,16 @@ function Guess({ data: x, api }: Props<'guess'>) {
             {t('geo.done', { n: x.done.length, total: x.players.length })}
           </div>
         </div>
-        <div class="geo-map-box" ref={box} />
+        {x.street ? (
+          <StreetBox
+            spot={x.street}
+            spin
+            loading={t('geo.loading')}
+            onFail={(why) => api.game({ a: 'nostreet', key: x.key, why })}
+          />
+        ) : (
+          <EmptyMap map={x.map} />
+        )}
       </div>
       <TimerBar endsAt={x.endsAt} label tick />
     </>
@@ -148,7 +160,6 @@ function Reveal({ data: d, api }: Props<'reveal'>) {
           <div class="geo-prompt">
             <div class="geo-q">{t('geo.whereIs')}</div>
             <div class="geo-name">{d.name}</div>
-            {d.photo && <img class="px geo-photo small" src={d.photo} alt="" />}
           </div>
           {d.info && <div class="muted geo-info">{d.info}</div>}
           <div class="geo-results">

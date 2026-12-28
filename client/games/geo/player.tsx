@@ -13,6 +13,7 @@ import {
 import { WideFrame, WideTable, useWide } from '/js/ui/wide.js';
 import { useKeys } from '/js/ui/keys.js';
 import { GeoMap } from './map.js';
+import { StreetBox } from './street-box.js';
 import type { GamePart } from '/shared/protocol.js';
 import type { PlayerApi } from '/js/common/api.js';
 import type { GeoPlayerView, GeoTypes, XY } from '/shared/games/geo.js';
@@ -55,6 +56,9 @@ function Guess({ data: d, api }: Props<'guess'>) {
   const { t, vibrate } = api;
   const pin = useSignal<XY | null>(d.pin);
   const sent = useSignal(!!d.pin);
+  // Street View over the map; loaded when it is first opened – without a TV that is right away
+  const looking = useSignal(!!d.street && !d.pin && !api.room()?.tv);
+  const looked = useSignal(looking.value);
   const map = useWidget(
     () => {
       const m = new GeoMap(d.map, {
@@ -90,14 +94,30 @@ function Guess({ data: d, api }: Props<'guess'>) {
       <span>{d.name ? t('geo.whereIs') : t('geo.whereWas')}</span>
     </div>
   );
-  const what =
-    d.photo && !d.name ? (
-      <img class="px geo-pphoto" src={d.photo} alt="" />
-    ) : (
-      <div class="geo-pname">{d.name}</div>
-    );
+  const street = d.street;
+  const look = !!street && looking.value;
+  const what = street ? (
+    <button
+      class="btn small geo-look"
+      onClick={() => {
+        looked.value = true;
+        looking.value = !looking.value;
+      }}
+    >
+      {t(look ? 'geo.player.map' : 'geo.player.look')}
+    </button>
+  ) : (
+    <div class="geo-pname">{d.name}</div>
+  );
   const mapEl = (
-    <div class="geo-map-wrap" ref={box}>
+    <div class={look ? 'geo-map-wrap looking' : 'geo-map-wrap'} ref={box}>
+      {street && looked.value && (
+        <StreetBox
+          spot={street}
+          loading={t('geo.loading')}
+          onFail={(why) => api.send({ a: 'nostreet', key: d.key, why })}
+        />
+      )}
       <div class="geo-zoom">
         <button class="btn ghost small" onClick={() => map.zoom(1.6)}>
           {t('geo.player.zoomIn')}

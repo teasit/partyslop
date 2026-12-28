@@ -227,6 +227,11 @@ export const config = {
   figuresDir: path.resolve(env.FIGURES_DIR || 'mounts/figures'),
   /** Look up faces of "Wer bin ich?" figures on Wikipedia (cached in <dataDir>/cache/faces). */
   faceLookup: env.FACE_LOOKUP !== '0' && env.FACE_LOOKUP !== 'false',
+  /**
+   * Google Maps JavaScript API key for the Street View mode of Kartenraten (empty: the mode isn't
+   * offered). The browsers get it – restrict it to this site's address in the Google Cloud console.
+   */
+  googleMapsKey: (env.GOOGLE_MAPS_KEY || '').trim(),
   contentDir,
   /** Lügenbaron questions, Preisfieber products, Kartenraten places, Kritzeln words, Wortverbot cards, Pointen Duell prompts (*.txt). */
   bluffDir: path.join(contentDir, 'luegenbaron'),

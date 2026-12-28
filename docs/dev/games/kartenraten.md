@@ -5,13 +5,12 @@ Game id `geo` · [Player docs](../../games/kartenraten.md) · general module con
 
 ## Files
 
-| File                                                              |                                                                                                                |
-| ----------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| [`shared/games/geo.ts`](../../../shared/games/geo.ts)             | contract: `GeoHostView`, `GeoPlayerView`, `MapInfo`, `XY` (map position as 0…1 of width/height), `RegionId`    |
-| [`server/games/geo/index.ts`](../../../server/games/geo/index.ts) | `Geo`, `parsePlaceFile`, photo cache                                                                           |
-| [`server/geo.ts`](../../../server/geo.ts)                         | `REGIONS`, pixel map rendering from Natural Earth (`world-atlas` topojson), projection, distances, `geoPoints` |
-| [`server/wikiimg.ts`](../../../server/wikiimg.ts)                 | `WikiImageCache` – cached Wikipedia pictures (shared with Wer bin ich?)                                        |
-| [`client/games/geo/`](../../../client/games/geo/)                 | `host.ts`, `player.ts`, `map.ts` (pixel map with pins)                                                         |
+| File                                                              |                                                                                                                 |
+| ----------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| [`shared/games/geo.ts`](../../../shared/games/geo.ts)             | contract: `GeoHostView`, `GeoPlayerView`, `MapInfo`, `XY` (map position as 0…1 of width/height), `RegionId`     |
+| [`server/games/geo/index.ts`](../../../server/games/geo/index.ts) | `Geo`, `parsePlaceFile`                                                                                         |
+| [`server/geo.ts`](../../../server/geo.ts)                         | `REGIONS`, pixel map rendering from Natural Earth (`world-atlas` topojson), projection, distances, `geoPoints`  |
+| [`client/games/geo/`](../../../client/games/geo/)                 | `host.tsx`, `player.tsx`, `map.ts` (pixel map with pins), `street.ts` and `street-box.tsx` (Google Street View) |
 
 ## Maps
 
@@ -40,9 +39,15 @@ intro → question (guessTime) ─(all pinned)→ reveal (10 s) → scores (6 s)
 ```
 
 - A place file's `@karte:` header sets the region of all its places; the round uses that map.
-- `question()` is `async`: in photo mode it waits for the place's Wikipedia photo
-  (`WikiImageCache`, rendered as a small pixel photo – fits the look and hides most text on signs);
-  without a photo the name is shown. In photo mode the name stays secret until the reveal.
+- Street View mode (`GOOGLE_MAPS_KEY`; `mixed`: the odd rounds only): instead of the name the views carry `street`, the place's
+  coordinates and the key. `StreetBox` shows the nearest panorama; the server never talks to Google
+  and nothing of Google's is stored. The name stays off the screens until the reveal (the
+  coordinates are in the page's data, as in every Street View game).
+- A device that can't show it sends `nostreet`. From the TV: no panorama → a spare place, Street View
+  broken → the name for everybody. From a phone: the name for this phone; no panorama on any of them
+  → a spare place.
+- `streetView()` is one panorama object per page, moved from question to question: Google bills each
+  object. A TV picture nobody sees (`data-hidden`) and the preview load nothing.
 - Phones send `{ a: 'pin', x, y }` once (0…1, validated); when every online player has pinned, the
   reveal follows.
 
@@ -59,4 +64,5 @@ Achievements use the result: `bullseye` (1000), `navi` (rounds ≥ 500 points), 
 ## Tests
 
 [`test/games.test.ts`](../../../test/games.test.ts) (parser, scoring, projection, shapes),
-[`test/browser.test.ts`](../../../test/browser.test.ts) (drawing while zoomed in).
+[`test/browser.test.ts`](../../../test/browser.test.ts) (drawing while zoomed in),
+[`test/browser-geo.test.ts`](../../../test/browser-geo.test.ts) (Street View mode, with a stand-in for Google).

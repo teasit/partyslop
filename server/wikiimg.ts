@@ -33,8 +33,7 @@ type LookupError = Error & { permanent?: boolean };
 /**
  * Looks up pictures once (Wikipedia page image, a URL or a local file next to the content
  * file), converts them with `render(buf, item, outFile)` and caches the result as PNG in `dir`.
- * Served at `${urlBase}/<id>.png`. Used for the faces of "Wer bin ich?" and the photos of
- * "Kartenraten". Requests run one after the other – Wikipedia rate-limits bursts.
+ * Served at `${urlBase}/<id>.png`. Used for the faces of "Wer bin ich?". Requests run one after the other – Wikipedia rate-limits bursts.
  *
  * Items: { name, wiki?: "de:Titel", image?: "file.png" | "https://…", dir?, noImage? }
  */

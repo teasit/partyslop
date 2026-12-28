@@ -199,7 +199,7 @@ export class Media {
         path.join(this.cacheDir, 'maps', shapes[1]),
         'public, max-age=86400',
       );
-    const m = pathname.match(/^\/media\/(avatars|emotes|faces|maps|photos|wimmel)\/([\w-]+)\.png$/);
+    const m = pathname.match(/^\/media\/(avatars|emotes|faces|maps|wimmel)\/([\w-]+)\.png$/);
     if (!m || !SAFE_ID.test(m[2])) return false;
     const file =
       m[1] === 'avatars'

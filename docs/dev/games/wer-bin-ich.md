@@ -38,7 +38,7 @@ intro → [figure: hint 1 → hint 2 → … → letters (one per letterTime) �
 
 ## Faces
 
-`FaceCache` (on `WikiImageCache`, shared with Kartenraten) starts looking up the faces of the
+`FaceCache` (on `WikiImageCache`) starts looking up the faces of the
 picked figures while the intro runs: the `bild:` file next to the `.txt`, an https URL, or the
 Wikipedia page image of `wiki:` (default `en:<name>`). The head is cropped (default: a square of
 70 % of the width, a little below the top; `ausschnitt` overrides it), scaled to 96 px and cached

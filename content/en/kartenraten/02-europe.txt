@@ -1,4 +1,4 @@
-# Map Guess: place | latitude | longitude | info (optional) | Wikipedia article for photo mode (optional)
+# Map Guess: place | latitude | longitude | info (optional)
 @title: Europe
 @description: Capitals and big cities of Europe
 @icon: 🏰
@@ -8,7 +8,7 @@ London | 51.507 | -0.128 | Capital of the United Kingdom
 Paris | 48.857 | 2.352 | City of Light
 Berlin | 52.520 | 13.405 | Capital of Germany
 Madrid | 40.417 | -3.704 | Capital of Spain
-Rome | 41.903 | 12.496 | The Eternal City | en:Rome
+Rome | 41.903 | 12.496 | The Eternal City
 Lisbon | 38.722 | -9.139 | Capital of Portugal
 Amsterdam | 52.368 | 4.904 | Canals and bicycles
 Brussels | 50.850 | 4.352 | Seat of the EU
@@ -26,13 +26,13 @@ Stockholm | 59.329 | 18.069 | Built on 14 islands
 Oslo | 59.914 | 10.752 | Capital of Norway
 Helsinki | 60.170 | 24.938 | Capital of Finland
 Reykjavík | 64.147 | -21.942 | Northernmost capital of a sovereign state
-Bern | 46.948 | 7.447 | Capital of Switzerland – not Zurich | en:Bern
-Luxembourg | 49.612 | 6.130 | City and country | en:Luxembourg City
+Bern | 46.948 | 7.447 | Capital of Switzerland – not Zurich
+Luxembourg | 49.612 | 6.130 | City and country
 Monaco | 43.738 | 7.425 | Casino and Grand Prix
 Valletta | 35.899 | 14.514 | Capital of Malta
 Andorra la Vella | 42.506 | 1.522 | Highest capital in Europe
 Vaduz | 47.141 | 9.521 | Capital of Liechtenstein
-San Marino | 43.936 | 12.447 | One of the oldest republics in the world | en:City of San Marino
+San Marino | 43.936 | 12.447 | One of the oldest republics in the world
 Moscow | 55.756 | 37.617 | Red Square
 Kyiv | 50.450 | 30.524 | Capital of Ukraine
 Minsk | 53.900 | 27.559 | Capital of Belarus
@@ -55,8 +55,8 @@ Istanbul | 41.008 | 28.978 | On two continents
 Saint Petersburg | 59.939 | 30.316 | Venice of the North
 Barcelona | 41.385 | 2.173 | Sagrada Família
 Seville | 37.389 | -5.984 | Flamenco in Andalusia
-Valencia | 39.470 | -0.376 | Home of paella | en:Valencia
-Granada | 37.177 | -3.599 | Home of the Alhambra | en:Granada
+Valencia | 39.470 | -0.376 | Home of paella
+Granada | 37.177 | -3.599 | Home of the Alhambra
 Bilbao | 43.263 | -2.935 | Guggenheim Museum
 Málaga | 36.721 | -4.421 | Birthplace of Picasso
 Porto | 41.158 | -8.629 | Port wine
@@ -84,7 +84,7 @@ Manchester | 53.481 | -2.243 | Two big football clubs
 Liverpool | 53.408 | -2.991 | Home of the Beatles
 Glasgow | 55.864 | -4.252 | Scotland's biggest city
 Oxford | 51.752 | -1.258 | Oldest university in the English-speaking world
-Cambridge | 52.205 | 0.122 | University city on the Cam | en:Cambridge
+Cambridge | 52.205 | 0.122 | University city on the Cam
 Antwerp | 51.219 | 4.402 | Diamond city
 Rotterdam | 51.924 | 4.478 | Europe's biggest port
 Gothenburg | 57.709 | 11.975 | Sweden's second city
@@ -95,11 +95,11 @@ Gdańsk | 54.352 | 18.647 | Port on the Baltic
 Thessaloniki | 40.640 | 22.944 | Greece's second city
 Odesa | 46.482 | 30.723 | Pearl of the Black Sea
 Dubrovnik | 42.650 | 18.094 | Pearl of the Adriatic
-Split | 43.508 | 16.440 | Built into a Roman palace | en:Split, Croatia
+Split | 43.508 | 16.440 | Built into a Roman palace
 Gibraltar | 36.140 | -5.353 | The Rock
 Rovaniemi | 66.503 | 25.729 | Official home of Santa Claus
 Murmansk | 68.970 | 33.075 | Largest city north of the Arctic Circle
 Santorini | 36.393 | 25.461 | White houses, blue domes
 Ibiza | 38.907 | 1.421 | Party island
-Palma | 39.570 | 2.650 | Capital of Mallorca | en:Palma de Mallorca
+Palma | 39.570 | 2.650 | Capital of Mallorca
 Corfu | 39.624 | 19.922 | Greek island in the Ionian Sea

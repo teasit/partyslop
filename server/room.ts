@@ -1312,11 +1312,12 @@ export class Room {
 
   /**
    * A paired TV sends what a TV without buttons has to say: its heartbeat and clock, its sound, the
-   * question for a game's settings, Kritzeln's canvas re-sync and that Song Quiz' clip is on.
+   * question for a game's settings, Kritzeln's canvas re-sync, that Song Quiz' clip is on and that
+   * Kartenraten's Street View has no picture.
    */
   async onPairedMessage(ws: Socket, msg: HostToServer) {
     const a = msg.t === 'game' ? (msg as { a?: unknown }).a : null;
-    if (!PAIRED_MESSAGES.has(msg.t) && a !== 'sync' && a !== 'playing') return;
+    if (!PAIRED_MESSAGES.has(msg.t) && a !== 'sync' && a !== 'playing' && a !== 'nostreet') return;
     await this.onHostMessage(ws, msg);
   }
 

@@ -1,4 +1,4 @@
-# Kartenraten: Ort | Breite | Länge | Info (optional) | Wikipedia-Artikel für den Foto-Modus (optional)
+# Kartenraten: Ort | Breite | Länge | Info (optional)
 @titel: Hauptstädte der Welt
 @beschreibung: Für Profis – Hauptstädte, die man nicht jeden Tag hört
 @icon: 🏛️

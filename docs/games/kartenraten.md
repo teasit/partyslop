@@ -1,6 +1,6 @@
 # 🗺️ Kartenraten
 
-> Where is that place – or: where was this photo taken?
+> Where is that place – or: where in Street View are we?
 
 | Players | Teams | Audience | Pause |
 | ------- | ----- | -------- | ----- |
@@ -8,9 +8,13 @@
 
 ## How to play
 
-A place is named on the TV (or, in photo mode, shown as a photo from Wikipedia). Everybody drops
+A place is named on the TV (or, in Street View mode, shown as Google Street View). Everybody drops
 a pin on a pixel map of Germany, Europe or the world on their phone. The reveal shows all pins,
 the distances and the place.
+
+In Street View mode the TV slowly looks around by itself. On the phone, **Umsehen** opens the same
+spot to look around and walk along the street, **Zur Karte** goes back to the map. Without a TV the
+phones start in Street View.
 
 Zoom in with two fingers (or the mouse wheel): borders and coasts are then drawn in full detail.
 
@@ -26,24 +30,51 @@ Up to **1000 points** per round, halving with every _n_ km of distance:
 
 ## Settings
 
-| Setting      | Default | Range                                                                                     |
-| ------------ | ------- | ----------------------------------------------------------------------------------------- |
-| Runden       | 8       | 1–30                                                                                      |
-| Zeit pro Ort | 30 s    | 10–120 s                                                                                  |
-| Modus        | Name    | Name / Foto (a Wikipedia photo instead of the name; places without a photo show the name) |
-| Flüsse       | off     | rivers and lakes on the map; smaller ones appear when zooming in                          |
-| Karten       | all     | built-in and own place sets                                                               |
-
-Photos are fetched from Wikipedia once and cached in `/data/cache` (as small pixel photos).
-`FACE_LOOKUP=0` switches all Wikipedia lookups off; places are then shown by name.
+| Setting      | Default | Range                                                                                                       |
+| ------------ | ------- | ----------------------------------------------------------------------------------------------------------- |
+| Runden       | 8       | 1–30                                                                                                        |
+| Zeit pro Ort | 30 s    | 10–120 s                                                                                                    |
+| Modus        | Name    | Name / Street View / Gemischt (in turns, Street View first); the last two only with a Google key, see below |
+| Flüsse       | off     | rivers and lakes on the map; smaller ones appear when zooming in                                            |
+| Karten       | all     | built-in and own place sets                                                                                 |
 
 Maps are drawn from [Natural Earth](https://www.naturalearthdata.com/) country borders, rivers
 and lakes (public domain; the borders via the `world-atlas` package) and cached in `/data/cache/maps`.
 
+## Street View mode
+
+The mode shows [Google Street View](https://developers.google.com/maps/documentation/javascript/streetview)
+and needs a Google key of your own. Without `GOOGLE_MAPS_KEY` the lobby doesn't offer it and the
+places are named.
+
+1. In the [Google Cloud console](https://console.cloud.google.com/), create a project and link a
+   billing account to it.
+2. Enable the **Maps JavaScript API** for the project.
+3. Create an API key under _Google Maps Platform → Keys & Credentials_.
+4. Restrict the key: _Websites_ with the address of your server (e.g. `https://party.example.com/*`),
+   and only the _Maps JavaScript API_. The browsers of all players get the key, so this is what
+   protects it.
+5. Start the container with `GOOGLE_MAPS_KEY=<your key>`. Don't commit the key.
+
+**Costs:** Google bills each panorama object a page creates ("Dynamic Street View"), and
+[some are free every month](https://developers.google.com/maps/billing-and-pricing/pricing) (5,000
+in December 2026, then $14 per 1,000). A TV or phone creates one and uses it for all rounds until
+its page is loaded again; a phone only when _Umsehen_ is opened. To be safe, set a quota for the API
+in the console.
+
+**Terms:** Showing Street View next to a map that isn't Google's is only allowed with a billing
+address in the [European Economic Area](https://developers.google.com/maps/comms/eea/faq). Google
+also asks for terms of use and a privacy policy on your site
+([policies](https://developers.google.com/maps/documentation/javascript/policies)). In this mode the
+players' browsers load data from Google directly.
+
+If Google has no panorama within 1 km of a place, another place is asked. If Street View doesn't load
+(offline, wrong key), the place is named.
+
 ## Own places (`/content/kartenraten/`)
 
 ```
-# Eigene Orte: Ort | Breite | Länge | Info (optional) | Wikipedia-Artikel für den Foto-Modus (optional, z.B. de:Kölner Dom)
+# Eigene Orte: Ort | Breite | Länge | Info (optional)
 # Karte: de (Deutschland), europe oder world. Koordinaten in Dezimalgrad (z.B. aus einer Karten-App).
 @titel: Unsere Urlaubsorte
 @icon: 🏖️
@@ -51,9 +82,7 @@ and lakes (public domain; the borders via the `world-atlas` package) and cached 
 Unsere Ferienwohnung auf Rügen | 54.39 | 13.62 | Sommer 2023
 ```
 
-`@karte:` (or `@map:`) picks the map of the whole file (`de`, `europe` or `world`). Without a
-Wikipedia article, photo mode looks up the place's name in the Wikipedia of the game language
-(`GAME_LANG`). General rules (headers,
+`@karte:` (or `@map:`) picks the map of the whole file (`de`, `europe` or `world`). General rules (headers,
 comments, folders): [Content files](../shares/content.md). Examples:
 [`mounts/content/kartenraten/`](../../mounts/content/kartenraten/).
 

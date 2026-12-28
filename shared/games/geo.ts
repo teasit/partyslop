@@ -1,8 +1,9 @@
-/** Kartenraten: drop a pin where a place (or a photo) is. */
+/** Kartenraten: drop a pin where a place (or a Street View panorama) is. */
 import type { Standing } from './common.ts';
 
 export type RegionId = 'world' | 'europe' | 'de';
-export type GeoMode = 'name' | 'photo';
+/** `mixed`: in turns – Street View in the odd rounds, the name in the even ones */
+export type GeoMode = 'name' | 'street' | 'mixed';
 
 export interface GeoSettings {
   rounds: number;
@@ -58,14 +59,33 @@ export interface GeoResult {
   points: number;
 }
 
+/** Where a device opens Google Street View, with the server's API key. */
+export interface StreetSpot {
+  /** Google Maps JavaScript API key; '' in the preview: nothing is loaded */
+  apiKey: string;
+  lat: number;
+  lon: number;
+}
+
+/**
+ * A device can't show the panorama of the question `key`: Google has none there (`none`) or Street
+ * View doesn't load on it (`error`: offline, blocked, wrong key).
+ */
+export interface NoStreet {
+  a: 'nostreet';
+  key: string;
+  why: 'none' | 'error';
+}
+
 interface GuessBase {
   key: string;
   round: number;
   rounds: number;
   map: MapInfo;
-  /** null in photo mode (secret until the reveal) */
+  /** null while `street` is shown (secret until the reveal) */
   name: string | null;
-  photo: string | null;
+  /** Street View mode: what the device shows instead of the name */
+  street: StreetSpot | null;
   endsAt: number;
 }
 
@@ -90,7 +110,6 @@ export type GeoHostView =
       map: MapInfo;
       name: string;
       info: string;
-      photo: string | null;
       target: XY;
       results: GeoResult[];
       missing: string[];
@@ -118,5 +137,6 @@ export type GeoTypes = {
   host: GeoHostView;
   player: GeoPlayerView;
   hostEvent: { e: 'done'; pid: string };
-  playerMsg: { a: 'pin'; x: number; y: number };
+  hostMsg: NoStreet;
+  playerMsg: { a: 'pin'; x: number; y: number } | NoStreet;
 };
