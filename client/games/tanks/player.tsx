@@ -2,13 +2,19 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import { useCss, screenRouter } from '/js/common/ui.js';
 import { every } from '/js/common/every.js';
-import { padSession } from '/js/common/controller/index.js';
+import { lookZone, padSession, type LookDelta } from '/js/common/controller/index.js';
 import { screen, type ScreenProps, useAttention, useGameEvent } from '/js/ui/screen.js';
-import { Emoji, Face, PlayerIntro, TimerBar } from '/js/ui/components.js';
+import { Emoji, Face, PlayerIntro, TimerBar, useMount, useWidget } from '/js/ui/components.js';
 import { ZoomView } from '/js/common/zoom.js';
 import { useWide } from '/js/ui/wide.js';
+import { numpadDigit } from '/js/ui/keys.js';
+import { isPc } from '/js/common/device.js';
+import { dismissOutside } from '/js/common/popover.js';
 import { usePageLayout } from '/js/ui/layout.js';
 import {
+  arrowAim,
+  arrowFrom,
+  arrowTip,
   bomberRun,
   clampAngle,
   clampPower,
@@ -18,6 +24,7 @@ import {
   isTargeted,
   rotUp,
   shotFrom,
+  ARROW,
   BOMBERS,
   BOMB_GAP,
   MAX_HP,
@@ -49,11 +56,19 @@ useCss('/games/tanks/tanks.css');
 /** the aiming guide shows this part of the flight (gravity only – the wind is up to you) */
 const GUIDE = 0.4;
 
+/** the touchpad: field px per CSS px of the finger on a 640 px field – a slow finger aims finely … */
+const GAIN = 0.4;
+/** … a fast one far: so much more per CSS px/ms, up to GAIN_MAX */
+const GAIN_SPEED = 1.3;
+const GAIN_MAX = 1.9;
+
 /**
- * Phone of Panzerschlacht (laid out like Besiedeln's: the others' faces on top, the timer, the
- * map, the controls; the emote bar stays below): the battlefield as a map to zoom into
- * (ZoomView), angle and power as bars to drag along (or ◀ ▶ / − +), the weapons, two buttons to
- * drive and FIRE. One after another: the controls wake up when it is my shot.
+ * Phone of Panzerschlacht: the others' faces on top, the timer, the battlefield as a map to zoom
+ * into (ZoomView) and under it a big touchpad: the finger moves the tip of the aiming arrow (its
+ * direction is the angle, its length the power) or the mark of a strike from above. ◀ ▶ / − + do
+ * the last bit; below the pad driving, the weapon (a sheet with all of them) and FIRE.
+ * A PC has no touchpad: the mouse pulls the arrow on the battlefield itself, the controls are a bar
+ * below it. One after another: the controls wake up when it is my shot.
  */
 export function mount(root: HTMLElement, api: Api) {
   return screenRouter<View, Api, TanksPlayerEvent>(
@@ -209,79 +224,12 @@ function HoldBtn({
   );
 }
 
-/**
- * A bar with an icon and the value in the middle (no words: the same in every language). `fill`
- * (0 … 1) fills it from the left, `thumb` (0 … 1) marks a spot; with `onSet` a finger dragged
- * along it sets the value (0 … 1 from left to right).
- */
-function Bar({
-  icon,
-  value,
-  title,
-  cls,
-  fill,
-  thumb,
-  disabled = false,
-  onSet,
-  onEnd,
-}: {
-  icon: string;
-  value: ComponentChildren;
-  title: string;
-  cls: string;
-  fill?: number;
-  thumb?: number;
-  disabled?: boolean;
-  onSet?: (f: number) => void;
-  onEnd?: () => void;
-}) {
-  const el = useRef<HTMLDivElement>(null);
-  const drag = useRef(false);
-  const at = (e: PointerEvent) => {
-    const r = el.current!.getBoundingClientRect();
-    onSet?.(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)));
-  };
-  const end = () => {
-    if (!drag.current) return;
-    drag.current = false;
-    onEnd?.();
-  };
-  return (
-    <div
-      ref={el}
-      class={`tk-bar ${cls}${onSet ? ' touch' : ''}${disabled ? ' off' : ''}`}
-      role={onSet ? 'slider' : 'meter'}
-      aria-label={title}
-      title={title}
-      onPointerDown={(e) => {
-        if (!onSet || disabled) return;
-        e.preventDefault();
-        drag.current = true;
-        el.current!.setPointerCapture(e.pointerId);
-        at(e);
-      }}
-      onPointerMove={(e) => drag.current && at(e)}
-      onPointerUp={end}
-      onPointerCancel={end}
-    >
-      {fill !== undefined && <div class="tk-bar-fill" style={{ width: `${fill * 100}%` }} />}
-      {thumb !== undefined && <div class="tk-bar-thumb" style={{ left: `${thumb * 100}%` }} />}
-      <span class="tk-bar-label">
-        <Emoji e={icon} size={22} />
-        <span class="tk-val">{value}</span>
-      </span>
-    </div>
-  );
-}
-
 /** A little tank with a thick arrow: drive (not a slider's − / +). */
 function DriveIcon({ dir }: { dir: number }) {
   return (
     <svg
       class="tk-drive-icon"
       viewBox="0 0 26 14"
-      width="39"
-      height="21"
       shape-rendering="crispEdges"
       aria-hidden="true"
       style={dir < 0 ? { transform: 'scaleX(-1)' } : undefined}
@@ -299,6 +247,26 @@ function DriveIcon({ dir }: { dir: number }) {
         <rect x="22" y="5" width="1" height="5" />
         <rect x="23" y="6" width="1" height="3" />
         <rect x="24" y="7" width="1" height="1" />
+      </g>
+    </svg>
+  );
+}
+
+/** A bomber from the side with an arrow the way it flies. */
+function PlaneIcon({ dir }: { dir: number }) {
+  return (
+    <svg
+      class="tk-plane-icon"
+      viewBox="0 0 30 14"
+      shape-rendering="crispEdges"
+      aria-hidden="true"
+      style={dir < 0 ? { transform: 'scaleX(-1)' } : undefined}
+    >
+      <g fill="currentColor">
+        {/* fin, body, nose, wing */}
+        <path d="M1 2h3v1h1v1h1v1h11v1h2v1h1v2h-2v1H4V9H3V7H2V4H1z" />
+        <path d="M7 8h7v1h-1v1h-1v1h-1v1h-1v1H6v-1h1z" opacity="0.6" />
+        <path d="M22 6h3V4h1v1h1v1h1v1h1v1h-1v1h-1v1h-1v1h-1V9h-3z" />
       </g>
     </svg>
   );
@@ -445,6 +413,10 @@ function Play({ data: x, api }: Props<'play'>) {
 
   const pad = useRef<HTMLDivElement>(null);
   const wide = useWide();
+  // a mouse and keys: no touchpad (a tablet is wide, too, but played with fingers)
+  const pc = wide && isPc();
+  const onPc = useRef(pc);
+  onPc.current = pc;
   // the PC layout is the whole game (WideFrame does this for the other games): no TV picture
   // beside it – squeezed into the column next to the picture, the controls ran out of the window
   // and the keys went to the picture once it was clicked
@@ -460,6 +432,101 @@ function Play({ data: x, api }: Props<'play'>) {
       release();
     };
   }, []);
+
+  // ---- the arrow: its tip follows the finger on the touchpad or the mouse on the battlefield
+  const radial = () => a.world.planets.length > 0;
+  /** the tip while a finger moves it (as in arrowTip), or the mark: finer than what is sent */
+  const tip = useRef<[number, number]>([0, 0]);
+  const step = useRef('');
+  const pullArrow = (px: number, py: number) => {
+    const rot = me()?.rot ?? 0;
+    const to = arrowAim(px, py, rot, radial());
+    tip.current = to.tip;
+    setAim(to.angle, to.power);
+    // a tiny tick under the finger now and then
+    const now = `${Math.round(a.angle / 5)} ${Math.round(a.power / 10)}`;
+    if (now !== step.current) vibrate(4);
+    step.current = now;
+  };
+  const touch = {
+    down() {
+      tip.current = isTargeted(a.weapon)
+        ? [a.tx, a.ty]
+        : arrowTip(a.angle, a.power, me()?.rot ?? 0, radial());
+    },
+    move(dx: number, dy: number, ms: number) {
+      if (!canAct()) return;
+      const w = a.world;
+      const speed = Math.hypot(dx, dy) / Math.max(4, ms);
+      const gain = (Math.min(GAIN_MAX, GAIN + speed * GAIN_SPEED) * w.w) / 640;
+      const [px, py] = tip.current;
+      if (isTargeted(a.weapon)) {
+        tip.current = [
+          Math.max(0, Math.min(w.w - 1, px + dx * gain)),
+          Math.max(0, Math.min(w.h - 1, py + dy * gain)),
+        ];
+        setTarget(tip.current[0], a.weapon === 'teleport' ? tip.current[1] : undefined);
+      } else {
+        const reach = ARROW * w.w;
+        pullArrow(px + (dx * gain) / reach, py + (dy * gain) / reach);
+      }
+    },
+    up() {
+      if (!canAct()) return;
+      if (isTargeted(a.weapon)) flushTarget();
+      else flushAim();
+    },
+    /** the mouse at a spot of the battlefield (field px) */
+    point(fx: number, fy: number) {
+      const mine = me();
+      if (!mine || !canAct()) return;
+      if (isTargeted(a.weapon)) {
+        setTarget(fx, a.weapon === 'teleport' ? fy : undefined);
+        return;
+      }
+      const [ox, oy] = arrowFrom(mine);
+      const reach = ARROW * a.world.w;
+      pullArrow((fx - ox) / reach, (fy - oy) / reach);
+    },
+    wheel(up: boolean) {
+      if (!isTargeted(a.weapon)) changePower(up ? 1 : -1);
+    },
+  };
+  const touchFn = useRef(touch);
+  touchFn.current = touch;
+  const zone = useWidget(() => {
+    const el = lookZone(
+      { label: t('tanks.player.swipe') },
+      Object.assign(document.createElement('b'), { textContent: t('tanks.player.swipe') }),
+      Object.assign(document.createElement('span'), { textContent: t('tanks.player.swipeHint') }),
+    );
+    el.classList.add('tk-touch');
+    let at = 0;
+    // the pad's dots light up around the finger
+    const glow = (e: PointerEvent) => {
+      const r = el.getBoundingClientRect();
+      el.style.setProperty('--fx', `${e.clientX - r.left}px`);
+      el.style.setProperty('--fy', `${e.clientY - r.top}px`);
+    };
+    // (`active`: a second finger doesn't begin anew)
+    el.addEventListener('pointerdown', (e) => {
+      if (!e.isPrimary && el.active) return;
+      at = e.timeStamp;
+      glow(e);
+      touchFn.current.down();
+    });
+    el.addEventListener('pointermove', (e) => el.active && glow(e));
+    el.addEventListener('look', (e) => {
+      const { dx, dy } = (e as CustomEvent<LookDelta>).detail;
+      const now = performance.now();
+      touchFn.current.move(dx, dy, now - at);
+      at = now;
+    });
+    for (const type of ['pointerup', 'pointercancel'])
+      el.addEventListener(type, () => touchFn.current.up());
+    return el;
+  });
+  const touchBox = useMount<HTMLDivElement>(zone);
 
   // ---- the map: the TV's battlefield (Battlefield, ./scene.ts) in the shared ZoomView – pinch /
   // wheel / + − ⟲ to zoom, drag to look around; a tap marks the spot for a strike from above (or
@@ -491,7 +558,8 @@ function Play({ data: x, api }: Props<'play'>) {
     const zoom = new ZoomView(c, { cls: 'tk-zoom' });
     mapBox.current!.prepend(zoom.wrap);
     zoom.wrap.addEventListener('click', (e) => {
-      if (zoom.dragged || !isTargeted(aim.current!.weapon)) return;
+      // (a PC's mouse marked the spot when it was pressed, below)
+      if (onPc.current || zoom.dragged || !isTargeted(aim.current!.weapon)) return;
       if ((e.target as HTMLElement).closest('.zoom-ctl')) return;
       const r = c.getBoundingClientRect();
       const w = aim.current!.world;
@@ -499,6 +567,46 @@ function Play({ data: x, api }: Props<'play'>) {
         fy = ((e.clientY - r.top) / r.height) * w.h;
       setTargetFn.current(fx, aim.current!.weapon === 'teleport' ? fy : undefined);
     });
+    // a PC: the mouse pulls the arrow (or moves the mark), the wheel is the power – so neither
+    // reaches the ZoomView (the battlefield is big enough there)
+    let held = false;
+    const point = (e: PointerEvent) => {
+      const r = c.getBoundingClientRect();
+      const w = aim.current!.world;
+      touchFn.current.point(
+        ((e.clientX - r.left) / r.width) * w.w,
+        ((e.clientY - r.top) / r.height) * w.h,
+      );
+    };
+    zoom.wrap.addEventListener(
+      'pointerdown',
+      (e) => {
+        if (!onPc.current || e.pointerType !== 'mouse') return;
+        e.stopPropagation();
+        if (e.button) return;
+        e.preventDefault();
+        held = true;
+        zoom.wrap.setPointerCapture(e.pointerId);
+        point(e);
+      },
+      true,
+    );
+    zoom.wrap.addEventListener('pointermove', (e) => held && point(e));
+    for (const type of ['pointerup', 'pointercancel'] as const)
+      zoom.wrap.addEventListener(type, () => {
+        if (held) touchFn.current.up();
+        held = false;
+      });
+    zoom.wrap.addEventListener(
+      'wheel',
+      (e) => {
+        if (!onPc.current) return;
+        e.preventDefault();
+        e.stopPropagation();
+        touchFn.current.wheel(e.deltaY < 0);
+      },
+      { capture: true, passive: false },
+    );
     return () => {
       zoom.wrap.remove();
       f.destroy();
@@ -545,6 +653,28 @@ function Play({ data: x, api }: Props<'play'>) {
         pts.slice(0, Math.min(pts.length, Math.max(4, Math.floor(pts.length * GUIDE)))),
         '#ffffff',
       );
+      // the arrow I pull: its length is the power, the stronger the redder
+      const [ox, oy] = arrowFrom(mine!);
+      const [vx, vy] = arrowTip(a.angle, a.power, mine!.rot, radial);
+      const reach = ARROW * W;
+      const len = Math.hypot(vx, vy) * reach;
+      const from = Math.min(24, len * 0.4);
+      mc.save();
+      mc.translate(ox, oy);
+      mc.rotate(Math.atan2(vy, vx));
+      for (const [color, o] of [
+        ['#031012', 2],
+        [`hsl(${Math.round(50 - a.power / 2)} 100% 58%)`, 0],
+      ] as const) {
+        mc.fillStyle = color;
+        mc.fillRect(from - o, -2.5 - o, Math.max(0, len - from - 6) + o * 2, 5 + o * 2);
+        mc.beginPath();
+        mc.moveTo(len + 10 + o * 2, 0);
+        mc.lineTo(len - 8 - o, 10 + o * 1.6);
+        mc.lineTo(len - 8 - o, -10 - o * 1.6);
+        mc.fill();
+      }
+      mc.restore();
     }
     if (mineAims && isTargeted(a.weapon)) {
       // the mark – and what comes: the bomb's fall, the laser, the dome, the tank's ghost
@@ -627,7 +757,15 @@ function Play({ data: x, api }: Props<'play'>) {
       if ((k === 'a' && a.driveDir < 0) || (k === 'd' && a.driveDir > 0)) drive(0);
       return;
     }
-    if (k === 'arrowleft') changeAngle(big);
+    const digit = numpadDigit(e) === null && /^\d$/.test(k) ? (Number(k) + 9) % 10 : -1;
+    if (isTargeted(a.weapon) && k.startsWith('arrow')) {
+      const d = 2 * big;
+      const [dx, dy] = { left: [-d, 0], right: [d, 0], up: [0, -d], down: [0, d] }[
+        k.slice(5) as 'left' | 'right' | 'up' | 'down'
+      ];
+      setTarget(a.tx + dx, a.weapon === 'teleport' ? a.ty + dy : undefined);
+    } else if (digit >= 0) pickWeapon(WEAPONS[digit]);
+    else if (k === 'arrowleft') changeAngle(big);
     else if (k === 'arrowright') changeAngle(-big);
     else if (k === 'arrowup') changePower(big);
     else if (k === 'arrowdown') changePower(-big);
@@ -742,12 +880,50 @@ function Play({ data: x, api }: Props<'play'>) {
     msgCls = won ? 'won' : '';
   } else if (!alive) msg = t('tanks.player.destroyed');
   else if (x.phase === 'fire') msg = t('tanks.player.flying');
+  else if (ready) msg = t('tanks.player.locked');
   else if (x.active && x.active !== x.me)
     msg = t('tanks.player.waitFor', { name: api.player(x.active).name });
   else if (x.active === x.me && !ready) {
     msg = t('tanks.player.yourTurn');
     msgCls = 'mine';
   }
+  // ---- the sheet with every weapon (phones)
+  const [sheet, setSheet] = useState(false);
+  const sheetEl = useRef<HTMLDivElement>(null);
+  const nowEl = useRef<HTMLButtonElement>(null);
+  const open = sheet && act && !wide;
+  useEffect(() => {
+    if (!open) return;
+    const dismiss = dismissOutside([sheetEl.current!, nowEl.current!], () => setSheet(false));
+    dismiss(true);
+    return () => dismiss(false);
+  }, [open]);
+  const weaponBtn = (w: WeaponId, i: number) => {
+    const n = x.ammo[w];
+    return (
+      <button
+        class={a.weapon === w ? 'tk-weapon on' : 'tk-weapon'}
+        title={`${t(`tanks.weapon.${w}`)}: ${t(`tanks.weaponShort.${w}`)}`}
+        aria-label={t(`tanks.weapon.${w}`)}
+        aria-pressed={a.weapon === w}
+        onClick={() => {
+          pickWeapon(w);
+          setSheet(false);
+        }}
+        disabled={n === 0 || !act}
+      >
+        {pc && i < 10 && <kbd>{(i + 1) % 10}</kbd>}
+        <Emoji e={WEAPON_ICON[w]} size={32} />
+        {!wide && (
+          <span class="tk-wname">
+            {t(`tanks.weapon.${w}`)}
+            <small>{t(`tanks.weaponShort.${w}`)}</small>
+          </span>
+        )}
+        <span class="tk-wcount">{n < 0 ? '∞' : n}</span>
+      </button>
+    );
+  };
   const driveBtn = (dir: number) => (
     <button
       class={a.driveDir === dir ? 'tk-drive on' : 'tk-drive'}
@@ -769,15 +945,17 @@ function Play({ data: x, api }: Props<'play'>) {
   );
   const done = ready && x.phase === 'aim';
   const targeted = isTargeted(a.weapon);
-  // the angle bar: the barrel points left at the left end, right at the right end
   const angleText = a.angle === 90 ? '90°' : a.angle > 90 ? `◀ ${180 - a.angle}°` : `${a.angle}° ▶`;
   const maxHp = mine?.maxHp ?? MAX_HP;
   const others = x.tanks.filter((tk) => tk.pid !== x.me);
   return (
-    // a PC: the battlefield big on the left (clicked or dragged there), my tank, the controls and
-    // the others on the right, below the hovering top bar – the frame's grid (.wf), the map widget
-    // stays where it is
-    <div class={`g-col tk-pad${act ? '' : ' locked'}${wide ? ' wf' : ''}`} ref={pad}>
+    // a PC (`dock`): the battlefield as big as the window allows, the controls in a bar below it;
+    // a tablet: the battlefield on the left, the touchpad and the controls on the right. Both are
+    // the frame's grid (.wf), the map widget stays where it is
+    <div
+      class={`g-col tk-pad${act ? '' : ' locked'}${wide ? ' wf' : ''}${pc ? ' dock' : ''}`}
+      ref={pad}
+    >
       {/* a PC: the TV's line above the battlefield (round, turn, wind, clock) – it looks like the TV */}
       {wide && <Top api={api} x={x} />}
       <div class="tk-head">
@@ -818,152 +996,124 @@ function Play({ data: x, api }: Props<'play'>) {
           <div class={`tk-status${msg ? '' : ' hidden'}${msgCls ? ` ${msgCls}` : ''}`}>{msg}</div>
         </div>
         <div class="tk-controls">
-          {targeted ? (
-            <>
-              {/* the marked spot: tap the map, drag along the bar, or ◀ ▶ */}
-              <div class="tk-row">
-                <HoldBtn
-                  label="◀"
-                  title={t('tanks.player.target')}
-                  disabled={!act}
-                  fn={() => setTarget(a.tx - 2, a.weapon === 'teleport' ? a.ty : undefined)}
-                />
-                <Bar
-                  icon="🎯"
-                  cls="tk-target"
-                  title={t('tanks.player.target')}
-                  value={<Emoji e={WEAPON_ICON[a.weapon]} size={22} />}
-                  thumb={a.tx / a.world.w}
-                  disabled={!act}
-                  onSet={(f) => setTarget(f * a.world.w)}
-                  onEnd={flushTarget}
-                />
-                <HoldBtn
-                  label="▶"
-                  title={t('tanks.player.target')}
-                  disabled={!act}
-                  fn={() => setTarget(a.tx + 2, a.weapon === 'teleport' ? a.ty : undefined)}
-                />
-              </div>
-              {BOMBERS.includes(a.weapon) && (
-                <div class="tk-row tk-dirs">
-                  {[1, -1].map((d) => (
-                    <button
-                      class={a.dir === d ? 'tk-dir on' : 'tk-dir'}
-                      aria-label={t(d > 0 ? 'tanks.player.fromLeft' : 'tanks.player.fromRight')}
-                      title={t(d > 0 ? 'tanks.player.fromLeft' : 'tanks.player.fromRight')}
-                      disabled={!act}
-                      onClick={() => {
-                        setTarget(a.tx, a.ty, d);
-                        flushTarget();
-                      }}
-                    >
-                      {d < 0 && <b>◀</b>}
-                      <span style={d < 0 ? { transform: 'scaleX(-1)' } : undefined}>
-                        <Emoji e="✈️" size={26} />
-                      </span>
-                      {d > 0 && <b>▶</b>}
-                    </button>
-                  ))}
-                </div>
-              )}
-            </>
-          ) : (
-            <>
-              {/* the barrel turns left (angle up) or right (angle down) */}
-              <div class="tk-row">
-                <HoldBtn
-                  label="◀"
-                  title={t('tanks.player.angle')}
-                  disabled={!act}
-                  fn={() => changeAngle(1)}
-                />
-                <Bar
-                  icon="📐"
-                  cls="tk-angle"
-                  title={t('tanks.player.angle')}
-                  value={angleText}
-                  thumb={1 - a.angle / 180}
-                  disabled={!act}
-                  onSet={(f) => setAim(Math.round(180 - f * 180), a.power)}
-                  onEnd={flushAim}
-                />
-                <HoldBtn
-                  label="▶"
-                  title={t('tanks.player.angle')}
-                  disabled={!act}
-                  fn={() => changeAngle(-1)}
-                />
-              </div>
-              <div class="tk-row">
+          <div class={targeted ? 'tk-read target' : 'tk-read'}>
+            <HoldBtn
+              label="◀"
+              title={t(targeted ? 'tanks.player.target' : 'tanks.player.angle')}
+              disabled={!act}
+              fn={() =>
+                targeted
+                  ? setTarget(a.tx - 2, a.weapon === 'teleport' ? a.ty : undefined)
+                  : changeAngle(1)
+              }
+            />
+            <span class="tk-val">
+              <small>{t(targeted ? 'tanks.player.mark' : 'tanks.player.angle')}</small>
+              <b>{targeted ? t(`tanks.weapon.${a.weapon}`) : angleText}</b>
+            </span>
+            <HoldBtn
+              label="▶"
+              title={t(targeted ? 'tanks.player.target' : 'tanks.player.angle')}
+              disabled={!act}
+              fn={() =>
+                targeted
+                  ? setTarget(a.tx + 2, a.weapon === 'teleport' ? a.ty : undefined)
+                  : changeAngle(-1)
+              }
+            />
+            {!targeted && (
+              <>
                 <HoldBtn
                   label="−"
                   title={t('tanks.player.power')}
                   disabled={!act}
                   fn={() => changePower(-1)}
                 />
-                <Bar
-                  icon="💪"
-                  cls="tk-power"
-                  title={t('tanks.player.power')}
-                  value={String(a.power)}
-                  fill={a.power / 100}
-                  disabled={!act}
-                  onSet={(f) => setAim(a.angle, Math.round(f * 100))}
-                  onEnd={flushAim}
-                />
+                <span class="tk-val tk-power">
+                  <i style={{ width: `${a.power}%` }} />
+                  <small>{t('tanks.player.power')}</small>
+                  <b>{a.power}</b>
+                </span>
                 <HoldBtn
                   label="+"
                   title={t('tanks.player.power')}
                   disabled={!act}
                   fn={() => changePower(1)}
                 />
-              </div>
-            </>
-          )}
-          <div class="tk-weapons">
-            {WEAPONS.filter((w) => w === 'shell' || x.ammo[w] !== 0 || a.weapon === w).map((w) => {
-              const n = x.ammo[w];
-              return (
+              </>
+            )}
+            {/* the bomber: it flies to the right (comes from the left) or to the left */}
+            {BOMBERS.includes(a.weapon) &&
+              [-1, 1].map((d) => (
                 <button
-                  class={a.weapon === w ? 'tk-weapon on' : 'tk-weapon'}
-                  onClick={() => pickWeapon(w)}
-                  disabled={n === 0 || !act}
+                  class={a.dir === d ? 'tk-dir on' : 'tk-dir'}
+                  aria-label={t(d > 0 ? 'tanks.player.fromLeft' : 'tanks.player.fromRight')}
+                  aria-pressed={a.dir === d}
+                  title={t(d > 0 ? 'tanks.player.fromLeft' : 'tanks.player.fromRight')}
+                  disabled={!act}
+                  onClick={() => {
+                    vibrate(8);
+                    setTarget(a.tx, a.ty, d);
+                    flushTarget();
+                  }}
                 >
-                  <Emoji e={WEAPON_ICON[w]} size={26} />
-                  <span class="tk-wname">{t(`tanks.weapon.${w}`)}</span>
-                  <span class="tk-wcount">{n < 0 ? '∞' : `×${n}`}</span>
+                  <PlaneIcon dir={d} />
                 </button>
-              );
-            })}
+              ))}
           </div>
-          <div class="tk-row">
-            {driveBtn(-1)}
-            <Bar
-              icon="⛽"
-              cls="tk-fuel"
-              title={t('tanks.player.fuel')}
-              value={String(Math.round(fuelLeft()))}
-              fill={fuelLeft() / VEHICLE[mine?.v ?? 'tank'].fuel}
-              disabled={!act || noFuel}
-            />
-            {driveBtn(1)}
+          <div class="tk-touchbox" ref={touchBox} />
+          <div class="tk-foot">
+            <div class="tk-go">
+              {driveBtn(-1)}
+              {driveBtn(1)}
+              <span
+                class="tk-fuel"
+                role="meter"
+                aria-label={t('tanks.player.fuel')}
+                aria-valuenow={Math.round(fuelLeft())}
+                title={t('tanks.player.fuel')}
+              >
+                <i style={{ width: `${(fuelLeft() / VEHICLE[mine?.v ?? 'tank'].fuel) * 100}%` }} />
+              </span>
+            </div>
+            {wide ? (
+              <div class="tk-weapons">{WEAPONS.map(weaponBtn)}</div>
+            ) : (
+              <button
+                class="tk-now"
+                ref={nowEl}
+                disabled={!act}
+                aria-expanded={open}
+                aria-label={`${t('tanks.player.weapon')}: ${t(`tanks.weapon.${a.weapon}`)}`}
+                onClick={() => setSheet(!open)}
+              >
+                <Emoji e={WEAPON_ICON[a.weapon]} size={36} />
+                <span class="tk-wname">{t(`tanks.weapon.${a.weapon}`)}</span>
+                <span class="tk-wcount">{x.ammo[a.weapon] < 0 ? '∞' : x.ammo[a.weapon]}</span>
+              </button>
+            )}
+            <button
+              class={done ? 'btn tk-fire done' : 'btn tk-fire'}
+              disabled={!act || firing.current}
+              aria-label={done ? t('tanks.player.locked') : undefined}
+              onClick={fire}
+            >
+              {done ? '✔' : t('tanks.player.fire')}
+            </button>
           </div>
-          <button
-            class={done ? 'btn tk-fire done' : 'btn tk-fire'}
-            disabled={!act || firing.current}
-            onClick={fire}
-          >
-            {done ? `✔ ${t('tanks.player.locked')}` : t('tanks.player.fire')}
-          </button>
         </div>
       </div>
+      {open && (
+        <div class="tk-sheet" ref={sheetEl}>
+          {WEAPONS.map(weaponBtn)}
+        </div>
+      )}
       <div class={toast ? `tk-toast${toast.on ? ' show' : ''} ${toast.cls}` : 'tk-toast'}>
         {toast?.lines.map((l) => (
           <div>{l}</div>
         ))}
       </div>
-      {matchMedia('(pointer: fine)').matches && <div class="tk-keys">{t('tanks.player.keys')}</div>}
+      {pc && <div class="tk-keys">{t('tanks.player.keys')}</div>}
     </div>
   );
 }

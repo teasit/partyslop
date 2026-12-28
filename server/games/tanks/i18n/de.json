@@ -17,7 +17,7 @@
     "bedrock": "Felsboden (sonst kann man aus der Karte fallen)",
     "weapons": "Startwaffen",
     "crateWeapons": "In den Kisten",
-    "how": "Auf dem Handy: Winkel und Kraft einstellen (am Balken ziehen oder mit den Knöpfen), Waffe wählen, ein Stück fahren, FEUER! Luftangriffe, Kuppel, Teleporter und Sonnenauge: auf die Karte tippen, um die Stelle zu markieren. Zusammen: Alle zielen gleichzeitig, dann fliegen alle Schüsse auf einmal. Nacheinander: Einer nach dem anderen zielt und schießt, die anderen schauen zu."
+    "how": "Auf dem Handy: auf dem Touchpad wischen. Der Pfeil am Panzer folgt dem Finger, seine Richtung ist der Winkel, seine Länge die Kraft. Dann Waffe wählen, ein Stück fahren, FEUER! Luftangriffe, Kuppel, Teleporter und Sonnenauge: Das Touchpad schiebt die Markierung, oder du tippst auf die Karte. Am PC ziehst du mit der Maus auf dem Schlachtfeld. Zusammen: Alle zielen gleichzeitig, dann fliegen alle Schüsse auf einmal. Nacheinander: Einer nach dem anderen zielt und schießt, die anderen schauen zu."
   },
   "wind": {
     "off": "Windstill",
@@ -114,6 +114,20 @@
     "sunEye": "Ein Laser aus dem All: drei dünne Strahlen zielen, dann trifft der große Strahl exakt die Markierung – aber nicht durch den Boden. Normalerweise nur aus Kisten.",
     "fatman": "Ein schwerer viermotoriger Bomber wirft eine riesige Bombe auf die Markierung. Normalerweise nur aus Kisten."
   },
+  "weaponShort": {
+    "shell": "Unbegrenzt",
+    "triple": "Drei auf einmal",
+    "bouncer": "Springt dreimal",
+    "cluster": "Platzt im Bogen",
+    "roller": "Rollt bergab",
+    "dirt": "Baut einen Hügel",
+    "hook": "Zieht dich hin",
+    "teleport": "Beamt dich weg",
+    "airstrike": "Drei Bomben",
+    "dome": "Schutzschild",
+    "sunEye": "Laser von oben",
+    "fatman": "Riesige Bombe"
+  },
   "intro": {
     "rule1": "Jeder Zug: Alle zielen gleichzeitig auf dem Handy – Winkel, Kraft, Waffe.",
     "rule2": "FEUER! sperrt deinen Schuss. Wenn alle bereit sind (oder die Zeit um ist), fliegen alle Schüsse auf einmal.",
@@ -175,7 +189,7 @@
     "kill": "Abschuss: {name}!",
     "miss": "Daneben …",
     "gift": "Nachschub: {name}",
-    "keys": "Tastatur: ←/→ Winkel, ↑/↓ Kraft, A/D fahren, Q/E Waffe, Leertaste = Feuer",
+    "keys": "Maus: auf dem Schlachtfeld ziehen, Rad = Kraft. Tasten: Pfeile zielen, A/D fahren, 1–0 oder Q/E Waffe, Leertaste = Feuer",
     "turn": "Zug {n}/{total}",
     "place": "{n}. Platz",
     "pts": "+{n} Punkte",
@@ -186,7 +200,11 @@
     "waitFor": "{name} ist dran …",
     "target": "Ziel (auf die Karte tippen)",
     "fromLeft": "Von links anfliegen",
-    "fromRight": "Von rechts anfliegen"
+    "fromRight": "Von rechts anfliegen",
+    "swipe": "Hier wischen",
+    "swipeHint": "Der Pfeil folgt deinem Finger. Langsam zielt fein, schnell zielt grob.",
+    "mark": "Ziel",
+    "weapon": "Waffe"
   },
   "stats": {
     "played": "Panzerschlacht gespielt",

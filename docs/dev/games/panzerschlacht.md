@@ -22,7 +22,7 @@ pausable (only the aiming and the replay are timed, both with `…At` timestamps
 | [`client/games/tanks/scene.ts`](../../../client/games/tanks/scene.ts)       | `Battlefield`, on the TV and the phone's map: a stack of Canvas 2D layers, each painted only when it changes – the animated sky (`Sky2D`), the ground, a small canvas per tank with its player (`BustSprite`), fluids, the volley replay, particles, shake                   |
 | [`client/games/tanks/ground.ts`](../../../client/games/tanks/ground.ts)     | `Ground`: the ground and the fluids from the cells, one canvas pixel each; `update()` repaints the columns that changed                                                                                                                                                      |
 | [`client/games/tanks/host.ts`](../../../client/games/tanks/host.ts)         | TV: intro, the battle (wind, clock, roster, names, labels, banners, sounds), the break                                                                                                                                                                                       |
-| [`client/games/tanks/player.ts`](../../../client/games/tanks/player.ts)     | phone: the others' faces, the timer, a zoomable map (`ZoomView`) with the guide, angle / power bars to drag along plus ◀ ▶ − + (hold to repeat), weapons, driving, FEUER!, result toasts, keyboard                                                                           |
+| [`client/games/tanks/player.tsx`](../../../client/games/tanks/player.tsx)   | phone: the others' faces, the timer, a zoomable map (`ZoomView`) with the guide and the aiming arrow, the touchpad (`lookZone`) plus ◀ ▶ − + (hold to repeat), weapons, driving, FEUER!, result toasts, keyboard                                                                           |
 | [`client/games/tanks/fixtures.ts`](../../../client/games/tanks/fixtures.ts) | TV and phone previews: intro (both modes), aiming (4 / 8 tanks), every map, the strikes from above, one after another, a volley in the air, teams, the winner banner, the break; on the phone also marking an air strike and a planet                                        |
 
 ## The world
@@ -236,19 +236,23 @@ The TV previews: `/preview.html?game=tanks`, screenshots with `scripts/shoot.sh 
 
 ## Phone
 
-A portrait pad in the page, laid out like Besiedeln's (landscape: map left, controls right; the
-emote bar stays below): the own face and armour, the others' faces (whose shot it is glows), the
+A portrait pad in the page (landscape: map left, controls right; the emote bar stays below): the own face and armour, the others' faces (whose shot it is glows), the
 wind, the `TimerBar`. The **map** is the battlefield (everybody's face over their tank), zoomable
-with the shared `ZoomView` (pinch, wheel, + − ⟲). **Angle**, **power** and **fuel** are bars of the
-same size with an icon and the value in the middle; dragging along the angle / power bar sets it
-(the angle bar's left end points the barrel left). The **guide** is the first 40 % of a windless
-flight, a line that fades out. With a weapon from `TARGETED` the angle and power rows give way to
-a 🎯 bar for the mark (and, for the bombers, the side the plane comes from); a tap on the map sets
+with the shared `ZoomView` (pinch, wheel, + − ⟲). Below it the **touchpad**, the kit's
+`lookZone`: a swipe anywhere on it pulls the tip of the **aiming arrow** (`arrowTip()` / `arrowAim()`:
+direction = angle, length = power, in space from the tank's own horizon), slowly for fine steps and
+further with a fast finger (`GAIN…`). ◀ ▶ − + next to the values step by one. The **guide** is the first 40 % of a windless
+flight, a line that fades out. With a weapon from `TARGETED` the touchpad and ◀ ▶
+move the mark, and for the `BOMBERS` two plane buttons (left, right) take the place of − +; a tap on the map sets
 the mark too (through the zoom: the field's bounding box), and the map shows the bomb's fall, the
 beam, the dome's outline or the tank's ghost. The phone keeps its own angle and
 power while the player fiddles (sends at most every 80 ms), and takes the server's at a new turn.
 Fuel is counted on the phone from the own tank's movement in the aim rows. After a volley a toast
 says what happened (kills, damage dealt / taken, gifts) and the phone buzzes.
+
+A tablet (`.wf`) has the map left, and the touchpad and all weapons right. A **PC** (`.wf.dock`) has no
+touchpad: the map fills the window, a bar below it holds the controls. The mouse drags the arrow (or
+the mark) on the map itself and the wheel changes the power, so the map does not zoom there.
 
 ## Bots
 
