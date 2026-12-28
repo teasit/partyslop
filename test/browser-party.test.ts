@@ -56,8 +56,7 @@ test('browser: a Slop-Party from the lobby to its table', { skip }, async () => 
     await guest.getByText('Gleich: Slop-Party mit 5 Runden').waitFor();
     await shot(tv, 'tv-setup');
     await shot(remote, 'phone-setup');
-    await remote.locator('.remote-games').scrollIntoViewIfNeeded();
-    await remote.locator('.party-options').scrollIntoViewIfNeeded();
+    await remote.locator('.party-options').evaluate((el) => el.scrollIntoView());
     await shot(remote, 'phone-pool');
 
     // a group of games at once, then one by one – on either screen
@@ -88,8 +87,11 @@ test('browser: a Slop-Party from the lobby to its table', { skip }, async () => 
     await tv.locator('.game-card.out .badge-unfit').waitFor();
     await remote.locator('.remote-game.out .badge-unfit').waitFor();
     await remote.locator('.party-why').waitFor();
-    await tv.locator('.game-card .badge-unfit').scrollIntoViewIfNeeded();
-    await remote.locator('.remote-game .badge-unfit').scrollIntoViewIfNeeded();
+    // for the pictures (in one step: a room message draws the remote's cards anew)
+    for (const p of [tv, remote])
+      await p
+        .locator('.card .badge-unfit')
+        .evaluate((el) => el.scrollIntoView({ block: 'center' }));
     await shot(tv, 'tv-unfit');
     await shot(remote, 'phone-unfit');
     await game(remote, 'Epochenschlacht').click();
@@ -115,7 +117,7 @@ test('browser: a Slop-Party from the lobby to its table', { skip }, async () => 
     await remote.locator('.party-panel .game-sort-btn').click();
     await remote.locator('.game-sort-pop .btn', { hasText: 'Name' }).click();
     await firstGame.getByText('Autoscooter').waitFor();
-    await shot(remote, 'phone-pool');
+    await shot(remote, 'phone-pool-sorted');
     await next.locator('.btn', { hasText: 'Einstellungen' }).click();
     await tv.locator('.party-table').waitFor();
 
