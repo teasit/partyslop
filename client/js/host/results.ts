@@ -48,7 +48,11 @@ export function mountPodium(
   el.classList.add('podium-screen');
   const winnerText = h('div.winner-text');
   const podium = h('div.podium');
-  el.append(h('h1', t('podium.title')), winnerText, podium);
+  el.append(h('h1', t(view.party ? 'party.ceremony' : 'podium.title')), winnerText, podium);
+  const gold = (r: (typeof view.ranking)[number]) => {
+    const n = view.party?.gold[r.id];
+    return n ? h('div.podium-gold', api.emojiImg('🪙', 22), `+${n}`) : null;
+  };
 
   const ranking = view.ranking;
   const huge = ranking.length > 7;
@@ -83,6 +87,7 @@ export function mountPodium(
         `div.podium-slot${rest.includes(r) ? '.small' : ''}`,
         av,
         h('div.score', r.label || api.points(r.score)),
+        gold(r),
         h(`div.podium-block.${blockCls}`, String(r.rank)),
       );
       slots.set(r, { slot, av, scale });
@@ -97,6 +102,7 @@ export function mountPodium(
           'div.podium-slot.rest-slot',
           av,
           h('div.score', `${r.rank}. · ${r.label || api.points(r.score)}`),
+          gold(r),
         );
         slots.set(r, { slot, av, scale });
         strip.append(slot);
@@ -142,7 +148,9 @@ export function mountPodium(
       await sleep(ranking.length > 6 ? 280 : 700);
     }
     if (!alive) return;
-    if (view.noWinner) {
+    // a party can have a winning team without a winner in the players' own table
+    const partyTeam = view.teams?.find((x) => x.id === view.party?.team);
+    if (view.noWinner && !partyTeam) {
       // a tie between everybody: no crown, no fanfare – and no defeat either
       for (const r of ranking) reveal1(r);
       winnerText.textContent = t('podium.noWinner');
@@ -153,10 +161,23 @@ export function mountPodium(
     audio.drumroll(1.8);
     await sleep(1900);
     if (!alive) return;
-    const winners = ranking.filter((r) => r.rank === 1);
-    for (const w of winners) reveal1(w);
+    for (const r of ranking) if (r.rank === 1) reveal1(r);
+    const winners = view.noWinner ? [] : ranking.filter((r) => r.rank === 1);
     const bestTeam = view.teams?.length ? [...view.teams].sort((a, b) => b.score - a.score) : null;
-    if (bestTeam && bestTeam[0].score !== bestTeam[1]?.score) {
+    const partyWinner = (name: string, several: boolean) =>
+      t(view.teams ? 'party.bestPlayer' : several ? 'party.winners' : 'party.winner', { name });
+    if (view.party) {
+      const names = winners.map((w) => api.player(w.id).name).join(' & ');
+      if (partyTeam)
+        winnerText.append(
+          h(
+            'span',
+            { style: { color: partyTeam.color } },
+            t('podium.teamWins', { name: partyTeam.name }),
+          ),
+        );
+      if (names) winnerText.append(h('div', partyWinner(names, winners.length > 1)));
+    } else if (bestTeam && bestTeam[0].score !== bestTeam[1]?.score) {
       winnerText.textContent = t('podium.teamWins', { name: bestTeam[0].name });
       winnerText.style.color = bestTeam[0].color;
     } else {

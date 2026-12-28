@@ -85,7 +85,13 @@ export interface Profile {
   gold?: number;
   owned?: string[];
   createdAt: number;
-  stats: { gamesPlayed: number; gamesWon: number; games: Record<string, GameStats> };
+  stats: {
+    gamesPlayed: number;
+    gamesWon: number;
+    /** Slop-Partys won, alone or with the team */
+    partiesWon?: number;
+    games: Record<string, GameStats>;
+  };
   achievements: Record<string, { at: number; count: number }>;
   /** best scores of the arcade minigames (server/arcade.ts) */
   arcade?: Partial<Record<string, number>>;

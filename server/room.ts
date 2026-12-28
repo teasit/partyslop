@@ -12,7 +12,7 @@ import { LobbyBots } from './lobbybots.ts';
 import { RoomModerator, normalizePrefs, DEFAULT_PREFS, type ModPlayer } from './moderator/index.ts';
 import { cleanComment } from './moderator/spoiler.ts';
 import { cleanText, isProfane } from './text.ts';
-import type { Gender, Slot } from '../shared/items.ts';
+import type { Gender, Pose, Slot } from '../shared/items.ts';
 
 const MOTION_STATES: MotionState[] = ['ok', 'none', 'ask', 'denied', 'insecure', 'unknown'];
 import { ContentTrack } from './tracking.ts';
@@ -32,6 +32,7 @@ import {
   type PartyCandidate,
   type PartyCrowd,
   type PartyGame,
+  type PartyHonours,
 } from './party.ts';
 import {
   actedAt,
@@ -80,6 +81,7 @@ import type {
   ModeratorInfo,
   MotionState,
   PartySetup,
+  PartyStanding,
   PartyState,
   PlayerView,
   ProfileDetails,
@@ -336,6 +338,8 @@ export class Room {
   partySetup: { on: boolean; rounds: number; pool: Set<string>; teams: number };
   /** the running Slop-Party: it starts the games, its table comes between them */
   party: Party | null = null;
+  /** the party whose prizes are paid */
+  private honoured: Party | null = null;
   /** a game of the party is being started (its settings load) */
   partyStarting = false;
   /** what the host chose in the lobby (🔞 / 🧸 / 🧒; 18+ is the default) – see `rating` */
@@ -2539,14 +2543,23 @@ export class Room {
 
   toLobby() {
     const wasParty = !!this.party;
+    // (ended on the last podium: no ceremony, but the prizes)
+    this.honourParty();
     this.party = null;
     this.leaveGame('lobby', null);
     // the bots that filled up the party's games
     if (wasParty) this.bots.removeAll();
   }
 
-  /** Ends the running game (if any): everybody is back in the lobby or between two rounds of the party. */
-  leaveGame(phase: 'lobby' | 'party', view: HostView | null) {
+  /**
+   * Ends the running game (if any): everybody is back in the lobby, between two rounds of the party
+   * or at its ceremony (`playerViews`: what the phones show there).
+   */
+  leaveGame(
+    phase: 'lobby' | 'party' | 'podium',
+    view: HostView | null,
+    playerViews = new Map<string, PlayerView>(),
+  ) {
     this.disposeGame();
     this.phase = phase;
     // back from a game: the game list again
@@ -2559,7 +2572,7 @@ export class Room {
     this.participants = new Set();
     this.dropped = new Set();
     this.bots.prune();
-    this.playerViews = new Map();
+    this.playerViews = playerViews;
     this.audienceView = null;
     this.hostView = view;
     this.broadcastRoom();
@@ -2795,11 +2808,105 @@ export class Room {
 
   /** From the podium (or a game that was broken off) to the table and the next game. */
   nextRound() {
+    const { party } = this;
+    if (party?.over) {
+      // the last game: the ceremony (once), then the final table
+      const honours = this.honourParty();
+      this.drawGame();
+      if (honours) this.partyCeremony(party, honours);
+      else this.leaveGame('party', { screen: 'party' });
+      this.bots.removeAll();
+      return;
+    }
     // (who came in during the game plays along now)
     this.seatPeople();
     this.drawGame();
     this.leaveGame('party', { screen: 'party' });
     this.bots.removeAll();
+  }
+
+  /** Pays the prizes of a party that was played to its end, once (null: no prizes, or paid). */
+  honourParty(): PartyHonours | null {
+    const { party } = this;
+    if (!party || this.honoured === party) return null;
+    const honours = party.honours((pid) => this.teamOf.get(pid) ?? null);
+    if (!honours) return null;
+    this.honoured = party;
+    // the last game's achievements were on its own podium
+    this.earned = new Map();
+    for (const { id } of party.standings()) {
+      const p = this.d.store.profile(id);
+      if (!p) continue;
+      p.gold = (p.gold || 0) + (honours.gold.get(id) ?? 0);
+      const won = honours.team !== null && this.teamOf.get(id) === honours.team;
+      if (!won && !honours.winners.includes(id)) continue;
+      p.stats.partiesWon = (p.stats.partiesWon ?? 0) + 1;
+      for (const a of CORE_ACHIEVEMENTS)
+        if (a.earned(p)) this.unlock(id, `core:${a.id}`, { once: true });
+    }
+    this.d.store.save();
+    return honours;
+  }
+
+  /** The end of a party: a podium of its table, with the winning team and the extra gold. */
+  partyCeremony(party: Party, { winners, team, gold }: PartyHonours) {
+    const table = party.standings().filter((s) => this.d.store.profile(s.id));
+    const inTeam = (pid: string) => team !== null && this.teamOf.get(pid) === team;
+    const pose = (s: PartyStanding): Pose =>
+      winners.includes(s.id) || inTeam(s.id)
+        ? 'happy'
+        : winners.length && s.rank <= 3
+          ? 'proud'
+          : 'disappointed';
+    const ranking = table.map((s) => ({
+      id: s.id,
+      score: s.points,
+      rank: s.rank,
+      pose: pose(s),
+    }));
+    const noWinner = !winners.length;
+    const teams = party.teamStandings()?.map((s) => ({
+      id: s.id,
+      score: s.points,
+      name: this.teamName(s.id),
+      color: TEAM_COLORS[s.id],
+    }));
+    const view: HostView = {
+      screen: 'podium',
+      gameId: '',
+      ranking,
+      noWinner,
+      teams: teams ?? null,
+      party: { team, gold: Object.fromEntries(gold) },
+    };
+    const views = ranking.map((r): [string, PlayerView] => [
+      r.id,
+      {
+        screen: 'result',
+        ...r,
+        total: ranking.length,
+        noWinner,
+        earned: this.earnedList(r.id),
+        gold: gold.get(r.id) ?? 0,
+        party: { teamWon: inTeam(r.id) },
+      },
+    ]);
+    this.leaveGame('podium', view, new Map(views));
+    this.moderate({
+      kind: 'podium',
+      what: 'Die ganze Slop-Party (mehrere Spiele hintereinander) ist vorbei, die große Siegerehrung läuft. Gratuliere den Gesamtsiegern.',
+      facts: {
+        rangliste: ranking.map((r) => ({
+          platz: r.rank,
+          name: this.nameOf(r.id),
+          punkte: r.score,
+        })),
+        siegerteam: team === null ? undefined : this.teamName(team),
+        einzelsieger: winners.map((id) => this.nameOf(id)),
+      },
+      weight: 1,
+      stale: () => this.hostView !== view,
+    });
   }
 
   // ------------------------------------------------------ achievements & results

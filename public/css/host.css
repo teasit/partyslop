@@ -633,6 +633,15 @@ body.focus .emote-pop img {
   font-size: 0.8rem;
   margin: 1vh 0;
 }
+.podium-gold {
+  display: flex;
+  align-items: center;
+  gap: 0.4vw;
+  margin-bottom: 1vh;
+  font-family: var(--title);
+  font-size: 0.8rem;
+  color: var(--yellow);
+}
 .podium-block {
   width: 14vw;
   display: flex;

@@ -2339,7 +2339,8 @@ function showParty() {
 }
 
 function showResult(v: Extract<PlayerView, { screen: 'result' }>) {
-  const won = v.rank === 1 && v.total > 1 && !v.noWinner;
+  const first = v.rank === 1 && v.total > 1 && !v.noWinner;
+  const won = first || !!v.party?.teamWon;
   if (won) vibrate([100, 50, 100, 50, 300]);
   const earned = h('div.col');
   for (const a of v.earned) {
@@ -2359,8 +2360,18 @@ function showResult(v: Extract<PlayerView, { screen: 'result' }>) {
   watchScreen(
     h(
       'div.p-center.result-view',
+      v.party ? h('div.party-no', t('party.ceremony')) : null,
       won
-        ? h('div.result-title.pop-in', t('player.resultWin'))
+        ? h(
+            'div.result-title.pop-in',
+            t(
+              v.party
+                ? v.party.teamWon
+                  ? 'party.phone.teamWon'
+                  : 'party.phone.won'
+                : 'player.resultWin',
+            ),
+          )
         : h(
             'div.result-title',
             v.noWinner

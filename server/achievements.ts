@@ -33,6 +33,7 @@ export const CORE_ACHIEVEMENTS: (GameAchievement & { earned: (p: Profile) => boo
   { id: 'first_win', icon: '🥇', earned: (p) => p.stats.gamesWon >= 1 },
   { id: 'games_10', icon: '🎮', earned: (p) => p.stats.gamesPlayed >= 10 },
   { id: 'wins_10', icon: '👑', earned: (p) => p.stats.gamesWon >= 10 },
+  { id: 'party_win', icon: '🏆', earned: (p) => (p.stats.partiesWon ?? 0) >= 1 },
   { id: 'games_50', icon: '🦉', earned: (p) => p.stats.gamesPlayed >= 50 },
 ];
 

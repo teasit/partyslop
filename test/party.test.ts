@@ -3,6 +3,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { Party, botsFor, partyFit, type PartyCrowd, type PartyGame } from '../server/party.ts';
 import {
+  req,
   startServer,
   setupTable,
   joinPhone,
@@ -229,6 +230,63 @@ test('draw: with party teams, team games and the others take turns', () => {
   assert.equal(new Party(3, 2).draw([either])!.team, true);
 });
 
+test('honours: extra gold by place, only after the last round and never for one person alone', () => {
+  const noTeam = () => null;
+  const p = new Party(3, 0);
+  const round = (...ids: string[]) =>
+    p.score({ ranking: rank(...ids), isBot: noBots, teams: null });
+  round('a', 'b', 'c', 'd');
+  round('a', 'b', 'c', 'd');
+  assert.equal(p.honours(noTeam), null, 'not over yet');
+  round('a', 'b', 'c', 'd');
+  assert.deepEqual(p.honours(noTeam), {
+    winners: ['a'],
+    team: null,
+    // (no point, no place on the podium)
+    gold: new Map([
+      ['a', 100],
+      ['b', 50],
+      ['c', 25],
+    ]),
+  });
+
+  const alone = new Party(1, 0);
+  alone.score({ ranking: rank('a', 'bot'), isBot: (id) => id === 'bot', teams: null });
+  assert.equal(alone.honours(noTeam), null);
+  const tied = new Party(1, 0);
+  tied.score({
+    ranking: ['a', 'b'].map((id) => ({ id, rank: 1 })),
+    isBot: noBots,
+    teams: null,
+  });
+  assert.deepEqual(tied.honours(noTeam), { winners: [], team: null, gold: new Map() });
+});
+
+test('honours: 50 for each member of the winning team, who has a place gets the higher one', () => {
+  const p = new Party(2, 2);
+  const of = (id: string) => ({ a: 0, b: 1, c: 0, d: 1 })[id] ?? null;
+  const ranking = rank('a', 'b', 'c', 'd');
+  const scores = [
+    { id: 0, score: 5 },
+    { id: 1, score: 2 },
+  ];
+  p.score({ ranking, isBot: noBots, teams: { of, scores } });
+  p.score({ ranking, isBot: noBots, teams: null });
+  assert.deepEqual(p.honours(of), {
+    winners: ['a'],
+    team: 0,
+    gold: new Map([
+      ['a', 100],
+      ['b', 50],
+      ['c', 50],
+    ]),
+  });
+  // equal teams: none has won
+  const even = new Party(1, 2);
+  even.score({ ranking, isBot: noBots, teams: null });
+  assert.equal(even.honours(of)!.team, null);
+});
+
 // ------------------------------------------------------------ on the server
 
 let srv: TestServer;
@@ -246,6 +304,10 @@ const between = (round: number) =>
   isRoom(
     (m) => m.phase === 'party' && m.party?.round === round && !!m.party.next && !bots(m).length,
   );
+
+/** What a profile knows about itself. */
+const details = async (p: Phone) =>
+  (await req('GET', `${srv.P}/api/profile/details`, { cookie: p.cookie })).json;
 
 /** Sets the party up and starts it; the room between the rounds. */
 async function startParty(host: Client, setup: object): Promise<Msg> {
@@ -373,9 +435,25 @@ test('a whole party: rounds, table, a broken off game, a late guest, the end', a
   );
   assert.ok(gone.party.players.some((s: Msg) => s.id === max));
 
-  // the last round: the table is final, then back to the lobby
+  // the last round: the ceremony with the extra gold, the final table, then back to the lobby
   await playQuiz(host, [phones[0], late]);
   await toPodium(host);
+  const before = (await details(phones[0])).gold;
+  host.send({ t: 'next' });
+  const { view } = await host.wait((m) => m.t === 'view' && !!m.view?.party, 5000, 'the ceremony');
+  assert.equal(view.screen, 'podium');
+  assert.equal(view.ranking.length, 3, 'also who left');
+  const mine = await phones[0].ws.wait((m) => m.t === 'view' && !!m.view?.party);
+  assert.equal(mine.view.screen, 'result');
+  assert.equal(mine.view.gold, view.party.gold[mia]);
+  assert.ok(mine.view.gold > 0);
+  const now = await details(phones[0]);
+  assert.equal(now.gold, before + mine.view.gold, 'paid on top of the gold of the game');
+  assert.equal(
+    now.achievements.find((a: Msg) => a.key === 'core:party_win').unlocked,
+    mine.view.rank === 1,
+    'the achievement is for the winners',
+  );
   host.send({ t: 'next' });
   const over = await host.wait(isRoom((m) => m.phase === 'party' && m.party.over));
   assert.equal(over.party.next, null);
@@ -385,17 +463,22 @@ test('a whole party: rounds, table, a broken off game, a late guest, the end', a
   const end = await host.wait(isRoom((m) => m.phase === 'lobby'));
   assert.equal(end.party, null);
   assert.equal(end.partySetup.on, true, 'the setup stays');
+  assert.equal((await details(phones[0])).gold, now.gold, 'paid once');
   host.close();
 });
 
 test('the host ends the party early', async () => {
-  const { host } = await setupTable(srv, ['Eva', 'Emil']);
+  const { host, phones } = await setupTable(srv, ['Eva', 'Emil']);
+  const gold = () => Promise.all(phones.map(async (p) => (await details(p)).gold));
+  const before = await gold();
   await startParty(host, { pool: ['quiz'] });
   host.send({ t: 'start', gameId: 'quiz' });
   await host.wait(isRoom((m) => m.phase === 'game'));
   host.send({ t: 'party', a: 'end' });
   const end = await host.wait(isRoom((m) => m.phase === 'lobby'));
   assert.equal(end.party, null);
+  // no prizes for a party that wasn't played to its end
+  assert.deepEqual(await gold(), before);
   host.close();
 });
 

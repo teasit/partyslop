@@ -4,7 +4,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Page } from 'playwright-core';
-import { joinPhone, newDevice, newHost, req } from './helpers.ts';
+import { joinPhone, newDevice, newHost, openHost, req } from './helpers.ts';
 import { skip, useBrowser } from './browser-kit.ts';
 
 const b = useBrowser();
@@ -160,5 +160,64 @@ test('browser: a Slop-Party from the lobby to its table', { skip }, async () => 
   } finally {
     for (const p of others) p.ws.close();
     await Promise.all([phones.close(), tvs.close(), guests.close()]);
+  }
+});
+
+test('browser: the end of a Slop-Party is a ceremony of its own', { skip }, async () => {
+  const { cookie } = await newHost(b.srv, 'EndHost');
+  const context = async (o: Parameters<typeof b.browser.newContext>[0]) => {
+    const ctx = await b.browser.newContext(o);
+    const [name, value] = cookie.split('=');
+    await ctx.addCookies([{ name, value, url: b.srv.P }]);
+    return ctx;
+  };
+  const phones = await context({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+  });
+  const tvs = await context({ viewport: { width: 1280, height: 720 } });
+  const { page: phone, errors } = await b.openIn(phones, '/?host');
+  await phone.waitForURL(/\/[A-Z]{5}$/, { timeout: 10_000 });
+  const code = phone.url().slice(-5);
+  // (the winners' phones vibrate, which needs a tap first)
+  await phone.touchscreen.tap(5, 400);
+  const { page: tv, errors: tvErrors } = await b.openIn(tvs, `/tv/${code}`);
+  const others = [await joinPhone(b.srv, code, 'Ida'), await joinPhone(b.srv, code, 'Tom')];
+  const host = await openHost(b.srv, code, cookie);
+  try {
+    host.send({ t: 'party', a: 'setup', on: true, rounds: 3, teams: 0, pool: ['quiz'] });
+    host.send({ t: 'party', a: 'start' });
+    for (let round = 1; round <= 3; round++) {
+      await tv.locator('.party-next').getByText(`Runde ${round} von 3`).waitFor();
+      host.send({ t: 'start', gameId: 'quiz', settings: { rounds: 1, answerTime: 10 } });
+      await tv.locator('.topbar-abort').waitFor();
+      host.send({ t: 'next' });
+      for (const [i, p] of others.entries()) {
+        await p.ws.game('question');
+        p.ws.send({ t: 'game', a: 'answer', value: 10 ** (i * 6) });
+      }
+      while (!(await tv.locator('.podium-screen').count())) {
+        host.send({ t: 'game', a: 'next' });
+        await tv.waitForTimeout(250);
+      }
+      assert.equal(await tv.locator('.podium-gold').count(), 0, 'a game pays in its own stats');
+      host.send({ t: 'next' });
+    }
+    await tv.getByText('Große Siegerehrung').waitFor();
+    // three people with points: 100, 50 and 25 (or a shared place)
+    await tv.locator('.podium-slot.show .podium-gold', { hasText: '+100' }).first().waitFor();
+    await tv.locator('.winner-text', { hasText: /die Slop-Party!/ }).waitFor();
+    await phone.locator('.result-view').getByText('Große Siegerehrung').waitFor();
+    await shot(tv, 'tv-ceremony');
+    await shot(phone, 'phone-ceremony');
+    // … then the final table
+    host.send({ t: 'next' });
+    await tv.locator('.party-next').getByText('Alle 3 Runden gespielt').waitFor();
+    assert.deepEqual([...errors, ...tvErrors], []);
+  } finally {
+    for (const p of others) p.ws.close();
+    host.close();
+    await Promise.all([phones.close(), tvs.close()]);
   }
 });
