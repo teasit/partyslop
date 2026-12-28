@@ -1,5 +1,34 @@
 # Changelog
 
+## [0.24.0](https://github.com/teasit/partyslop/compare/v0.23.0...v0.24.0) (2026-12-28)
+
+
+### Features
+
+* **geo:** borders are drawn sharp when zooming in, rivers and lakes as an option ([6224208](https://github.com/teasit/partyslop/commit/62242083b6b933150c77a0801418e2425669dd57))
+* **geo:** count Street View panoramas and stop at the free quota ([#398](https://github.com/teasit/partyslop/issues/398)) ([0227bd8](https://github.com/teasit/partyslop/commit/0227bd8e6263c0990418120716c8130bd5d78c5a))
+* **geo:** Google Street View mode replaces the photo mode ([#391](https://github.com/teasit/partyslop/issues/391)) ([0967ab4](https://github.com/teasit/partyslop/commit/0967ab4486d06fd385272695477eb1025098dcc5))
+* **kart:** rename Vollgas to Kart and take it out of beta ([#389](https://github.com/teasit/partyslop/issues/389)) ([326457a](https://github.com/teasit/partyslop/commit/326457a0394f1ee45ffb1651b2dca223fbf07d29))
+* **kart:** the lobby picks which items are in the boxes ([#385](https://github.com/teasit/partyslop/issues/385)) ([6fedc63](https://github.com/teasit/partyslop/commit/6fedc635aa1b886c285e27533ab60bdc69d9440b))
+* **lobby:** sort the games by name, length or difficulty ([682cc66](https://github.com/teasit/partyslop/commit/682cc66532ea703483c79e6288325b2a479d4729))
+* **party:** a ceremony at the end, extra gold and an achievement ([7a17d3c](https://github.com/teasit/partyslop/commit/7a17d3c04059e1c10b7c927a66e2c1c2acbc9012))
+* **party:** the screens of the Slop-Party ([4ff0de0](https://github.com/teasit/partyslop/commit/4ff0de04ccd4d1404e1152f83bcec1460afdc187))
+* **rope:** Drahtseilakt, balance over tightropes from roof to roof (beta) ([048e23b](https://github.com/teasit/partyslop/commit/048e23b49d73f65f090d35af94bba0be7bf665de))
+* **scooter:** Autoscooter / Bumper Cars, a new beta game ([679212f](https://github.com/teasit/partyslop/commit/679212fad97b54244b4dee50a149a2cec3025432))
+* **snapshot:** a small hedge maze instead of the forest ([#390](https://github.com/teasit/partyslop/issues/390)) ([8eadba0](https://github.com/teasit/partyslop/commit/8eadba092081165ca618920c187c9a4661955be6))
+* **tanks:** aids before the shots (setting), no glass dome, crates don't flicker ([e365f15](https://github.com/teasit/partyslop/commit/e365f1561d66fe9964de9af3aa5e75c514ea19c9))
+* **tanks:** aim with a touchpad on the phone, with the mouse on a PC ([#397](https://github.com/teasit/partyslop/issues/397)) ([b4cefa6](https://github.com/teasit/partyslop/commit/b4cefa6e44e0d5ae9b35fe9eb5b64fb68f934b59))
+
+
+### Bug fixes
+
+* **achievements:** one slim line instead of a banner over the game ([#401](https://github.com/teasit/partyslop/issues/401)) ([3b5e6dc](https://github.com/teasit/partyslop/commit/3b5e6dcf0c38ac411db83c8478971adc98089ee0))
+* **deps:** bump @pixi/3d from 0.1.0 to 0.2.1 ([9596cc1](https://github.com/teasit/partyslop/commit/9596cc1956fc40050382754e15de77212db6dea9))
+* **deps:** bump the minor-and-patch group with 4 updates ([#399](https://github.com/teasit/partyslop/issues/399)) ([4a8be5a](https://github.com/teasit/partyslop/commit/4a8be5ae305cf33404b01c10e7a01da652819c6b))
+* **remote:** the remote closes when the game starts ([#388](https://github.com/teasit/partyslop/issues/388)) ([236c295](https://github.com/teasit/partyslop/commit/236c295a35a4b333688e6c11bc52197e972e7d52))
+* **scooter:** heavier cars that turn and speed up more slowly ([6d1e2d3](https://github.com/teasit/partyslop/commit/6d1e2d323fd14cbbaed862f853da15ca9d157f02))
+* **snake:** head to head the longer snake survives ([#387](https://github.com/teasit/partyslop/issues/387)) ([6871c36](https://github.com/teasit/partyslop/commit/6871c36ed1348ea7899091123fb07835ba9707af))
+
 ## [0.23.0](https://github.com/teasit/partyslop/compare/v0.22.1...v0.23.0) (2026-12-27)
 
 
