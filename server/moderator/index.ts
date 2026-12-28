@@ -37,6 +37,7 @@ import {
 } from './persona.ts';
 import { PlayerMemory, PROMPT_NOTES, cleanNote } from './memory.ts';
 import { LOCAL_PREFIX, Speaker, VoiceLibrary, type Synths } from './local-voices.ts';
+import { getDefaultVoice } from './default-voice.ts';
 import { PiperSynth } from './piper.ts';
 import { PocketSynth } from './pocket.ts';
 import { cleanComment, leaksSecret } from './spoiler.ts';
@@ -115,7 +116,7 @@ export class ModeratorService {
         : undefined;
     this.speaker = new Speaker(
       tts !== undefined ? tts : createTts(cfg),
-      voices?.library ?? new VoiceLibrary(cfg.voicesDir),
+      voices?.library ?? new VoiceLibrary(cfg.voicesDir, cfg.defaultVoiceDir),
       voices
         ? voices.synths
         : !cfg.localVoices
@@ -133,6 +134,9 @@ export class ModeratorService {
         for (const v of this.speaker.library.list())
           if (v.engine === 'pocket')
             engine.prepare(v).catch((e) => console.warn(`[moderator] ${v.id}: ${errorText(e)}`));
+      // no voice at all: the server gets one
+      if (this.speaker.synths.piper && !this.speaker.available)
+        void getDefaultVoice(this.speaker.library);
       const speech = this.speaker.inner
         ? `Sprache: OpenAI ${cfg.ttsModel}`
         : this.speech === 'browser'

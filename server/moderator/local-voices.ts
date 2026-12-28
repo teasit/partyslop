@@ -6,11 +6,15 @@
  *   voices/tom.onnx.json             its config, as Piper's export writes it (sample rate, phoneme ids)
  *   voices/anna.german.safetensors   Pocket TTS: the voice, with the model it was exported with
  *
+ * Without any voice, the server gets one itself (default-voice.ts). It stands behind the own ones and
+ * is only there while the server speaks its language.
+ *
  * They are spoken on this machine's CPU (piper.ts, pocket.ts), without OpenAI: with only a Claude key the
  * moderator gets a voice too. When a local voice fails, OpenAI speaks (if there is a key).
  */
 import fs from 'node:fs';
 import path from 'node:path';
+import { locale } from '../i18n.ts';
 import { DEFAULT_PREFS } from './persona.ts';
 import type { SpeakOpts, Tts } from './providers.ts';
 
@@ -81,9 +85,10 @@ function readable(file: string): boolean {
   }
 }
 
-/** The voices in the voices folder (rescanned every few seconds at most, no restart needed). */
+/** The voices in the voices folder, then the ones the server got itself (rescanned every few seconds at most, no restart needed). */
 export class VoiceLibrary {
   dir: string;
+  defaultDir: string;
   rescanMs = 5000;
   private scanned: {
     at: number;
@@ -92,24 +97,35 @@ export class VoiceLibrary {
     unreadable: string[];
   } | null = null;
 
-  constructor(dir: string) {
+  constructor(dir: string, defaultDir = '') {
     this.dir = dir;
+    this.defaultDir = defaultDir;
   }
 
   private scan() {
     if (this.scanned && Date.now() - this.scanned.at < this.rescanMs) return this.scanned;
+    const own = this.read(this.dir);
+    const defaults = (this.defaultDir ? this.read(this.defaultDir).voices : []).filter(
+      (v) =>
+        v.lang.split('-')[0] === locale().slice(0, 2) && !own.voices.some((o) => o.id === v.id),
+    );
+    this.scanned = { ...own, at: Date.now(), voices: [...own.voices, ...defaults] };
+    return this.scanned;
+  }
+
+  private read(dir: string) {
     const voices: LocalVoice[] = [];
     const broken: string[] = [];
     const unreadable: string[] = [];
     let files: string[] = [];
     try {
-      files = fs.readdirSync(this.dir).sort((a, b) => a.localeCompare(b));
+      files = fs.readdirSync(dir).sort((a, b) => a.localeCompare(b));
     } catch {
       // no folder: no local voices
     }
     for (const f of files) {
       if (f.startsWith('.')) continue;
-      const file = path.join(this.dir, f);
+      const file = path.join(dir, f);
       if (!f.endsWith('.safetensors') && !f.endsWith('.onnx')) continue;
       if (!readable(file)) {
         unreadable.push(f);
@@ -140,8 +156,12 @@ export class VoiceLibrary {
         });
       else broken.push(f);
     }
-    this.scanned = { at: Date.now(), voices, broken, unreadable };
-    return this.scanned;
+    return { voices, broken, unreadable };
+  }
+
+  /** Looks again at once: a voice was downloaded. */
+  refresh() {
+    this.scanned = null;
   }
 
   list(): LocalVoice[] {

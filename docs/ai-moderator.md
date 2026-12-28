@@ -13,15 +13,16 @@ environment:
   OPENAI_API_KEY: 'sk-…' # OpenAI speaks them (alone: OpenAI also writes)
 ```
 
-| Keys        | Comments written by | Voice                 |
-| ----------- | ------------------- | --------------------- |
-| Claude only | Claude              | none – subtitles only |
-| OpenAI only | OpenAI              | OpenAI                |
-| both        | Claude              | OpenAI                |
+| Keys        | Comments written by | Voice                    |
+| ----------- | ------------------- | ------------------------ |
+| Claude only | Claude              | the server's own (Piper) |
+| OpenAI only | OpenAI              | OpenAI                   |
+| both        | Claude              | OpenAI                   |
 
-With [own voices](shares/voices.md) (Pocket TTS or Piper, in `/voices`) it also speaks without an OpenAI key.
+Without an OpenAI key, the server speaks itself, at no cost: with [your own voices](shares/voices.md) (Pocket TTS or
+Piper, in `/voices`), or with [one that it downloads](shares/voices.md#the-voice-the-server-gets-itself) (German and English).
 
-**Without own voices, the voice needs an OpenAI key.** `MODERATOR_TTS=browser` tries the TV browser's own speech
+`MODERATOR_TTS=browser` tries the TV browser's own speech
 synthesis instead – many browsers have none (Linux Firefox/Chromium without speech-dispatcher,
 smart TVs).
 
@@ -170,25 +171,26 @@ price table (`MODERATOR_PRICE_*`); the real bill is at the provider.
 
 ## Environment variables
 
-| Variable                                     | Default                            | Description                                                                                                                                                                        |
-| -------------------------------------------- | ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `ANTHROPIC_API_KEY` / `OPENAI_API_KEY`       | –                                  | Switches the moderator on (see the table above).                                                                                                                                   |
-| `MODERATOR_API_KEY` + `MODERATOR_PROVIDER`   | –                                  | Alternative to the two keys: one key, provider `anthropic` or `openai` (keys starting with `sk-ant-` are detected).                                                                |
-| `MODERATOR_MODEL`                            | `claude-opus-5-5` / `gpt-4.1-mini` | Chat model (must understand images for Kritzeln).                                                                                                                                  |
-| `MODERATOR_EFFORT`                           | `low`                              | Claude only: thinking effort (`low` / `medium` / `high`) – low keeps comments quick.                                                                                               |
-| `MODERATOR_TTS`                              | `auto`                             | Voice: `openai` (needs an OpenAI key), `browser` (the TV browser's speech synthesis), `off` (subtitles only). `auto` = OpenAI if there is an OpenAI key, otherwise subtitles only. |
-| `MODERATOR_TTS_MODEL`                        | `gpt-realtime-2.1-mini`            | OpenAI speech model. `gpt-realtime-*` speaks over the Realtime API; `gpt-4o-mini-tts` / `tts-1` use the old speech API (shut down by OpenAI on 2027-01-06).                        |
-| `PIPER_PYTHON`                               | set in the image                   | Python with the package `piper-tts`, speaks the [own voices](shares/voices.md). Empty = no own voices.                                                                             |
-| `POCKET_TTS_PATH`                            | set in the image                   | The program `pocket-tts`, speaks the Pocket TTS [own voices](shares/voices.md). Empty = none of them.                                                                              |
-| `MODERATOR_LOBBY_SECONDS`                    | `60`                               | In the lobby the moderator makes a remark this often (about the players or the wait); `0` = off. At most 20 in a row.                                                              |
-| `MODERATOR_PRICE_IN` / `MODERATOR_PRICE_OUT` | price table                        | Cost estimate: USD per million input / output tokens (needed for models the table doesn't know).                                                                                   |
-| `MODERATOR_TTS_PRICE`                        | `15`                               | … and USD per million characters of speech.                                                                                                                                        |
-| `MODERATOR_MAX_PER_HOUR`                     | `120`                              | At most this many comments per hour – all lobbies together, `0` = no limit.                                                                                                        |
-| `MODERATOR_MAX_PER_DAY`                      | `600`                              | At most this many comments per day (stored in `db.json`, survives restarts), `0` = no limit.                                                                                       |
-| `MODERATOR_SAY_PRICE`                        | `50`                               | Gold a player pays to [have it say something](#players-can-have-it-say-something); `0` = free, `off` = not offered.                                                                |
-| `MODERATOR_MEMORY`                           | `1`                                | `0`: no notes about players (no files written or read).                                                                                                                            |
-| `MODERATOR_PICTURES`                         | `1`                                | `0`: profile pictures are never sent to the AI provider (gear and titles are still known).                                                                                         |
-| `MODERATOR`                                  | `1`                                | `0` switches the moderator off although a key is set.                                                                                                                              |
+| Variable                                     | Default                            | Description                                                                                                                                                                                                              |
+| -------------------------------------------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `ANTHROPIC_API_KEY` / `OPENAI_API_KEY`       | –                                  | Switches the moderator on (see the table above).                                                                                                                                                                         |
+| `MODERATOR_API_KEY` + `MODERATOR_PROVIDER`   | –                                  | Alternative to the two keys: one key, provider `anthropic` or `openai` (keys starting with `sk-ant-` are detected).                                                                                                      |
+| `MODERATOR_MODEL`                            | `claude-opus-5-5` / `gpt-4.1-mini` | Chat model (must understand images for Kritzeln).                                                                                                                                                                        |
+| `MODERATOR_EFFORT`                           | `low`                              | Claude only: thinking effort (`low` / `medium` / `high`) – low keeps comments quick.                                                                                                                                     |
+| `MODERATOR_TTS`                              | `auto`                             | Voice: `openai` (needs an OpenAI key), `browser` (the TV browser's speech synthesis), `off` (subtitles only). `auto` = OpenAI if there is an OpenAI key, otherwise a local voice, or subtitles only while there is none. |
+| `MODERATOR_TTS_MODEL`                        | `gpt-realtime-2.1-mini`            | OpenAI speech model. `gpt-realtime-*` speaks over the Realtime API; `gpt-4o-mini-tts` / `tts-1` use the old speech API (shut down by OpenAI on 2027-01-06).                                                              |
+| `MODERATOR_DEFAULT_VOICE`                    | on                                 | `0` = don't download a [voice](shares/voices.md#the-voice-the-server-gets-itself) when there is no other one.                                                                                                            |
+| `PIPER_PYTHON`                               | set in the image                   | Python with the package `piper-tts`, speaks the [own voices](shares/voices.md). Empty = no own voices.                                                                                                                   |
+| `POCKET_TTS_PATH`                            | set in the image                   | The program `pocket-tts`, speaks the Pocket TTS [own voices](shares/voices.md). Empty = none of them.                                                                                                                    |
+| `MODERATOR_LOBBY_SECONDS`                    | `60`                               | In the lobby the moderator makes a remark this often (about the players or the wait); `0` = off. At most 20 in a row.                                                                                                    |
+| `MODERATOR_PRICE_IN` / `MODERATOR_PRICE_OUT` | price table                        | Cost estimate: USD per million input / output tokens (needed for models the table doesn't know).                                                                                                                         |
+| `MODERATOR_TTS_PRICE`                        | `15`                               | … and USD per million characters of speech.                                                                                                                                                                              |
+| `MODERATOR_MAX_PER_HOUR`                     | `120`                              | At most this many comments per hour – all lobbies together, `0` = no limit.                                                                                                                                              |
+| `MODERATOR_MAX_PER_DAY`                      | `600`                              | At most this many comments per day (stored in `db.json`, survives restarts), `0` = no limit.                                                                                                                             |
+| `MODERATOR_SAY_PRICE`                        | `50`                               | Gold a player pays to [have it say something](#players-can-have-it-say-something); `0` = free, `off` = not offered.                                                                                                      |
+| `MODERATOR_MEMORY`                           | `1`                                | `0`: no notes about players (no files written or read).                                                                                                                                                                  |
+| `MODERATOR_PICTURES`                         | `1`                                | `0`: profile pictures are never sent to the AI provider (gear and titles are still known).                                                                                                                               |
+| `MODERATOR`                                  | `1`                                | `0` switches the moderator off although a key is set.                                                                                                                                                                    |
 
 ## How it works
 

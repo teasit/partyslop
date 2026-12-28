@@ -2,6 +2,7 @@
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
@@ -11,6 +12,7 @@ import {
   parseConfig,
   type LocalVoice,
 } from '../server/moderator/local-voices.ts';
+import { DEFAULT_VOICES, getDefaultVoice } from '../server/moderator/default-voice.ts';
 import { ModeratorService, RoomModerator } from '../server/moderator/index.ts';
 import { MockTts } from '../server/moderator/providers.ts';
 import { DEFAULT_PREFS, normalizePrefs } from '../server/moderator/persona.ts';
@@ -67,6 +69,79 @@ test('voices folder: *.onnx with its *.onnx.json', () => {
   lib.rescanMs = 0;
   folder('scan', voice('anna'));
   assert.equal(lib.list().length, 2);
+});
+
+test('the voice the server got: behind the own ones, in its language only', () => {
+  const english = { ...CONFIG, espeak: { voice: 'en-us' } };
+  const got = folder('got', {
+    ...voice('thorsten'),
+    ...voice('tom'),
+    'amy.onnx': '',
+    'amy.onnx.json': JSON.stringify(english),
+  });
+  const ids = (dir: string) =>
+    new VoiceLibrary(dir, got).list().map((v) => path.basename(path.dirname(v.file)) + v.id);
+  assert.deepEqual(ids(path.join(tmp, 'missing')), ['gotthorsten', 'gottom']);
+  // an own voice speaks unless another one is picked, and replaces one of the same name
+  const own = folder('own', { ...voice('zoe'), ...voice('tom') });
+  assert.deepEqual(ids(own), ['owntom', 'ownzoe', 'gotthorsten']);
+});
+
+test('the voice the server gets: once, checked, and again after a failure', async () => {
+  const good = { ...DEFAULT_VOICES.de };
+  const files = { '.json': JSON.stringify(CONFIG), onnx: 'model' };
+  const sha = (x: string) => createHash('sha256').update(x).digest('hex');
+  DEFAULT_VOICES.de = {
+    ...good,
+    sha256: { model: sha(files.onnx), config: sha(files['.json']) },
+  };
+  try {
+    const dir = path.join(tmp, 'download');
+    const lib = new VoiceLibrary(path.join(tmp, 'missing'), dir);
+    assert.deepEqual(lib.list(), []);
+    const asked: string[] = [];
+    let broken = true;
+    const get = async (url: string) => {
+      asked.push(url);
+      if (url.endsWith('.json')) return Buffer.from(files['.json']);
+      return Buffer.from(broken ? 'half a mod' : files.onnx);
+    };
+    const [a, b] = await Promise.all([
+      getDefaultVoice(lib, { get }),
+      getDefaultVoice(lib, { get }),
+    ]);
+    assert.deepEqual([a, b, asked.length], [false, false, 2], 'one download for both');
+    assert.deepEqual(lib.list(), [], 'a wrong file is not kept');
+    broken = false;
+    assert.equal(await getDefaultVoice(lib, { get }), true);
+    assert.deepEqual(
+      lib.list().map((v) => v.id),
+      ['thorsten'],
+      'there at once',
+    );
+    assert.equal(asked.length, 3, 'the config was there already');
+    assert.equal(await getDefaultVoice(lib, { get }), true);
+    assert.equal(asked.length, 3, 'nothing to download any more');
+    // it tries again by itself
+    const lib2 = new VoiceLibrary(path.join(tmp, 'missing'), path.join(tmp, 'download2'));
+    let down = true;
+    const flaky = async (url: string) => {
+      if (down) throw new Error('offline');
+      return get(url);
+    };
+    assert.equal(await getDefaultVoice(lib2, { get: flaky, retryMs: 5 }), false);
+    down = false;
+    for (let i = 0; i < 100 && !lib2.list().length; i++)
+      await new Promise((r) => setTimeout(r, 20));
+    assert.equal(lib2.list().length, 1);
+  } finally {
+    DEFAULT_VOICES.de = good;
+  }
+  assert.equal(moderatorConfig({ MODERATOR_DEFAULT_VOICE: '0' }).defaultVoiceDir, '');
+  assert.equal(
+    await getDefaultVoice(new VoiceLibrary(tmp), { get: () => assert.fail('switched off') }),
+    false,
+  );
 });
 
 test('piper config: only what the base package can speak', () => {

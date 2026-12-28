@@ -129,6 +129,10 @@ export function moderatorConfig(e: NodeJS.ProcessEnv) {
     ttsModel: (e.MODERATOR_TTS_MODEL || '').trim() || 'gpt-realtime-2.1-mini',
     /** local voices: Piper models and Pocket TTS voices (server/moderator/local-voices.ts) */
     voicesDir: path.resolve(e.VOICES_DIR || 'mounts/voices'),
+    /** … and the one the server downloads when there is none (default-voice.ts) – MODERATOR_DEFAULT_VOICE=0: '' */
+    defaultVoiceDir: isOff(e.MODERATOR_DEFAULT_VOICE)
+      ? ''
+      : path.resolve(e.DATA_DIR || 'data', 'piper-voices'),
     /** … spoken by this Python, which has the package piper-tts (set in the Docker image; '': no Piper voices) */
     piperPython: (e.PIPER_PYTHON || '').trim(),
     /** … and by this program of kyutai-labs/pocket-tts (set in the Docker image; '': no Pocket TTS voices) */

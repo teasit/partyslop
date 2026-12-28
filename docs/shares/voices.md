@@ -42,6 +42,25 @@ Ready-made Piper voices to try: [Piper voices](https://huggingface.co/rhasspy/pi
 (check the licence of each). Voices whose config has a `phoneme_type` other than `espeak` or `text`
 (e.g. Chinese, Japanese) need extra packages and are not supported.
 
+## The voice the server gets itself
+
+When the moderator starts and there is neither an OpenAI key nor an own voice, the server downloads a
+Piper voice in its language, once (about 60 MB, to `/data/piper-voices`). If that fails, it tries again
+every ten minutes; until then there are subtitles.
+
+| Language | Voice      | Recordings                                                              | Licence |
+| -------- | ---------- | ----------------------------------------------------------------------- | ------- |
+| `de`     | `thorsten` | [Thorsten-Voice](https://github.com/thorstenMueller/Thorsten-Voice)     | CC0     |
+| `en`     | `joe`      | [OHF-Voice/voice-datasets](https://github.com/OHF-Voice/voice-datasets) | CC0     |
+
+Both were trained on a CC0 base model, so a public or paid server may use them, too. A voice for another
+language goes into `server/moderator/default-voice.ts`; check its `MODEL_CARD` first, many are not for
+commercial use. A file of the same name in `/voices` replaces the voice, `MODERATOR_DEFAULT_VOICE=0`
+switches it off.
+
+One comment takes about 0.4 s of one CPU core. With 80 comments in two hours, 45 lobbies need about a
+fifth of a core.
+
 ## A Pocket TTS voice from a recording
 
 This happens outside partyslop, on any computer with [uv](https://docs.astral.sh/uv/). Only this step
