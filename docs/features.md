@@ -22,8 +22,8 @@ leads to its settings.
 
 ## Profiles and pixel avatars
 
-- **Profiles** with name, color and face: a selfie designed in the **sticker editor** (oval or lasso cut-out, eraser, text, stickers, outline – shared with the emotes). Profiles
-  survive lost cookies: players simply pick their (offline) profile again.
+- **Profiles** with name, color and face: a selfie designed in the **sticker editor** (oval or lasso cut-out, eraser, text, stickers, outline – shared with the emotes). Profiles belong to the
+  phones that played with them, see [Whose profile is it](#whose-profile-is-it).
 - **Pixel avatars** in poses (idle, happy, laughing, proud, thinking, surprised, angry,
   disappointed, sad) with arm/body motion and a matching pixel face, a crown animation for the
   winner. Optionally an **own selfie per emotion**; without it the normal selfie is used, and
@@ -41,6 +41,23 @@ leads to its settings.
   however long they were gone; somebody signed out with ✕ doesn't. The lobby's VIP, a paired TV, bots
   and the phone of a PC player (📱) still get in. For a new device the VIP opens the lobby for a moment.
   Signing everybody out opens it again.
+
+## Whose profile is it
+
+A profile belongs to the phone (or PC) that made it. In the picker a phone sees its own profiles first,
+then those that are nobody's yet, and those with a PIN (🔑, VIPs ⭐). Somebody else's profile without a
+PIN is not listed and can't be taken. There is no login before the first game: a new profile or a guest
+only needs a name.
+
+- **Another phone:** in the profile (tap your face) → _PIN festlegen_ (4–8 digits). The new phone picks
+  the profile and enters the PIN; from then on it belongs to both. Wrong PINs are limited like a VIP's.
+- **Phone lost, no PIN:** admin page → the profile → **Freigeben**. That removes its phones and its PIN,
+  the next phone that picks it gets it. VIPs get a new PIN there instead.
+- **Profiles from older versions** belong to the phone that is signed in with them; all others are
+  nobody's until a phone picks them.
+- **Guests** belong to their phone too, and are gone with the lobby.
+- `OPEN_PROFILES=1` turns this off for a private round: every phone can take every offline profile that
+  has no PIN.
 
 ## Accessory shop
 

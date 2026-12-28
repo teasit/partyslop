@@ -74,6 +74,8 @@ export interface PublicProfile {
   /** glasses moved up (−) or down (+), art pixels (only when not 0) */
   glassesY?: number;
   vip: boolean;
+  /** no VIP, but protected by a PIN of its own */
+  pin?: boolean;
   /** guest profile: only exists for the current lobby */
   guest?: boolean;
 }
@@ -119,6 +121,8 @@ export interface AdminProfile extends PublicProfile {
   gamesPlayed: number;
   gamesWon: number;
   devices: number;
+  /** it belongs to a phone (or has a PIN): other phones can't just take it */
+  owned: boolean;
   /** the lobby the profile plays in right now */
   lobby: string | null;
   /** lobbies this (VIP) profile hosts */

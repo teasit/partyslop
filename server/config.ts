@@ -307,6 +307,11 @@ export const config = {
   newProfiles: env.NEW_PROFILES === '1' || env.NEW_PROFILES === 'true',
   /** Lobbies a VIP may have open at the same time (0: no limit; a public server: 3). */
   maxLobbies: Math.max(0, int(env.MAX_LOBBIES, isOn(env.PUBLIC_SERVER) ? 3 : 0)),
+  /**
+   * Any phone may take any offline profile without a PIN (friends who swap phones). Default off: a
+   * profile belongs to the phones that played with it, see Auth.mayTake.
+   */
+  openProfiles: isOn(env.OPEN_PROFILES),
   /** Gold every new profile starts with (default 0 – gold is won in games, see server/gold.ts). */
   startGold: int(env.START_GOLD, 0),
   reportUrl: (env.REPORT_URL ?? 'https://github.com/teasit/partyslop').trim().replace(/\/+$/, ''),

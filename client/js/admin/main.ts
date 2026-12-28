@@ -596,6 +596,17 @@ function profileRow(p: AdminProfile): HTMLElement {
           h(
             'div.profile-actions',
             vipControls(p),
+            // a lost phone or a forgotten PIN (a VIP gets a new PIN instead)
+            p.owned && !p.vip
+              ? confirmBtn('btn.ghost.small', t('admin.releaseProfile'), async () => {
+                  const r = await call(
+                    'POST',
+                    `/api/admin/profiles/${encodeURIComponent(p.id)}/release`,
+                  );
+                  if (!r.ok) toast(t('admin.error'), { cls: 'err' });
+                  refresh();
+                })
+              : '',
             confirmBtn('btn.red.small', t('admin.delete'), async () => {
               const r = await call('DELETE', `/api/admin/profiles/${encodeURIComponent(p.id)}`);
               if (!r.ok) toast(t('admin.error'), { cls: 'err' });

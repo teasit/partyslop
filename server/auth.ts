@@ -3,7 +3,7 @@ import type { IncomingMessage } from 'node:http';
 import { parseCookies, randomId, sha256, isHttps } from './util.ts';
 import type { Store } from './store.ts';
 import type { Config } from './config.ts';
-import type { Device, HostSession, PinHash } from './types.ts';
+import type { Device, HostSession, PinHash, Profile } from './types.ts';
 
 const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
 export const COOKIE = 'pp_token';
@@ -105,9 +105,11 @@ export class Auth {
   /**
    * Creates a new device token and returns the Set-Cookie header value.
    * `room` is the lobby the device joined (a device is in one lobby at a time).
+   * A device that was signed out keeps its token when a profile belongs to it.
    */
   issue(req: IncomingMessage, room: string | null = null): string {
-    const tok = randomId(32);
+    const old = parseCookies(req.headers.cookie)[COOKIE];
+    const tok = old && this.store.isOwner(sha256(old)) ? old : randomId(32);
     this.store.data.devices[sha256(tok)] = {
       profileId: null,
       room,
@@ -117,6 +119,16 @@ export class Auth {
     this.store.save();
     const secure = isHttps(req, this.config.trustProxy) ? '; Secure' : '';
     return `${COOKIE}=${tok}; Path=/; Max-Age=${400 * 86400}; HttpOnly; SameSite=Lax${secure}`;
+  }
+
+  /**
+   * May this device take the profile without a PIN? Its own always (but a VIP's never), others only
+   * while they are nobody's – or, with OPEN_PROFILES, every one without a PIN.
+   */
+  mayTake(hash: string, p: Profile): boolean {
+    if (p.vip) return false;
+    if (p.owners?.includes(hash)) return true;
+    return !p.pin && (this.config.openProfiles || !p.owners?.length);
   }
 
   // ---------------------------------------------------------------- host sessions
@@ -220,7 +232,7 @@ export class Auth {
   }
 }
 
-/** VIP PINs (4–8 digits) are stored as salted scrypt hashes. */
+/** PINs of VIPs and of players (4–8 digits) are stored as salted scrypt hashes. */
 export const PIN_RE = /^\d{4,8}$/;
 
 export function hashPin(pin: string): PinHash {

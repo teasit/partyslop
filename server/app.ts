@@ -21,7 +21,7 @@ import {
   type FaceFit,
   type FitFace,
 } from '../shared/items.ts';
-import type { Deps } from './types.ts';
+import type { Deps, Profile } from './types.ts';
 import { OWN_KEYS } from '../shared/protocol.ts';
 import { arcadeBest, arcadeGame, recordArcade } from './arcade.ts';
 import { WebApp, serveMusic } from './web.ts';
@@ -344,16 +344,26 @@ async function playerApi(
   };
 
   if (p === '/api/profiles/free' && m === 'GET') {
-    // VIP profiles are listed too (with their ⭐) – taking one needs the PIN
+    // the device's own profiles first, then those that are nobody's; the ones with a PIN (VIPs with
+    // their ⭐) are listed too – somebody else's without a PIN is not
     // plus the guests of this lobby that nobody uses right now (a guest who switched away can come back)
     const guests = [...(lobby?.guests || [])]
       .map((id) => store.profile(id))
       .filter((x): x is NonNullable<typeof x> => !!x);
-    const list = [...store.profiles(), ...guests]
-      .filter((x) => !room.isOnline(x.id) && x.id !== prof?.id && (lobby?.mayJoin(x.id) ?? true))
-      .map((x) => room.publicProfile(x, !!lobby?.sfw));
+    const free = [...store.profiles(), ...guests].filter(
+      (x) => !room.isOnline(x.id) && x.id !== prof?.id && (lobby?.mayJoin(x.id) ?? true),
+    );
+    const mine = (x: Profile) => !!x.owners?.includes(dev.hash);
+    const shown = free.filter((x) => x.vip || x.pin || auth.mayTake(dev.hash, x));
+    const list = [...shown.filter(mine), ...shown.filter((x) => !mine(x))].map((x) => ({
+      ...room.publicProfile(x, !!lobby?.sfw),
+      // the phone asks for the PIN only where it is needed
+      needsPin: !auth.mayTake(dev.hash, x),
+    }));
     return sendJson(res, 200, {
       profiles: list,
+      // some belong to other phones: the picker says how to get one back
+      hidden: free.some((x) => !x.guest && !shown.includes(x)),
       newProfiles: lobby?.newProfiles ?? true,
       locked: !!lobby?.locked,
     });
@@ -422,18 +432,26 @@ async function playerApi(
     if (target.vip) return sendJson(res, 403, { error: 'vip' });
     if (lobby && !lobby.mayJoin(target.id)) return sendJson(res, 403, { error: 'lobby_locked' });
     if (room.isOnline(target.id)) return sendJson(res, 409, { error: 'taken' });
+    if (!auth.mayTake(dev.hash, target))
+      return sendJson(res, 403, { error: target.pin ? 'pin' : 'owned' });
     store.bindDevice(dev.hash, target.id);
     return sendJson(res, 200, { profile: room.publicProfile(target, !!lobby?.sfw) });
   }
 
+  // a profile with a PIN (a VIP's or a player's own) on this device
   if (p === '/api/profile/vip' && m === 'POST') {
     const body = await readJson(req);
     const target = store.profile(String(body.id || ''));
-    if (!target?.vip) return sendJson(res, 404, { error: 'not_found' });
+    const secret = target?.vip ?? target?.pin;
+    if (!target || !secret) return sendJson(res, 404, { error: 'not_found' });
     if (lobby && !lobby.mayJoin(target.id)) return sendJson(res, 403, { error: 'lobby_locked' });
     // no PIN needed when this device has the VIP's host login: a phone that just opened a lobby
     // (HOST) plays in it with the same VIP profile
-    if (body.pin === undefined && auth.hostSession(req)?.rec.profileId === target.id) {
+    if (
+      target.vip &&
+      body.pin === undefined &&
+      auth.hostSession(req)?.rec.profileId === target.id
+    ) {
       if (room.isOnline(target.id)) room.disconnectProfile(target.id, 4001, 'vip_login');
       store.bindDevice(dev.hash, target.id);
       return sendJson(res, 200, { profile: room.publicProfile(target, !!lobby?.sfw) });
@@ -441,7 +459,7 @@ async function playerApi(
     // locked: too many wrong PINs for this profile (from anywhere) or from this IP
     const wait = Math.max(auth.lockedFor(`pin:${target.id}`), auth.lockedFor(`pin-ip:${ip}`));
     if (wait) return sendJson(res, 429, { error: 'locked', retry: Math.ceil(wait / 1000) });
-    if (!verifyPin(body.pin, target.vip)) {
+    if (!verifyPin(body.pin, secret)) {
       auth.fail(`pin:${target.id}`, LOCK_RULES.pinProfile);
       auth.fail(`pin-ip:${ip}`, LOCK_RULES.pinIp);
       await failDelay();
@@ -461,14 +479,16 @@ async function playerApi(
     return sendJson(res, 200, { ok: true });
   }
 
-  // a VIP changes the own PIN (with the current one – a phone left lying around can't change it;
-  // a forgotten PIN is reset on the admin page). Wrong current PINs count like wrong logins.
+  // a player sets a first PIN, or changes it (with the current one – a phone left lying around can't
+  // change it; a forgotten PIN is reset on the admin page). Wrong current PINs count like wrong logins.
   if (p === '/api/profile/pin' && m === 'POST') {
-    if (!prof.vip) return sendJson(res, 403, { error: 'not_vip' });
+    // a guest is gone with its lobby
+    if (prof.guest) return sendJson(res, 403, { error: 'guest' });
     const body = await readJson(req);
+    const secret = prof.vip ?? prof.pin;
     const wait = Math.max(auth.lockedFor(`pin:${prof.id}`), auth.lockedFor(`pin-ip:${ip}`));
     if (wait) return sendJson(res, 429, { error: 'locked', retry: Math.ceil(wait / 1000) });
-    if (!verifyPin(body.current, prof.vip)) {
+    if (secret && !verifyPin(body.current, secret)) {
       auth.fail(`pin:${prof.id}`, LOCK_RULES.pinProfile);
       auth.fail(`pin-ip:${ip}`, LOCK_RULES.pinIp);
       await failDelay();
@@ -476,8 +496,10 @@ async function playerApi(
     }
     auth.clearFailures(`pin:${prof.id}`);
     if (!PIN_RE.test(String(body.pin ?? ''))) return sendJson(res, 400, { error: 'bad_new_pin' });
-    prof.vip = hashPin(String(body.pin));
+    prof[prof.vip ? 'vip' : 'pin'] = hashPin(String(body.pin));
     store.save();
+    // the profile now says that it has one
+    if (!secret) room.profileChanged(prof.id);
     return sendJson(res, 200, { ok: true });
   }
 
