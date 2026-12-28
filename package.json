@@ -25,7 +25,7 @@
     "@fontsource/noto-color-emoji": "^6.0.0",
     "@fontsource/press-start-2p": "^5.3.1",
     "@fontsource/vt323": "^5.3.1",
-    "@pixi/3d": "0.1.0",
+    "@pixi/3d": "0.2.1",
     "discord.js": "^14.29.0",
     "pixi.js": "8.24.0",
     "qrcode": "^1.5.4",
