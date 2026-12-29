@@ -102,7 +102,7 @@ function Turn({ data: x, api }: Props<'turn'>) {
               <div class="qp-big">{t('taboo.player.youExplain')}</div>
               <div class="muted">{t('taboo.player.goHint')}</div>
               <button
-                class="btn big green block"
+                class="btn big yellow block"
                 onClick={() => {
                   vibrate(30);
                   api.send({ a: 'go' });

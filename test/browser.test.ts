@@ -1965,7 +1965,7 @@ test(
       assert.equal(await page.locator('.sheet .sheet-head').count(), 0);
       assert.equal(await page.evaluate(`document.body.classList.contains('pc-solo')`), true);
       // cancel and save stay at the bottom of the panel; save waits for a change
-      const save = page.locator('.sheet .editor-actions .btn.green');
+      const save = page.locator('.sheet .editor-actions .btn.yellow');
       assert.equal(await save.isDisabled(), true);
       await page.fill('.sheet input.input', 'Umbenannt');
       assert.equal(await save.isDisabled(), false);
@@ -2073,7 +2073,7 @@ test(
       await page.evaluate(
         `navigator.share = (d) => { window.__shared = d; return Promise.resolve(); }`,
       );
-      await page.click('.remote-invite .btn.cyan');
+      await page.click('.remote-invite .row > .btn >> nth=0');
       const shared = await page.evaluate<{ url: string }>(`window.__shared`);
       assert.match(shared.url, new RegExp(`/${code}$`));
       // no TV: the phone is the lobby's speaker – the TV view runs hidden and passes the lobby

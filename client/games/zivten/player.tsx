@@ -620,11 +620,11 @@ function Meet({ data: d, api }: Props<'meet'>) {
       </div>
       {can ? (
         <div class="zv-row">
-          <button class="btn" onClick={() => api.send({ a: 'vote', pid: '' })}>
+          <button class="btn ghost" onClick={() => api.send({ a: 'vote', pid: '' })}>
             {t('zivten.player.voteSkip')}
           </button>
           <button
-            class="btn red"
+            class="btn yellow"
             disabled={!sel}
             onClick={() => sel && api.send({ a: 'vote', pid: sel })}
           >

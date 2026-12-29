@@ -206,11 +206,11 @@ function Bet({ data: d, api }: Props<'bet'>) {
             {t('poker.player.fold')}
           </button>
           {o.canCheck ? (
-            <button class="btn cyan" onClick={() => act('check')}>
+            <button class="btn yellow" onClick={() => act('check')}>
               {t('poker.player.check')}
             </button>
           ) : (
-            <button class="btn cyan" onClick={() => act('call')}>
+            <button class="btn yellow" onClick={() => act('call')}>
               {o.toCall >= o.chips
                 ? t('poker.player.allin', { n: fmt(o.chips) })
                 : t('poker.player.call', { n: fmt(o.toCall) })}
@@ -237,12 +237,12 @@ function Bet({ data: d, api }: Props<'bet'>) {
                 <button class="btn ghost" onClick={() => set(o.highest + potAfterCall)}>
                   {t('poker.player.pot')}
                 </button>
-                <button class="btn red" onClick={() => set(o.maxTarget)}>
+                <button class="btn ghost" onClick={() => set(o.maxTarget)}>
                   ALL-IN
                 </button>
               </div>
               <button
-                class="btn yellow block"
+                class="btn ghost block"
                 onClick={() => (target >= o.maxTarget ? act('allin') : act('raise', target))}
               >
                 {target >= o.maxTarget

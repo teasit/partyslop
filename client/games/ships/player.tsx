@@ -271,7 +271,7 @@ function Place({ data: d, api }: Props<'place'>) {
             <button class="btn ghost" onClick={shuffle}>
               <Emoji e="🔀" size={22} cls="inline" /> {t('ships.player.shuffle')}
             </button>
-            <button class="btn" onClick={() => put(ships, true)}>
+            <button class="btn green" onClick={() => put(ships, true)}>
               {t('ships.player.ready')}
             </button>
           </div>

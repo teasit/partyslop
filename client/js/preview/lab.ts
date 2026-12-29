@@ -137,7 +137,7 @@ export async function lab(root: HTMLElement) {
     play = false;
     t = Number(scrub.value) / 100;
   });
-  const playBtn = h('button.btn.small', { onclick: () => (play = !play) }, '▶ / ⏸');
+  const playBtn = h('button.btn.ghost.small', { onclick: () => (play = !play) }, '▶ / ⏸');
   const speedSel = h(
     'select.input',
     ['1', '1.5', '2'].map((s) => h('option', { value: s }, `speed ${s}`)),

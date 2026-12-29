@@ -161,7 +161,7 @@ export function fetchCharacter({
     clear(box).append(
       h('div.muted', t(into === 'new' ? 'player.transfer.hint' : 'player.transfer.hintMine')),
       ...others.map((s) =>
-        h('button.btn.block.cyan', { onclick: () => open(s) }, emojiImg('🚀', 18), hostOf(s)),
+        h('button.btn.block.ghost', { onclick: () => open(s) }, emojiImg('🚀', 18), hostOf(s)),
       ),
       h(
         'form.col',

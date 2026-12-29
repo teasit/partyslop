@@ -846,7 +846,7 @@ export function MiniGameBox({
       <div class="zv-mini-box">
         <div class="zv-mini-head">
           <b>{title}</b>
-          <button class="btn small red" onClick={onClose}>
+          <button class="btn ghost small" onClick={onClose}>
             {api.t('zivten.game.close')}
           </button>
         </div>

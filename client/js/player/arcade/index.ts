@@ -9,6 +9,7 @@
  * "Resume" – starting another minigame ends it.
  */
 import { closeOnBack } from '../../common/back.js';
+import { closeBtn } from '../../common/ui.js';
 import { h, clear, toast } from '../../common/dom.js';
 import { t, fmt } from '../../common/i18n.js';
 import { emojiImg, iconText } from '../../common/pixel.js';
@@ -140,11 +141,7 @@ export function createArcade({
   }
 
   function topBar(...center: Node[]) {
-    return h(
-      'div.arcade-bar',
-      ...center,
-      h('button.btn.ghost.small', { onclick: putAway, 'aria-label': t('common.close') }, '✕'),
-    );
+    return h('div.arcade-bar', ...center, closeBtn(putAway));
   }
 
   /** The menu; a run left with ◀ waits paused on top of it. */
@@ -238,7 +235,7 @@ export function createArcade({
         h('button.btn.ghost.small', { onclick: showMenu, 'aria-label': t('common.back') }, '◀'),
         h('div.grow.arcade-title', emojiImg(g.icon, 18), ` ${t(`arcade.${g.id}.name`)}`),
         h('div.arcade-scores', scoreEl, bestEl),
-        h('button.btn.ghost.small', { onclick: putAway, 'aria-label': t('common.close') }, '✕'),
+        closeBtn(putAway),
       ),
       stage.el,
     ];

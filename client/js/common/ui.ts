@@ -142,6 +142,24 @@ export function favButton(on: boolean, toggle: () => void): HTMLElement {
   );
 }
 
+/** The ✕ as pixels (.pixel-x), as big and as dark as the button it is in wants it. */
+export const pixelX = () => h('span.pixel-x');
+
+/**
+ * The round ✕ that closes a sheet, a panel, a full screen – or takes something away (`label` then
+ * says what). `cls` places it.
+ */
+export function closeBtn(
+  onclick: () => void,
+  { cls = '', label = t('common.close') }: { cls?: string; label?: string } = {},
+): HTMLButtonElement {
+  return h(
+    `button.btn.ghost.icon${cls && `.${cls}`}`,
+    { type: 'button', onclick, 'aria-label': label, title: label },
+    pixelX(),
+  );
+}
+
 /**
  * A button that asks "Sicher?" before doing something destructive. `label`: its text – or an icon
  * (an icon button then needs its title).

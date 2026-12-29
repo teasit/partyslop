@@ -229,10 +229,7 @@ body.host {
   min-height: 1em;
 }
 .player-row .kick {
-  flex: none;
-  font-size: 1rem;
-  min-width: 2.2em;
-  justify-content: center;
+  --btn-size: calc(var(--px) * 9);
 }
 .team-col .player-row {
   cursor: pointer;

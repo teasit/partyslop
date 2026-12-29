@@ -60,20 +60,11 @@ html.kb-fit .view > * {
   width: 48px;
   height: 48px;
 }
-/* the header buttons: all square and as big as the profile button (a 40px face + 4px padding) */
-.profile-btn {
-  background: var(--panel2);
-  border: 0;
-  padding: 4px;
-  cursor: pointer;
-  box-shadow: 0 0 0 3px var(--panel3);
-}
-.nav-btn {
-  /* the pixel border in the profile button's ring colour (--line would vanish in the header) */
+/* the header buttons */
+.btn.nav-btn {
+  /* --line would vanish in the header */
   --bc: var(--panel3);
-  width: 48px;
-  height: 48px;
-  padding: 0;
+  --btn-size: 48px;
   margin: 0;
 }
 /* a very narrow phone: the buttons need the room */
@@ -81,9 +72,6 @@ html.kb-fit .view > * {
   .p-logo {
     display: none;
   }
-}
-.profile-btn:active {
-  transform: translateY(2px);
 }
 
 .p-main {
@@ -474,11 +462,6 @@ h3 {
   color: var(--muted);
   font-size: 18px;
 }
-.emote-sheet-x {
-  flex: none;
-  min-width: 40px;
-  justify-content: center;
-}
 .emote-panel-list {
   flex: 1;
   overflow-y: auto;
@@ -663,6 +646,9 @@ h3 {
   gap: 8px;
 }
 .sheet-who h2 {
+  /* beside the round ✕ (.sheet-close) */
+  min-height: 36px;
+  padding-right: 44px;
   font-size: 16px;
   word-break: break-word;
   margin: 0;
@@ -889,7 +875,7 @@ h3 {
 }
 .keypad .btn.send {
   grid-column: 1 / -1;
-  background: var(--green);
+  background: var(--yellow);
   color: var(--line);
   text-shadow: none;
   font-size: 15px;
@@ -1186,9 +1172,6 @@ h3 {
   margin: 0;
 }
 .shop-filter i {
-  position: absolute;
-  top: -8px;
-  right: -6px;
   padding: 1px 6px;
   font: 16px/1.1 var(--body);
   background: var(--pink);
@@ -1635,8 +1618,8 @@ h3 {
 .arcade-btn .arcade-badge {
   display: none;
   position: absolute;
-  top: -5px;
-  right: -5px;
+  top: 3px;
+  right: 3px;
 }
 .arcade-btn.paused .arcade-badge {
   display: block;

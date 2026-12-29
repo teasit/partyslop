@@ -73,7 +73,7 @@ export class ZoomView {
     const btn = (label: string, title: string, fn: () => void) => {
       const b = document.createElement('button');
       b.type = 'button';
-      b.className = 'zoom-btn';
+      b.className = `btn ghost icon zoom-btn${controls ? '' : ' small'}`;
       b.textContent = label;
       b.title = title;
       b.setAttribute('aria-label', title);

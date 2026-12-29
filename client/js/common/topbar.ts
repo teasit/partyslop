@@ -83,7 +83,7 @@ export function createTopbar({
   // › folds the bar into the corner, ‹ (the same chevron, mirrored) unfolds it again – a slim
   // tab drawn in CSS, so that it isn't mistaken for ▶ Weiterspielen
   const foldBtn = h(
-    'button.btn.ghost.icon.topbar-fold',
+    'button.btn.ghost.topbar-fold',
     { onclick: () => setFolded(!el.classList.contains('folded')) },
     h('span.topbar-chev'),
   );

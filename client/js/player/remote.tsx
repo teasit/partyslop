@@ -2,7 +2,7 @@ import { closeOnBack } from '../common/back.js';
 import { h, clear, append } from '../common/dom.js';
 import { t } from '../common/i18n.js';
 import { emojiImg, faceEl, gameIcon, iconText } from '../common/pixel.js';
-import { confirmBtn, betaBadge, favButton } from '../common/ui.js';
+import { closeBtn, confirmBtn, betaBadge, favButton } from '../common/ui.js';
 import type { TvView } from '../common/tvview.js';
 import { genrePicker, soundRow, type SoundKind } from '../common/sound-panel.js';
 import { lobbyLink, qrSrc, shareLink } from '../common/share.js';
@@ -195,12 +195,7 @@ export function createRemote({
     abortBtn = confirmBtn('btn.block.red', t('game.abort'), () => vip({ t: 'abort' }));
     kickBtn = kickButtons(vip);
     body = h('div.sheet-body.remote');
-    sheetEl = h(
-      'div.panel.sheet',
-      h('button.btn.ghost.small.sheet-close', { onclick: close }, '✕'),
-      body,
-      dock,
-    );
+    sheetEl = h('div.panel.sheet', closeBtn(close, { cls: 'sheet-close' }), body, dock);
     const bg = h(
       'div.sheet-bg',
       {
@@ -298,13 +293,13 @@ export function createRemote({
       h(
         'div.row',
         h(
-          'button.btn.small.cyan',
+          'button.btn.small.ghost',
           { onclick: () => shareLink(link, t('remote.shareText', { code })) },
           emojiImg('✉️', 18),
           t('remote.share'),
         ),
         h(
-          'button.btn.small.ghost',
+          'button.btn.ghost.icon.small',
           {
             'aria-label': t('remote.qr'),
             title: t('remote.qr'),
@@ -458,7 +453,7 @@ export function createRemote({
         r.paused
           ? null
           : h(
-              'button.btn.block.cyan',
+              'button.btn.block.ghost',
               { onclick: () => vip({ t: 'next' }) },
               ...iconText(t('game.skip')),
             ),
@@ -481,10 +476,15 @@ export function createRemote({
       );
       body.append(partyRound);
     } else {
+      // (after a game of a Slop-Party its table comes next)
+      const again = remote.canAgain && !r.party;
       append(body, [
-        h('button.btn.block.cyan', { onclick: () => vip({ t: 'next' }) }, t('common.next')),
-        // (after a game of a Slop-Party its table comes next)
-        remote.canAgain && !r.party
+        h(
+          `button.btn.block.${again ? 'ghost' : 'yellow'}`,
+          { onclick: () => vip({ t: 'next' }) },
+          t('common.next'),
+        ),
+        again
           ? h(
               'button.btn.block.yellow',
               { onclick: () => vip({ t: 'again' }) },
@@ -524,7 +524,7 @@ export function createRemote({
     const on = tv.shown();
     const look = r.selectedScreen === 'shared' && !on ? 'yellow' : on ? 'cyan' : 'ghost';
     return h(
-      `button.btn.${large ? 'block' : 'small'}.${look}.tv-btn`,
+      `button.btn.${large ? 'block' : 'icon.small'}.${look}.tv-btn`,
       {
         'aria-label': t('viewer.toggle'),
         title: t('viewer.toggle'),

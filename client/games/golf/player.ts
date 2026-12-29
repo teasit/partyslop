@@ -390,9 +390,9 @@ function swingPad(
       result,
       h(
         'div.gf-row',
-        h('button.btn.gf-arrow', { onclick: () => stepClub(-1), 'aria-label': '◀' }, '◀'),
+        h('button.btn.ghost.gf-arrow', { onclick: () => stepClub(-1), 'aria-label': '◀' }, '◀'),
         h('div.gf-club', clubShort, clubName),
-        h('button.btn.gf-arrow', { onclick: () => stepClub(1), 'aria-label': '▶' }, '▶'),
+        h('button.btn.ghost.gf-arrow', { onclick: () => stepClub(1), 'aria-label': '▶' }, '▶'),
       ),
       readyBtn,
       redoBtn,
@@ -730,7 +730,7 @@ function turn(root: HTMLElement, d: V<'turn'>, api: Api) {
   /** a button that repeats while held */
   const repeatBtn = (label: string, aria: string, fn: () => void) => {
     let timer = 0;
-    const b = h('button.btn.gf-arrow', { 'aria-label': aria }, label);
+    const b = h('button.btn.ghost.gf-arrow', { 'aria-label': aria }, label);
     const stopRep = () => {
       clearTimeout(timer);
       timer = 0;
@@ -775,7 +775,7 @@ function turn(root: HTMLElement, d: V<'turn'>, api: Api) {
   const relief = d.turn.relief;
   const dropBtn = relief
     ? h(
-        'button.btn.gf-drop',
+        'button.btn.ghost.gf-drop',
         {
           onclick: () => {
             if (busy()) return;
@@ -798,9 +798,9 @@ function turn(root: HTMLElement, d: V<'turn'>, api: Api) {
       dropBtn,
       h(
         'div.gf-row',
-        h('button.btn.gf-arrow', { onclick: () => stepClub(-1), 'aria-label': '◀' }, '◀'),
+        h('button.btn.ghost.gf-arrow', { onclick: () => stepClub(-1), 'aria-label': '◀' }, '◀'),
         h('div.gf-club', clubShort, clubName, clubRec),
-        h('button.btn.gf-arrow', { onclick: () => stepClub(1), 'aria-label': '▶' }, '▶'),
+        h('button.btn.ghost.gf-arrow', { onclick: () => stepClub(1), 'aria-label': '▶' }, '▶'),
       ),
       h(
         'div.gf-row',
@@ -967,7 +967,7 @@ function turn(root: HTMLElement, d: V<'turn'>, api: Api) {
     const fill = h('div.gf-meter-fill');
     const mark = h('div.gf-meter-mark');
     const meter = h('div.gf-meter', h('div.gf-meter-zero'), fill, mark);
-    const tap = h('button.btn.yellow.gf-meter-btn', t('golf.turn.meterStart'));
+    const tap = h('button.btn.yellow.icon.gf-meter-btn', t('golf.turn.meterStart'));
     pad.append(meter, tap);
     setStatus('');
     let stage: 'idle' | 'up' | 'down' | 'done' = 'idle';

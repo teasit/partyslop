@@ -202,7 +202,7 @@ function FieldScreen({ data: x, api }: Props<'field'>) {
         <Radio key={`${x.key}:${x.turns.length}`} x={x} api={api} wide={wide} />
       ) : digging ? (
         <div class="bd-dig">
-          <button class="btn big green block" disabled={mark === null} onClick={dig}>
+          <button class="btn big yellow block" disabled={mark === null} onClick={dig}>
             {mark === null
               ? t('buddel.player.point')
               : t('buddel.player.dig', { word: x.hills[mark].word })}

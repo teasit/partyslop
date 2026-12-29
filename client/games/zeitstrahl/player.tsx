@@ -202,7 +202,7 @@ function Place({ data: d, api }: Props<'place'>) {
       ) : (
         selected !== null && (
           <button
-            class="btn block green sqp-confirm"
+            class="btn block yellow sqp-confirm"
             onClick={() => {
               vibrate([30, 30, 60]);
               api.send({ a: 'place', slot: selected });

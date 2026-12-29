@@ -90,7 +90,7 @@ export function Review({ data: d, api }: ScreenProps<V<'review'>, Api>) {
           {t('kanu.training.drop')}
         </button>
         <button
-          class="btn green"
+          class="btn yellow"
           disabled={busy || d.state === 'waiting'}
           onClick={() => api.send({ a: 'keep', run: d.run })}
         >
@@ -108,7 +108,7 @@ export function Trained({ data: d, api }: ScreenProps<V<'trained'>, Api>) {
     <div class="kn-p p-center kn-review">
       <div class="qp-big">{t('kanu.training.roundDone')}</div>
       <p>{t('kanu.training.saved', { n: d.saved })}</p>
-      <button class="btn big" onClick={() => api.send({ a: 'more' })}>
+      <button class="btn yellow big" onClick={() => api.send({ a: 'more' })}>
         {t('kanu.training.more')}
       </button>
       <button class="btn ghost big" onClick={() => api.send({ a: 'done' })}>

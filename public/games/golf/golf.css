@@ -854,9 +854,7 @@ td.gf-sc.dbl {
   background: #fff;
 }
 .btn.gf-meter-btn {
-  width: min(9rem, 22dvh);
-  height: min(9rem, 22dvh);
-  border-radius: 50%;
+  --btn-size: min(9rem, 22dvh);
   font-size: 1.2rem;
 }
 

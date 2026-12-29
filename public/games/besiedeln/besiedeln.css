@@ -706,11 +706,11 @@
   transition: left 0.12s;
 }
 .bsp-switch.on .bsp-switch-track {
-  background: var(--red);
+  background: var(--cyan);
 }
 .bsp-switch.on .bsp-switch-knob {
   left: 23px;
-  background: var(--text);
+  background: var(--line);
 }
 .bsp-switch:focus-visible {
   outline: 3px solid var(--cyan);
@@ -723,7 +723,8 @@
 }
 .bsp-victim {
   justify-content: flex-start;
-  box-shadow: inset 5px 0 0 var(--seat);
+  padding-left: 18px;
+  box-shadow: inset 10px 0 0 var(--seat);
 }
 .bsp-tabs {
   display: flex;

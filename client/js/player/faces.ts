@@ -1,4 +1,5 @@
 import { h, clear, toast } from '../common/dom.js';
+import { closeBtn } from '../common/ui.js';
 import { t } from '../common/i18n.js';
 import { avatarEl, emojiImg, FACE_EMOTIONS } from '../common/pixel.js';
 import { mirroredFit, pickSelfie, selfieEditor, type Selfie } from './editor.js';
@@ -97,7 +98,7 @@ export function emotionFaces({ call, me, onProfile }: SectionOptions): HTMLEleme
           h(
             'div.row.emo-btns',
             h(
-              'button.btn.small',
+              'button.btn.ghost.icon.small',
               {
                 onclick: () => pick(emo, cameraInput),
                 title: t('player.selfie'),
@@ -106,7 +107,7 @@ export function emotionFaces({ call, me, onProfile }: SectionOptions): HTMLEleme
               emojiImg('📷', 16),
             ),
             h(
-              'button.btn.small',
+              'button.btn.ghost.icon.small',
               {
                 onclick: () => pick(emo, fileInput),
                 title: t('player.uploadPicture'),
@@ -115,20 +116,16 @@ export function emotionFaces({ call, me, onProfile }: SectionOptions): HTMLEleme
               emojiImg('📁', 16),
             ),
             own
-              ? h(
-                  'button.btn.small.ghost',
-                  {
-                    title: t('player.noPicture'),
-                    onclick: async () => {
-                      const r = await call('DELETE', `/api/profile/image?face=${emo}`);
-                      if (r.ok) {
-                        profile = r.profile;
-                        onProfile(profile);
-                        draw();
-                      }
-                    },
+              ? closeBtn(
+                  async () => {
+                    const r = await call('DELETE', `/api/profile/image?face=${emo}`);
+                    if (r.ok) {
+                      profile = r.profile;
+                      onProfile(profile);
+                      draw();
+                    }
                   },
-                  '✕',
+                  { cls: 'small', label: t('player.noPicture') },
                 )
               : null,
           ),
@@ -260,7 +257,7 @@ export function angleFaces({ call, me, onProfile }: SectionOptions): HTMLElement
           h(
             'div.row.emo-btns',
             h(
-              'button.btn.small',
+              'button.btn.ghost.icon.small',
               {
                 onclick: () => pick(view, inputs[view]),
                 title: t('player.selfie'),
@@ -269,7 +266,7 @@ export function angleFaces({ call, me, onProfile }: SectionOptions): HTMLElement
               emojiImg('📷', 16),
             ),
             h(
-              'button.btn.small',
+              'button.btn.ghost.icon.small',
               {
                 onclick: () => pick(view, inputs.file),
                 title: t('player.uploadPicture'),
@@ -279,7 +276,7 @@ export function angleFaces({ call, me, onProfile }: SectionOptions): HTMLElement
             ),
             own && view === 'side'
               ? h(
-                  'button.btn.small',
+                  'button.btn.ghost.icon.small',
                   {
                     title: t('player.view.mirror'),
                     'aria-label': t('player.view.mirror'),
@@ -293,20 +290,16 @@ export function angleFaces({ call, me, onProfile }: SectionOptions): HTMLElement
                 )
               : null,
             own
-              ? h(
-                  'button.btn.small.ghost',
-                  {
-                    title: t('player.noPicture'),
-                    onclick: async () => {
-                      const r = await call('DELETE', `/api/profile/image?view=${view}`);
-                      if (r.ok) {
-                        profile = r.profile;
-                        onProfile(profile);
-                        draw();
-                      }
-                    },
+              ? closeBtn(
+                  async () => {
+                    const r = await call('DELETE', `/api/profile/image?view=${view}`);
+                    if (r.ok) {
+                      profile = r.profile;
+                      onProfile(profile);
+                      draw();
+                    }
                   },
-                  '✕',
+                  { cls: 'small', label: t('player.noPicture') },
                 )
               : null,
           ),

@@ -250,7 +250,7 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
   const left = h('div.pp-pad-left.kt-left');
   const wheelIcon = h('div.kt-wheel', h('div.kt-wheel-rim', h('div.kt-wheel-dot')));
   const calib = h('button.kt-calib', { type: 'button' }, t('kart.hud.calibrate'));
-  const askBtn = h('button.btn.kt-ask.hidden', { type: 'button' }, t('kart.hud.allow'));
+  const askBtn = h('button.btn.yellow.kt-ask.hidden', { type: 'button' }, t('kart.hud.allow'));
   const pad = h(
     'div.kt-pad',
     { style: { '--c': d.color } },

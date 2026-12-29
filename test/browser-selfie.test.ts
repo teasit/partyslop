@@ -97,7 +97,7 @@ test('browser: a selfie is lined up, and edited again later', { skip }, async ()
     await drag(page, [25.5, 18], [25, 23]);
     await align.locator('.btn.green').click();
     await shot('editor');
-    await page.locator('.editor-actions .btn.green').click();
+    await page.locator('.editor-actions .btn.yellow').click();
     const first = await saved('lined up', (p) => p.avatar && p.fits?.idle);
     const near = (p: number[], q: number[]) =>
       assert.ok(Math.hypot(p[0] - q[0], p[1] - q[1]) < 0.6, `${p} is not ${q}`);
@@ -121,7 +121,7 @@ test('browser: a selfie is lined up, and edited again later', { skip }, async ()
     await happy.locator('.btn').first().click();
     await choice.waitFor();
     await shot('choice');
-    await choice.locator('.btn.green').click();
+    await choice.locator('.btn.yellow').click();
     await cutOut();
     await drag(page, [20, 28], [21, 30]);
     await align.locator('.btn.green').click();

@@ -534,14 +534,22 @@ function Aim({ data: x, api }: Props<'aim'>) {
       <SensorHint api={api} onChange={recheck} />
       <div class={status.cls ? `bw-status ${status.cls}` : 'bw-status'}>{status.text}</div>
       <div class="bw-posbar">
-        <button class="btn bw-arrow" onClick={() => step(-1)} aria-label={t('bowling.player.left')}>
+        <button
+          class="btn ghost bw-arrow"
+          onClick={() => step(-1)}
+          aria-label={t('bowling.player.left')}
+        >
           ◀
         </button>
         <div class="bw-poslane">
           <div class="bw-posmid" />
           <div class="bw-posmark" style={{ left: `${50 + (pos / POS_MAX) * 42}%` }} />
         </div>
-        <button class="btn bw-arrow" onClick={() => step(1)} aria-label={t('bowling.player.right')}>
+        <button
+          class="btn ghost bw-arrow"
+          onClick={() => step(1)}
+          aria-label={t('bowling.player.right')}
+        >
           ▶
         </button>
       </div>

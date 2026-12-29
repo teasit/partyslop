@@ -1,4 +1,5 @@
 import { closeOnBack } from '../common/back.js';
+import { closeBtn } from '../common/ui.js';
 import { h, toast } from '../common/dom.js';
 import { isPc } from '../common/device.js';
 import { fmt, t } from '../common/i18n.js';
@@ -158,11 +159,7 @@ export function createSaySheet({
           },
           onkeyup: (e) => e.stopPropagation(),
         },
-        h(
-          'div.panel.sheet',
-          h('button.btn.ghost.small.sheet-close', { onclick: close }, '✕'),
-          body,
-        ),
+        h('div.panel.sheet', closeBtn(close, { cls: 'sheet-close' }), body),
       );
       document.body.append(sheet);
       closeOnBack(sheet, close);

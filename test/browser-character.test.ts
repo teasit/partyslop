@@ -88,7 +88,7 @@ test('browser: the character changes the avatar and filters the shop', { skip },
       const character = page.locator('.characters .btn');
       await character.nth(n).click();
       const now = await face();
-      await page.locator('.editor-actions .btn.green').click();
+      await page.locator('.editor-actions .btn.yellow').click();
       await host.wait(
         (m) => m.t === 'room' && m.players.some((x: any) => x.gender === gender),
         5000,

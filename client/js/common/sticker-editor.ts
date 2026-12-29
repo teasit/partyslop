@@ -615,7 +615,7 @@ export async function stickerEditor(opts: StickerOptions): Promise<StickerResult
     'div.sticker-tools',
     TOOLS.map(([id, icon]) => {
       const b = h(
-        'button.btn.small.sticker-tool',
+        'button.btn.ghost.small.sticker-tool',
         { title: t(`sticker.tools.${id}`), onclick: () => setTool(id) },
         emojiImg(icon, 20),
         h('span', t(`sticker.tools.${id}`)),
@@ -630,7 +630,7 @@ export async function stickerEditor(opts: StickerOptions): Promise<StickerResult
     '↶ ',
     t('sticker.undo'),
   );
-  const outlineBtn = h('button.btn.small', {
+  const outlineBtn = h('button.btn.ghost.small', {
     onclick: () => {
       snapshot();
       st.outline = !st.outline;
@@ -639,7 +639,7 @@ export async function stickerEditor(opts: StickerOptions): Promise<StickerResult
     },
   });
   const animBtn = anim
-    ? h('button.btn.small', {
+    ? h('button.btn.ghost.small', {
         onclick: () => {
           snapshot();
           st.still = !st.still;
@@ -1128,7 +1128,7 @@ export async function stickerEditor(opts: StickerOptions): Promise<StickerResult
           'div.row',
           own,
           h(
-            'button.btn.small',
+            'button.btn.ghost.icon.small',
             { onclick: () => own.value.trim() && addEmoji(own.value.trim()) },
             '+',
           ),
