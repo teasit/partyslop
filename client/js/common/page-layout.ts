@@ -1,11 +1,13 @@
 /**
- * What a player page on a PC shows next to a game screen – the screen says it, in the kit part it
+ * What a player page on a PC or a tablet shows next to a game screen – the screen says it, in the kit part it
  * uses (the player page follows, client/js/player/main.ts):
  * - `whole` – the screen is the whole game (WideFrame): no TV picture next to it
  * - `watch` – nothing to do but watch (PlayerIntro, a pause, the result): only the TV picture
+ * - `pad` – a touch pad fills the screen (usePadSession on a tablet): the phone's page around it, no
+ *   top bar over its buttons
  * Nothing said: the TV picture with the screen as a column beside it.
  */
-export type PageLayout = 'whole' | 'watch';
+export type PageLayout = 'whole' | 'watch' | 'pad';
 
 const claims = new Set<{ layout: PageLayout }>();
 const listeners = new Set<() => void>();

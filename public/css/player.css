@@ -2075,7 +2075,7 @@ body.tv-split #app {
 }
 
 /* ---------------------------------------------------------------- a PC plays (client/js/player/main.ts)
- * `body.pc`: no phone UI. The host screen's top bar hovers in the top right corner (.topbar,
+ * … or a tablet held sideways. `body.pc`: no phone UI. The host screen's top bar hovers in the top right corner (.topbar,
  * pixel.css – my icons in front of its buttons); below it the TV picture and my game column, or
  * the game's own PC layout (.wf). `.pc-solo`: the lobby – the host screen fills the page (the bar
  * reach is passed on to it, tvview.ts). The emotes float above (.emote-float, below). */
@@ -2252,6 +2252,12 @@ body.pc .arcade-bg {
   color: var(--text);
   background: var(--line);
   pointer-events: none;
+}
+/* a tablet has no number pad */
+@media (pointer: coarse) {
+  .emote-key {
+    display: none;
+  }
 }
 .ef-sub {
   margin: 6px 2px 4px;

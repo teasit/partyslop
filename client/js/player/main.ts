@@ -35,7 +35,7 @@ import { scanQrCode } from './qrscan.js';
 import { motionState, onMotionChange, probeMotion, requestMotion } from '../common/motion.js';
 import { keepScreenOn } from '../common/wakelock.js';
 import { playAsVip } from '../common/hosting.js';
-import { isPc, isPhone, PC_QUERY } from '../common/device.js';
+import { isBigScreen, isPhone, WIDE_QUERY } from '../common/device.js';
 import { createTvView } from '../common/tvview.js';
 import { typing } from '../ui/keys.js';
 import { trackAppHeight } from '../common/app-height.js';
@@ -203,6 +203,8 @@ wheelScrollsX(emoteRow, { page: true });
 app.append(header, main, emoteBar);
 // what the shown screen asks for (its kit parts do: WideFrame, PlayerIntro, screen() below)
 onLayoutChange(() => {
+  // a touch pad came or went: with it the page is the phone's
+  if (pcOn() !== pcWanted()) updateLayout();
   tvView.setNative(hasLayout('whole'));
   document.body.classList.toggle('pc-watch', hasLayout('watch'));
   placeReady();
@@ -290,14 +292,16 @@ const reporter = createReporter({
 });
 
 // ------------------------------------------------------------------ a PC plays
-// No phone UI on a PC: in a lobby the page is the host screen (the TV lobby, with the owner's
+// No phone UI on a PC or a tablet (from 900×600, isBigScreen): in a lobby the page is the host screen (the TV lobby, with the owner's
 // buttons), in a game the TV picture with my game column – or the game's own PC layout
 // (WideFrame). Above it hover the host screen's top bar (createTopbar: my icons in front of its
 // buttons) and the floating emotes (createEmoteFloat). Games only lay out their gameplay; nothing
 // of this is theirs.
 
-/** the page is in its PC layout (a lobby on a PC): body.pc */
+/** the page is in its PC layout (a lobby on a big screen): body.pc */
 const pcOn = () => document.body.classList.contains('pc');
+/** … and whether it should be: not under a touch pad, which fills the screen */
+const pcWanted = () => !!state.me && !!state.code && isBigScreen() && !hasLayout('pad');
 // the host screen in this page has the team columns: a click there picks my team (tvview.ts)
 window.psTeam = {
   on: () => pcOn(),
@@ -379,7 +383,7 @@ function setHeader(withProfile: boolean) {
   header.classList.remove('hidden');
   // just the TV buddy (the wordmark would crowd the buttons)
   const inLobby = withProfile && !!state.me && !!state.code;
-  const pc = inLobby && isPc();
+  const pc = inLobby && pcWanted();
   document.body.classList.toggle('pc', pc);
   placeReady();
   pcBar.el.classList.toggle('hidden', !pc);
@@ -447,12 +451,14 @@ function setHeader(withProfile: boolean) {
     } else header.append(h('div.row', report, sound.el, sayBtn, arcadeBtn, profile));
   }
 }
-// a window made narrower or wider: the PC layout comes or goes
-matchMedia(PC_QUERY).addEventListener('change', () => {
+/** The PC layout comes or goes. */
+function updateLayout() {
   if (header.classList.contains('hidden') || state.idle || !state.ws) return;
   setHeader(!!state.me);
   if (state.view?.screen === 'lobby') renderView();
-});
+}
+// a window made narrower or wider, a tablet turned
+matchMedia(WIDE_QUERY).addEventListener('change', updateLayout);
 
 /** The start page and the screens it opens (JOIN, HOST, DEMO) are full screen: no header bar. */
 function hideHeader() {

@@ -13,7 +13,10 @@ export function isPhone(): boolean {
 /** From which size a page counts as a big screen (an iPad in landscape is one). */
 export const WIDE_QUERY = '(min-width: 900px) and (min-height: 600px)';
 /** … with a mouse: a PC (or a laptop). */
-export const PC_QUERY = `${WIDE_QUERY} and (pointer: fine)`;
+const PC_QUERY = `${WIDE_QUERY} and (pointer: fine)`;
 
-/** A PC: a big screen with a mouse and a keyboard – no phone UI there, the keys play. */
+/** A big screen, touched or with a mouse: the player page has its PC layout (`body.pc`). */
+export const isBigScreen = () => !isPhone() && matchMedia(WIDE_QUERY).matches;
+
+/** A PC: a big screen with a mouse and a keyboard – the keys play, no touch controls. */
 export const isPc = () => !isPhone() && matchMedia(PC_QUERY).matches;

@@ -34,6 +34,7 @@ import {
   type ControllerOptions,
   type PpJoystick,
 } from '../common/controller/index.js';
+import { claimLayout } from '../common/page-layout.js';
 import { landscapeOnly } from '../common/landscape.js';
 import { wheelScrollsX } from '../common/dom.js';
 import { onTap } from '../common/tap.js';
@@ -72,7 +73,10 @@ export function usePadSession(
     const el = ref.current!;
     const release = padSession();
     const gateOff = landscape ? landscapeOnly(el) : null;
+    // a touch pad fills the screen: nothing may lie over its buttons
+    const releaseLayout = !isPc() && el.classList.contains('pp-pad') ? claimLayout('pad') : null;
     return () => {
+      releaseLayout?.();
       release();
       gateOff?.();
     };

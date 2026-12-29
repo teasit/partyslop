@@ -1133,6 +1133,10 @@
 .tk-pad.wf .tk-head {
   flex-wrap: wrap;
 }
+/* a tablet: my column starts below the top bar in the corner */
+.tk-pad.wf:not(.dock) > .tk-head {
+  padding-top: var(--topbar-h, 0px);
+}
 .tk-pad.wf .tk-touchbox {
   min-height: 260px;
 }

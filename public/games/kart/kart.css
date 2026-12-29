@@ -808,7 +808,8 @@ pp-button.kt-rearbtn {
 }
 .kt-gclass {
   position: absolute;
-  top: max(10px, env(safe-area-inset-top));
+  /* on a big screen below the top bar in the corner */
+  top: max(10px, env(safe-area-inset-top), var(--topbar-h, 0px) + 6px);
   left: 0;
   right: 0;
   text-align: center;
