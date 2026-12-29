@@ -27,6 +27,7 @@
     "@fontsource/vt323": "^5.3.1",
     "@pixi/3d": "0.2.1",
     "discord.js": "^14.29.0",
+    "nodemailer": "^11.4.1",
     "pixi.js": "8.24.0",
     "qrcode": "^1.5.4",
     "sharp": "^0.35.6",

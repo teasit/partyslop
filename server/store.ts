@@ -66,6 +66,14 @@ export class Store {
     return Object.values(this.data.profiles).some(has) || [...this.transient.values()].some(has);
   }
 
+  /** Only this device's from now on: every other one is signed out of the profile. */
+  ownOnly(p: Profile, hash: string) {
+    p.owners = [hash];
+    for (const [h, d] of Object.entries(this.data.devices))
+      if (h !== hash && d.profileId === p.id) d.profileId = null;
+    this.save();
+  }
+
   /** Admin: nobody's profile again (a lost phone, a forgotten PIN) – the next phone gets it. */
   release(p: Profile) {
     p.owners = [];
@@ -148,6 +156,14 @@ export class Store {
     for (const d of Object.values(this.data.devices)) if (d.profileId === id) d.profileId = null;
     for (const [h, s] of Object.entries(this.data.hostSessions))
       if (s.profileId === id) delete this.data.hostSessions[h];
+    this.save();
+  }
+
+  /** A lobby guest stays for good: a saved profile from now on, everything it earned included. */
+  keepTransient(p: Profile) {
+    if (!this.transient.delete(p.id)) return;
+    delete p.guest;
+    this.data.profiles[p.id] = p;
     this.save();
   }
 

@@ -123,6 +123,8 @@ export interface AdminProfile extends PublicProfile {
   devices: number;
   /** it belongs to a phone (or has a PIN): other phones can't just take it */
   owned: boolean;
+  /** the e-mail address of its account (null: none) */
+  email: string | null;
   /** the lobby the profile plays in right now */
   lobby: string | null;
   /** lobbies this (VIP) profile hosts */
@@ -398,6 +400,14 @@ export interface AdminQuota {
   before: { month: string; used: number }[];
 }
 
+/**
+ * Accounts with an e-mail address and a password (server/accounts.ts): `off` there are none, `mail` a
+ * forgotten password is reset by mail, `admin` the admin sets a new one.
+ */
+export type AccountsMode = 'off' | 'mail' | 'admin';
+export const PASSWORD_MIN = 8;
+export const PASSWORD_MAX = 200;
+
 export interface AdminOverview {
   version: string;
   startedAt: number;
@@ -451,6 +461,8 @@ export interface ProfileDetails {
   achievements: ProfileAchievement[];
   /** the profile's gold (only sent to the profile itself) */
   gold: number;
+  /** the e-mail address of its account (GET /api/profile/details: only for the profile itself) */
+  email?: string;
 }
 
 // ------------------------------------------------------------------ arcade (minigames on the phone)

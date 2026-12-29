@@ -42,6 +42,8 @@ listed in the [README](../README.md#environment-variables).
 | `MAX_LOBBIES`                                        | `0` (`PUBLIC_SERVER=1`: `3`)                                  | Lobbies a VIP may have open at the same time; `0` = no limit.                                                                                                                                                                                                                                                                        |
 | `NEW_PROFILES`                                       | `0`                                                           | `1`: new lobbies let phones create new profiles. Off by default: phones pick an existing profile or play as a guest; the VIP can switch it on per lobby (🆕).                                                                                                                                                                        |
 | `OPEN_PROFILES`                                      | `0`                                                           | `1`: every phone can take every offline profile that has no PIN. Off by default: a profile belongs to the phones that played with it, see [Whose profile is it](features.md#whose-profile-is-it).                                                                                                                                    |
+| `ACCOUNTS`                                           | `0` (`PUBLIC_SERVER=1`: `1`)                                  | Players can make an [account](features.md#accounts) with an e-mail address and a password, and sign in with it on any phone. Only with HTTPS (`PUBLIC_URL`), otherwise passwords are readable on the way.                                                                                                                            |
+| `SMTP_URL`, `MAIL_FROM`                              | –                                                             | The [mail account](#mails-for-forgotten-passwords) that sends the links for forgotten passwords. Empty: the admin gives out new passwords.                                                                                                                                                                                           |
 | `START_GOLD`                                         | `0`                                                           | Gold every new profile starts with.                                                                                                                                                                                                                                                                                                  |
 | `AUTH_LIMIT`                                         | `10`                                                          | Wrong lobby codes per minute and IP before the IP has to wait (also: 40 per hour).                                                                                                                                                                                                                                                   |
 | `PROFILE_LIMIT`                                      | `30`                                                          | New profiles per hour and IP.                                                                                                                                                                                                                                                                                                        |
@@ -51,6 +53,23 @@ listed in the [README](../README.md#environment-variables).
 | `VIP_KEYS_SECRET`                                    | made once in `/data/vip-keys.secret`                          | Encrypts the [VIPs' own API keys](ai-moderator.md#a-vips-own-key). When it changes, they have to be entered again.                                                                                                                                                                                                                   |
 | `PIPER_PYTHON`                                       | set in the image                                              | Python with `piper-tts` for the moderator's [own voices](shares/voices.md).                                                                                                                                                                                                                                                          |
 | `POCKET_TTS_PATH`                                    | set in the image                                              | The program `pocket-tts`, speaks the Pocket TTS [own voices](shares/voices.md). Empty = none of them.                                                                                                                                                                                                                                |
+
+## Mails for forgotten passwords
+
+On a server with [accounts](features.md#accounts) players can ask for a link to a new password. The server
+sends it over a mail account of yours, and sends no other mails:
+
+```yaml
+environment:
+  PUBLIC_URL: https://party.example.com
+  SMTP_URL: smtps://user%40example.com:password@smtp.example.com
+  MAIL_FROM: Partyslop <party@example.com>
+```
+
+`smtps://` is TLS from the start (port 465), `smtp://…:587` switches to TLS before the login and refuses a
+server that can't. Write special characters in the user name and the password percent-encoded (`@` is
+`%40`). The link leads to `PUBLIC_URL`, so without it no mails are sent. The log says at the start how
+forgotten passwords are reset.
 
 ## Look
 

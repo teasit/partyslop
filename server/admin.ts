@@ -12,6 +12,7 @@ import {
   type HttpError,
 } from './util.ts';
 import { PIN_RE } from './auth.ts';
+import { madePassword } from './accounts.ts';
 import type { Deps } from './types.ts';
 import type {
   AdminItems,
@@ -338,6 +339,16 @@ export function createAdminApp(deps: Deps, { web, notFound }: StaticHelpers) {
       const r = rooms.releaseProfile(release[1]);
       if (r !== 'ok') return sendJson(res, r === 'not_found' ? 404 : 409, { error: r });
       return sendJson(res, 200, { ok: true });
+    }
+
+    // a forgotten password (no mail account, or the mail doesn't arrive): the admin passes on a new one
+    const password = p.match(/^\/api\/admin\/profiles\/([\w-]+)\/password$/);
+    if (password && m === 'POST') {
+      const target = store.profile(password[1]);
+      if (!target?.account || !deps.accounts) return sendJson(res, 404, { error: 'not_found' });
+      const made = madePassword();
+      await rooms.resetPassword(target, made);
+      return sendJson(res, 200, { password: made });
     }
 
     // content tracking of a VIP: reset everything or one game (ns)

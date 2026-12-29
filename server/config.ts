@@ -316,6 +316,16 @@ export const config = {
    * profile belongs to the phones that played with it, see Auth.mayTake.
    */
   openProfiles: isOn(env.OPEN_PROFILES),
+  /**
+   * Players can make an account (e-mail address and password) out of their guest or profile and sign
+   * in with it on any phone (server/accounts.ts). Default: only on a public server – among friends the
+   * phone and a PIN are enough, and without HTTPS a password would be readable on the way.
+   */
+  accounts: env.ACCOUNTS ? isOn(env.ACCOUNTS) : isOn(env.PUBLIC_SERVER),
+  /** The mail account that sends the links for forgotten passwords: smtps://user:password@host (empty: the admin resets them). */
+  smtpUrl: (env.SMTP_URL || '').trim(),
+  /** … and its sender, e.g. "Partyslop <party@example.com>". */
+  mailFrom: (env.MAIL_FROM || '').trim(),
   /** Gold every new profile starts with (default 0 – gold is won in games, see server/gold.ts). */
   startGold: int(env.START_GOLD, 0),
   reportUrl: (env.REPORT_URL ?? 'https://github.com/teasit/partyslop').trim().replace(/\/+$/, ''),

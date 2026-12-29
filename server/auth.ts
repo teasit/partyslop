@@ -41,6 +41,12 @@ export const LOCK_RULES = {
   pinProfile: { max: 5, windowMs: 15 * MIN, lockMs: 15 * MIN },
   /** wrong PINs per IP, for any profile */
   pinIp: { max: 15, windowMs: 60 * MIN, lockMs: 60 * MIN },
+  /** wrong passwords for one e-mail address, from anywhere, and per IP (server/accounts.ts) */
+  login: { max: 10, windowMs: 15 * MIN, lockMs: 15 * MIN },
+  loginIp: { max: 30, windowMs: 60 * MIN, lockMs: 60 * MIN },
+  /** mails for a forgotten password to one address, and asked for by one IP (every one counts) */
+  forgot: { max: 3, windowMs: 60 * MIN, lockMs: 60 * MIN },
+  forgotIp: { max: 10, windowMs: 60 * MIN, lockMs: 60 * MIN },
   /** API keys a VIP tries (each one is asked for at its provider) */
   keys: { max: 15, windowMs: 60 * MIN, lockMs: 60 * MIN },
   /** new profiles per IP (every creation counts) */
@@ -129,12 +135,13 @@ export class Auth {
 
   /**
    * May this device take the profile without a PIN? Its own always (but a VIP's never), others only
-   * while they are nobody's – or, with OPEN_PROFILES, every one without a PIN.
+   * while they are nobody's – or, with OPEN_PROFILES, every one without a PIN. One with an account
+   * needs its password.
    */
   mayTake(hash: string, p: Profile): boolean {
     if (p.vip) return false;
     if (p.owners?.includes(hash)) return true;
-    return !p.pin && (this.config.openProfiles || !p.owners?.length);
+    return !p.pin && !p.account && (this.config.openProfiles || !p.owners?.length);
   }
 
   // ---------------------------------------------------------------- host sessions

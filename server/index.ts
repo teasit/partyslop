@@ -18,6 +18,7 @@ import { tlsOptions } from './https.ts';
 import type { Deps } from './types.ts';
 import { VipKeys } from './vip-keys.ts';
 import { Transfer } from './transfer.ts';
+import { Accounts } from './accounts.ts';
 import { ModeratorService } from './moderator/index.ts';
 
 /** Fails early with a helpful message instead of a stack trace when a folder isn't writable. */
@@ -56,6 +57,7 @@ deps.shop = new Shop(deps);
 deps.moderator = new ModeratorService(config.moderator, store);
 deps.vipKeys = new VipKeys(config, store);
 deps.transfer = new Transfer(config, store, media);
+deps.accounts = new Accounts(config, store, auth);
 // db version 2: gold – items somebody already wears count as bought
 if (store.data.version < 2) {
   deps.shop.grandfather(store.profiles());
@@ -113,6 +115,16 @@ console.log(
 console.log(
   `[partyslop] Kanal ${config.channel}, Beta-Spiele ${config.betaGames ? 'an' : 'aus'} (BETA_GAMES)`,
 );
+if (config.accounts) {
+  const how = deps.accounts.mode === 'mail' ? 'per Mail' : 'durch den Admin';
+  console.log(`[partyslop] Konten an (ACCOUNTS), vergessene Passwörter: ${how}`);
+  if (config.smtpUrl && deps.accounts.mode !== 'mail')
+    console.warn('[partyslop] Für Mails braucht es SMTP_URL, MAIL_FROM und PUBLIC_URL');
+  if (!config.publicUrl.startsWith('https:'))
+    console.warn(
+      '[partyslop] Konten ohne HTTPS (PUBLIC_URL): Passwörter gehen unverschlüsselt raus',
+    );
+}
 if (config.publicServer)
   console.log(`[partyslop] Öffentlicher Server (PUBLIC_SERVER): ${games.size} Spiele freigegeben`);
 
