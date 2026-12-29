@@ -400,6 +400,10 @@ function setHeader(withProfile: boolean) {
     const hosting = !!state.room?.vip;
     // a PC's icons look like the host screen's buttons next to them
     const look = pc ? 'btn.ghost.icon' : 'btn.ghost.nav-btn';
+    // (🔊 is one button for both bars: a tablet turned upright moves it into the header)
+    const soundBtn = sound.el.querySelector('.sound-btn');
+    soundBtn?.classList.toggle('icon', pc);
+    soundBtn?.classList.toggle('nav-btn', !pc);
     const report = hosting
       ? h(
           `button.${look}`,
