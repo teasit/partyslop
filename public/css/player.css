@@ -753,6 +753,23 @@ h3 {
 .transfer {
   padding-top: 8px;
 }
+.account-form {
+  padding-top: 8px;
+}
+/* the lobby offers a guest to keep the profile (client/js/player/account.tsx) */
+.lobby-banner:empty {
+  display: none;
+}
+.lobby-banner {
+  align-self: stretch;
+}
+.account-banner {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  text-align: left;
+}
 .transfer-server {
   color: var(--yellow);
   overflow-wrap: anywhere;

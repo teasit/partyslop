@@ -67,7 +67,9 @@ import type {
   IntroReady,
 } from '/shared/protocol.js';
 import { RELAYED_SOUNDS } from '/shared/protocol.js';
+import type { AccountsMode } from '/shared/protocol.js';
 import type { FaceFit } from '/shared/items.js';
+import { accountBanner, accountSection, loginScreen, resetScreen } from './account.js';
 import { tvIcon, wordmark } from '../common/brand.js';
 import { betaBadge } from '../common/ui.js';
 import { createTopbar, publishTopbar } from '../common/topbar.js';
@@ -90,6 +92,8 @@ const state = {
   me: null as PublicProfile | null,
   emotes: [] as Emote[],
   palette: [] as string[],
+  /** accounts on this server, and how a forgotten password is reset */
+  accounts: 'off' as AccountsMode,
   room: null as PlayerRoomMsg | null,
   view: null as PlayerView | null,
   ws: null as Connection<PlayerToServer> | null,
@@ -442,7 +446,11 @@ function setHeader(withProfile: boolean) {
       : null;
     const profile = h(
       pc ? 'button.btn.ghost.icon.pc-profile' : 'button.profile-btn',
-      { onclick: openProfileSheet, 'aria-label': t('player.stats'), title: t('player.stats') },
+      {
+        onclick: () => openProfileSheet(),
+        'aria-label': t('player.stats'),
+        title: t('player.stats'),
+      },
       faceEl(state.me, pc ? 28 : 40),
     );
     // a PC: my icons in front of the host screen's buttons – 📱 📺 (only hosting) 🕹️ 🚩 profile,
@@ -506,6 +514,15 @@ async function boot(code: string | null = null, back = false): Promise<void> {
       params.get('k') ||
       ''
     ).toUpperCase() || null;
+  // the link of a mail for a forgotten password (server/accounts.ts)
+  const reset = location.hash.match(/^#reset=([\w-]+)$/)?.[1];
+  if (reset) {
+    hideHeader();
+    emoteBar.classList.add('hidden');
+    // (used up once: not in the address any more)
+    setAddress('/');
+    return screen(resetScreen({ call, token: reset, done: () => showLanding() }));
+  }
   // /?host: straight to the host login (a host screen whose login expired sends us here)
   if (!k && params.has('host')) {
     setAddress('/');
@@ -543,6 +560,7 @@ async function boot(code: string | null = null, back = false): Promise<void> {
   setAddress(`/${me.room}`);
   state.emotes = me.emotes || [];
   state.palette = me.palette || [];
+  state.accounts = me.accounts ?? 'off';
   // a PC's one-time link (📱 connect phone): this phone takes its profile
   const pair = params.get('pair');
   if (pair) {
@@ -1070,38 +1088,58 @@ async function showProfilePicker() {
       ),
     );
   }
-  if (!r.profiles?.length) list.append(h('div.muted', t('player.noFree')));
-  if (r.hidden) list.append(h('div.muted.small-hint', t('player.hiddenProfiles')));
+  // with accounts nobody has to look for theirs in the list: they sign in
+  const accounts = state.accounts !== 'off';
+  if (!r.profiles?.length && !accounts) list.append(h('div.muted', t('player.noFree')));
+  if (r.hidden && !accounts) list.append(h('div.muted.small-hint', t('player.hiddenProfiles')));
   // the VIP can lock new profiles for a lobby (big parties): existing profiles and guests only
   const canCreate = r.newProfiles !== false && !r.locked;
   const col = h(
     'div.col',
     h('h2', t('player.whoAreYou')),
-    h(
-      'div.muted',
-      t(
-        r.locked ? 'player.lockedPick' : canCreate ? 'player.pickProfile' : 'player.newProfilesOff',
-      ),
-    ),
+    accounts && !r.locked
+      ? null
+      : h(
+          'div.muted',
+          t(
+            r.locked
+              ? 'player.lockedPick'
+              : canCreate
+                ? 'player.pickProfile'
+                : 'player.newProfilesOff',
+          ),
+        ),
   );
+  // the guest first where strangers come in: a name, and they play
+  const guestBtn = [
+    h(
+      `button.btn.block${accounts ? '.yellow' : '.cyan'}`,
+      { onclick: showGuestEntry },
+      emojiImg('👤', 18),
+      t('player.playAsGuest'),
+    ),
+    accounts ? null : h('div.muted.small-hint', t('player.guestHint')),
+  ];
+  if (accounts) {
+    if (!r.locked) col.append(...guestBtn.filter((x) => !!x));
+    col.append(
+      h(
+        'button.btn.block.cyan',
+        { onclick: () => showLogin() },
+        emojiImg('🔑', 18),
+        t('player.account.login'),
+      ),
+    );
+  }
   if (canCreate)
     col.append(
       h(
-        'button.btn.block.yellow',
+        `button.btn.block${accounts ? '.ghost' : '.yellow'}`,
         { onclick: () => showProfileEditor('create') },
         t('player.newProfile'),
       ),
     );
-  if (!r.locked)
-    col.append(
-      h(
-        'button.btn.block.cyan',
-        { onclick: () => showProfileEditor('guest') },
-        emojiImg('👤', 18),
-        t('player.playAsGuest'),
-      ),
-      h('div.muted.small-hint', t('player.guestHint')),
-    );
+  if (!r.locked && !accounts) col.append(...guestBtn.filter((x) => !!x));
   col.append(list);
   // the character from the server it played on before
   if (!r.locked)
@@ -1118,6 +1156,83 @@ async function showProfilePicker() {
       h('div.muted.small-hint', t('viewer.hint')),
     );
   screen(col);
+}
+
+/** Why a new or changed profile was refused. */
+const profileErrorText = (error?: string) =>
+  t(
+    error === 'name_taken'
+      ? 'player.nameTaken'
+      : error === 'name_empty'
+        ? 'player.nameEmpty'
+        : error === 'new_profiles_off'
+          ? 'player.newProfilesOff'
+          : error === 'lobby_locked'
+            ? 'player.lobbyLocked'
+            : 'errors.generic',
+  );
+
+/** A guest only says a name and plays; the look can wait (it is changed in the profile). */
+function showGuestEntry() {
+  const name = h('input.input', {
+    maxlength: '16',
+    placeholder: t('player.namePlaceholder'),
+    'aria-label': t('player.name'),
+    autocomplete: 'off',
+    enterkeyhint: 'go',
+  });
+  const err = h('div.err', { role: 'alert' });
+  const go = h('button.btn.block.yellow', { type: 'submit' }, t('player.account.go'));
+  const submit = async () => {
+    if (go.disabled) return;
+    err.textContent = '';
+    go.disabled = true;
+    const color = state.palette[Math.floor(Math.random() * state.palette.length)];
+    const body = { name: name.value.trim(), color, guest: true };
+    const r = await call('POST', '/api/profiles', body);
+    go.disabled = false;
+    if (!r.ok) {
+      err.textContent = profileErrorText(r.error);
+      return;
+    }
+    state.me = r.profile;
+    startPlaying();
+  };
+  screen(
+    h(
+      'form.col.guest-entry',
+      {
+        onsubmit: (e) => {
+          e.preventDefault();
+          void submit();
+        },
+      },
+      h('h2', t('player.account.guestName')),
+      name,
+      h('div.muted.small-hint', t('player.account.guestHint')),
+      err,
+      go,
+      h('button.btn.block.ghost', { type: 'button', onclick: showProfilePicker }, t('common.back')),
+    ),
+  );
+  setTimeout(() => name.focus(), 100);
+}
+
+/** Signing in with an account – also from a guest's lobby, which it leaves. */
+function showLogin() {
+  const guest = !!state.me?.guest;
+  leaveView();
+  setHeader(false);
+  emoteBar.classList.add('hidden');
+  state.ws?.close();
+  state.ws = null;
+  const done = (p: PublicProfile) => {
+    state.me = p;
+    startPlaying();
+  };
+  // back: the guest goes on playing
+  const back = () => (guest ? startPlaying() : void showProfilePicker());
+  screen(loginScreen({ call, mode: state.accounts, guest, done, back }));
 }
 
 /** Fetches a character from another server; folded, so that nobody has to read it to get in. */
@@ -1261,13 +1376,13 @@ function updateGameBar(news = false) {
 
 type DraftImage = { kind: 'keep' } | { kind: 'blob'; blob: Blob } | { kind: 'none' };
 
-/** create: a saved profile, guest: a profile only for this lobby, edit: the current profile. */
+/** create: a saved profile, edit: the current profile (a guest only gives a name: showGuestEntry). */
 /**
  * `panel` (a PC, editing): the editor in the profile's side panel, in place of the profile – the
  * page and the game go on behind it, save and cancel go back to the profile
  */
 function showProfileEditor(
-  mode: 'create' | 'guest' | 'edit',
+  mode: 'create' | 'edit',
   panel: { body: HTMLElement; back: () => void } | null = null,
 ) {
   if (!panel) {
@@ -1438,13 +1553,7 @@ function showProfileEditor(
   const saveBtn = h(
     'button.btn.green',
     { onclick: save },
-    t(
-      mode === 'edit'
-        ? 'common.save'
-        : mode === 'guest'
-          ? 'player.playAsGuest'
-          : 'player.createProfile',
-    ),
+    t(mode === 'edit' ? 'common.save' : 'player.createProfile'),
   );
 
   let saving = false;
@@ -1478,7 +1587,6 @@ function showProfileEditor(
           name,
           color: draft.color,
           gender: draft.gender,
-          guest: mode === 'guest',
         });
       else
         r = await call('PATCH', '/api/profile', {
@@ -1487,17 +1595,7 @@ function showProfileEditor(
           gender: draft.gender ?? null,
         });
       if (!r.ok) {
-        err.textContent = t(
-          r.error === 'name_taken'
-            ? 'player.nameTaken'
-            : r.error === 'name_empty'
-              ? 'player.nameEmpty'
-              : r.error === 'new_profiles_off'
-                ? 'player.newProfilesOff'
-                : r.error === 'lobby_locked'
-                  ? 'player.lobbyLocked'
-                  : 'errors.generic',
-        );
+        err.textContent = profileErrorText(r.error);
         return;
       }
       state.me = r.profile;
@@ -1532,19 +1630,8 @@ function showProfileEditor(
     h(
       'div.col',
       mode === 'edit' && !panel ? gameBar : null,
-      h(
-        'h2',
-        t(
-          mode === 'edit'
-            ? 'player.editProfile'
-            : mode === 'guest'
-              ? 'player.guestTitle'
-              : 'player.createProfile',
-        ),
-      ),
-      mode === 'guest' || (mode === 'edit' && state.me?.guest)
-        ? h('div.muted', t('player.guestHint'))
-        : null,
+      h('h2', t(mode === 'edit' ? 'player.editProfile' : 'player.createProfile')),
+      mode === 'edit' && state.me?.guest ? h('div.muted', t('player.guestHint')) : null,
       previewBox,
       h('label.lbl', t('player.name')),
       nameInput,
@@ -1604,7 +1691,8 @@ function showProfileEditor(
 
 // ============================================================ profile sheet
 
-async function openProfileSheet() {
+/** `account`: opened to keep the guest (accountBanner), at the account's form. */
+async function openProfileSheet(account = false) {
   const body = h('div.sheet-body', h('div.muted.blink', t('common.loading')));
   const sheet = h(
     'div.sheet-bg.profile-sheet',
@@ -1646,6 +1734,7 @@ async function openProfileSheet() {
     );
   };
   await showProfile();
+  if (account) body.querySelector('.account-section')?.scrollIntoView({ block: 'start' });
   async function showProfile() {
     const res = await call('GET', '/api/profile/details');
     if (!res.ok) {
@@ -1723,7 +1812,29 @@ async function openProfileSheet() {
           ),
         ),
       ),
-      ...(d.profile.guest ? [] : [pinSection(d.profile, close)]),
+      state.accounts !== 'off'
+        ? accountSection({
+            call,
+            open: account,
+            mail: d.email ?? null,
+            pin: !!d.profile.vip || !!d.profile.pin,
+            done: (p) => {
+              close();
+              state.me = p;
+              setHeader(true);
+              void loadDetails();
+            },
+            changed: close,
+            onLogin: d.profile.guest
+              ? () => {
+                  close();
+                  showLogin();
+                }
+              : undefined,
+          })
+        : '',
+      // (the password of an account does what a player's PIN is for)
+      ...(d.profile.guest || (d.email && !d.profile.vip) ? [] : [pinSection(d.profile, close)]),
       ...(d.profile.vip ? [ownKeysSection(call)] : []),
       ...(d.profile.guest
         ? []
@@ -2266,6 +2377,7 @@ async function renderView() {
       'div.p-center.lobby-view',
       avatarBox,
       lobbyInfo(),
+      lobbyBanner(),
       h('div.big', t('player.inLobby')),
       h(
         'div.muted',
@@ -2333,6 +2445,7 @@ function showLobbyInfo() {
   const el = document.querySelector('.lobby-info');
   if (!el) return;
   el.replaceWith(lobbyInfo());
+  document.querySelector('.lobby-banner')?.replaceWith(lobbyBanner());
   lobbyFit?.();
 }
 
@@ -2350,6 +2463,20 @@ function lobbyInfo(): HTMLElement {
     stat('🏆', fmt(global[1]?.value ?? 0), global[1]?.label ?? ''),
     stat('⭐', `${unlockedOf(d.achievements)}/${d.achievements.length}`, t('player.achievements')),
   );
+}
+
+/** Under it, now and then: a guest who has played can keep the profile. */
+function lobbyBanner(): HTMLElement {
+  const d = state.details;
+  const played = d?.profile.id === state.me?.id ? d?.stats.find((l) => !l.game)?.value : 0;
+  const banner =
+    state.accounts === 'off'
+      ? null
+      : accountBanner(state.me, played ?? 0, {
+          open: () => void openProfileSheet(true),
+          later: showLobbyInfo,
+        });
+  return h('div.lobby-banner', banner);
 }
 
 /**

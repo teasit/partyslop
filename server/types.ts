@@ -46,6 +46,7 @@ import type {
 } from '../shared/protocol.ts';
 import type { VipKeys } from './vip-keys.ts';
 import type { Transfer } from './transfer.ts';
+import type { Accounts } from './accounts.ts';
 import type { ModeratorService } from './moderator/index.ts';
 import type { StoredUsage } from './moderator/usage.ts';
 
@@ -86,6 +87,8 @@ export interface Profile {
   vip?: PinHash;
   /** any other player's own PIN: how the profile gets onto another phone (Auth.mayTake) */
   pin?: PinHash;
+  /** e-mail address and password: the login on any phone (server/accounts.ts), takes the place of `pin` */
+  account?: { email: string; pass: PasswordHash; at: number };
   /**
    * The devices this profile belongs to (sha256 of their tokens, newest last): they take it without
    * a PIN. Unset or empty: nobody's yet, the next phone that picks it gets it.
@@ -143,6 +146,13 @@ export interface TrustedServer {
   key: string;
   url: string;
   at: number;
+}
+
+/** A password: scrypt with its costs, so that they can be raised later. */
+export interface PasswordHash extends PinHash {
+  N: number;
+  r: number;
+  p: number;
 }
 
 export interface Device {
@@ -256,6 +266,8 @@ export interface Deps {
   vipKeys?: VipKeys;
   /** characters from and for other servers */
   transfer?: Transfer;
+  /** profiles with an e-mail address and a password */
+  accounts?: Accounts;
 }
 
 // ------------------------------------------------------------------ websockets

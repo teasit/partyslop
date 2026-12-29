@@ -545,11 +545,17 @@ function renderProfiles(list: AdminProfile[]) {
   if (!list.length) return void el.append(h('div.muted', t('admin.empty')));
   const q = searchIn.value.trim().toLowerCase();
   const shown = list
-    .filter((p) => PROFILE_FILTERS[profileFilter](p) && p.name.toLowerCase().includes(q))
+    .filter(
+      (p) =>
+        PROFILE_FILTERS[profileFilter](p) && `${p.name} ${p.email ?? ''}`.toLowerCase().includes(q),
+    )
     .sort((a, b) => Number(!!b.vip) - Number(!!a.vip) || a.name.localeCompare(b.name));
   if (!shown.length) return void el.append(h('div.muted', t('admin.find.none')));
   for (const p of shown) el.append(profileRow(p));
 }
+
+/** New passwords the admin made: shown in the profile's row until the page is loaded again. */
+const newPasswords = new Map<string, string>();
 
 /** A profile: face, name and status; a tap unfolds its buttons and content tracking. */
 function profileRow(p: AdminProfile): HTMLElement {
@@ -588,6 +594,7 @@ function profileRow(p: AdminProfile): HTMLElement {
             p.online ? t('admin.online') : t('admin.offline'),
           ),
           h('span.muted', t('admin.games', { n: p.gamesPlayed })),
+          p.email ? h('span.muted', p.email) : '',
           where ? h('span.muted', where) : '',
         ),
       ),
@@ -600,7 +607,7 @@ function profileRow(p: AdminProfile): HTMLElement {
             'div.profile-actions',
             vipControls(p),
             // a lost phone or a forgotten PIN (a VIP gets a new PIN instead)
-            p.owned && !p.vip
+            p.owned && !p.vip && !p.email
               ? confirmBtn('btn.ghost.small', t('admin.releaseProfile'), async () => {
                   const r = await call(
                     'POST',
@@ -610,12 +617,29 @@ function profileRow(p: AdminProfile): HTMLElement {
                   refresh();
                 })
               : '',
+            // a forgotten password, when no mail helps
+            p.email
+              ? confirmBtn('btn.ghost.small', t('admin.resetPassword'), async () => {
+                  const id = encodeURIComponent(p.id);
+                  const r = await call('POST', `/api/admin/profiles/${id}/password`);
+                  if (!r.ok) return void toast(t('admin.error'), { cls: 'err' });
+                  const text = t('admin.newPassword', {
+                    name: p.name,
+                    password: String(r.password),
+                  });
+                  newPasswords.set(p.id, text);
+                  refresh();
+                })
+              : '',
             confirmBtn('btn.red.small', t('admin.delete'), async () => {
               const r = await call('DELETE', `/api/admin/profiles/${encodeURIComponent(p.id)}`);
               if (!r.ok) toast(t('admin.error'), { cls: 'err' });
               refresh();
             }),
           ),
+          newPasswords.has(p.id)
+            ? h('div.panel.new-password', { role: 'status' }, newPasswords.get(p.id))
+            : '',
           p.vip || p.content ? contentPanel(p, p.content) : '',
         )
       : '',

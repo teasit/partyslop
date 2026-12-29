@@ -1668,6 +1668,16 @@ export class Room {
     return null;
   }
 
+  /** Somebody in this lobby (or one of its guests) has this name. */
+  nameHere(name: string): Profile | null {
+    const n = name.toLocaleLowerCase('de');
+    for (const id of [...this.socks.keys(), ...this.reconnecting.keys(), ...this.participants]) {
+      const p = this.d.store.profile(id);
+      if (p?.name.toLocaleLowerCase('de') === n) return p;
+    }
+    return this.guestByName(name);
+  }
+
   /** Creates a guest profile that only exists for this lobby (never saved). Null: too many guests. */
   addGuest(name: string, color: string, gender?: Gender): Profile | null {
     if (this.guests.size >= MAX_GUESTS) return null;

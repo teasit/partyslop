@@ -23,6 +23,7 @@ import {
 } from '../shared/items.ts';
 import type { Deps, Profile } from './types.ts';
 import { originOf, TAKE_LIMIT } from './transfer.ts';
+import { emailOf, passwordOf } from './accounts.ts';
 import { OWN_KEYS } from '../shared/protocol.ts';
 import { arcadeBest, arcadeGame, recordArcade } from './arcade.ts';
 import { WebApp, serveMusic } from './web.ts';
@@ -308,6 +309,7 @@ async function playerApi(
       room: lobby.code,
       profile: prof ? room.publicProfile(prof, lobby.sfw) : null,
       newProfiles: lobby.newProfiles,
+      accounts: deps.accounts?.mode ?? 'off',
       // the emote bar of this lobby (no 18+ emotes in SFW lobbies)
       emotes: lobby.emotes(),
       palette: PALETTE,
@@ -384,14 +386,44 @@ async function playerApi(
     }
   }
 
+  // ---- a forgotten password (server/accounts.ts): the mail is opened in any browser, no lobby needed
+  const accounts = deps.config.accounts ? deps.accounts : undefined;
+  if (accounts?.mode === 'mail' && p === '/api/account/forgot' && m === 'POST') {
+    const wait = auth.lockedFor(`forgot-ip:${ip}`);
+    if (wait) return sendJson(res, 429, { error: 'locked', retry: Math.ceil(wait / 1000) });
+    const email = emailOf((await readJson(req)).email);
+    if (!email) return sendJson(res, 400, { error: 'bad_email' });
+    auth.fail(`forgot-ip:${ip}`, LOCK_RULES.forgotIp);
+    const { t } = deps.i18n;
+    accounts.forgot(email, t('player.account.mail.subject'), (url) =>
+      t('player.account.mail.text', { url }),
+    );
+    // the same answer whether there is such an account or not
+    return sendJson(res, 200, { ok: true });
+  }
+  if (accounts && p === '/api/account/reset' && m === 'POST') {
+    const body = await readJson(req);
+    const password = passwordOf(body.password);
+    if (!password) return sendJson(res, 400, { error: 'bad_password' });
+    const target = accounts.takeReset(body.token);
+    if (!target) return sendJson(res, 404, { error: 'expired' });
+    await rooms.resetPassword(target, password);
+    return sendJson(res, 200, { ok: true, email: target.account!.email });
+  }
+
   if (!dev) return sendJson(res, 401, { error: 'unauthorized' });
   dev.rec.lastSeen = Date.now();
   const prof = store.profile(dev.rec.profileId);
   /** the lobby this device entered the code for */
   const lobby = rooms.get(dev.rec.room);
-  /** a name is taken by a saved profile or by a guest of this lobby */
+  /**
+   * a name is taken by a saved profile or by a guest of this lobby – with accounts only by somebody
+   * in this lobby: no stranger's profile gets in a guest's way
+   */
   const nameTaken = (name: string, self?: string) => {
-    const other = store.findByName(name) || lobby?.guestByName(name);
+    const other = accounts
+      ? lobby?.nameHere(name)
+      : store.findByName(name) || lobby?.guestByName(name);
     return !!other && other.id !== self;
   };
 
@@ -531,6 +563,23 @@ async function playerApi(
     });
   }
 
+  // ---- accounts: sign in with e-mail address and password, whoever's phone this is
+  if (accounts && p === '/api/account/login' && m === 'POST') {
+    const body = await readJson(req);
+    const r = await accounts.login(emailOf(body.email), body.password, ip);
+    if (!r.ok) {
+      if (r.wait) return sendJson(res, 429, { error: 'locked', retry: Math.ceil(r.wait / 1000) });
+      await failDelay();
+      return sendJson(res, 403, { error: 'bad_login' });
+    }
+    const target = r.profile;
+    if (lobby && !lobby.mayJoin(target.id)) return sendJson(res, 403, { error: 'lobby_locked' });
+    if (target !== prof && room.isOnline(target.id))
+      room.disconnectProfile(target.id, 4001, 'vip_login');
+    store.bindDevice(dev.hash, target.id);
+    return sendJson(res, 200, { profile: room.publicProfile(target, !!lobby?.sfw) });
+  }
+
   if (p === '/api/profile/claim' && m === 'POST') {
     const body = await readJson(req);
     const target = store.profile(String(body.id || ''));
@@ -578,11 +627,67 @@ async function playerApi(
     return sendJson(res, 200, { ok: true });
   }
 
+  // an account out of the guest or the profile that plays here: everything it has stays
+  if (accounts && p === '/api/account/register' && m === 'POST') {
+    if (prof.account) return sendJson(res, 409, { error: 'has_account' });
+    const body = await readJson(req);
+    const email = emailOf(body.email);
+    const password = passwordOf(body.password);
+    if (!email) return sendJson(res, 400, { error: 'bad_email' });
+    if (!password) return sendJson(res, 400, { error: 'bad_password' });
+    const wait = auth.lockedFor(`profiles:${ip}`);
+    if (wait) return sendJson(res, 429, { error: 'locked', retry: Math.ceil(wait / 1000) });
+    // a phone left lying around can't put a password on a profile that has a PIN
+    if ((prof.vip || prof.pin) && !(await pinOk(res, deps, ip, prof, body.pin))) return;
+    auth.fail(`profiles:${ip}`, LOCK_RULES.profiles);
+    const pass = await accounts.hash(password);
+    // (hashing took a moment: the lobby may have closed, the address may be gone)
+    if (store.profile(prof.id) !== prof) return sendJson(res, 409, { error: 'no_profile' });
+    if (prof.account) return sendJson(res, 409, { error: 'has_account' });
+    if (accounts.byEmail(email)) return sendJson(res, 409, { error: 'email_taken' });
+    prof.account = { email, pass, at: Date.now() };
+    // the password takes the place of a player's own PIN
+    delete prof.pin;
+    if (prof.guest) rooms.keepGuest(prof);
+    store.save();
+    room.profileChanged(prof.id);
+    return sendJson(res, 200, { profile: room.publicProfile(prof, !!lobby?.sfw) });
+  }
+
+  // another address or password, with the current one (a forgotten one: /api/account/forgot)
+  if (accounts && p === '/api/account' && m === 'PATCH') {
+    if (!prof.account) return sendJson(res, 409, { error: 'no_account' });
+    const body = await readJson(req);
+    const email = body.email === undefined ? prof.account.email : emailOf(body.email);
+    const password = body.password === undefined ? undefined : passwordOf(body.password);
+    if (!email) return sendJson(res, 400, { error: 'bad_email' });
+    if (password === null) return sendJson(res, 400, { error: 'bad_password' });
+    const r = await accounts.login(prof.account.email, body.current, ip);
+    if (!r.ok) {
+      if (r.wait) return sendJson(res, 429, { error: 'locked', retry: Math.ceil(r.wait / 1000) });
+      await failDelay();
+      return sendJson(res, 403, { error: 'bad_login' });
+    }
+    const pass = password ? await accounts.hash(password) : prof.account.pass;
+    const other = accounts.byEmail(email);
+    if (other && other !== prof) return sendJson(res, 409, { error: 'email_taken' });
+    prof.account = { ...prof.account, email, pass };
+    accounts.dropResets(prof);
+    // a new password shuts out whoever else had the profile
+    if (password) {
+      store.ownOnly(prof, dev.hash);
+      auth.revokeHostSessions(prof.id);
+    } else store.save();
+    return sendJson(res, 200, { ok: true, email });
+  }
+
   // a player sets a first PIN, or changes it (with the current one – a phone left lying around can't
   // change it; a forgotten PIN is reset on the admin page). Wrong current PINs count like wrong logins.
   if (p === '/api/profile/pin' && m === 'POST') {
     // a guest is gone with its lobby
     if (prof.guest) return sendJson(res, 403, { error: 'guest' });
+    // the password does what a player's PIN is for
+    if (prof.account && !prof.vip) return sendJson(res, 409, { error: 'has_account' });
     const body = await readJson(req);
     const secret = prof.vip ?? prof.pin;
     const wait = Math.max(auth.lockedFor(`pin:${prof.id}`), auth.lockedFor(`pin-ip:${ip}`));
@@ -675,7 +780,10 @@ async function playerApi(
   }
 
   if (p === '/api/profile/details' && m === 'GET')
-    return sendJson(res, 200, room.profileDetails(prof, !!lobby?.sfw));
+    return sendJson(res, 200, {
+      ...room.profileDetails(prof, !!lobby?.sfw),
+      email: prof.account?.email,
+    });
 
   // ------------------------------------------------------------ arcade (minigames on the phone)
   if (p === '/api/arcade' && m === 'GET') return sendJson(res, 200, { best: arcadeBest(prof) });

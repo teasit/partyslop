@@ -222,7 +222,8 @@ export class RoomManager {
       gamesPlayed: p.stats.gamesPlayed,
       gamesWon: p.stats.gamesWon,
       devices: devices.filter((d) => d.profileId === p.id).length,
-      owned: !!(p.vip || p.pin || p.owners?.length),
+      owned: !!(p.vip || p.pin || p.account || p.owners?.length),
+      email: p.account?.email ?? null,
       lobby: this.roomOf(p.id)?.code ?? null,
       hosting: [...this.rooms.values()].filter((r) => r.owner === p.id).map((r) => r.code),
       content: this.adminContent(p.id),
@@ -312,15 +313,30 @@ export class RoomManager {
   }
 
   /** Frees a profile from its phones and its PIN: the next phone that picks it gets it. */
-  releaseProfile(id: string): 'ok' | 'not_found' | 'vip' {
+  releaseProfile(id: string): 'ok' | 'not_found' | 'vip' | 'account' {
     const { store } = this.deps;
     const p = store.profile(id);
     if (!p || p.guest) return 'not_found';
     // a VIP's protection is the PIN the admin gave them
     if (p.vip) return 'vip';
+    // … and an account's is its password (resetPassword)
+    if (p.account) return 'account';
     this.disconnectProfile(id, 4001, 'released');
     store.release(p);
     return 'ok';
+  }
+
+  /** A guest stays: a saved profile, no longer one of its lobby's guests. */
+  keepGuest(p: Profile) {
+    for (const r of this.rooms.values()) r.guests.delete(p.id);
+    this.deps.store.keepTransient(p);
+  }
+
+  /** A new password for an account after a forgotten one: whoever plays with it now is signed out. */
+  async resetPassword(p: Profile, password: string) {
+    await this.deps.accounts!.reset(p, password);
+    this.disconnectProfile(p.id, 4001, 'released');
+    this.disconnectHosts(p.id);
   }
 
   /** Makes a profile VIP with this PIN (4–8 digits) – or, with null, a normal profile again. */

@@ -34,7 +34,8 @@ leads to its settings.
   there already is a picture asks whether to edit it – that is also how older selfies get lined up.
 - **Guests and new profiles:** by default a lobby doesn't let phones create new profiles – players
   pick an existing one or play as a **guest**. The VIP switches new profiles on per lobby with 🆕 on
-  the TV (`NEW_PROFILES=1` makes that the default).
+  the TV (`NEW_PROFILES=1` makes that the default). A guest only enters a name and plays; look and
+  selfie can be changed later in the profile.
 - **Locked lobby:** 🔒 **Lobby sperren** (TV lobby and VIP remote, there during a game too) lets nobody
   new in, not even to watch: the code answers that the lobby is locked, the TV's QR code shows a lock and
   the Discord card has no buttons. Whoever was in the lobby before comes back with the same device,
@@ -55,9 +56,33 @@ only needs a name.
   the next phone that picks it gets it. VIPs get a new PIN there instead.
 - **Profiles from older versions** belong to the phone that is signed in with them; all others are
   nobody's until a phone picks them.
-- **Guests** belong to their phone too, and are gone with the lobby.
+- **Guests** belong to their phone too, and are gone with the lobby – unless they make an
+  [account](#accounts).
 - `OPEN_PROFILES=1` turns this off for a private round: every phone can take every offline profile that
   has no PIN.
+
+## Accounts
+
+On a server with accounts (`PUBLIC_SERVER=1`, or `ACCOUNTS=1`) a guest can stay for good. Nobody is asked
+before playing: once a guest has played a game, the phone's lobby shows a small banner **Fortschritt
+behalten?** (put off with ✕, it comes back three games later). An e-mail address and a password turn the
+guest into a saved profile, with all its gold, items, achievements and pictures. A saved profile gets its
+account in the profile (tap your face); one with a PIN needs the PIN for it, and the password then takes
+the place of a player's own PIN.
+
+- **Another phone:** **Anmelden** in the picker. From then on the profile belongs to that phone too.
+- **Names** only have to be unique within a lobby here, so no stranger's profile takes a guest's name.
+- **Forgotten password:** with a [mail account](configuration.md#mails-for-forgotten-passwords) the player
+  gets a link that works once, for one hour (and until the server restarts). Without one the admin does
+  it: admin page → the profile → **Neues Passwort** shows a new one to pass on. Either way every phone is
+  signed out of the profile.
+- **The address is not checked.** Nothing is sent when an account is made, so a typo only shows when the
+  password is forgotten. It can be changed in the profile, with the password. Other players never see it,
+  the admin does.
+- Passwords are stored as scrypt hashes. Ten wrong ones for an address lock its login for 15 minutes. A
+  changed password signs out all other phones.
+- An account counts on this server only, and doesn't come along to [another
+  server](#a-character-on-several-servers).
 
 ## A character on several servers
 
