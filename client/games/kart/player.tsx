@@ -15,6 +15,8 @@ import {
 } from '/js/ui/pad.js';
 import { probeMotion } from '/js/common/motion.js';
 import { landscapeOnly } from '/js/common/landscape.js';
+import { claimLayout } from '/js/common/page-layout.js';
+import { isPc } from '/js/common/device.js';
 import {
   joystick,
   padButton,
@@ -273,6 +275,8 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
   );
   root.append(pad);
   const release = padSession();
+  // a touch pad fills the screen: nothing may lie over its buttons
+  const releaseLayout = isPc() ? null : claimLayout('pad');
   const gateOff = landscapeOnly(pad);
 
   // ---- steering: wheel or stick
@@ -809,6 +813,7 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
       wheel?.destroy();
       ping.stop();
       release();
+      releaseLayout?.();
       gateOff();
       window.removeEventListener('keydown', onKey);
       window.removeEventListener('keyup', onKey);

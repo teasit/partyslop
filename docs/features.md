@@ -278,11 +278,11 @@ picture (_Nur zuschauen (TV-Bild)_ on the profile picker; the lobby shows the li
 controls, only its own sound toggles; a viewer doesn't count as the lobby's TV. When a VIP takes
 the lobby over, their read-only view reloads as the host screen.
 
-**The TV picture on the player page:** from iPad mini width up (744 px) the TV picture sits next to
-the controls (portrait: above them); a PC has its own layout, see _A PC plays_ below. It is the
+**The TV picture on the player page:** a tablet held upright (from iPad mini width, 744 px) shows the
+TV picture above the controls; sideways it has the layout of a PC, see _A PC or a tablet plays_ below. It is the
 read-only TV view, scaled from 1280×720 and silent (the device's own sound settings apply), so a PC
 or tablet needs no TV at all. The lobby owner has a 📺 button in the remote (in the lobby next to
-the QR code): on a tablet it hides the picture (the choice is remembered), on a phone it opens it
+the QR code): on an upright tablet it hides the picture (the choice is remembered), on a phone it opens it
 full screen (✕ closes it; turn the phone sideways for a bigger picture). It lights up while a game
 is selected that happens on the shared screen (`screen: 'shared'` in its definition). Other players
 on a phone can watch at `/tv/<CODE>`.
@@ -376,7 +376,9 @@ goes back to only hosting (the profile leaves the players). The slim **›** tab
 top bar folds it into the corner when its buttons cover the game – only **‹** stays, and a click
 unfolds it again; the screen remembers it.
 
-**A PC plays:** no phone UI on a PC (a big screen with a mouse). The lobby page `/<code>` shows
+**A PC or a tablet plays:** no phone UI on a big screen (from 900 × 600 px: a PC, a tablet held
+sideways). The only difference on a tablet: games with a touch pad (Bombenstimmung, Kart …) fill
+its screen with the pad, without the top bar; the owner has the remote's button there. The lobby page `/<code>` shows
 the host screen, and the host screen's own **top bar** hovers in the top right corner – with the
 player's icons in front of its buttons: 📱 (a motion game is selected: the pairing QR in a popup),
 📺 (the owner: only host again), 🕹️, 🚩 (the lobby's VIP), the profile, then the owner's ⏸/▶

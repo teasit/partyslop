@@ -7,7 +7,7 @@ import type { Emote } from '/shared/protocol.js';
 /**
  * The TV picture on a player's own screen: the lobby's read-only TV view (/tv/<CODE>?embed, silent)
  * in a frame. From iPad mini width up it sits next to the controls (`split`, on by default and
- * remembered); on a phone it opens full screen. The lobby owner switches it with 📺 in the remote
+ * remembered) – sideways, a tablet has a PC's layout (setPc); on a phone it opens full screen. The lobby owner switches it with 📺 in the remote
  * (`toggle`), other players have no button for it. A PC client needs no TV at all.
  */
 export interface TvView {
@@ -37,7 +37,7 @@ export interface TvView {
    */
   setFill(on: boolean): void;
   /**
-   * a PC plays (the player page's PC layout): the picture is always next to the game (no 📺 to
+   * a PC or a tablet plays (the player page's PC layout): the picture is always next to the game (no 📺 to
    * fold it away) and stays loaded while a game's own PC layout hides it – it is this PC's host
    * screen, a game coming back to it doesn't start it over
    */
