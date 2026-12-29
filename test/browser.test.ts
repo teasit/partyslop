@@ -3010,6 +3010,13 @@ test(
       const { page, errors } = await b.openIn(ctx, `/${code}`);
       await page.waitForSelector('body.tv-split .tv-pane:not(.hidden)', { timeout: 10_000 });
       assert.equal(await page.locator('.tv-btn, .remote-fab:visible').count(), 0);
+      // the header's buttons are all of one size, 🔊 too
+      const sizes = await page.evaluate<string[]>(
+        `[...document.querySelectorAll('.p-header .row button')].filter((b) => b.offsetWidth)
+          .map((b) => b.offsetWidth + 'x' + b.offsetHeight)`,
+      );
+      assert.ok(sizes.length >= 3, `the buttons: ${sizes}`);
+      assert.equal(new Set(sizes).size, 1, `one size: ${sizes}`);
       assert.deepEqual(errors, []);
     } finally {
       await ctx.close();
