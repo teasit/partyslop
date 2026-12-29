@@ -554,6 +554,17 @@ h3 {
   animation: slide-up 0.3s steps(4);
   padding-bottom: max(20px, env(safe-area-inset-bottom));
 }
+/* while it slides in, its buttons move on under the finger: a tap counts once they stand still
+   (a little longer than the slide, its last step comes at the very end) */
+.sheet > * {
+  animation: sheet-still 0.4s;
+}
+@keyframes sheet-still {
+  0%,
+  99% {
+    pointer-events: none;
+  }
+}
 .sheet-close {
   position: absolute;
   right: 10px;
