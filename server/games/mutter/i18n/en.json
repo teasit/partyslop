@@ -79,6 +79,7 @@
     "worst": "Worst joke"
   },
   "player": {
+    "remove": "Delete this joke",
     "placeholder": "Yo mama is so …",
     "add": "Save joke",
     "starters": "Sentence starters (tap to use):",

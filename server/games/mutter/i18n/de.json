@@ -79,6 +79,7 @@
     "worst": "Schlimmster Witz"
   },
   "player": {
+    "remove": "Witz löschen",
     "placeholder": "Deine Mutter ist so …",
     "add": "Witz speichern",
     "starters": "Satzanfänge (tippen zum Übernehmen):",

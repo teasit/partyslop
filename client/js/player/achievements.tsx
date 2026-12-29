@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'preact/hooks';
 import { fmt, t } from '../common/i18n.js';
-import { Emoji, GameIcon, IconText } from '../ui/components.js';
+import { CloseButton, Emoji, GameIcon, IconText } from '../ui/components.js';
 import { PageHead, PageSheet, Segments } from './page.js';
 import type { ApiCall } from '../common/api.js';
 import type { ProfileAchievement, PublicProfile } from '/shared/protocol.js';
@@ -104,14 +104,7 @@ export function Achievements({
                 <IconText text={title.text} />
               </b>
             </span>
-            <button
-              class="btn ghost small"
-              onClick={() => wear(null)}
-              aria-label={t('player.album.takeOff')}
-              title={t('player.album.takeOff')}
-            >
-              ✕
-            </button>
+            <CloseButton small label={t('player.album.takeOff')} onClick={() => wear(null)} />
           </div>
         ) : (
           <div class="album-title muted">{t('player.album.hint')}</div>
