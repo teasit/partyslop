@@ -1,7 +1,15 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useCss, screenRouter } from '/js/common/ui.js';
 import { screen, type ScreenProps, useAttention, useGameEvent } from '/js/ui/screen.js';
-import { Emoji, Face, PlayerIntro, PlayerMessage, TextEntry, TimerBar } from '/js/ui/components.js';
+import {
+  CloseButton,
+  Emoji,
+  Face,
+  PlayerIntro,
+  PlayerMessage,
+  TextEntry,
+  TimerBar,
+} from '/js/ui/components.js';
 import { useTimeLeft } from '/js/ui/time.js';
 import type { TextEntry as TextEntryWidget } from '/js/common/textinput.js';
 import { startMicStream } from '/js/common/micstream.js';
@@ -114,9 +122,11 @@ function Write({ data: x, api }: Props<'write'>) {
         {[...x.jokes].reverse().map((j) => (
           <div key={j.id} class="card mu-joke-item">
             <span>{j.text}</span>
-            <button class="btn ghost small" onClick={() => api.send({ a: 'remove', id: j.id })}>
-              ✕
-            </button>
+            <CloseButton
+              small
+              label={t('mutter.player.remove')}
+              onClick={() => api.send({ a: 'remove', id: j.id })}
+            />
           </div>
         ))}
       </div>

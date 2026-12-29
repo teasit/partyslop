@@ -602,6 +602,29 @@ export function CoinButton({
   );
 }
 
+/** The round ✕, like closeBtn(). `label` says what it closes or takes away. */
+export function CloseButton({
+  label = t('common.close'),
+  small,
+  onClick,
+}: {
+  label?: string;
+  small?: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      class={`btn ghost icon${small ? ' small' : ''}`}
+      aria-label={label}
+      title={label}
+      onClick={onClick}
+    >
+      <span class="pixel-x" />
+    </button>
+  );
+}
+
 /** A button that asks "Sicher?" before doing something destructive, like confirmBtn(). */
 export function ConfirmButton({
   cls,
