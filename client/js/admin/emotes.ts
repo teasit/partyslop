@@ -243,7 +243,7 @@ export function emotesPanel(call: Call, onData: (d: AdminEmotes) => void): HTMLE
           ` ${t('admin.emotes.upload')}`,
         ),
         h(
-          'button.btn.small.cyan',
+          'button.btn.small.ghost',
           {
             onclick: () => {
               emojiBox.classList.toggle('hidden');
@@ -637,7 +637,7 @@ export function emotesPanel(call: Call, onData: (d: AdminEmotes) => void): HTMLE
           'div.row.wrap',
           writable() && e.type === 'img' && !e.error
             ? h(
-                'button.btn.small.cyan',
+                'button.btn.small.ghost',
                 { onclick: () => designPicture(e) },
                 emojiImg('🎨', 14),
                 ` ${t('admin.emotes.openEditor')}`,

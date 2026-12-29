@@ -198,7 +198,7 @@ function Search({ data: x, api }: Props<'search'>) {
   );
   const button = (
     <button
-      class={locked ? 'btn green wm-lock hidden' : 'btn green wm-lock'}
+      class={locked ? 'btn yellow wm-lock hidden' : 'btn yellow wm-lock'}
       disabled={!pin || locked || frozen || sending}
       onClick={lock}
     >

@@ -265,7 +265,7 @@ function DevCards({ x, api, send }: { x: Play; api: Api; send: (m: BesiedelnMsg)
           <div class="bsp-devmenu-desc">{t(`besiedeln.dev.desc.${sel}`)}</div>
           {sel !== 'point' && !picking && (
             <button
-              class="btn block bsp-devplay"
+              class="btn yellow block bsp-devplay"
               disabled={!x.can.play.includes(sel)}
               onClick={() => play(sel)}
             >
@@ -363,7 +363,7 @@ function Trade({ x, api, send }: { x: Play; api: Api; send: (m: BesiedelnMsg) =>
             disabled={(r) => r === give || x.table.bank[r] <= 0}
           />
           <button
-            class="btn"
+            class="btn yellow"
             disabled={!give || !get || give === get || x.hand[give] < c.rates[give]}
             onClick={() => {
               send({ a: 'bank', give: give!, get: get! });
@@ -396,7 +396,7 @@ function Trade({ x, api, send }: { x: Play; api: Api; send: (m: BesiedelnMsg) =>
                   <Face p={api.player(x.table.seats[i].pid)} size={24} />
                   <span>{seatName(api, x.table, i)}</span>
                   {a === true ? (
-                    <button class="btn small" onClick={() => send({ a: 'accept', seat: i })}>
+                    <button class="btn yellow small" onClick={() => send({ a: 'accept', seat: i })}>
                       {t('besiedeln.player.accept')}
                     </button>
                   ) : (
@@ -433,7 +433,7 @@ function Trade({ x, api, send }: { x: Play; api: Api; send: (m: BesiedelnMsg) =>
                 {t('besiedeln.player.clear')}
               </button>
               <button
-                class="btn"
+                class="btn yellow"
                 disabled={!bagTotal(oGive) || !bagTotal(oGet)}
                 onClick={() => {
                   send({ a: 'offer', give: oGive, get: oGet });
@@ -647,7 +647,7 @@ function PlayScreen({ data: x, api: base }: Props<'play'>) {
         <div class="bsp-label">{t('besiedeln.player.discard', { n: c.discard })}</div>
         <Picker bag={drop} max={x.hand} onChange={setDrop} disabled={() => n >= c.discard} />
         <button
-          class="btn"
+          class="btn yellow"
           disabled={n !== c.discard}
           onClick={() => {
             send({ a: 'discard', res: drop });
@@ -682,7 +682,7 @@ function PlayScreen({ data: x, api: base }: Props<'play'>) {
         </div>
         <div class="bsp-btns">
           <button
-            class="btn"
+            class="btn yellow"
             disabled={!affords(x.hand, o.get)}
             onClick={() => send({ a: 'answer', ok: true })}
           >
@@ -723,7 +723,7 @@ function PlayScreen({ data: x, api: base }: Props<'play'>) {
     action = (
       <div class="bsp-col">
         <div class="bsp-status mine">{t('besiedeln.player.rollFirst')}</div>
-        <button class="btn big bsp-roll" onClick={() => send({ a: 'roll' })}>
+        <button class="btn yellow big bsp-roll" onClick={() => send({ a: 'roll' })}>
           🎲 {t('besiedeln.player.roll')}
         </button>
       </div>
@@ -737,7 +737,7 @@ function PlayScreen({ data: x, api: base }: Props<'play'>) {
         <div class="bsp-victims">
           {c.steal.map((s) => (
             <button
-              class="btn bsp-victim"
+              class="btn ghost bsp-victim"
               style={{ '--seat': tb.seats[s].color }}
               onClick={() => send({ a: 'steal', seat: s })}
             >
@@ -865,7 +865,7 @@ function PlayScreen({ data: x, api: base }: Props<'play'>) {
         <ResRow bag={x.hand} size={wide ? 34 : 26} cls="big" />
       </div>
       {confirm && ghost && (
-        <button class="btn big bsp-confirm pop-in" onClick={() => send(confirm)}>
+        <button class="btn yellow big bsp-confirm pop-in" onClick={() => send(confirm)}>
           {ghost.kind === 'robber'
             ? t('besiedeln.player.robberHere')
             : t('besiedeln.player.buildHere', { kind: pieceLabel(ghost.kind) })}

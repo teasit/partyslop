@@ -145,7 +145,7 @@ function Controls({ d, api, knife, wide }: { d: V<'aim'>; api: Api; knife: Knife
             ? t('halbe.player.pair', { name })
             : t('halbe.player.single')}
       </p>
-      <button class="btn primary big hh-lock" disabled={!knife.ready} onClick={knife.lock}>
+      <button class="btn yellow big hh-lock" disabled={!knife.ready} onClick={knife.lock}>
         {t(mate ? 'halbe.player.lock' : 'halbe.player.cut')}
       </button>
     </>

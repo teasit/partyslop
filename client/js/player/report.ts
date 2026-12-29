@@ -1,4 +1,5 @@
 import { closeOnBack } from '../common/back.js';
+import { closeBtn } from '../common/ui.js';
 import { h, clear } from '../common/dom.js';
 import { t } from '../common/i18n.js';
 import { emojiImg } from '../common/pixel.js';
@@ -61,7 +62,7 @@ export function createReporter({
       },
       h(
         'div.panel.sheet',
-        h('button.btn.ghost.small.sheet-close', { onclick: close }, '✕'),
+        closeBtn(close, { cls: 'sheet-close' }),
         h(
           'div.sheet-body.report',
           h('h2', emojiImg('🚩', 22), ` ${t('report.title')}`),

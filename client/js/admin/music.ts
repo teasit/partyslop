@@ -1,7 +1,7 @@
 import { h, clear, toast } from '../common/dom.js';
 import { t, locale } from '../common/i18n.js';
 import { emojiImg } from '../common/pixel.js';
-import { confirmBtn } from '../common/ui.js';
+import { closeBtn, confirmBtn } from '../common/ui.js';
 import { COOKIE_WARN_MS } from './needs.js';
 import type { AdminMusic, AdminMusicSong } from '/shared/protocol.js';
 
@@ -188,7 +188,7 @@ function cookieCommandBox(): HTMLElement {
     more,
   );
   const copy = h(
-    'button.btn.small.cyan.admin-copy',
+    'button.btn.small.ghost.admin-copy',
     {
       title: t('admin.music.cookies.copy'),
       onclick: async () => {
@@ -352,7 +352,7 @@ export function renderMusic(
         'div.row.wrap.admin-music-actions',
         m.mode !== 'stream' || m.songs.some((s) => !s.videoId)
           ? h(
-              'button.btn.small.cyan',
+              'button.btn.small.yellow',
               {
                 title: t('admin.music.preloadHint'),
                 onclick: () => act('/api/admin/music/preload'),
@@ -716,7 +716,7 @@ function songRow(
         },
       });
       const ok = h(
-        'button.btn.small.cyan',
+        'button.btn.small.yellow',
         {
           onclick: async () => {
             const v = input.value;
@@ -727,17 +727,11 @@ function songRow(
         },
         'OK',
       );
-      const cancel = h(
-        'button.btn.small.ghost',
-        {
-          onclick: () => {
-            state.video = null;
-            input.blur();
-            refresh();
-          },
-        },
-        '✕',
-      );
+      const cancel = closeBtn(() => {
+        state.video = null;
+        input.blur();
+        refresh();
+      });
       actions.append(h('div.row', input, ok, cancel));
       setTimeout(() => input.focus());
     } else

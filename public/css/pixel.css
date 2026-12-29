@@ -44,7 +44,6 @@
   --orange: #ff9a3c;
   --blue: #4a8cff;
   --purple: #b36bff;
-  --btn: #c93f2b;
   /* the red button: white text is readable on it (on --red it isn't) */
   --danger: #d62b43;
   --line-rgb: 3, 16, 18;
@@ -135,7 +134,6 @@ img.px {
 /* stepped pixel border, "16 bit": a finer outline and a two-step bevel (light top left, shade
    bottom right) instead of one chunky 8-bit frame */
 .panel,
-.btn,
 .input,
 .chip,
 .toast,
@@ -175,13 +173,92 @@ img.px {
   padding: calc(var(--px) * 3);
 }
 
+/* Buttons have pixel corners: --btn-shape cuts them (steps of --bw), ::before draws the outline in
+   --bc on top (--btn-ring), the light upper edge and the dark lower lip are the shadow. Symbols
+   (.icon: ✕, +, −, the bars' emoji) are round: the same with a circle of 16×16 pixels. What sticks
+   out of a button is cut off, an outline too – so the focus colours the ring. */
 .btn {
+  --bc: var(--line);
+  --bw: max(2px, calc(var(--px) * 0.75));
+  --btn-shape: polygon(
+    0 calc(var(--bw) * 3),
+    var(--bw) calc(var(--bw) * 3),
+    var(--bw) var(--bw),
+    calc(var(--bw) * 3) var(--bw),
+    calc(var(--bw) * 3) 0,
+    calc(100% - var(--bw) * 3) 0,
+    calc(100% - var(--bw) * 3) var(--bw),
+    calc(100% - var(--bw)) var(--bw),
+    calc(100% - var(--bw)) calc(var(--bw) * 3),
+    100% calc(var(--bw) * 3),
+    100% calc(100% - var(--bw) * 3),
+    calc(100% - var(--bw)) calc(100% - var(--bw) * 3),
+    calc(100% - var(--bw)) calc(100% - var(--bw)),
+    calc(100% - var(--bw) * 3) calc(100% - var(--bw)),
+    calc(100% - var(--bw) * 3) 100%,
+    calc(var(--bw) * 3) 100%,
+    calc(var(--bw) * 3) calc(100% - var(--bw)),
+    var(--bw) calc(100% - var(--bw)),
+    var(--bw) calc(100% - var(--bw) * 3),
+    0 calc(100% - var(--bw) * 3)
+  );
+  --btn-ring: polygon(
+    evenodd,
+    0 calc(var(--bw) * 3),
+    var(--bw) calc(var(--bw) * 3),
+    var(--bw) var(--bw),
+    calc(var(--bw) * 3) var(--bw),
+    calc(var(--bw) * 3) 0,
+    calc(100% - var(--bw) * 3) 0,
+    calc(100% - var(--bw) * 3) var(--bw),
+    calc(100% - var(--bw)) var(--bw),
+    calc(100% - var(--bw)) calc(var(--bw) * 3),
+    100% calc(var(--bw) * 3),
+    100% calc(100% - var(--bw) * 3),
+    calc(100% - var(--bw)) calc(100% - var(--bw) * 3),
+    calc(100% - var(--bw)) calc(100% - var(--bw)),
+    calc(100% - var(--bw) * 3) calc(100% - var(--bw)),
+    calc(100% - var(--bw) * 3) 100%,
+    calc(var(--bw) * 3) 100%,
+    calc(var(--bw) * 3) calc(100% - var(--bw)),
+    var(--bw) calc(100% - var(--bw)),
+    var(--bw) calc(100% - var(--bw) * 3),
+    0 calc(100% - var(--bw) * 3),
+    0 calc(var(--bw) * 3),
+    var(--bw) calc(var(--bw) * 3),
+    calc(var(--bw) * 2) calc(var(--bw) * 3),
+    calc(var(--bw) * 2) calc(var(--bw) * 2),
+    calc(var(--bw) * 3) calc(var(--bw) * 2),
+    calc(var(--bw) * 3) var(--bw),
+    calc(100% - var(--bw) * 3) var(--bw),
+    calc(100% - var(--bw) * 3) calc(var(--bw) * 2),
+    calc(100% - var(--bw) * 2) calc(var(--bw) * 2),
+    calc(100% - var(--bw) * 2) calc(var(--bw) * 3),
+    calc(100% - var(--bw)) calc(var(--bw) * 3),
+    calc(100% - var(--bw)) calc(100% - var(--bw) * 3),
+    calc(100% - var(--bw) * 2) calc(100% - var(--bw) * 3),
+    calc(100% - var(--bw) * 2) calc(100% - var(--bw) * 2),
+    calc(100% - var(--bw) * 3) calc(100% - var(--bw) * 2),
+    calc(100% - var(--bw) * 3) calc(100% - var(--bw)),
+    calc(var(--bw) * 3) calc(100% - var(--bw)),
+    calc(var(--bw) * 3) calc(100% - var(--bw) * 2),
+    calc(var(--bw) * 2) calc(100% - var(--bw) * 2),
+    calc(var(--bw) * 2) calc(100% - var(--bw) * 3),
+    var(--bw) calc(100% - var(--bw) * 3),
+    var(--bw) calc(var(--bw) * 3)
+  );
+  position: relative;
+  clip-path: var(--btn-shape);
+  box-shadow:
+    inset 0 calc(var(--bw) * 2) 0 rgba(255, 255, 255, 0.25),
+    inset 0 calc(var(--bw) * -2.5) 0 rgba(0, 0, 0, 0.28);
+  margin: var(--px);
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.6em;
   border: 0;
-  background: var(--btn);
+  background: var(--panel2);
   color: #fff;
   font-family: var(--title);
   font-size: 0.8rem;
@@ -192,11 +269,26 @@ img.px {
   user-select: none;
   transition: filter 0.1s;
 }
+.btn::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--bc);
+  clip-path: var(--btn-ring);
+  pointer-events: none;
+}
+.btn:focus-visible {
+  outline: 0;
+}
+.btn:focus-visible::before {
+  background: #fff;
+}
 .btn:hover {
   filter: brightness(1.12);
 }
 .btn:active:not(:disabled) {
   transform: translateY(var(--px));
+  box-shadow: inset 0 calc(var(--bw) * 2) 0 rgba(0, 0, 0, 0.2);
 }
 .btn:disabled {
   filter: grayscale(0.9) brightness(0.6);
@@ -227,6 +319,7 @@ img.px {
 .btn.red {
   background: var(--danger);
 }
+/* the default colour, also where a game colours its other buttons */
 .btn.ghost {
   background: var(--panel2);
 }
@@ -239,8 +332,138 @@ img.px {
   padding: calc(var(--px) * 5) calc(var(--px) * 8);
 }
 .btn.icon {
-  padding: calc(var(--px) * 2);
-  min-width: 2.4em;
+  --btn-size: calc(var(--px) * 11);
+  flex: none;
+  min-width: var(--btn-size);
+  min-height: var(--btn-size);
+  padding: 0;
+}
+.btn.icon.small {
+  --btn-size: calc(var(--px) * 9);
+}
+/* round – but not while it asks "Sicher?" (confirmBtn) */
+.btn.icon:not([data-sure]) {
+  --btn-shape: polygon(
+    68.75% 0,
+    68.75% 6.25%,
+    81.25% 6.25%,
+    81.25% 12.5%,
+    87.5% 12.5%,
+    87.5% 18.75%,
+    93.75% 18.75%,
+    93.75% 31.25%,
+    100% 31.25%,
+    100% 68.75%,
+    93.75% 68.75%,
+    93.75% 81.25%,
+    87.5% 81.25%,
+    87.5% 87.5%,
+    81.25% 87.5%,
+    81.25% 93.75%,
+    68.75% 93.75%,
+    68.75% 100%,
+    31.25% 100%,
+    31.25% 93.75%,
+    18.75% 93.75%,
+    18.75% 87.5%,
+    12.5% 87.5%,
+    12.5% 81.25%,
+    6.25% 81.25%,
+    6.25% 68.75%,
+    0 68.75%,
+    0 31.25%,
+    6.25% 31.25%,
+    6.25% 18.75%,
+    12.5% 18.75%,
+    12.5% 12.5%,
+    18.75% 12.5%,
+    18.75% 6.25%,
+    31.25% 6.25%,
+    31.25% 0
+  );
+  --btn-ring: polygon(
+    evenodd,
+    68.75% 0,
+    68.75% 6.25%,
+    81.25% 6.25%,
+    81.25% 12.5%,
+    87.5% 12.5%,
+    87.5% 18.75%,
+    93.75% 18.75%,
+    93.75% 31.25%,
+    100% 31.25%,
+    100% 68.75%,
+    93.75% 68.75%,
+    93.75% 81.25%,
+    87.5% 81.25%,
+    87.5% 87.5%,
+    81.25% 87.5%,
+    81.25% 93.75%,
+    68.75% 93.75%,
+    68.75% 100%,
+    31.25% 100%,
+    31.25% 93.75%,
+    18.75% 93.75%,
+    18.75% 87.5%,
+    12.5% 87.5%,
+    12.5% 81.25%,
+    6.25% 81.25%,
+    6.25% 68.75%,
+    0 68.75%,
+    0 31.25%,
+    6.25% 31.25%,
+    6.25% 18.75%,
+    12.5% 18.75%,
+    12.5% 12.5%,
+    18.75% 12.5%,
+    18.75% 6.25%,
+    31.25% 6.25%,
+    31.25% 0,
+    68.75% 0,
+    68.75% 6.25%,
+    68.75% 12.5%,
+    81.25% 12.5%,
+    81.25% 18.75%,
+    87.5% 18.75%,
+    87.5% 31.25%,
+    93.75% 31.25%,
+    93.75% 68.75%,
+    87.5% 68.75%,
+    87.5% 81.25%,
+    81.25% 81.25%,
+    81.25% 87.5%,
+    68.75% 87.5%,
+    68.75% 93.75%,
+    31.25% 93.75%,
+    31.25% 87.5%,
+    18.75% 87.5%,
+    18.75% 81.25%,
+    12.5% 81.25%,
+    12.5% 68.75%,
+    6.25% 68.75%,
+    6.25% 31.25%,
+    12.5% 31.25%,
+    12.5% 18.75%,
+    18.75% 18.75%,
+    18.75% 12.5%,
+    31.25% 12.5%,
+    31.25% 6.25%,
+    68.75% 6.25%
+  );
+  width: var(--btn-size);
+  height: var(--btn-size);
+}
+.btn.icon[data-sure] {
+  padding: 0 calc(var(--px) * 3);
+}
+/* the ✕ of closeBtn() (client/js/common/ui.ts), in the colour of the text */
+.pixel-x {
+  --x: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 7 7' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h2v1h-2zM5 0h2v1h-2zM0 1h3v1h-3zM4 1h3v1h-3zM1 2h5v1h-5zM2 3h3v1h-3zM1 4h5v1h-5zM0 5h3v1h-3zM4 5h3v1h-3zM0 6h2v1h-2zM5 6h2v1h-2z'/%3E%3C/svg%3E");
+  width: calc(var(--px) * 3.5);
+  height: calc(var(--px) * 3.5);
+  background: currentColor;
+  -webkit-mask: var(--x) center / contain no-repeat;
+  mask: var(--x) center / contain no-repeat;
 }
 .btn.block {
   display: flex;
@@ -753,26 +976,11 @@ img.emoji.inline {
   gap: 4px;
 }
 .zoom-btn {
-  width: 34px;
-  height: 34px;
-  font-family: var(--title);
-  font-size: 0.8rem;
-  color: var(--text);
-  background: rgba(var(--panel-rgb), 0.85);
-  border: none;
-  box-shadow: 0 0 0 2px var(--line);
-  cursor: pointer;
-}
-.zoom-btn:active {
-  background: var(--panel3);
+  margin: 0;
 }
 /* the buttons in a column of their own beside the picture (ZoomView's `controls`) */
 .zoom-ctl.side {
   position: static;
-}
-.zoom-ctl.side .zoom-btn {
-  width: 44px;
-  height: 44px;
 }
 
 /* --------------------------------------------- bust (client/js/common/bust.ts) */
@@ -1008,10 +1216,6 @@ html.popover-open iframe {
   align-items: center;
   gap: calc(var(--px) * 2);
 }
-.sound-ctl .btn.icon,
-.sound-skip .btn.icon {
-  min-width: 0;
-}
 /* the genres of the menu music: ticks in two columns */
 .sound-genre-grid {
   display: grid;
@@ -1094,6 +1298,10 @@ html.popover-open iframe {
 .topbar .btn {
   font-size: 0.6em;
 }
+.topbar .btn.icon {
+  /* around the bar's 28px pictures */
+  --btn-size: calc(28px + var(--px) * 4);
+}
 .topbar-lead {
   display: contents;
 }
@@ -1101,7 +1309,7 @@ html.popover-open iframe {
    reach (--topbar-w/-h) shrinks with it, so the screens below get the room back. A slim tab, as
    high as the bar's icons (28px), its chevron drawn in pixels. */
 .topbar .topbar-fold {
-  min-width: 0;
+  padding: calc(var(--px) * 2);
   opacity: 0.6;
 }
 .topbar .topbar-fold:hover,

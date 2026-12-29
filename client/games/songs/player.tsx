@@ -157,7 +157,7 @@ function NameForm({ api, onSent, open = false }: { api: Api; onSent(): void; ope
         maxLength={60}
       />
       <button
-        class="btn small cyan"
+        class="btn small yellow"
         onClick={() => {
           const a = title.current!.value;
           const b = artist.current!.value;
@@ -275,7 +275,7 @@ function Place({ data: d, api }: Props<'place'>) {
       ) : (
         selected !== null && (
           <button
-            class="btn block green sqp-confirm"
+            class="btn block yellow sqp-confirm"
             onClick={() => {
               vibrate([30, 30, 60]);
               api.send({ a: 'place', slot: selected });
@@ -377,7 +377,7 @@ function Rival({ data: d, api }: Props<'rival'>) {
       <PassButton d={d} api={api} />
       {canSteal && pick !== null && (
         <CoinButton
-          cls="btn block green sqp-confirm"
+          cls="btn block yellow sqp-confirm"
           label={t('songs.player.steal', { n: steal.cost })}
           price={steal.cost}
           onClick={() => {

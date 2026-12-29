@@ -33,7 +33,7 @@ test('browser: a character comes along from another server', { skip }, async () 
 
   await page.click('.transfer-group summary');
   // the trusted server is a button; its address in this test is the one with the phone's cookie
-  await page.locator('.transfer .btn.cyan').waitFor();
+  await page.locator('.transfer > .btn.ghost').waitFor();
   await page.fill('.transfer input', there);
   const [win] = await Promise.all([
     ctx.waitForEvent('page'),

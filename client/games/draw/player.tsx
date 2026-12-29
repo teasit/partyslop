@@ -303,7 +303,7 @@ function End({ data: d, api }: Props<'end'>) {
       {canSave && (
         <>
           <button
-            class="btn cyan drp-save"
+            class="btn ghost drp-save"
             disabled={save.busy}
             onClick={() => {
               vibrate(15);

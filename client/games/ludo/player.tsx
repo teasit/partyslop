@@ -137,7 +137,7 @@ function Play({ data: x, api }: Props<'play'>) {
       <div class="ldp-act">
         <Die b={b} />
         {a?.kind === 'roll' && (
-          <button class="btn big ldp-roll" onClick={() => send({ a: 'roll' })}>
+          <button class="btn yellow big ldp-roll" onClick={() => send({ a: 'roll' })}>
             {t('ludo.player.roll')}
           </button>
         )}

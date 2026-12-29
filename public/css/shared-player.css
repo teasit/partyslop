@@ -71,13 +71,6 @@
   font-size: 0.8rem;
   padding: calc(var(--px) * 3) calc(var(--px) * 5);
 }
-/* no tooltip on a phone: the label says whether it is on */
-.remote-switches .btn[aria-pressed='true'] .lobby-action-label::after {
-  content: ' ✓';
-}
-.remote-switches .btn[aria-pressed='false'] .lobby-action-label::after {
-  content: ' ✕';
-}
 .remote .mod-test {
   width: 100%;
 }

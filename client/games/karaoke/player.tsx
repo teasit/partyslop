@@ -140,7 +140,7 @@ function Ready({ data: x, api }: Props<'ready'>) {
     );
   else if (!x.usesMic)
     rest = (
-      <button class="btn green big block" onClick={() => send(false)}>
+      <button class="btn yellow big block" onClick={() => send(false)}>
         {t('karaoke.player.letsGo')}
       </button>
     );
@@ -150,7 +150,7 @@ function Ready({ data: x, api }: Props<'ready'>) {
       <>
         {status !== 'insecure' && status !== 'unsupported' && (
           <button
-            class="btn green big block"
+            class="btn yellow big block"
             disabled={busy}
             onClick={async () => {
               setBusy(true);

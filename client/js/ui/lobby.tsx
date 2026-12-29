@@ -11,7 +11,7 @@ import { useEffect, useRef } from 'preact/hooks';
 import { clear, h } from '../common/dom.js';
 import { t } from '../common/i18n.js';
 import { initialValues, settingsForm, settingsValid } from '../common/settings.js';
-import { confirmBtn } from '../common/ui.js';
+import { closeBtn, confirmBtn, pixelX } from '../common/ui.js';
 import { Emoji } from './components.js';
 import {
   nextRating,
@@ -35,24 +35,32 @@ export type LobbyState = Pick<
 
 // ---------------------------------------------------------------- switches
 
-/** Icon + label (it says what the button is), the colour says the state, the title explains it. */
+/**
+ * Icon + label (it says what the button is), the title explains it. `pressed`: the button is a
+ * switch, its colour says the state (cyan: `on`).
+ */
 function Switch({
   icon,
   label,
   title,
-  look = 'ghost',
   pressed,
+  on = pressed,
   onClick,
 }: {
   icon: string;
   label: string;
   title?: string;
-  look?: 'ghost' | 'cyan' | 'yellow';
   pressed?: boolean;
+  on?: boolean;
   onClick: () => void;
 }) {
   return (
-    <button class={`btn small ${look}`} title={title} aria-pressed={pressed} onClick={onClick}>
+    <button
+      class={`btn small ${on ? 'cyan' : 'ghost'}`}
+      title={title}
+      aria-pressed={pressed}
+      onClick={onClick}
+    >
       <Emoji e={icon} size={20} />
       <span class="lobby-action-label">{label}</span>
     </button>
@@ -87,7 +95,6 @@ export function LobbySwitches({
           icon="📣"
           label={t('lobby.discordShow')}
           title={t(discord.hidden ? 'lobby.discordOff' : 'lobby.discordOn')}
-          look={discord.hidden ? 'ghost' : 'cyan'}
           pressed={!discord.hidden}
           onClick={() => send({ t: 'discord', hidden: !discord.hidden })}
         />
@@ -101,7 +108,7 @@ export function LobbySwitches({
           title={`${t(`lobby.rating.${rating}`)} – ${t('lobby.rating.tapFor', {
             name: t(`lobby.ratingName.${next}`),
           })}`}
-          look={({ adult: 'cyan', sfw: 'ghost', kids: 'yellow' } as const)[rating]}
+          on={rating === 'adult'}
           onClick={() => send({ t: 'rating', rating: next })}
         />
       )}
@@ -110,7 +117,6 @@ export function LobbySwitches({
         icon="🆕"
         label={t('lobby.newProfiles')}
         title={t(newProfiles ? 'lobby.newProfilesOn' : 'lobby.newProfilesOff')}
-        look={newProfiles ? 'cyan' : 'ghost'}
         pressed={newProfiles}
         onClick={() => send({ t: 'newProfiles', on: !newProfiles })}
       />
@@ -120,7 +126,6 @@ export function LobbySwitches({
         icon="🏆"
         label={t('party.mode')}
         title={t(party ? 'party.modeOn' : 'party.modeOff')}
-        look={party ? 'cyan' : 'ghost'}
         pressed={party}
         onClick={() => send({ t: 'party', a: 'setup', on: !party })}
       />
@@ -135,7 +140,6 @@ export function LockSwitch({ locked, send }: { locked: boolean; send: LobbySend 
       icon="🔒"
       label={t('lobby.lock')}
       title={t(locked ? 'lobby.lockOn' : 'lobby.lockOff')}
-      look={locked ? 'yellow' : 'ghost'}
       pressed={locked}
       onClick={() => send({ t: 'lock', on: !locked })}
     />
@@ -161,7 +165,6 @@ export function ModeratorSwitch({
       icon="🎙️"
       label={label}
       title={t('moderator.title')}
-      look={info.prefs.on ? 'cyan' : 'ghost'}
       pressed={info.prefs.on}
       onClick={onClick}
     />
@@ -356,18 +359,15 @@ export function kickButtons(send: LobbySend): (p: RoomPlayer) => HTMLElement {
   const buttons = new Map<string, HTMLElement>();
   return (p) => {
     let b = buttons.get(p.id);
+    const label = t('lobby.kickPlayer', { name: p.name });
     if (!b) {
       b = p.bot
-        ? h(
-            'button.btn.ghost.small.kick',
-            { onclick: () => send({ t: 'removeBot', id: p.id }) },
-            '✕',
-          )
-        : confirmBtn('btn.ghost.small.kick', '✕', () => send({ t: 'kick', id: p.id }));
+        ? closeBtn(() => send({ t: 'removeBot', id: p.id }), { cls: 'kick', label })
+        : confirmBtn('btn.ghost.icon.kick', pixelX(), () => send({ t: 'kick', id: p.id }));
       buttons.set(p.id, b);
     }
-    b.title = t('lobby.kickPlayer', { name: p.name });
-    b.setAttribute('aria-label', b.title);
+    b.title = label; // another name
+    b.setAttribute('aria-label', label);
     return b;
   };
 }

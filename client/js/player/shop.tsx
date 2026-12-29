@@ -321,7 +321,7 @@ export function Shop({
                 </button>
               )
             ) : !item || mine(item) ? (
-              <button class="btn green" disabled={busy} onClick={once(() => wear(pick))}>
+              <button class="btn yellow" disabled={busy} onClick={once(() => wear(pick))}>
                 {t(item ? 'shop.putOn' : 'shop.takeOff')}
               </button>
             ) : item.hidden ? null : affordable(item, shop.gold) ? (

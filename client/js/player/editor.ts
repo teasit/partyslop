@@ -1,4 +1,5 @@
 import { closeOnBack } from '../common/back.js';
+import { closeBtn } from '../common/ui.js';
 import { h, toast } from '../common/dom.js';
 import { t } from '../common/i18n.js';
 import { emojiImg } from '../common/pixel.js';
@@ -86,14 +87,14 @@ export function pickSelfie(
     },
     h(
       'div.panel.sheet.picture-choice',
-      h('button.btn.ghost.small.sheet-close', { onclick: close }, '✕'),
+      closeBtn(close, { cls: 'sheet-close' }),
       h(
         'div.sheet-body',
         h('h2', t('player.pictureChoice.title')),
         h('img.picture-choice-img', { src: url, alt: '' }),
         h('div', t('player.pictureChoice.text')),
         h(
-          'button.btn.block.green',
+          'button.btn.block.yellow',
           {
             onclick: async () => {
               close();
@@ -108,7 +109,7 @@ export function pickSelfie(
           t('player.pictureChoice.edit'),
         ),
         h(
-          'button.btn.block',
+          'button.btn.ghost.block',
           {
             onclick: () => {
               close();

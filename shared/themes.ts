@@ -24,8 +24,6 @@ export interface Theme {
   cyan: string;
   /** the wordmark's shadow, the round badge */
   pink: string;
-  /** a button without a colour of its own: white text has to be readable on it */
-  btn: string;
   pattern: keyof typeof PATTERNS;
 }
 
@@ -59,7 +57,6 @@ export const THEMES = {
     yellow: '#ffcf3a',
     cyan: '#62efd9',
     pink: '#ff6f59',
-    btn: '#c93f2b',
     pattern: 'lines',
   },
   nachtblau: {
@@ -74,7 +71,6 @@ export const THEMES = {
     yellow: '#ffd23f',
     cyan: '#5ad7ff',
     pink: '#ff5d7d',
-    btn: '#cf2a70',
     pattern: 'stars',
   },
   violett: {
@@ -89,7 +85,6 @@ export const THEMES = {
     yellow: '#ffd23f',
     cyan: '#3ee0d0',
     pink: '#ff4f9a',
-    btn: '#cf2a70',
     pattern: 'grid',
   },
   kohle: {
@@ -104,7 +99,6 @@ export const THEMES = {
     yellow: '#ffd23f',
     cyan: '#3ee0d0',
     pink: '#ff4f9a',
-    btn: '#cf2a70',
     pattern: 'checks',
   },
 } satisfies Record<string, Theme>;
@@ -151,7 +145,6 @@ export const textPairs = (t: Theme): [string, string][] => [
   [t.cyan, t.panel2],
   [t.line, t.yellow],
   [t.line, t.cyan],
-  ['#ffffff', t.btn],
 ];
 
 const readable = (t: Theme) => textPairs(t).every(([a, b]) => contrast(a, b) >= READABLE);

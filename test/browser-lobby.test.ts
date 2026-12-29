@@ -917,7 +917,7 @@ test('browser: the remote pauses a real-time game, 3-2-1 and it goes on', { skip
     // (the remote closed as the game started)
     await phone.locator('.remote').waitFor({ state: 'detached', timeout: 10_000 });
     await phone.click('.remote-fab');
-    await phone.locator('.remote > .btn.cyan', { hasText: 'Weiter' }).click();
+    await phone.locator('.remote > .btn.ghost', { hasText: 'Weiter' }).click();
     const canvas = tv.locator('.snake canvas').first();
     await canvas.waitFor({ timeout: 10_000 });
     await phone.locator('.remote > .btn.block', { hasText: 'Pause' }).click();

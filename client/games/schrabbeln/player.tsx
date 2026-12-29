@@ -132,11 +132,11 @@ function Verdict({ x, api }: { x: V<'play'>; api: Api }) {
       </div>
       <TimerBar endsAt={r.endsAt} />
       {vote ? (
-        <button class="btn" onClick={() => api.send({ a: 'vote', invalid: [...sel] })}>
+        <button class="btn yellow" onClick={() => api.send({ a: 'vote', invalid: [...sel] })}>
           {t('schrabbeln.player.voteGo')}
         </button>
       ) : sel.size ? (
-        <button class="btn red" onClick={() => api.send({ a: 'doubt', words: [...sel] })}>
+        <button class="btn yellow" onClick={() => api.send({ a: 'doubt', words: [...sel] })}>
           {t('schrabbeln.player.doubtGo', { n: sel.size })}
         </button>
       ) : (
@@ -512,7 +512,7 @@ function Play({ data: x, api }: Props<'play'>) {
     active &&
     (swapping ? (
       <div class="sbp-btns">
-        <button class="btn small" onClick={() => setSwapping(null)}>
+        <button class="btn ghost small" onClick={() => setSwapping(null)}>
           {t('schrabbeln.player.cancel')}
         </button>
         <button
@@ -525,21 +525,21 @@ function Play({ data: x, api }: Props<'play'>) {
       </div>
     ) : (
       <div class="sbp-btns">
-        <button class="btn green sbp-play" disabled={!preview?.ok} onClick={send}>
+        <button class="btn yellow sbp-play" disabled={!preview?.ok} onClick={send}>
           {t('schrabbeln.player.play')}
         </button>
         {laid.size ? (
-          <button class="btn small" onClick={() => setLaid(new Map())}>
+          <button class="btn ghost small" onClick={() => setLaid(new Map())}>
             {t('schrabbeln.player.recall')}
           </button>
         ) : (
-          <button class="btn small" onClick={shuffle}>
+          <button class="btn ghost small" onClick={shuffle}>
             {t('schrabbeln.player.shuffle')}
           </button>
         )}
         {x.canSwap && (
           <button
-            class="btn small"
+            class="btn ghost small"
             onClick={() => {
               setLaid(new Map());
               setSel(null);
@@ -581,7 +581,10 @@ function Play({ data: x, api }: Props<'play'>) {
       </span>
       <span class="sbp-me">{t('schrabbeln.player.score', { n: x.scores[x.me] ?? 0 })}</span>
       {!wide && (
-        <button class={`btn small sbp-zoom${zoom ? ' on' : ''}`} onClick={() => setZoom(!zoom)}>
+        <button
+          class={`btn ghost icon small sbp-zoom${zoom ? ' on' : ''}`}
+          onClick={() => setZoom(!zoom)}
+        >
           🔍
         </button>
       )}

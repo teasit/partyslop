@@ -55,7 +55,7 @@ export function calibWidget(api: Api, done: (buttons: boolean) => void) {
     show(
       h('div.kn-calib-msg', api.emojiImg('📵', 40), h('p', t(key))),
       h(
-        'button.btn.big',
+        'button.btn.yellow.big',
         {
           onclick: () => done(true),
         },
@@ -125,7 +125,7 @@ export function calibWidget(api: Api, done: (buttons: boolean) => void) {
       return show(
         h('p.kn-calib-text', t('kanu.player.allowText')),
         h(
-          'button.btn.big',
+          'button.btn.yellow.big',
           {
             onclick: async () => {
               const r = await requestMotion();

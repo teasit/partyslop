@@ -98,7 +98,7 @@ function Guess({ data: d, api }: Props<'guess'>) {
   const look = !!street && looking.value;
   const what = street ? (
     <button
-      class="btn small geo-look"
+      class="btn ghost small geo-look"
       onClick={() => {
         looked.value = true;
         looking.value = !looking.value;
@@ -135,7 +135,7 @@ function Guess({ data: d, api }: Props<'guess'>) {
     </div>
   );
   const button = (
-    <button class="btn green geo-confirm" disabled={sent.value || !pin.value} onClick={confirm}>
+    <button class="btn yellow geo-confirm" disabled={sent.value || !pin.value} onClick={confirm}>
       {sent.value ? t('geo.player.sent') : t('geo.player.confirm')}
     </button>
   );

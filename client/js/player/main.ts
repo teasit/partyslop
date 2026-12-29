@@ -69,7 +69,7 @@ import type {
 import { RELAYED_SOUNDS } from '/shared/protocol.js';
 import type { FaceFit } from '/shared/items.js';
 import { tvIcon, wordmark } from '../common/brand.js';
-import { betaBadge } from '../common/ui.js';
+import { betaBadge, closeBtn } from '../common/ui.js';
 import { createTopbar, publishTopbar } from '../common/topbar.js';
 import { preloadGame } from '../common/assets.js';
 import { audio } from '../common/audio.js';
@@ -236,7 +236,7 @@ const sound = soundButton(
   audio,
   isPhone()
     ? {
-        buttonClass: 'btn.ghost.nav-btn',
+        buttonClass: 'btn.ghost.icon.nav-btn',
         track: true,
         genres: () => audio.leads,
         note: t('sound.phoneNote'),
@@ -403,10 +403,9 @@ function setHeader(withProfile: boolean) {
     // 🚩 only on the phone of the VIP who opened the lobby (the server sends it the remote data)
     const hosting = !!state.room?.vip;
     // a PC's icons look like the host screen's buttons next to them
-    const look = pc ? 'btn.ghost.icon' : 'btn.ghost.nav-btn';
+    const look = `btn.ghost.icon${pc ? '' : '.nav-btn'}`;
     // (🔊 is one button for both bars: a tablet turned upright moves it into the header)
     const soundBtn = sound.el.querySelector('.sound-btn');
-    soundBtn?.classList.toggle('icon', pc);
     soundBtn?.classList.toggle('nav-btn', !pc);
     const report = hosting
       ? h(
@@ -441,9 +440,9 @@ function setHeader(withProfile: boolean) {
         )
       : null;
     const profile = h(
-      pc ? 'button.btn.ghost.icon.pc-profile' : 'button.profile-btn',
+      `button.${look}.${pc ? 'pc-profile' : 'profile-btn'}`,
       { onclick: openProfileSheet, 'aria-label': t('player.stats'), title: t('player.stats') },
-      faceEl(state.me, pc ? 28 : 40),
+      faceEl(state.me, pc ? 28 : 32),
     );
     // a PC: my icons in front of the host screen's buttons – 📱 📺 (only hosting) 🕹️ 🚩 profile,
     // then the owner's Pause / Weiter / Beenden, 🔊 last. The host screen has the rest of the
@@ -899,7 +898,7 @@ function showCodeEntry(error: string | null = null, prefill = '') {
         h('button.btn.block.yellow', { onclick: submit }, t('player.join')),
         // or the QR code on the TV: its code goes in as if typed
         h(
-          'button.btn.block.cyan',
+          'button.btn.block.ghost',
           {
             onclick: () =>
               scanQrCode((code) => {
@@ -983,16 +982,12 @@ function openDemo(g: DemoGame) {
       emojiImg('🔁', 18),
       t('demo.again'),
     ),
-    h('button.btn.cyan', { onclick: () => close() }, emojiImg('🎬', 18), t('demo.other')),
+    h('button.btn.ghost', { onclick: () => close() }, emojiImg('🎬', 18), t('demo.other')),
   );
   const overlay = h(
     'div.demo-overlay',
     stage,
-    h(
-      'button.btn.ghost.small.demo-close',
-      { onclick: () => close(), 'aria-label': t('common.close') },
-      '✕',
-    ),
+    closeBtn(() => close(), { cls: 'demo-close' }),
     after,
     h('div.demo-rotate', t('demo.rotate')),
   );
@@ -1095,7 +1090,7 @@ async function showProfilePicker() {
   if (!r.locked)
     col.append(
       h(
-        'button.btn.block.cyan',
+        'button.btn.block.ghost',
         { onclick: () => showProfileEditor('guest') },
         emojiImg('👤', 18),
         t('player.playAsGuest'),
@@ -1244,7 +1239,7 @@ function pinSection({ name, vip, pin }: PublicProfile, done: () => void) {
 
 /** In the profile editor during a game: a sticky bar back to the game (pulses on news). */
 const gameBar = h(
-  'button.btn.cyan.block.editor-game-bar.hidden',
+  'button.btn.yellow.block.editor-game-bar.hidden',
   { onclick: () => resumeView() },
   emojiImg('🎮', 20),
   t('player.backToGame'),
@@ -1436,7 +1431,7 @@ function showProfileEditor(
 
   const err = h('div.err');
   const saveBtn = h(
-    'button.btn.green',
+    'button.btn.yellow',
     { onclick: save },
     t(
       mode === 'edit'
@@ -1557,13 +1552,13 @@ function showProfileEditor(
       h(
         'div.row.pic-buttons',
         h(
-          'button.btn.small',
+          'button.btn.ghost.small',
           { onclick: () => pickPicture('camera') },
           emojiImg('📷', 20),
           t('player.selfie'),
         ),
         h(
-          'button.btn.small',
+          'button.btn.ghost.small',
           { onclick: () => pickPicture('gallery') },
           emojiImg('📁', 20),
           t('player.gallery'),
@@ -1613,7 +1608,7 @@ async function openProfileSheet() {
         if (e.target === sheet) dismiss();
       },
     },
-    h('div.panel.sheet', h('button.btn.ghost.small.sheet-close', { onclick: dismiss }, '✕'), body),
+    h('div.panel.sheet', closeBtn(dismiss, { cls: 'sheet-close' }), body),
   );
   function dismiss() {
     sheet.remove();
@@ -1671,7 +1666,7 @@ async function openProfileSheet() {
               )
             : null,
           h(
-            'button.btn.small.block',
+            'button.btn.ghost.small.block',
             {
               onclick: () => {
                 if (pcOn()) return showProfileEditor('edit', inPanel);
@@ -2541,15 +2536,7 @@ const emotePanel = h(
         'div.emote-sheet-title',
         h('h2', t('player.emotePanel.title')),
         h('span.emote-sheet-hint', t('player.emotePanel.hint')),
-        h(
-          'button.btn.small.ghost.emote-sheet-x',
-          {
-            type: 'button',
-            'aria-label': t('player.emotePanel.close'),
-            onclick: () => closeEmotePanel(),
-          },
-          '✕',
-        ),
+        closeBtn(() => closeEmotePanel(), { label: t('player.emotePanel.close') }),
       ),
     ),
     emotePanelList,
@@ -2700,7 +2687,7 @@ function bootFailed(e: unknown) {
     h(
       'div.p-center',
       h('div.err', t('errors.generic')),
-      h('button.btn', { onclick: () => location.reload() }, 'Reload'),
+      h('button.btn.yellow', { onclick: () => location.reload() }, 'Reload'),
     ),
   );
 }

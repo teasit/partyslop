@@ -265,7 +265,7 @@ function VoterView({ api, x, given }: { api: Api; x: Vote; given: Given }) {
 
 function FreestyleButton({ api }: { api: Api }) {
   return (
-    <button class="btn mu-free" onClick={() => api.send({ a: 'freestyle' })}>
+    <button class="btn ghost mu-free" onClick={() => api.send({ a: 'freestyle' })}>
       <Emoji e="🎤" size={24} /> {api.t('mutter.player.freestyle')}
     </button>
   );

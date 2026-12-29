@@ -2,6 +2,7 @@ import { closeOnBack } from './back.js';
 import { h } from './dom.js';
 import { t } from './i18n.js';
 import { isPhone } from './device.js';
+import { closeBtn } from './ui.js';
 import type { Emote } from '/shared/protocol.js';
 
 /**
@@ -103,12 +104,8 @@ export function createTvView({
   };
   let frame = newFrame();
   const pane = h('div.tv-pane.hidden', frame);
-  const closeBtn = h(
-    'button.btn.small.tv-close',
-    { onclick: () => setFull(false), 'aria-label': t('common.close'), title: t('common.close') },
-    '✕',
-  );
-  pane.append(closeBtn);
+  const closeEl = closeBtn(() => setFull(false), { cls: 'tv-close' });
+  pane.append(closeEl);
   document.body.append(pane);
   closeOnBack(pane, () => setFull(false));
 
@@ -145,7 +142,7 @@ export function createTvView({
     document.body.classList.toggle('tv-split', split);
     pane.classList.toggle('hidden', !shown);
     pane.classList.toggle('tv-full', full);
-    closeBtn.classList.toggle('hidden', !full);
+    closeEl.classList.toggle('hidden', !full);
     // the frame only runs while it is seen (a 3D game in a hidden frame would cost battery) – or
     // while it is the lobby's speaker, or a PC's host screen: hidden, it rests (js/host/rest.ts)
     const src = (shown || speaker || pc) && code ? `/tv/${code}?embed` : '';

@@ -8,6 +8,7 @@
  * (Chrome on Android), else jsQR, loaded only when somebody actually scans.
  */
 import { closeOnBack } from '../common/back.js';
+import { closeBtn } from '../common/ui.js';
 import { h, toast } from '../common/dom.js';
 import { t } from '../common/i18n.js';
 import { emojiImg } from '../common/pixel.js';
@@ -156,7 +157,7 @@ function openScanner(onCode: (code: string) => void) {
     },
     h(
       'div.panel.sheet.qr-sheet',
-      h('button.btn.ghost.small.sheet-close', { type: 'button', onclick: close }, '✕'),
+      closeBtn(close, { cls: 'sheet-close' }),
       h('h2', emojiImg('📷', 22), ` ${t('player.scan.title')}`),
       h('div.qr-view', video, h('div.qr-frame')),
       status,

@@ -383,8 +383,8 @@ async function showPhone(gameId: string) {
     h('div.p-logo', tvIcon()),
     h(
       'div.row',
-      h('button.btn.ghost.nav-btn', emojiImg('🕹️', 28)),
-      h('button.profile-btn', faceEl(me, 40)),
+      h('button.btn.ghost.icon.nav-btn', emojiImg('🕹️', 28)),
+      h('button.btn.ghost.icon.nav-btn.profile-btn', faceEl(me, 32)),
     ),
   );
   const view = h('div.view');

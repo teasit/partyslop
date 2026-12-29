@@ -273,7 +273,7 @@ function TableScreen({ data: x, api }: Props<'table'>) {
       )}
       {isDef && sel.length > 0 && !x.taking && canPush(x, sel[0]) && (
         <button
-          class="btn"
+          class="btn ghost"
           onClick={() => {
             send({ a: 'transfer', card: sel[0] });
             setPicked(new Set());
@@ -284,7 +284,7 @@ function TableScreen({ data: x, api }: Props<'table'>) {
         </button>
       )}
       {x.canTake && (
-        <button class="btn cyan" onClick={() => send({ a: 'take' })}>
+        <button class="btn ghost" onClick={() => send({ a: 'take' })}>
           {t('durak.player.take')}
         </button>
       )}

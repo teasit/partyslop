@@ -127,10 +127,14 @@ function Prep({ data: d, api }: Props<'prep'>) {
       <Bar endsAt={d.endsAt} />
       <Slide s={s} deck={d.deck.id} name={d.deck.name} index={i} count={d.deck.slides.length} />
       <div class="tsp-nav">
-        <button class="btn" disabled={i === 0} onClick={() => setI(i - 1)}>
+        <button class="btn ghost" disabled={i === 0} onClick={() => setI(i - 1)}>
           ◀
         </button>
-        <button class="btn" disabled={i === d.deck.slides.length - 1} onClick={() => setI(i + 1)}>
+        <button
+          class="btn ghost"
+          disabled={i === d.deck.slides.length - 1}
+          onClick={() => setI(i + 1)}
+        >
           ▶
         </button>
       </div>
@@ -168,11 +172,11 @@ function Present({ data: d, api }: Props<'present'>) {
       <Clock endsAt={d.endsAt} />
       <Dots deck={d.deck} index={d.index} seen={d.seen} />
       <div class="tsp-nav">
-        <button class="btn" disabled={d.index === 0} onClick={() => go(d.index - 1)}>
+        <button class="btn ghost" disabled={d.index === 0} onClick={() => go(d.index - 1)}>
           ◀
         </button>
         <button
-          class="btn green"
+          class="btn yellow"
           disabled={d.index === d.deck.slides.length - 1}
           onClick={() => go(d.index + 1)}
         >
@@ -182,7 +186,7 @@ function Present({ data: d, api }: Props<'present'>) {
       <div class="tsp-big">{s.title}</div>
       <Notes api={api} notes={s.notes} />
       <div class="tsp-nav">
-        <button class="btn wide" onClick={() => api.send({ a: 'end' })}>
+        <button class="btn ghost wide" onClick={() => api.send({ a: 'end' })}>
           {t('tretstart.player.end')}
         </button>
       </div>
@@ -253,7 +257,7 @@ function Invest({ data: d, api }: Props<'invest'>) {
       <div class="tsp-quick">
         {quick.map((f) => (
           <button
-            class="btn"
+            class="btn ghost"
             onClick={() => setAmount(Math.min(d.max, Math.floor((d.max * f) / STEP) * STEP))}
           >
             {f ? `${f * 100} %` : '0'}
@@ -262,7 +266,7 @@ function Invest({ data: d, api }: Props<'invest'>) {
       </div>
       <div class="muted">{t('tretstart.player.noReturn')}</div>
       <button
-        class="btn green tsp-confirm"
+        class="btn yellow tsp-confirm"
         disabled={!amount}
         onClick={() => {
           vibrate([20, 20, 40]);

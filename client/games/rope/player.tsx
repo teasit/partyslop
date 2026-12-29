@@ -68,7 +68,7 @@ function AskSensors({ api }: { api: Api }) {
   }, []);
   if (!ask || isPc()) return null;
   return (
-    <button class="btn hw-ask" onClick={() => requestMotion()}>
+    <button class="btn yellow hw-ask" onClick={() => requestMotion()}>
       {api.t('rope.player.ask')}
     </button>
   );
@@ -256,7 +256,7 @@ function Play({ data: d, api }: Props<'play'>) {
       {tilt && (
         <div class="pp-pad-left hw-tiltbox">
           {sensor === 'ask' && (
-            <button class="btn" onClick={() => wheel.current?.ask()}>
+            <button class="btn yellow" onClick={() => wheel.current?.ask()}>
               {t('rope.player.ask')}
             </button>
           )}

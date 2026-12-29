@@ -95,7 +95,7 @@
 }
 .tbp-btns {
   display: grid;
-  grid-template-columns: 2fr 1fr;
+  grid-template-columns: 5fr 6fr;
   gap: 6px;
   margin-top: auto;
 }
@@ -113,8 +113,9 @@
 }
 .tbp-btns .btn {
   min-width: 0;
-  font-size: 13px;
-  padding: 18px 4px;
+  font-size: 11px;
+  gap: 0.3em;
+  padding: 18px 8px;
   margin: 4px;
   white-space: normal;
 }
