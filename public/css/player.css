@@ -60,12 +60,29 @@ html.kb-fit .view > * {
   width: 48px;
   height: 48px;
 }
-/* the header buttons */
-.btn.nav-btn {
-  /* --line would vanish in the header */
-  --bc: var(--panel3);
+/* the header buttons: only their pictures, without a face, a side or an outline of their own */
+.p-header .btn.nav-btn.icon {
   --btn-size: 48px;
+  --btn-depth: 0px;
   margin: 0;
+  background: none;
+  clip-path: none;
+}
+.btn.nav-btn::before,
+.btn.nav-btn::after {
+  display: none;
+}
+.btn.nav-btn:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: -2px;
+}
+.btn.nav-btn > .emoji:not(.arcade-badge) {
+  width: 35px;
+  height: 35px;
+}
+/* pressed: the picture sinks, the button stays */
+.btn.nav-btn:is(:active, [data-down]) > * {
+  transform: translateY(3px);
 }
 /* a very narrow phone: the buttons need the room */
 @media (max-width: 359px) {

@@ -385,7 +385,7 @@ async function showPhone(gameId: string) {
     h(
       'div.row',
       h('button.btn.ghost.icon.nav-btn', emojiImg('🕹️', 28)),
-      h('button.btn.ghost.icon.nav-btn.profile-btn', faceEl(me, 32)),
+      h('button.btn.ghost.icon.nav-btn.profile-btn', faceEl(me, 36)),
     ),
   );
   const view = h('div.view');
