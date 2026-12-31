@@ -371,6 +371,13 @@ export interface GameCtx<G = {}> {
    */
   viewAge(pid: string, renderDelay?: number): number;
   profile(pid: string): PublicProfile | null;
+  /**
+   * Who sent the last game message of a player: the player – in team play (server/kit/teamplay.ts),
+   * where a team is one player, the teammate.
+   */
+  actor(pid: string): string;
+  /** The people behind a player: just the player – in team play the team's members. */
+  people(pid: string): string[];
   /** A lobby bot plays (nobody to wait for, nobody to ask). */
   isBot(pid: string): boolean;
   /** Set the current TV view (re-sent on reconnect). */

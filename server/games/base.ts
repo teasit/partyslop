@@ -135,16 +135,24 @@ export class RoundGame<G = {}, S = Settings> implements GameInstance<G> {
   }
 
   /**
-   * The game is over: the winner alone at the top (of three or more) gets `achievement`. Saves and
+   * The game is over: the winner alone at the top (of three people or more) gets `achievement`. Saves and
    * hands the scores to the podium.
    */
   finishRanked(achievement: string) {
     this.phase = 'done';
     const standings = this.standings();
     const winners = standings.filter((r) => r.rank === 1 && r.score > 0);
-    if (standings.length >= 3 && winners.length === 1) this.ctx.unlock(winners[0].pid, achievement);
+    if (winners.length === 1 && this.rivals(winners[0].pid) >= 2)
+      this.ctx.unlock(winners[0].pid, achievement);
     this.ctx.save();
     this.ctx.finish(standings.map((r) => ({ id: r.pid, score: r.score })));
+  }
+
+  /** How many people play against `pid` (in team play: all but the team's own). */
+  rivals(pid: string): number {
+    const { ctx } = this;
+    const all = ctx.participants().reduce((n, p) => n + ctx.people(p).length, 0);
+    return all - ctx.people(pid).length;
   }
 
   /** A player's name for the AI moderator. */

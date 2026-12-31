@@ -482,6 +482,8 @@ export interface TeamRule {
   maxPerTeam?: number;
   /** teams are a lobby choice: free-for-all (default) or teams */
   optional?: boolean;
+  /** a team plays as one player: one answer for all (server/kit/teamplay.ts, `TEAM_PLAY`) */
+  together?: boolean;
 }
 
 /** How hard a game is to get into: 1 = easy … 3 = tricky (GameDef.difficulty). */
@@ -524,6 +526,8 @@ export interface TeamsInfo {
   enabled: boolean;
   /** the selected game can be played free-for-all or in teams (TeamRule.optional) */
   optional: boolean;
+  /** a game runs in which every team plays as one (TeamRule.together) */
+  together: boolean;
   count: number;
   min: number;
   max: number;

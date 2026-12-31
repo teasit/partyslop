@@ -2,9 +2,9 @@
 
 > One hint after the other – who guesses the mystery figure first?
 
-| Players | Teams | Audience | Pause |
-| ------- | ----- | -------- | ----- |
-| 1–24    | –     | –        | ✔     |
+| Players | Teams               | Audience | Pause |
+| ------- | ------------------- | -------- | ----- |
+| 1–24    | optional: 2–4 teams | –        | ✔     |
 
 ## How to play
 
@@ -30,6 +30,11 @@ Small typos, the surname alone (5+ letters) and aliases count.
 | Correct at hint _n_ of _h_ hints                | _h_ − _n_ + 2 (6 for the first of 5 hints) |
 | Correct in the letter round                     | 1                                          |
 | Speed bonus for the first three correct players | +3 / +2 / +1                               |
+
+## In teams
+
+Switch the lobby to teams and each team plays as one: talk it over, then one phone answers –
+the first answer sent counts for everybody in the team ([more](../features.md#teams-and-audience)).
 
 ## Settings
 

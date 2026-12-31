@@ -1,6 +1,7 @@
 import { Quiz, scorePrice, type QuizSettings, type QuizVariant } from '../quiz/index.ts';
 import { loadSets } from '../quiz/questions.ts';
 import { countEntries, builtinDir, setsField } from '../../content.ts';
+import { TEAM_PLAY } from '../../kit/teamplay.ts';
 import type { GameDef } from '../../types.ts';
 import type { QuizTypes } from '../../../shared/games/quiz.ts';
 import { quizBot } from '../quiz/bot.ts';
@@ -37,6 +38,7 @@ const price: GameDef<QuizSettings, QuizTypes> = {
   maxPlayers: 24,
   minutes: 8,
   difficulty: 1,
+  teams: TEAM_PLAY,
   screen: 'own',
   party: { rounds: 5 },
   achievements: [

@@ -8,6 +8,7 @@ import {
   useMusic,
 } from '/js/ui/screen.js';
 import { Emoji, Face, IntroBar, Rules } from '/js/ui/components.js';
+import { IntroTeams } from '/js/ui/teams.js';
 import { useEverySecond, useTimeLeft } from '/js/ui/time.js';
 import type { GamePart } from '/shared/protocol.js';
 import type { HostApi } from '/js/common/api.js';
@@ -81,6 +82,7 @@ function Intro({ data: d, api }: Props<'intro'>) {
       <Logo api={api} />
       <div class="tagline">{t('zeitstrahl.tagline')}</div>
       <Rules title={t('zeitstrahl.intro.title')} rules={rules} />
+      <IntroTeams api={api} />
       <IntroBar endsAt={d.endsAt} />
     </div>
   );

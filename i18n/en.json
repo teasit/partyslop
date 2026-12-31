@@ -6,6 +6,10 @@
     "tagline": "Friendslop for Parties"
   },
   "common": {
+    "teamPlay": {
+      "tv": "Talk it over! The first answer sent counts for the whole team.",
+      "phone": "Talk it over – whoever sends first answers for everybody."
+    },
     "pad": {
       "settings": "Settings",
       "size": "Size",

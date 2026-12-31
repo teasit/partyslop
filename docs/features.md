@@ -234,6 +234,10 @@ is connected – it is where the game is seen.
   teams column, which takes the place of the player list); the host changes the number of teams,
   shuffles, or clicks a player to move them. Without a TV and without the owner on a PC there is
   no Weiter: the teams are picked right away.
+- **Quiz games in teams**: Schätzomat, Preisfieber, Song Quiz, Zeitstrahl, Wer bin ich? and
+  Kartenraten can be played by everybody for themselves or in 2–4 teams. A team plays as one: it
+  talks it over, the first answer one of its phones sends counts for all, and it shares its points,
+  cards and coins. Bots only answer for a team without people.
 - **Audience**: who comes into a running game (or back after the grace period), and everyone
   above a game's player limit, watches. Games can let the audience vote or guess along without
   points. Watching is no choice: back in the lobby everybody plays the next game.

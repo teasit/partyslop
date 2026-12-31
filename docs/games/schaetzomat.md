@@ -2,9 +2,9 @@
 
 > Numeric estimation quiz – the closest answer wins, an exact answer gets a bonus.
 
-| Players | Teams | Audience | Pause |
-| ------- | ----- | -------- | ----- |
-| 1–24    | –     | –        | ✔    |
+| Players | Teams               | Audience | Pause |
+| ------- | ------------------- | -------- | ----- |
+| 1–24    | optional: 2–4 teams | –        | ✔     |
 
 ## How to play
 
@@ -23,6 +23,11 @@ Year questions (no unit, a whole number and "Jahr" in the question) are shown as
 | Closest answer (ties share)           | +3       |
 | Second closest (only with 3+ answers) | +1       |
 | Exact answer ("Volltreffer")          | +2 bonus |
+
+## In teams
+
+Switch the lobby to teams and each team plays as one: talk it over, then one phone answers –
+the first answer sent counts for everybody in the team ([more](../features.md#teams-and-audience)).
 
 ## Settings
 

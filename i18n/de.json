@@ -6,6 +6,10 @@
     "tagline": "Friendslop für Partys"
   },
   "common": {
+    "teamPlay": {
+      "tv": "Beratet euch! Die erste abgeschickte Antwort zählt für das ganze Team.",
+      "phone": "Beratet euch – wer zuerst abschickt, antwortet für alle."
+    },
     "pad": {
       "settings": "Einstellungen",
       "size": "Größe",

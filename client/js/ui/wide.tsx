@@ -12,10 +12,12 @@
  */
 import type { ComponentChildren } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
+import type { PlayerApi } from '../common/api.js';
 import { WIDE_QUERY } from '../common/device.js';
+import { myTeam } from '../common/teamplay.js';
 import { Face } from './components.js';
 import { usePageLayout } from './layout.js';
-import type { PublicProfile } from '/shared/protocol.js';
+import { teamKey } from '/shared/teamplay.js';
 
 /** Is the page big enough for the PC layout? Follows resizes and turning the tablet. */
 export function useWide(): boolean {
@@ -97,11 +99,12 @@ export function WideTable({
   rows,
   title,
 }: {
-  api: { player(pid: string): PublicProfile; me(): { id: string } | null };
+  api: Pick<PlayerApi, 'player' | 'me' | 'room'>;
   rows: TableRow[];
   title?: ComponentChildren;
 }) {
-  const me = api.me()?.id;
+  const team = myTeam(api.me()?.id, api.room()?.teams);
+  const me = team ? teamKey(team.id) : api.me()?.id;
   return (
     <>
       {title && <h3 class="wf-table-title">{title}</h3>}

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { useCss, screenRouter } from '/js/common/ui.js';
 import { screen, useGameEvent, type ScreenProps, useMusic } from '/js/ui/screen.js';
 import { DoneFaces, Face, HostIntro, TimerBar, useMount, useWidget } from '/js/ui/components.js';
+import { IntroTeams } from '/js/ui/teams.js';
 import { GeoMap } from './map.js';
 import { StreetBox } from './street-box.js';
 import type { GamePart } from '/shared/protocol.js';
@@ -40,7 +41,9 @@ function Intro({ data: d, api }: Props<'intro'>) {
       endsAt={d.endsAt}
       rules={rules}
       info={t('geo.intro.info', { rounds: d.rounds, time: d.time })}
-    />
+    >
+      <IntroTeams api={api} />
+    </HostIntro>
   );
 }
 

@@ -33,6 +33,8 @@ export interface Look {
   gender?: Gender;
   /** head skin instead of the pixel face (bots: robot) */
   skin?: Skin;
+  /** no person but a team (team play): its emblem in `color` instead of a face */
+  emblem?: boolean;
 }
 
 export type Img = HTMLImageElement | HTMLCanvasElement;

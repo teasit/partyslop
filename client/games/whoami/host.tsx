@@ -3,6 +3,7 @@ import type { ComponentChildren } from 'preact';
 import { useCss, screenRouter } from '/js/common/ui.js';
 import { screen, useGameEvent, type ScreenProps, useMusic } from '/js/ui/screen.js';
 import { Avatar, Emoji, Face } from '/js/ui/components.js';
+import { IntroTeams } from '/js/ui/teams.js';
 import { useEverySecond, useTimeLeft } from '/js/ui/time.js';
 import type { GamePart } from '/shared/protocol.js';
 import type { HostApi } from '/js/common/api.js';
@@ -142,6 +143,7 @@ function Intro({ data: d, api }: Props<'intro'>) {
           ))}
         </ol>
       </div>
+      <IntroTeams api={api} />
       <div class="chip info">
         {t('whoami.intro.info', { figures: d.figures, time: d.hintTime })}
       </div>

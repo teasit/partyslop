@@ -12,6 +12,7 @@ import {
   type Picked,
 } from '../../content.ts';
 import { REGIONS, projection, distanceKm, geoPoints, mapInfo, type Projection } from '../../geo.ts';
+import { TEAM_PLAY } from '../../kit/teamplay.ts';
 import type { GameDef } from '../../types.ts';
 import type { HostMsg } from '../../../shared/protocol.ts';
 import type { ContentReport } from '../../report.ts';
@@ -256,7 +257,7 @@ class Geo extends RoundGame<GeoTypes, GeoSettings> {
 
   onPlayer(pid: string, msg: GeoTypes['playerMsg']) {
     if (msg.a === 'sync') {
-      const apiKey = this.keyFor(pid, msg.page);
+      const apiKey = this.keyFor(this.ctx.actor(pid), msg.page);
       if (apiKey !== undefined) this.ctx.playerEvent(pid, { e: 'key', page: msg.page, apiKey });
       return;
     }
@@ -391,6 +392,7 @@ const geo: GameDef<GeoSettings, GeoTypes> = {
   maxPlayers: 24,
   minutes: 6,
   difficulty: 1,
+  teams: TEAM_PLAY,
   screen: 'own',
   party: { rounds: 5 },
   achievements: [

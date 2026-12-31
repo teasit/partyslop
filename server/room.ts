@@ -25,6 +25,7 @@ import {
   MAX_TEAMS,
   TEAM_COLORS,
 } from './teams.ts';
+import { TeamPlay } from './kit/teamplay.ts';
 import {
   botsFor,
   Party,
@@ -323,6 +324,8 @@ export class Room {
   teamMode: Record<string, boolean> = {};
   /** the running game is played in teams */
   teamsActive = false;
+  /** … and every team plays as one player (TeamRule.together) */
+  teamPlay: TeamPlay | null = null;
   /**
    * players who only watch (audience): they came into a running game. Watching is no choice – back
    * in the lobby everybody plays the next game (toLobby)
@@ -781,6 +784,7 @@ export class Room {
       return {
         enabled: this.phase === 'lobby' || this.phase === 'party' || this.teamsActive,
         optional: false,
+        together: !!this.teamPlay,
         count: party,
         min: this.party ? party : 2,
         max: this.party ? party : MAX_TEAMS,
@@ -797,6 +801,7 @@ export class Room {
     return {
       enabled: this.isTeamGame(this.selectedGame),
       optional: !!def?.teams?.optional,
+      together: !!this.teamPlay,
       count,
       min,
       max,
@@ -815,6 +820,12 @@ export class Room {
         out.push({ id, name: this.teamName(id), color: TEAM_COLORS[id], members });
     }
     return out;
+  }
+
+  /** A phone's message to the running game (in team play it counts for the team). */
+  gameMsg(pid: string, msg: any) {
+    const id = this.teamPlay ? this.teamPlay.act(pid) : pid;
+    if (id) this.game?.onPlayer?.(id, msg);
   }
 
   /** `pid` plays the running game (a participant that was not dropped). */
@@ -1464,7 +1475,8 @@ export class Room {
       this.watchers.add(pid);
     } else if (this.game && fresh && this.plays(pid)) {
       // back within the grace period: plays on
-      this.game.onReconnect?.(pid);
+      const id = this.teamPlay ? this.teamPlay.key(pid) : pid;
+      if (id) this.game.onReconnect?.(id);
     }
     if (fresh && !back) this.toHosts({ t: 'joined', pid });
     if (fresh) {
@@ -1492,7 +1504,9 @@ export class Room {
       // lost connection (network, browser in the background …): the player keeps their place for a
       // while. A running game goes on without them (onLeave) – they are back in it when they reconnect.
       if (!ws.final && !ws.bot) this.startGrace(ws.pid);
-      this.game?.onLeave?.(ws.pid);
+      // (a team goes on without a member, as long as somebody of it is there)
+      const left = this.teamPlay ? this.teamPlay.left(ws.pid) : ws.pid;
+      if (left) this.game?.onLeave?.(left);
       this.game?.settle?.();
       this.checkDraw();
       this.broadcastRoom();
@@ -1592,7 +1606,7 @@ export class Room {
       this.holdTimer = setTimeout(() => {
         const pads = [...this.heldPads];
         this.endHold();
-        for (const [pid, msg] of pads) if (this.plays(pid)) this.game?.onPlayer?.(pid, msg);
+        for (const [pid, msg] of pads) if (this.plays(pid)) this.gameMsg(pid, msg);
       }, lead);
     }
     if (this.ctx) {
@@ -2116,7 +2130,7 @@ export class Room {
           if (when === 'later') this.heldPads.set(pid, msg);
           if (when !== 'now') return;
         }
-        if (this.plays(pid)) this.game?.onPlayer?.(pid, msg);
+        if (this.plays(pid)) this.gameMsg(pid, msg);
         else if (this.isAudience(pid)) this.game?.onAudience?.(pid, msg);
         this.game?.settle?.();
         break;
@@ -2276,6 +2290,8 @@ export class Room {
         return online.length > 0 && online.every(done);
       },
       isBot: (pid) => this.bots.has(pid),
+      actor: (pid) => pid,
+      people: (pid) => [pid],
       profile: (pid) => {
         const p = store.profile(pid);
         return p ? room.publicProfile(p) : null;
@@ -2518,9 +2534,10 @@ export class Room {
     this.endHold();
     this.gameStartedAt = Date.now();
     const ctx = this.makeCtx(gameId);
+    const teamPlay = this.teamsActive && def.teams?.together ? new TeamPlay(ctx) : null;
     let game: GameInstance<any>;
     try {
-      game = def.create(ctx, settings);
+      game = def.create(teamPlay?.ctx ?? ctx, settings);
     } catch (e) {
       ctx.dispose();
       const err = e as Error & { i18nKey?: string };
@@ -2533,6 +2550,7 @@ export class Room {
       return;
     }
     this.ctx = ctx;
+    this.teamPlay = teamPlay;
     this.game = game;
     this.gameId = gameId;
     this.selectedGame = gameId;
@@ -2561,6 +2579,7 @@ export class Room {
     }
     this.game = null;
     this.ctx = null;
+    this.teamPlay = null;
     this.pausedAt = null;
     this.endHold();
   }

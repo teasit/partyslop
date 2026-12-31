@@ -2,6 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { useCss, screenRouter } from '/js/common/ui.js';
 import { screen, useOnce, type ScreenProps } from '/js/ui/screen.js';
 import { CoinButton, Emoji, NumberPad, PlayerIntro } from '/js/ui/components.js';
+import { TeamNote } from '/js/ui/teams.js';
 import { useTimeLeft } from '/js/ui/time.js';
 import type { GamePart } from '/shared/protocol.js';
 import type { PlayerApi } from '/js/common/api.js';
@@ -101,6 +102,7 @@ function Intro({ data: d, api }: Props<'intro'>) {
     <PlayerIntro
       game="zeitstrahl"
       title={t('zeitstrahl.name')}
+      before={<TeamNote api={api} />}
       rules={[1, 2, 3, 4].map((n) => t(`zeitstrahl.intro.rule${n}`, { target: d.target }))}
     >
       {d.timeline.length > 0 && (

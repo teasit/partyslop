@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/ho
 import { useCss, screenRouter } from '/js/common/ui.js';
 import { screen, useOnce, type ScreenProps } from '/js/ui/screen.js';
 import { Avatar, PlayerIntro } from '/js/ui/components.js';
+import { TeamNote } from '/js/ui/teams.js';
 import { useTimeLeft } from '/js/ui/time.js';
 import type { GamePart } from '/shared/protocol.js';
 import type { PlayerApi } from '/js/common/api.js';
@@ -35,6 +36,7 @@ function Intro({ api }: Props<'intro'>) {
     <PlayerIntro
       game="whoami"
       title={t('whoami.player.getReady')}
+      before={<TeamNote api={api} />}
       rules={[1, 2, 3, 4].map((n) => t(`whoami.intro.rule${n}`))}
     />
   );
