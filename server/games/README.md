@@ -414,10 +414,12 @@ A button's colour has one meaning everywhere:
 `.btn` cuts its corners with `clip-path`, so an outer `box-shadow`, an outline or a badge that sticks
 out isn't seen: colour the ring with `--bc` instead, and give a round button its size with `--btn-size`.
 
-A button is a cap that stands above the page: a face lit from the top left, its side below, and it
-sinks in when pressed. `scripts/button-css.ts` draws both forms (box and disc) pixel by pixel and
-writes them into `pixel.css`; the light is white and black with an alpha (`::after`), so a game only
-sets a `background`. Don't add a shadow or a `border-bottom` to a `.btn`: that is where its side is.
+A button has three colours: the flat face (its `background`), the darker side below it (`--side`, a
+see-through shade over the same background: black by itself, tinted for the colours above) and the
+outline (`--bc`). Pressed, the face sinks into the side pixel by pixel (`--btn-down`); `press.ts` lets
+a quick tap play the whole way. So a game only sets a `background` and, if black looks muddy on it,
+`--side`. The top and bottom borders of a `.btn` belong to that, don't set them.
+`scripts/button-css.ts` draws both forms (box and disc) and writes them into `pixel.css`.
 
 The colours themselves depend on the instance's [look](../../docs/configuration.md#look) (`shared/themes.ts`), so
 panels, buttons and text take the variables of `pixel.css` (`var(--panel)`, `var(--line)`,

@@ -1,3 +1,4 @@
+import '../common/press.js';
 import { h, clear } from '../common/dom.js';
 import { showEmoteSpace } from '../common/emote-space.js';
 import { publishTopbar } from '../common/topbar.js';
