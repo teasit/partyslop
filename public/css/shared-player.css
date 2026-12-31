@@ -69,7 +69,7 @@
 }
 .remote-switches.large .btn {
   font-size: 0.8rem;
-  padding: calc(var(--px) * 3) calc(var(--px) * 5);
+  padding: calc(var(--px) * 3) calc(var(--px) * 5) calc(var(--px) * 2.5);
 }
 .remote .mod-test {
   width: 100%;
@@ -497,7 +497,7 @@
 .draw-row {
   display: flex;
   gap: 4px;
-  align-items: center;
+  align-items: stretch;
   flex-wrap: wrap;
 }
 .draw-row .btn {
