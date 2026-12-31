@@ -443,7 +443,7 @@ function setHeader(withProfile: boolean) {
     const profile = h(
       `button.${look}.${pc ? 'pc-profile' : 'profile-btn'}`,
       { onclick: openProfileSheet, 'aria-label': t('player.stats'), title: t('player.stats') },
-      faceEl(state.me, pc ? 28 : 32),
+      faceEl(state.me, pc ? 28 : 36),
     );
     // a PC: my icons in front of the host screen's buttons – 📱 📺 (only hosting) 🕹️ 🚩 profile,
     // then the owner's Pause / Weiter / Beenden, 🔊 last. The host screen has the rest of the
