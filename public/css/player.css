@@ -52,6 +52,21 @@ html.kb-fit .view > * {
   box-shadow: 0 4px 0 var(--panel);
   z-index: 10;
 }
+/* team play: whom this phone answers for, a band along the header's lower edge */
+.p-header.in-team {
+  flex-wrap: wrap;
+}
+.p-team {
+  order: 1;
+  flex: 0 0 calc(100% + 28px);
+  margin: 8px -14px -10px;
+  padding: 5px 0 4px;
+  font-family: var(--title);
+  font-size: 9px;
+  text-align: center;
+  color: var(--line);
+  background: var(--team);
+}
 /* the TV buddy alone (16×16 pixels at 3×): as tall as the buttons on the right */
 .p-logo {
   display: flex;
@@ -1780,6 +1795,18 @@ body.pp-landscape #app {
   }
   .p-header::-webkit-scrollbar {
     display: none;
+  }
+  /* sideways the header is a column: the band is a bar at its end, without the name */
+  .p-header.in-team {
+    flex-wrap: nowrap;
+  }
+  .p-team {
+    flex: none;
+    width: 48px;
+    height: 8px;
+    margin: 0;
+    padding: 0;
+    font-size: 0;
   }
   .p-header > .row {
     flex-direction: column-reverse;

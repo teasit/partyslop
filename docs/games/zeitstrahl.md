@@ -2,9 +2,9 @@
 
 > A historical event appears – sort it into your own timeline.
 
-| Players | Teams | Audience | Pause |
-| ------- | ----- | -------- | ----- |
-| 1–16    | –     | –        | ✔    |
+| Players | Teams               | Audience | Pause |
+| ------- | ------------------- | -------- | ----- |
+| 1–16    | optional: 2–4 teams | –        | ✔     |
 
 ## How to play
 
@@ -19,6 +19,11 @@ year and a fun fact.
   a coin. Years BC are entered with the _v. Chr._ switch.
 - Spend 3 coins to **buy** the card without placing it, or 1 coin for the **decade** hint.
 - Final score: cards × 10 + coins.
+
+## In teams
+
+Switch the lobby to teams and each team plays as one: talk it over, then one phone answers –
+the first answer sent counts for everybody in the team ([more](../features.md#teams-and-audience)).
 
 ## Settings
 

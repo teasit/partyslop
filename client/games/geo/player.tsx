@@ -10,6 +10,7 @@ import {
   useMount,
   useWidget,
 } from '/js/ui/components.js';
+import { TeamNote } from '/js/ui/teams.js';
 import { WideFrame, WideTable, useWide } from '/js/ui/wide.js';
 import { useKeys } from '/js/ui/keys.js';
 import { GeoMap } from './map.js';
@@ -49,7 +50,13 @@ function Wait({ api }: ScreenProps<View, Api>) {
 }
 
 function Intro({ api }: Props<'intro'>) {
-  return <PlayerIntro game="geo" rules={[1, 2, 3].map((n) => api.t(`geo.intro.rule${n}`))} />;
+  return (
+    <PlayerIntro
+      game="geo"
+      rules={[1, 2, 3].map((n) => api.t(`geo.intro.rule${n}`))}
+      before={<TeamNote api={api} />}
+    />
+  );
 }
 
 function Guess({ data: d, api }: Props<'guess'>) {
@@ -80,6 +87,12 @@ function Guess({ data: d, api }: Props<'guess'>) {
     api.attention(sent.value ? null : { key: d.key, endsAt: d.endsAt });
     if (sent.value) map.setPin(pin.value);
   }, [sent.value]);
+  // team play: a teammate has set our pin
+  useEffect(() => {
+    if (!d.pin || sent.value) return;
+    pin.value = d.pin;
+    sent.value = true;
+  }, [!!d.pin]);
   const confirm = () => {
     if (!pin.value || sent.value) return;
     vibrate([30, 30, 60]);
@@ -179,7 +192,7 @@ function Reveal({ data: d, api }: Props<'reveal'>) {
       for (const r of d.results)
         if (r.pid !== d.mine?.pid) m.addMarker(r.xy, faceEl(api.player(r.pid), 18), 'face');
       if (d.mine) {
-        m.addMarker(d.mine.xy, faceEl(api.me(), 22), 'face');
+        m.addMarker(d.mine.xy, faceEl(api.player(d.mine.pid), 22), 'face');
         m.line(d.mine.xy, d.target, '#ffd23f');
       }
       return m;

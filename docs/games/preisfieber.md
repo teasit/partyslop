@@ -2,9 +2,9 @@
 
 > Guess prices and fees – the closest guess _without going over_ wins.
 
-| Players | Teams | Audience | Pause |
-| ------- | ----- | -------- | ----- |
-| 1–24    | –     | –        | ✔    |
+| Players | Teams               | Audience | Pause |
+| ------- | ------------------- | -------- | ----- |
+| 1–24    | optional: 2–4 teams | –        | ✔     |
 
 ## How to play
 
@@ -20,6 +20,11 @@ Only guesses **not higher** than the real price count; over-bidders get nothing.
 | Closest guess not over the price (ties share)        | +3       |
 | Second closest not over the price (3+ valid guesses) | +1       |
 | Exact price                                          | +2 bonus |
+
+## In teams
+
+Switch the lobby to teams and each team plays as one: talk it over, then one phone answers –
+the first answer sent counts for everybody in the team ([more](../features.md#teams-and-audience)).
 
 ## Settings
 

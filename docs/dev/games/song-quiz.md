@@ -49,8 +49,8 @@ intro (14 s) → listen: cue (≤ 10 s) → clip (clipTime) ─(all done)→ rev
 
 ## Teams
 
-`teams: { optional: true }`: with teams in the lobby, `players` holds one `SongPlayer` per team
-(key `team<id>`, `unitId(pid)`) instead of one per person, so timeline, coins and answers are shared.
+`teams: TEAM_PLAY` ([team play](../../../server/games/README.md#team-play)): with teams in the lobby, `players` holds one `SongPlayer` per team
+(key `team<id>`) instead of one per person, so timeline, coins and answers are shared.
 
 - `turn` is the key of the team whose song it is (`nextTurn()` skips teams with nobody online). Its
   phones show `place` / `year`, the others `rival`; `onPlayer` ignores everything but `name`,

@@ -5,6 +5,7 @@ import { sleep } from '/js/common/dom.js';
 import { useCss, screenRouter } from '/js/common/ui.js';
 import { screen, useGameEvent, useOnce, type ScreenProps, useMusic } from '/js/ui/screen.js';
 import { Emoji, Face, GameIcon } from '/js/ui/components.js';
+import { IntroTeams } from '/js/ui/teams.js';
 import { useEverySecond, useTimeLeft } from '/js/ui/time.js';
 import type { GamePart } from '/shared/protocol.js';
 import type { HostApi } from '/js/common/api.js';
@@ -129,6 +130,7 @@ function Intro({ data, api }: Props<'intro'>) {
           </li>
         </ol>
       </div>
+      <IntroTeams api={api} />
       <div class="chip info">
         {t('quiz.intro.info', { rounds: data.rounds, time: data.answerTime })}
       </div>

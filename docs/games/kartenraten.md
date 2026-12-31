@@ -2,9 +2,9 @@
 
 > Where is that place – or: where in Street View are we?
 
-| Players | Teams | Audience | Pause |
-| ------- | ----- | -------- | ----- |
-| 1–24    | –     | –        | ✔     |
+| Players | Teams               | Audience | Pause |
+| ------- | ------------------- | -------- | ----- |
+| 1–24    | optional: 2–4 teams | –        | ✔     |
 
 ## How to play
 
@@ -27,6 +27,11 @@ Up to **1000 points** per round, halving with every _n_ km of distance:
 | Deutschland | 60 km              | 0.6 km             |
 | Europa      | 350 km             | 3.5 km             |
 | Welt        | 1500 km            | 15 km              |
+
+## In teams
+
+Switch the lobby to teams and each team plays as one: talk it over, then one phone answers –
+the first answer sent counts for everybody in the team ([more](../features.md#teams-and-audience)).
 
 ## Settings
 

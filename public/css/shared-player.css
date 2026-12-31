@@ -446,6 +446,18 @@
   padding: 4px 6px;
 }
 
+/* team play: my team on the intro (TeamNote, /js/ui/teams.js) */
+.g-team-note {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.g-team-note .team-chip {
+  font-size: 13px;
+  padding: 8px 10px;
+}
+
 /* pixel drawing canvas */
 .draw-canvas {
   image-rendering: pixelated;

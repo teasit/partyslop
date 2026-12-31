@@ -26,6 +26,13 @@
 .whoami .tagline {
   font-size: 1.8rem;
 }
+/* with the teams under the rules: a line per rule, no tagline */
+.wa-intro:has(.g-intro-teams) .tagline {
+  display: none;
+}
+.whoami .wa-intro:has(.g-intro-teams) .rules {
+  max-width: 94vw;
+}
 .whoami .rules {
   text-align: left;
   max-width: 66vw;

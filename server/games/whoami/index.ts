@@ -4,6 +4,7 @@ import { shuffle } from '../../util.ts';
 import { RoundGame } from '../base.ts';
 import { countEntries, builtinDir, gameError, setOption, type Picked } from '../../content.ts';
 import type { Figure } from './figures.ts';
+import { TEAM_PLAY } from '../../kit/teamplay.ts';
 import type { GameDef } from '../../types.ts';
 import type { ContentReport } from '../../report.ts';
 import type {
@@ -394,6 +395,7 @@ const whoami: GameDef<WhoAmISettings, WhoAmITypes> = {
   maxPlayers: 24,
   minutes: 10,
   difficulty: 2,
+  teams: TEAM_PLAY,
   screen: 'own',
   achievements: [
     { id: 'mind_reader', icon: '🔮' },

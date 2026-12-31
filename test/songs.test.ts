@@ -12,6 +12,7 @@ import {
   cookieSummary,
 } from '../server/music.ts';
 import { startServer, adminReq } from './helpers.ts';
+import { TeamPlay } from '../server/kit/teamplay.ts';
 import type { Config } from '../server/config.ts';
 import { matches, norm } from '../server/games/songs/match.ts';
 import songsGame, { slotCorrect, yearPoints } from '../server/games/songs/index.ts';
@@ -188,6 +189,7 @@ function teamGame(over: Partial<SongSettings> = {}) {
     teams: () => teams,
     teamOf: (pid: string) => teams.find((tm) => tm.members.includes(pid))?.id ?? null,
     isOnline: (pid: string) => !offline.has(pid),
+    isBot: () => false,
     content: () => ({ addPool() {}, isUsed: () => false, markUsed() {} }),
     timer: () => () => {},
     elapsed: () => 0,
@@ -202,7 +204,9 @@ function teamGame(over: Partial<SongSettings> = {}) {
     finish: (ranking: RankingInput[], extra: { teams?: { id: number; score: number }[] } = {}) =>
       (finished = { ranking, ...extra }),
   } as unknown as GameCtx<SongTypes>;
-  const game = songsGame.create(ctx, {
+  // the room's side of team play: every phone's message counts for its team
+  const play = new TeamPlay(ctx);
+  const game = songsGame.create(play.ctx, {
     mode: 'timeline',
     rounds: 5,
     target: 8,
@@ -229,7 +233,7 @@ function teamGame(over: Partial<SongSettings> = {}) {
     finished: () => finished,
     red: () => game.players.get('team0')!,
     blue: () => game.players.get('team1')!,
-    send: (pid: string, msg: SongMsg) => game.onPlayer(pid, msg),
+    send: (pid: string, msg: SongMsg) => game.onPlayer(play.act(pid)!, msg),
     /** to the next song, the clip plays */
     next() {
       game.skip();

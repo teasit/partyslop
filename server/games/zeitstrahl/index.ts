@@ -14,6 +14,7 @@ import {
   type LineFile,
 } from '../../content.ts';
 import type { Config } from '../../config.ts';
+import { TEAM_PLAY } from '../../kit/teamplay.ts';
 import type { GameDef } from '../../types.ts';
 import type { ContentReport } from '../../report.ts';
 import {
@@ -307,7 +308,7 @@ class Zeitstrahl extends RoundGame<ZeitTypes, ZeitSettings> {
     ranking.sort((a, b) => b.score - a.score);
     const best = ranking[0];
     if (best && ranking.filter((r) => r.score === best.score).length === 1) {
-      if (ranking.length >= 3) ctx.unlock(best.id, 'chronicler');
+      if (this.rivals(best.id) >= 2) ctx.unlock(best.id, 'chronicler');
       if (this.players.get(best.id)!.timeline.length >= this.s.target)
         ctx.unlock(best.id, 'historian');
     }
@@ -427,6 +428,7 @@ const zeitstrahl: GameDef<ZeitSettings, ZeitTypes> = {
   maxPlayers: 16,
   minutes: 12,
   difficulty: 2,
+  teams: TEAM_PLAY,
   screen: 'own',
   party: { rounds: 10, target: 5 },
   achievements: [

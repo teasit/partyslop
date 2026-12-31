@@ -53,6 +53,7 @@ import {
   type PlayerApi,
   type PlayerModule,
 } from '../common/api.js';
+import { myTeam, teamPlayer } from '../common/teamplay.js';
 import type { Connection } from '../common/ws.js';
 import type {
   AchievementInfo,
@@ -392,6 +393,10 @@ function setHeader(withProfile: boolean) {
   tvView.setCode(inLobby ? state.code : null);
   clear(header);
   if (!pc) header.append(h('div.p-logo', tvIcon(t('app.name'))));
+  // team play: whom this phone answers for, as a band under the buttons
+  const team = myTeam(state.me?.id, state.room?.teams);
+  header.classList.toggle('in-team', !!team);
+  if (team) header.append(h('div.p-team', { style: { '--team': team.color } }, team.name));
   // the remote: only on the phone of the VIP who opened the lobby (a PC has the host screen's buttons)
   remoteFab.show(inLobby && !pc && !!state.room?.vip);
   syncEmoteFloat();
@@ -1984,7 +1989,11 @@ function onMessage(m: ServerToPlayer) {
         preloadGame(m.selectedGame, gameModules, (id) => import(`/games/${id}/player.js`));
       const pauseChanged =
         isPaused() !== (m.phase === 'game' && m.paused) || !!state.room?.phone !== !!m.phone;
-      const buttonsChanged = !!state.room?.vip !== !!m.vip || !!state.room?.say !== !!m.say;
+      const myPid = state.me?.id;
+      const buttonsChanged =
+        !!state.room?.vip !== !!m.vip ||
+        !!state.room?.say !== !!m.say ||
+        myTeam(myPid, state.room?.teams)?.id !== myTeam(myPid, m.teams)?.id;
       state.room = m;
       tvView.setOwner(!!m.vip);
       setSpeaker(!!m.vip?.speaker, !!m.tv);
@@ -2113,7 +2122,10 @@ const gameApi: PlayerApi = {
     }),
   audio,
   me: () => state.me,
-  player: (pid) => state.room?.players.find((p) => p.id === pid) || unknownPlayer(pid),
+  player: (pid) =>
+    state.room?.players.find((p) => p.id === pid) ||
+    teamPlayer(pid, state.room?.teams) ||
+    unknownPlayer(pid),
   room: () => state.room,
   audience: false,
   t,

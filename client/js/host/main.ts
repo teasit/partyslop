@@ -45,6 +45,7 @@ import { createEmotePops } from '../common/emote-pop.js';
 import { createTopbar, publishTopbar } from '../common/topbar.js';
 import { preloadGame } from '../common/assets.js';
 import { readyFaces } from '../common/intro-ready.js';
+import { teamPlayer } from '../common/teamplay.js';
 import { isPhone } from '../common/device.js';
 import { playAsVip } from '../common/hosting.js';
 import { goTo, tvStatus, untilWorks } from '../common/unattended.js';
@@ -277,7 +278,8 @@ const api: HostApi = {
     const { a } = msg as { a?: string };
     if (!viewer || a === 'sync' || (isSpeaker() && a === 'playing')) ws.send({ t: 'game', ...msg });
   },
-  player: (pid) => state.players.get(pid) || unknownPlayer(pid),
+  player: (pid) =>
+    state.players.get(pid) || teamPlayer(pid, state.room?.teams) || unknownPlayer(pid),
   players: () => [...state.players.values()],
   room: () => state.room,
   audio,

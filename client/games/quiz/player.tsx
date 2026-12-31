@@ -3,6 +3,7 @@ import { useSignalEffect } from '@preact/signals';
 import { useCss, screenRouter } from '/js/common/ui.js';
 import { screen, useOnce, type ScreenProps } from '/js/ui/screen.js';
 import { PlayerIntro } from '/js/ui/components.js';
+import { TeamNote } from '/js/ui/teams.js';
 import { useTimeLeft } from '/js/ui/time.js';
 import type { GamePart } from '/shared/protocol.js';
 import type { PlayerApi } from '/js/common/api.js';
@@ -45,6 +46,7 @@ function Intro({ data, api }: Props<'intro'>) {
       game={ns}
       icon={data.icon}
       title={t('quiz.player.getReady')}
+      before={<TeamNote api={api} />}
       rules={[
         t(`${ns}.intro.rule1`),
         t(`${ns}.intro.rule3`, { closest: data.points.closest, second: data.points.second }),

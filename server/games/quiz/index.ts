@@ -9,6 +9,7 @@ import {
   type SetSource,
 } from '../../content.ts';
 import type { Config } from '../../config.ts';
+import { TEAM_PLAY } from '../../kit/teamplay.ts';
 import type { GameDef } from '../../types.ts';
 import type { ContentReport } from '../../report.ts';
 import type { QuizHostView, QuizPlayerView, QuizTypes } from '../../../shared/games/quiz.ts';
@@ -467,6 +468,7 @@ const quiz: GameDef<QuizSettings, QuizTypes> = {
   maxPlayers: 24,
   minutes: 8,
   difficulty: 1,
+  teams: TEAM_PLAY,
   screen: 'own',
   party: { rounds: 5 },
   achievements: [

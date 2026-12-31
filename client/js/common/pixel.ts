@@ -171,6 +171,29 @@ export function avatarEl(
 const facePictures = new Map<string, HTMLCanvasElement>();
 const FACE_PX = 22 * K;
 
+/** A team's emblem: three heads side by side on a tile in the team's colour (one art pixel = K). */
+function paintEmblem(ctx: CanvasRenderingContext2D, color: string) {
+  const rect = (x: number, y: number, w: number, h: number, c: string) => {
+    ctx.fillStyle = c;
+    ctx.fillRect(x * K, y * K, w * K, h * K);
+  };
+  // the tile with its corners cut
+  rect(2, 1, 18, 20, color);
+  rect(1, 2, 20, 18, color);
+  rect(2, 18, 18, 2, shade(color, -0.25));
+  const person = (x: number, y: number, c: string) => {
+    rect(x + 1, y, 4, 1, c);
+    rect(x, y + 1, 6, 4, c);
+    rect(x + 1, y + 5, 4, 1, c);
+    rect(x, y + 7, 6, 1, c);
+    rect(x - 1, y + 8, 8, 3, c);
+  };
+  const back = shade(color, -0.45);
+  person(3, 5, back);
+  person(13, 5, back);
+  person(8, 7, '#ffffff');
+}
+
 /** A head with its outline, as faceEl() shows it (shared: don't draw into it). */
 function facePicture(
   player: Look | null | undefined,
@@ -182,13 +205,19 @@ function facePicture(
   const color = player?.color || '#ff4f9a';
   const head = headOf(player, 'face');
   const hair = !player?.equip?.hair;
-  const key = [color, img && src, head, pose, view, player?.gender, hair].join('|');
+  const key = [player?.emblem, color, img && src, head, pose, view, player?.gender, hair].join('|');
   let c = facePictures.get(key);
   if (c) return c;
   c = document.createElement('canvas');
   c.width = FACE_PX;
   c.height = FACE_PX;
   const ctx = c.getContext('2d', { willReadFrequently: true })!;
+  if (player?.emblem) {
+    paintEmblem(ctx, color);
+    outline(ctx, FACE_PX, FACE_PX);
+    facePictures.set(key, c);
+    return c;
+  }
   const headC = drawHead(color, img, K, head, pose, view, { gender: player?.gender, hair });
   ctx.drawImage(
     headC,
