@@ -1,3 +1,4 @@
+import '../common/press.js';
 import { h, clear } from '../common/dom.js';
 import { showEmoteSpace } from '../common/emote-space.js';
 import { loadI18n, t, fmt, points } from '../common/i18n.js';

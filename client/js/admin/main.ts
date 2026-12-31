@@ -1,3 +1,4 @@
+import '../common/press.js';
 import { h, clear, toast } from '../common/dom.js';
 import { loadI18n, t } from '../common/i18n.js';
 import { loadEmojiFont } from '../common/emoji-font.js';

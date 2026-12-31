@@ -1,4 +1,5 @@
 import '../common/old-browsers.js';
+import '../common/press.js';
 import { createElement, type ComponentChildren } from 'preact';
 import { claimLayout, hasLayout, onLayoutChange } from '../common/page-layout.js';
 import { achievementToast } from '../common/achievement-toast.js';

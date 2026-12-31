@@ -1,4 +1,5 @@
 import '../common/old-browsers.js';
+import '../common/press.js';
 import { h, clear, sleep, toast } from '../common/dom.js';
 import { loadI18n, t, fmt, points } from '../common/i18n.js';
 import { loadEmojiFont } from '../common/emoji-font.js';
