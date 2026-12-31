@@ -130,6 +130,8 @@ body.host {
 }
 
 .lobby .players-panel {
+  /* a PC plays: its emotes sit at the foot of this panel (player.css, .emote-float.dock) */
+  padding-bottom: calc(var(--px) * 3 + var(--emotes-h, 0px));
   flex: 1;
   min-height: 0;
   max-height: none;

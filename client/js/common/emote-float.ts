@@ -4,11 +4,15 @@ import { numpadKey } from './emote-buttons.js';
 import type { Emote } from '/shared/protocol.js';
 
 /**
- * A PC's emotes (the player page in its PC layout): a bar that floats above every screen – lobby,
- * game, podium – and never squeezes it. Games don't know about it.
+ * A PC's emotes (the player page in its PC layout): a bar on every screen – lobby, game, podium.
+ * Games don't know about it.
  *
- * - ⠿ drags it: it sticks to the bottom or the top edge of the screen (whichever is nearer),
- *   anywhere from left to right. Default: bottom left.
+ * - Its own place is the foot of the right column, like on the phone (`dock`): under my controls,
+ *   under the lobby's players. The page keeps that place free (--emotes-h, player.css says where it
+ *   is on which screen).
+ * - ⠿ drags it out of there: it floats above the screen and sticks to the bottom or the top edge
+ *   (whichever is nearer), anywhere from left to right. Dragged into the bottom right corner it is
+ *   back in its place.
  * - ▲ unfolds it into a panel with every emote (★ favorites first) that scrolls with the wheel;
  *   folded it is one row (the wheel scrolls it sideways).
  * - Unfolded it is resizable: its right side sets the width, its free edge (the top at the bottom
@@ -30,6 +34,8 @@ export interface EmoteFloat {
 
 type Edge = 'bottom' | 'top';
 interface Place {
+  /** in its own place at the foot of the right column; x and w are for a bar dragged out of it */
+  dock: boolean;
   edge: Edge;
   /** left edge, px from the left of the window */
   x: number;
@@ -44,13 +50,17 @@ const KEY = 'pp_emote_float';
 const MARGIN = 10;
 const MIN_W = 220;
 const MIN_H = 150;
-const DEFAULT: Place = { edge: 'bottom', x: MARGIN, w: 520, h: 320, open: false };
+/** this near to the bottom right corner a dragged bar goes back to its place */
+const SNAP = 60;
+const DEFAULT: Place = { dock: true, edge: 'bottom', x: MARGIN, w: 520, h: 320, open: false };
 
 function load(): Place {
   try {
     const p = JSON.parse(localStorage.getItem(KEY) || 'null') as Partial<Place> | null;
     if (!p || typeof p !== 'object') return { ...DEFAULT };
     return {
+      // stored before there was a dock: only a bar that was moved stays where it is
+      dock: p.dock ?? (p.edge !== 'top' && (p.x ?? MARGIN) === MARGIN),
       edge: p.edge === 'top' ? 'top' : 'bottom',
       x: Number.isFinite(p.x) ? Number(p.x) : DEFAULT.x,
       w: Number.isFinite(p.w) ? Number(p.w) : DEFAULT.w,
@@ -109,6 +119,21 @@ export function createEmoteFloat({ button }: { button: (e: Emote) => HTMLElement
   const topInset = () =>
     parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--topbar-h')) || 0;
 
+  let room = 0;
+  /**
+   * --emotes-h: the room the page keeps free at the foot of the right column (0: the bar floats).
+   * Unfolded it lies over the column, which stays as it is. `emotes` on the window: it changed.
+   */
+  function publishHeight() {
+    if (place.dock && place.open && el.offsetHeight) return;
+    const px = place.dock ? el.offsetHeight : 0;
+    if (px === room) return;
+    room = px;
+    document.documentElement.style.setProperty('--emotes-h', `${px}px`);
+    window.dispatchEvent(new Event('emotes'));
+  }
+  new ResizeObserver(publishHeight).observe(el);
+
   /** applies the place, fitted into the window (a smaller window doesn't change what is stored) */
   function layout() {
     const W = window.innerWidth;
@@ -118,9 +143,11 @@ export function createEmoteFloat({ button }: { button: (e: Emote) => HTMLElement
     const hh = Math.max(Math.min(MIN_H, H - 2 * MARGIN), Math.min(place.h, H - 2 * MARGIN));
     el.dataset.edge = place.edge;
     el.classList.toggle('open', place.open);
-    el.style.left = `${x}px`;
-    el.style.width = `${w}px`;
+    el.classList.toggle('dock', place.dock);
+    el.style.left = place.dock ? '' : `${x}px`;
+    el.style.width = place.dock ? '' : `${w}px`;
     el.style.height = place.open ? `${hh}px` : '';
+    publishHeight();
     const up = place.edge === 'bottom';
     fold.textContent = place.open === up ? '▼' : '▲';
     const label = t(place.open ? 'emoteFloat.fold' : 'emoteFloat.unfold');
@@ -138,7 +165,11 @@ export function createEmoteFloat({ button }: { button: (e: Emote) => HTMLElement
       if (ev.button !== 0) return;
       ev.preventDefault();
       const { clientX: x0, clientY: y0, pointerId } = ev;
-      const start = { ...place };
+      // out of its place it starts where it is
+      const at = el.getBoundingClientRect();
+      const start = place.dock
+        ? { ...place, edge: 'bottom' as const, x: at.left, w: at.width }
+        : { ...place };
       from.setPointerCapture(pointerId);
       el.classList.add('dragging');
       const move = (m: PointerEvent) => {
@@ -155,8 +186,10 @@ export function createEmoteFloat({ button }: { button: (e: Emote) => HTMLElement
         el.classList.remove('dragging');
         // what was stored is what is shown (fitted into this window)
         const r = el.getBoundingClientRect();
-        place.x = Math.round(r.left);
-        place.w = Math.round(r.width);
+        if (!place.dock) {
+          place.x = Math.round(r.left);
+          place.w = Math.round(r.width);
+        }
         if (place.open) place.h = Math.round(r.height);
         save();
       };
@@ -168,9 +201,13 @@ export function createEmoteFloat({ button }: { button: (e: Emote) => HTMLElement
   const x0 = () => el.getBoundingClientRect().left;
   drag(grip, (dx, _dy, m) => {
     place.x = place.x + dx;
+    // near the corner: back in its place (a click on ⠿ alone doesn't take it out either)
+    place.dock =
+      place.x + place.w > window.innerWidth - SNAP && m.clientY > window.innerHeight - 2 * SNAP;
     place.edge = m.clientY < topInset() + (window.innerHeight - topInset()) / 2 ? 'top' : 'bottom';
   });
   const resizeW = (dx: number) => {
+    if (place.dock) return;
     place.w = Math.max(MIN_W, Math.min(place.w + dx, window.innerWidth - x0() - MARGIN));
   };
   const resizeH = (dy: number) => {

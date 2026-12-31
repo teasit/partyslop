@@ -179,12 +179,14 @@ land anywhere, over the players and the game list too; in a game only in the fre
 what has to be read.
 
 A phone's emote bar shows pages of five (swipe for more, pull it up for all). A PC (a big screen
-with a mouse) has a **floating emote bar** instead, above every screen (lobby, game, podium) – it
-never squeezes the page, and games don't draw emotes of their own on a PC. ⠿ drags it along the
-bottom or the top edge, anywhere from left to right (default: bottom left); ▲ unfolds it into a
-panel with every emote (★ favorites first) that scrolls with the wheel; unfolded, its right side,
-its free edge and the corner between them resize it. Position and size are remembered on the
-device. The keys of the **number pad** send the first emotes of the bar – 1 to 9, then 0, as the
+with a mouse) has **one row of emotes at the foot of the right column** instead, like on the phone:
+in the lobby in the players panel, in a game under your own controls, which keep clear of it (a game
+whose own picture fills the page has it in a corner). Games don't draw emotes of their own on a PC.
+▲ unfolds it into a panel with every emote (★ favorites first) that scrolls with the wheel. ⠿ drags
+it out: it then floats above every screen at the bottom or the top edge, anywhere from left to
+right, and unfolded its right side, its free edge and the corner between them resize it; dragged
+into the bottom right corner it is back in its place. All of this is remembered on the device.
+The keys of the **number pad** send the first emotes of the bar – 1 to 9, then 0, as the
 buttons show. Favorites come first, so mark your favorites (hold an emote) and they have the keys.
 The digits above the letters stay the games' own.
 
