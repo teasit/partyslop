@@ -1,5 +1,32 @@
 # Changelog
 
+## [0.25.0](https://github.com/teasit/partyslop/compare/v0.24.0...v0.25.0) (2026-12-31)
+
+
+### Features
+
+* **moderator:** the server downloads a voice in its language when it has none ([90451ac](https://github.com/teasit/partyslop/commit/90451ac3ce4766d86f28b5a5f97e1febb77355df))
+* **moderator:** VIPs bring their own API keys, a limit of lobbies per VIP ([7171c82](https://github.com/teasit/partyslop/commit/7171c82a0e9b6c913081e311417eaee1f8ca404a))
+* **player:** on a PC the emotes sit at the foot of the right column, like on the phone ([d045c27](https://github.com/teasit/partyslop/commit/d045c274938422d6390e1260b113cf578fcee07e))
+* **player:** the phone's header shows plain icons instead of buttons ([#423](https://github.com/teasit/partyslop/issues/423)) ([5c1ecb4](https://github.com/teasit/partyslop/commit/5c1ecb418ef71d0cbc40981677dd5ef3c66a51ad))
+* **profiles:** a profile belongs to its phone, a PIN takes it to another ([9c0f060](https://github.com/teasit/partyslop/commit/9c0f060b0f0e3b4f3fd16185c73d1a2f8af0ce57))
+* **profiles:** fetch a character from another server ([9c5d25c](https://github.com/teasit/partyslop/commit/9c5d25ca7b16173acec689925abb9364b4087c7c))
+* **server:** PUBLIC_SERVER offers only the games released for strangers ([434ab92](https://github.com/teasit/partyslop/commit/434ab927b8b422c338f81f7570dc8636ead591c4))
+* **ships:** add Schiffe versenken / Sea Battle, a sea battle in 3D (beta) ([1a9f56b](https://github.com/teasit/partyslop/commit/1a9f56bd3409a7b5b6b6ee49cf0f5e10538ef375))
+* **ui:** buttons in three flat colours that sink into their side when pressed ([d045c27](https://github.com/teasit/partyslop/commit/d045c274938422d6390e1260b113cf578fcee07e))
+* **ui:** buttons with pixel corners, round symbols and one meaning per colour ([f558844](https://github.com/teasit/partyslop/commit/f558844f1318ec5230f8b66dab1f2a2c5cfaad79))
+* **ui:** the last two hand-made ✕ are round too ([0fb1971](https://github.com/teasit/partyslop/commit/0fb19712a54931bd3dbdeab39dac6679fb34f9b2))
+* **whoami:** figures in costume instead of pictures from Wikipedia ([fd4bfb4](https://github.com/teasit/partyslop/commit/fd4bfb49cbaa6392b93cd391616fffd44ea927f6))
+
+
+### Bug fixes
+
+* **lobby:** the TV's ✕ signs a player out although their row changes ([5a050e2](https://github.com/teasit/partyslop/commit/5a050e2cec0fdd23f59024cfe0f1dd8acf103ce9))
+* **player:** a tablet shows the host screen without the side panel ([#418](https://github.com/teasit/partyslop/issues/418)) ([569eb38](https://github.com/teasit/partyslop/commit/569eb387973910f4135c3b2863cb361508014039))
+* **player:** a tap on a sheet counts once it has slid in ([55b6799](https://github.com/teasit/partyslop/commit/55b67993579b5e59ccf6e46b5ff9364941472026))
+* **player:** the sound button in a tablet's header is as big as the others ([#419](https://github.com/teasit/partyslop/issues/419)) ([2549545](https://github.com/teasit/partyslop/commit/254954582ff99a28173026cb2ee26df6c67d6597))
+* **remote:** the second tap on "Close lobby" counts while others join ([0e38198](https://github.com/teasit/partyslop/commit/0e3819882cf72951aee695fe9982dfbede076a6c))
+
 ## [0.24.0](https://github.com/teasit/partyslop/compare/v0.23.0...v0.24.0) (2026-12-28)
 
 
