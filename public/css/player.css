@@ -2072,13 +2072,22 @@ body.tv-split #app {
  * … or a tablet held sideways. `body.pc`: no phone UI. The host screen's top bar hovers in the top right corner (.topbar,
  * pixel.css – my icons in front of its buttons); below it the TV picture and my game column, or
  * the game's own PC layout (.wf). `.pc-solo`: the lobby – the host screen fills the page (the bar
- * reach is passed on to it, tvview.ts). The emotes float above (.emote-float, below). */
+ * reach is passed on to it, tvview.ts). The emotes are at the foot of the right column (.emote-float, below). */
 body.pc .p-header {
   display: none;
 }
 body.pc .emote-bar,
 body.pc .emote-panel {
   display: none !important;
+}
+/* my game column beside the picture: a panel of its own, like the phone – the controls, and at its
+   foot the emotes, which keep their room (--emotes-h, emote-float.ts) */
+body.pc.tv-split:not(.pc-solo, .pc-watch) #app {
+  height: calc(var(--app-h, 100dvh) - var(--emotes-h, 0px));
+  background: var(--panel);
+  box-shadow:
+    -4px 0 0 var(--panel3),
+    -8px 0 0 var(--line);
 }
 /* the bar hovers over the screen: only what would sit under it keeps clear – my game column, the
    panels of a PC layout (its stage goes up to the top) */
@@ -2164,8 +2173,9 @@ body.pc .arcade-bg {
 }
 
 /* ---------------------------------------------------------------- a PC's floating emote bar
- * (client/js/common/emote-float.ts): above every screen, at the bottom or the top edge, anywhere
- * from left to right; ▲ unfolds it into a resizable panel. */
+ * (client/js/common/emote-float.ts): at the foot of the right column (.dock), or dragged out of it:
+ * above every screen, at the bottom or the top edge, anywhere from left to right; ▲ unfolds it into
+ * a resizable panel. */
 .emote-float {
   position: fixed;
   z-index: 40;
@@ -2186,6 +2196,62 @@ body.pc .arcade-bg {
 .emote-float[data-edge='top'] {
   top: calc(var(--topbar-h, 0px) + 10px);
   flex-direction: column-reverse;
+}
+/* its own place. Without a right column (a game whose stage is the whole page): bottom left */
+.emote-float.dock {
+  left: 10px;
+  width: min(520px, 100vw - 20px);
+}
+body.pc-watch .emote-float.dock,
+body.tv-split:not(.pc-solo):not(:has(.pad-hud)) .emote-float.dock,
+body:has(.wf:not(.corner) > .wf-side) .emote-float.dock {
+  left: auto;
+  right: 0;
+  bottom: 0;
+  width: var(--tv-side, clamp(360px, 38vw, 560px));
+  background: var(--bg2);
+  box-shadow:
+    0 0 0 4px var(--panel3),
+    0 0 0 8px var(--line);
+}
+body:has(.wf:not(.corner) > .wf-side) .emote-float.dock {
+  width: calc(clamp(400px, 34vw, 640px) + 22px);
+}
+body.pc .wf:not(.corner) > .wf-side {
+  padding-bottom: var(--emotes-h, 0px);
+}
+/* my panel lies in the bottom left corner: the emotes in the other one */
+body:has(.wf.corner > .wf-side) .emote-float.dock {
+  left: auto;
+  right: 10px;
+}
+/* the lobby: in its players panel (host.css, .players-panel: the right one of three columns) */
+body.pc-solo .emote-float.dock {
+  left: auto;
+  right: 3.2vw;
+  bottom: 3.6vh;
+  width: 20.4vw;
+  box-shadow: none;
+}
+@media (max-aspect-ratio: 1/1) {
+  body.tv-split:not(.pc-solo, .pc-watch):not(:has(.pad-hud)) .emote-float.dock {
+    width: 100%;
+  }
+  body.pc.tv-split:not(.pc-solo, .pc-watch) #app {
+    height: calc(var(--app-h, 100dvh) - 56.25vw - var(--emotes-h, 0px));
+  }
+}
+/* folded, ▲ and ⠿ stand beside the emotes, so that they are one low row */
+.emote-float.dock:not(.open) {
+  flex-direction: row-reverse;
+}
+.emote-float.dock:not(.open) .ef-head {
+  flex-direction: column-reverse;
+  justify-content: space-around;
+  padding: 2px;
+}
+.emote-float.dock:not(.open) .ef-title {
+  display: none;
 }
 .ef-head {
   flex: none;
@@ -2286,6 +2352,9 @@ body.tv-split:has(.pad-dock) .emote-float:not(.open) {
   flex-direction: row;
   max-width: 24vw;
 }
+body.tv-split:has(.pad-dock) .emote-float.dock:not(.open) .ef-head {
+  flex-direction: row;
+}
 body.tv-split:has(.pad-dock) .emote-float:not(.open) .ef-title {
   display: none;
 }
@@ -2306,6 +2375,10 @@ body.tv-split:has(.pad-dock) .emote-float:not(.open) .ef-grid .emote-btn {
 }
 .emote-float.open .ef-rs {
   display: block;
+}
+/* in its place it is as wide as the column */
+.emote-float.dock.open :is(.ef-rs-x, .ef-rs-xy) {
+  display: none;
 }
 .ef-rs-x {
   top: 0;
@@ -2348,11 +2421,11 @@ body.tv-split:has(.pad-dock) .emote-float:not(.open) .ef-grid .emote-btn {
 .intro-ready {
   padding: 8px 0 4px;
 }
-/* the bottom right corner: the emotes float in the bottom left one */
+/* the bottom right corner, above the emotes in their place */
 body.pc > .intro-ready {
   position: fixed;
   right: 24px;
-  bottom: 24px;
+  bottom: calc(var(--emotes-h, 0px) + 40px);
   z-index: 40;
   width: min(320px, 40vw);
   padding: 0;

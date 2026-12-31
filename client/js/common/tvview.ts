@@ -179,7 +179,8 @@ export function createTvView({
   }
   /**
    * A PC: the page's top bar (publishTopbar) hovers over the picture's top right corner – the host
-   * screen in the frame keeps clear of it like of its own bar on a TV (--topbar-w/-h, in its px)
+   * screen in the frame keeps clear of it like of its own bar on a TV (--topbar-w/-h, in its px).
+   * The emotes at the foot of the page's right column (--emotes-h) sit in the lobby's players panel.
    */
   function shareTopbar() {
     const doc = pc ? frame.contentDocument : null;
@@ -194,8 +195,11 @@ export function createTvView({
     const on = bw > 0 && over > 0 && below > 0;
     doc.documentElement.style.setProperty('--topbar-w', `${on ? Math.ceil(over / k) : 0}px`);
     doc.documentElement.style.setProperty('--topbar-h', `${on ? Math.ceil(below / k) : 0}px`);
+    const eh = parseFloat(css.getPropertyValue('--emotes-h')) || 0;
+    doc.documentElement.style.setProperty('--emotes-h', `${Math.ceil(eh / k)}px`);
   }
   window.addEventListener('topbar', shareTopbar);
+  window.addEventListener('emotes', shareTopbar);
   new ResizeObserver(fit).observe(pane);
   window.addEventListener('resize', update);
   return {

@@ -2872,7 +2872,7 @@ test(
 );
 
 test(
-  'browser: a PC’s emotes float – every emote, dragged along the edges, unfolded and resized, remembered; a phone pages of 5',
+  'browser: a PC’s emotes – at the foot of the right column, dragged out along the edges and back, unfolded and resized, remembered; a phone pages of 5',
   { skip },
   async () => {
     const { host, code, cookie } = await lobbyWithPlayer('EmoteFloat');
@@ -2887,28 +2887,48 @@ test(
     const { emotes } = (await req('GET', `${b.srv.P}/api/me`, { cookie })).json;
     const { page, errors, close } = await open(`/${code}`, cookie);
     try {
-      // the PC: every emote in one row, bottom left by default (no empty places of a page)
+      // the PC: every emote in one row (no empty places of a page), in the lobby's players panel
       await page.waitForSelector('.emote-float:not(.hidden) .emote-btn', { timeout: 10_000 });
       assert.equal(await page.locator('.emote-float .emote-btn').count(), emotes.length);
       assert.equal(await page.locator('.emote-float .emote-pad').count(), 0);
       let r = await box(page);
       assert.equal(r.edge, 'bottom');
       const H = await page.evaluate<number>('innerHeight');
-      assert.ok(r.x < 20 && r.y + r.h > H - 20, `bottom left: ${JSON.stringify(r)}`);
+      const inFrame = (sel: string) =>
+        page.evaluate<{ x: number; y: number; w: number; h: number }>(
+          `(() => { const f = document.querySelector('iframe.tv-frame'), k = f.getBoundingClientRect().width / 1280;
+            const r = f.contentDocument.querySelector('${sel}').getBoundingClientRect();
+            return { x: r.x * k, y: r.y * k, w: r.width * k, h: r.height * k }; })()`,
+        );
+      await page
+        .frameLocator('iframe.tv-frame')
+        .locator('.players-panel .player-row')
+        .first()
+        .waitFor({ timeout: 10_000 });
+      const panel = await inFrame('.players-panel');
+      assert.ok(
+        r.x >= panel.x && r.x + r.w <= panel.x + panel.w && r.y + r.h <= panel.y + panel.h,
+        `in the players panel: ${JSON.stringify({ r, panel })}`,
+      );
+      await page.waitForFunction(
+        `document.querySelector('iframe.tv-frame').contentDocument.documentElement.style.getPropertyValue('--emotes-h') > '0px'`,
+      );
+      const list = await inFrame('.players-grid');
+      assert.ok(list.y + list.h <= r.y + 1, 'the list of players ends above them');
       // ▲ unfolds the panel
       await page.click('.ef-fold');
       const folded = r.h;
       r = await box(page);
       assert.ok(r.h > folded + 100, `unfolded: ${JSON.stringify(r)}`);
-      // ⠿ dragged up and to the right (over the TV picture): the top edge, further right
+      // ⠿ dragged up and to the left (over the TV picture): the top edge
       const g = (await page.locator('.ef-grip').boundingBox())!;
       await page.mouse.move(g.x + 5, g.y + 5);
       await page.mouse.down();
-      await page.mouse.move(g.x + 300, 150, { steps: 8 });
+      await page.mouse.move(600, 150, { steps: 8 });
       await page.mouse.up();
       r = await box(page);
       assert.equal(r.edge, 'top');
-      assert.ok(r.x > 250, `moved right: ${JSON.stringify(r)}`);
+      assert.ok(r.x > 250 && r.x < 700, `moved left: ${JSON.stringify(r)}`);
       const bar = await page.evaluate<number>(
         `document.querySelector('.topbar').getBoundingClientRect().bottom`,
       );
@@ -2931,6 +2951,32 @@ test(
         [again.edge, again.x, again.y, again.w, again.h].map(String),
         [r.edge, r.x, r.y, r.w, r.h].map(String),
       );
+      // into the bottom right corner: back in its place
+      const back = (await page.locator('.ef-grip').boundingBox())!;
+      const W = await page.evaluate<number>('innerWidth');
+      await page.mouse.move(back.x + 5, back.y + 5);
+      await page.mouse.down();
+      await page.mouse.move(W - 40, H - 40, { steps: 8 });
+      await page.mouse.up();
+      await page.click('.ef-fold');
+      r = await box(page);
+      assert.ok(r.x >= panel.x && r.y + r.h <= panel.y + panel.h, `back: ${JSON.stringify(r)}`);
+      // in a game: at the foot of my column beside the picture, which ends above them
+      host.send({ t: 'addBot' });
+      host.send({ t: 'select', gameId: 'quiz' });
+      await host.wait((m) => m.t === 'room' && m.selectedGame === 'quiz', 5_000, 'quiz');
+      host.send({ t: 'start', gameId: 'quiz', settings: { rounds: 3 } });
+      await host.game('intro');
+      host.send({ t: 'next' });
+      await page.waitForFunction(
+        `document.body.matches('.pc.tv-split:not(.pc-watch, .pc-solo)') && !!document.querySelector('.p-main .btn')`,
+        null,
+        { timeout: 10_000 },
+      );
+      r = await box(page);
+      const app = (await page.locator('#app').boundingBox())!;
+      assert.deepEqual([r.x, r.w, r.y + r.h], [app.x, app.width, H]);
+      assert.ok(Math.abs(app.y + app.height - r.y) <= 1, 'my column ends where they begin');
       assert.deepEqual(errors, []);
     } finally {
       await close();
