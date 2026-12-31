@@ -499,7 +499,8 @@ test('bots fill up a game that needs more people and go again', async () => {
 
 test('teams for the whole party: they stay, bots join the smaller one', async () => {
   const { host, phones } = await setupTable(srv, ['T1', 'T2', 'T3', 'T4']);
-  host.send({ t: 'party', a: 'setup', on: true, teams: 2, pool: ['taboo', 'quiz'] });
+  // (one game only for teams, one never for teams: the team game comes first)
+  host.send({ t: 'party', a: 'setup', on: true, teams: 2, pool: ['taboo', 'bluff'] });
   const lobby = await host.wait(isRoom((m) => m.teams.enabled && m.teams.count === 2));
   assert.equal(lobby.partySetup.teams, 2);
   // nobody waits for a game's settings to pick a team
