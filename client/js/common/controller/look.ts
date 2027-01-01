@@ -9,11 +9,12 @@
  * bottom middle, a game moves it with pp-look::part(hint)).
  * Styling from outside: `--pp-look-trail` (the dot under the finger).
  */
+import { drawDisc } from './disc.js';
 
 const CSS = `
 :host { display: block; position: relative; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: grab; }
 :host([active]) { cursor: grabbing; }
-.dot { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; pointer-events: none; opacity: 0;
+.dot { position: absolute; transform: translate(-50%, -50%); pointer-events: none; opacity: 0;
   background: var(--pp-look-trail, var(--yellow)); clip-path: var(--pad-ring); transition: opacity .15s; }
 :host([active]) .dot { opacity: 1; }
 .hint { position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; font: 15px/1.1 var(--body); color: rgba(255, 255, 255, .5);
@@ -51,6 +52,7 @@ export class PpLook extends HTMLElement {
   }
 
   connectedCallback() {
+    drawDisc(this, this.#dot, 45);
     this.setAttribute('role', 'application');
     this.setAttribute('aria-label', this.getAttribute('label') || 'Look around');
     this.addEventListener('pointerdown', this.#down);

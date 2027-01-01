@@ -311,7 +311,6 @@ pp-button.as-boost.empty {
 }
 pp-button.as-boost.full {
   --pp-btn-bg: var(--yellow);
-  --side: rgba(125, 40, 0, 0.5);
 }
 pp-button.as-rear {
   --pp-btn-size: calc(min(14vh, 64px) * var(--k));

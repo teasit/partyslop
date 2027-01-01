@@ -98,7 +98,7 @@ function Play({ data: x, api }: Props<'play'>) {
   const { t, vibrate } = api;
   const stick = useWidget(() => joystick({ label: t('blast.player.stick') }));
   const bomb = useWidget(() =>
-    padButton({ label: t('blast.player.bomb'), class: 'bl-bomb' }, api.emojiImg('💣', 52)),
+    padButton({ label: t('blast.player.bomb'), class: 'bl-bomb' }, api.emojiImg('💣', 48)),
   );
   const fuse = useWidget(() =>
     padButton({ label: t('blast.player.fuse'), class: 'bl-fuse' }, itemIcon('fuse', 3)),
@@ -131,7 +131,7 @@ function Play({ data: x, api }: Props<'play'>) {
   // the bomb button: a gift for a ghost (once), nothing for players who are out
   const ghostPad = !x.alive && x.ghost;
   useLayoutEffect(() => {
-    bomb.replaceChildren(ghostPad ? api.emojiImg('🎁', 48) : api.emojiImg('💣', 52));
+    bomb.replaceChildren(ghostPad ? api.emojiImg('🎁', 48) : api.emojiImg('💣', 48));
     bomb.setAttribute('label', ghostPad ? t('blast.player.gift') : t('blast.player.bomb'));
   }, [ghostPad]);
   // nothing to press once the arena is decided

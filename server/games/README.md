@@ -610,11 +610,14 @@ and buttons swap sides) and inverted axes, kept on the phone. In a Preact screen
 `PadSettings` takes them as `more: [{ label, on, set }]` (the game keeps their values). Use `.pp-pad-left` / `.pp-pad-right` for the two sides and
 multiply button sizes by `--k`.
 
-**A pad looks like the rest of the page.** Stick and buttons are drawn in pixels like `.btn` (flat face,
-side, outline), the ground is the theme's. A game only picks colours, and only variables of the theme:
+**A pad looks like the rest of the page, but flat.** Stick and buttons are discs with an outline and,
+unlike a `.btn`, without a side; held, they turn darker. They are all drawn in pixels of the same size
+(`--pad-px`, 3 px on a phone), however big they are. So give an icon of 16 × 16 pixels on them a
+multiple of 16, at best 48. The ground is the theme's. A game only picks colours, and only variables of the theme:
 `--pp-btn-bg` (a button's face; bright ones with `color: var(--line)`), `--pp-stick-knob`,
 `--pp-pad-tint` (a see-through colour over the ground: out, hit). No gradients, glows or
-`border-radius`. Every other button on the pad is a `.btn.tile`.
+`border-radius`. Every other button on the pad is a `.btn.tile`; a small one
+in its HUD (⚙, 🔊) also gets `.pp-pad-btn`, which makes it flat.
 
 `test/pad-menu.test.ts` finds every game with a stick and tries the
 menu on its phone samples (`fixtures.ts`).

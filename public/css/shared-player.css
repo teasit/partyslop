@@ -980,11 +980,15 @@
   flex-direction: row-reverse;
   padding: 0 0 max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
 }
-/* a small button in the HUD of a pad: ⚙, 📱, 🔊 */
-.pp-pad-btn {
+/* a small button in the HUD of a pad: ⚙, 📱, 🔊. Flat like the pad's controls */
+.btn.pp-pad-btn {
+  --btn-depth: 0px;
   pointer-events: auto;
   flex: none;
-  padding: 7px 9px 5px;
+  padding: 6px 9px;
+}
+.btn.pp-pad-btn:is(:active, [data-down]) {
+  filter: brightness(0.78);
 }
 /* an emote of the strip on a pad (EmoteStrip): like the phone's emote bar */
 .pp-emote-btn {

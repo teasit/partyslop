@@ -92,7 +92,7 @@ function Play({ data: d, api }: Props<'play'>) {
   const { t, vibrate } = api;
   const stick = useWidget(() => joystick({ label: t('rope.player.balance') }));
   const walk = useWidget(() =>
-    padButton({ label: t('rope.player.walk'), class: 'hw-walk' }, api.emojiImg('👣', 52)),
+    padButton({ label: t('rope.player.walk'), class: 'hw-walk' }, api.emojiImg('👣', 48)),
   );
   const pad = useRef<HTMLDivElement>(null);
   const left = useRef<HTMLDivElement>(null);

@@ -7,35 +7,38 @@
  * While held, moving the finger fires `drag` ({ detail: { dx, dy } }, CSS px) – the button doubles
  * as a small touchpad (aiming with the shutter held).
  *
- * It looks like a round .btn, only with finer pixels: a flat face, its side and the outline (the
- * shape is in pixel.css, `held` presses it down).
+ * It is a flat disc with an outline, darker while `held`, in pixels as big as those of every other
+ * pad control (disc.ts).
  * Content: the slotted children (an icon). Styling: `--pp-btn-bg` (the face, one flat colour of the
- * theme), `--side`, `--pp-btn-ring` (the cooldown), `--pp-btn-size`.
+ * theme), `--pp-btn-ring` (the cooldown), `--pp-btn-size`.
  */
+import { drawDisc } from './disc.js';
 
 const CSS = `
-:host { display: inline-block; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-button { position: relative; width: var(--btn-size); height: calc(var(--btn-size) + var(--btn-depth)); padding: 0; cursor: pointer;
-  border: 0; border-top: var(--btn-down) solid transparent; border-bottom: calc(var(--btn-depth) - var(--btn-down)) solid transparent;
+:host { display: inline-flex; align-items: center; justify-content: center; width: var(--pp-btn-size, 120px); height: var(--pp-btn-size, 120px);
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+button { position: relative; flex: none; width: 100%; height: 100%; padding: 0; border: 0; cursor: pointer;
   display: flex; align-items: center; justify-content: center; color: inherit; font: inherit; touch-action: none;
-  background: var(--pp-btn-bg); background-clip: padding-box; clip-path: var(--btn-shape); outline: 0; transition: filter .2s; }
-button::before, .ring { content: ''; position: absolute; inset: calc(var(--btn-down) * -1) 0 calc(var(--btn-down) - var(--btn-depth)); pointer-events: none; }
-button::before { z-index: -1; background: linear-gradient(var(--side), var(--side)), var(--pp-btn-bg); clip-path: var(--btn-side); }
-.ring { background: var(--line); box-shadow: 0 0 0 2px var(--line); clip-path: var(--btn-ring); }
-button:focus-visible .ring { background: #fff; box-shadow: 0 0 0 2px #fff; }
-:host([cooling]) button { filter: saturate(.35) brightness(.75); }
-:host([cooling]) .ring { background: conic-gradient(var(--pp-btn-ring, var(--yellow)) calc(var(--charge, 1) * 360deg), var(--line) 0); }
-.label { pointer-events: none; display: flex; align-items: center; justify-content: center; }
+  background: var(--line); clip-path: var(--pad-disc); outline: 0; }
+button::before { content: ''; position: absolute; inset: 0; background: var(--pp-btn-bg); clip-path: var(--pad-face); }
+button:focus-visible { background: #fff; }
+:host([held]) button { filter: brightness(.78); }
+:host([cooling]) button::before, :host([cooling]) .label { filter: saturate(.35) brightness(.75); }
+:host([cooling]) button { background: conic-gradient(var(--pp-btn-ring, var(--yellow)) calc(var(--charge, 1) * 360deg), var(--line) 0); }
+.label { position: relative; pointer-events: none; display: flex; align-items: center; justify-content: center; }
 `;
 
 export class PpButton extends HTMLElement {
   #btn: HTMLButtonElement;
-  #ring: HTMLDivElement;
   #pointer: number | null = null;
   #last = { x: 0, y: 0 };
   #coolUntil = 0;
   #coolMs = 1;
   #raf = 0;
+  /** the size comes from the game's CSS (vw, vh, the pad size setting) */
+  #sized = new ResizeObserver(() => {
+    if (this.offsetWidth) drawDisc(this, this.#btn, this.offsetWidth);
+  });
 
   constructor() {
     super();
@@ -45,12 +48,10 @@ export class PpButton extends HTMLElement {
     this.#btn = document.createElement('button');
     this.#btn.type = 'button';
     this.#btn.setAttribute('part', 'button');
-    this.#ring = document.createElement('div');
-    this.#ring.className = 'ring';
     const label = document.createElement('span');
     label.className = 'label';
     label.append(document.createElement('slot'));
-    this.#btn.append(this.#ring, label);
+    this.#btn.append(label);
     root.append(style, this.#btn);
   }
 
@@ -64,6 +65,7 @@ export class PpButton extends HTMLElement {
   }
 
   connectedCallback() {
+    this.#sized.observe(this);
     this.#btn.setAttribute('aria-label', this.getAttribute('label') || '');
     this.#btn.addEventListener('pointerdown', this.#down);
     this.#btn.addEventListener('pointerup', this.#up);
@@ -75,6 +77,7 @@ export class PpButton extends HTMLElement {
   }
 
   disconnectedCallback() {
+    this.#sized.disconnect();
     cancelAnimationFrame(this.#raf);
     this.#btn.removeEventListener('pointerdown', this.#down);
     this.#btn.removeEventListener('pointerup', this.#up);

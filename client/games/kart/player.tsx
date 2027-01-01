@@ -245,7 +245,7 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
   // held: the look back – above DRIFT, for the same thumb
   const rearBtn = padButton(
     { label: t('kart.hud.rear'), class: 'kt-rearbtn' },
-    api.emojiImg('👀', 26),
+    api.emojiImg('👀', 32),
   );
   const left = h('div.pp-pad-left.kt-left');
   const wheelIcon = h('div.kt-wheel', h('div.kt-wheel-rim', h('div.kt-wheel-dot')));
@@ -505,7 +505,7 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
       box.dataset.e = want;
       clear(box).append(want ? api.emojiImg(want, size) : '');
     };
-    show(itemIcon, racer.item ?? dice, 40);
+    show(itemIcon, racer.item ?? dice, 48);
     show(itemNext, racer.next ?? (racer.item && dice), 24);
     const uses = racer.item && racer.uses > 1 ? `×${racer.uses}` : '';
     if (itemUses.textContent !== uses) itemUses.textContent = uses;

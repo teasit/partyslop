@@ -6,23 +6,21 @@
  * with a small dead zone; every change fires a `stick` event ({ detail: { x, y } }).
  *
  * Attributes: `mode` (floating | fixed), `radius` (px, default 56), `label` (for screen readers).
- * Drawn like the buttons (pixel.css); `active` presses the knob down. Styling from outside:
- * `--pp-stick-ring`, `--pp-stick-knob` (flat colours of the theme).
+ * Drawn flat like the buttons, in the same pixels (disc.ts); faint until a thumb is on it. Styling
+ * from outside: `--pp-stick-ring`, `--pp-stick-knob` (flat colours of the theme).
  */
+import { drawDisc } from './disc.js';
 
 const CSS = `
 :host { display: block; position: relative; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; overflow: hidden; }
 .base { position: absolute; transform: translate(-50%, -50%); pointer-events: none; transition: opacity .15s; opacity: .6; }
 :host([active]) .base { opacity: 1; }
-.base::before, .base::after { content: ''; position: absolute; inset: 0; }
-.base::before { background: rgba(var(--panel-rgb), .6); clip-path: var(--pad-disc); }
+.base::before, .base::after, .knob::after { content: ''; position: absolute; inset: 0; }
+.base::before { background: rgba(var(--panel-rgb), .6); clip-path: var(--pad-face); }
 .base::after { background: var(--pp-stick-ring, var(--line)); clip-path: var(--pad-ring); }
-.knob { position: absolute; z-index: 1; left: 50%; top: 50%; box-sizing: border-box; width: var(--btn-size); height: calc(var(--btn-size) + var(--btn-depth));
-  border: 0; border-top: var(--btn-down) solid transparent; border-bottom: calc(var(--btn-depth) - var(--btn-down)) solid transparent;
-  transform: translate(-50%, -50%); background: var(--pp-stick-knob, var(--panel3)); background-clip: padding-box; clip-path: var(--btn-shape); }
-.knob::before, .knob::after { content: ''; position: absolute; inset: calc(var(--btn-down) * -1) 0 calc(var(--btn-down) - var(--btn-depth)); }
-.knob::before { background: linear-gradient(var(--side), var(--side)), var(--pp-stick-knob, var(--panel3)); clip-path: var(--btn-side); }
-.knob::after { background: var(--line); box-shadow: 0 0 0 2px var(--line); clip-path: var(--btn-ring); }
+.knob { position: absolute; z-index: 1; left: 50%; top: 50%; transform: translate(-50%, -50%);
+  background: var(--line); clip-path: var(--pad-disc); }
+.knob::after { background: var(--pp-stick-knob, var(--panel3)); clip-path: var(--pad-face); }
 .hint { position: absolute; left: 0; right: 0; bottom: 6px; text-align: center; font: 15px/1.1 var(--body); color: rgba(255, 255, 255, .6); pointer-events: none; }
 :host([active]) .hint { opacity: 0; }
 `;
@@ -81,11 +79,9 @@ export class PpJoystick extends HTMLElement {
   }
 
   #size() {
-    const d = `${this.radius * 2}px`;
-    this.#base.style.width = d;
-    this.#base.style.height = d;
-    // the knob's: the pixels of its form are measured in it (pixel.css)
-    this.style.setProperty('--btn-size', `${this.radius}px`);
+    if (!this.isConnected) return;
+    drawDisc(this, this.#base, this.radius * 2);
+    drawDisc(this, this.#knob, this.radius);
   }
 
   connectedCallback() {

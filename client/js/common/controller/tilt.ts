@@ -47,7 +47,7 @@ const CSS = `
 input { display: none; margin: 0; width: 34px; flex: 1; writing-mode: vertical-lr; direction: rtl; accent-color: var(--pp-tilt-marker, var(--cyan)); }
 :host([mode="manual"]) input { display: block; }
 :host([mode="manual"]) .gauge { display: none; }
-button { font: 15px/1.1 var(--body); color: #fff; background: var(--panel2); border: 0; box-shadow: inset 0 0 0 2px var(--line), inset 0 -5px 0 rgba(0, 0, 0, .5); padding: 6px 8px 9px; cursor: pointer; }
+button { font: 15px/1.1 var(--body); color: #fff; background: var(--panel2); border: 0; box-shadow: inset 0 0 0 2px var(--line); padding: 7px 8px; cursor: pointer; }
 .ask { display: none; background: var(--yellow); color: var(--line); }
 :host([mode="ask"]) .ask { display: block; }
 :host(:not([mode="sensor"])) .cal { display: none; }
