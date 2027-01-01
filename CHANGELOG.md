@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.27.0](https://github.com/teasit/partyslop/compare/v0.26.0...v0.27.0) (2027-01-01)
+
+
+### Features
+
+* **ui:** game controllers and the games' phone buttons use the pixel look and the theme ([e9684d1](https://github.com/teasit/partyslop/commit/e9684d100b975914381803217644ee29b8eaa0e1))
+
 ## [0.26.0](https://github.com/teasit/partyslop/compare/v0.25.0...v0.26.0) (2027-01-01)
 
 
