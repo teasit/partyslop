@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.28.0](https://github.com/teasit/partyslop/compare/v0.27.0...v0.28.0) (2027-01-01)
+
+
+### Features
+
+* **kart:** optional brake button next to DRIFT ([#432](https://github.com/teasit/partyslop/issues/432)) ([4c7e12f](https://github.com/teasit/partyslop/commit/4c7e12f09e97835768fd7757854ea743072fa10a))
+* **ui:** on-screen game controls are flat and share one pixel size ([#430](https://github.com/teasit/partyslop/issues/430)) ([024f2a5](https://github.com/teasit/partyslop/commit/024f2a505c1781a5ac6034c92a500d719377541f))
+
 ## [0.27.0](https://github.com/teasit/partyslop/compare/v0.26.0...v0.27.0) (2027-01-01)
 
 
