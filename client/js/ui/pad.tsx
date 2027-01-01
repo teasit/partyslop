@@ -9,8 +9,8 @@
  *   useController(() => ({ send: (s) => api.send({ a: 'pad', ...s }), stick, buttons: [...] }));
  *   return <div class="x-pad" ref={pad}><div ref={useMount(stick)} /> …</div>;
  *
- * The shell around it is shared too (CSS `.pp-pad*` in shared-player.css, themed with --pp-accent /
- * --pp-panel / --pp-pad-bg). Every pad with a stick has the ⚙ menu (test/pad-menu.test.ts): size
+ * The shell around it is shared too (CSS `.pp-pad*` in shared-player.css, in the colours of the theme;
+ * --pp-pad-bg, --pp-pad-tint). Every pad with a stick has the ⚙ menu (test/pad-menu.test.ts): size
  * S/M/L, the hand for the stick, inverted axes.
  *
  *   const ctl = useController(…);
@@ -130,7 +130,7 @@ function EmoteBtn({
 /**
  * The server's emotes on a pad (shown over the player on the TV). After one, all wait out
  * `cooldown` – the game's emoteCooldown. A tap counts while the other thumb steers (`onTap`). `prefix`: the game's classes (bl → .bl-emotes,
- * .bl-emote-btn); `scroll`: the mouse wheel scrolls the strip sideways. A PC shows none: its
+ * .bl-emote-btn; the look is .pp-emote-btn); `scroll`: the mouse wheel scrolls the strip sideways. A PC shows none: its
  * emotes float above every screen (createEmoteFloat on the player page).
  */
 export function EmoteStrip({
@@ -167,7 +167,7 @@ export function EmoteStrip({
     <div class={list.length ? `${prefix}-emotes` : `${prefix}-emotes hidden`} ref={strip}>
       {list.map((e) => (
         <EmoteBtn
-          cls={`${prefix}-emote-btn`}
+          cls={`pp-emote-btn ${prefix}-emote-btn`}
           node={api.emoteImg(e, size)}
           onTap={() => {
             const now = Date.now();
@@ -272,8 +272,7 @@ export interface PadOptions {
 /**
  * The ⚙ panel of a game pad: size S / M / L, the hand for the stick, the inverted axes and (3D
  * games) how the camera is aimed (tilting the phone, or dragging on the held shutter). Changes
- * apply at once; "Done" closes it. Styled by shared-player.css (`--pp-accent`, `--pp-panel` per
- * game). In a Preact screen: usePadMenu.
+ * apply at once; "Done" closes it. Styled by shared-player.css. In a Preact screen: usePadMenu.
  */
 export function PadSettings({
   api,
@@ -293,7 +292,7 @@ export function PadSettings({
   const { t } = api;
   const opt = (on: boolean, label: string, next: PadPrefs) => (
     <button
-      class={on ? 'pp-opt on' : 'pp-opt'}
+      class={on ? 'btn tile pp-opt selected' : 'btn tile pp-opt'}
       aria-pressed={on}
       onClick={(e) => {
         e.stopPropagation();
@@ -356,7 +355,7 @@ export function PadSettings({
             {[true, false].map((on) => (
               <button
                 key={String(on)}
-                class={m.on === on ? 'pp-opt on' : 'pp-opt'}
+                class={m.on === on ? 'btn tile pp-opt selected' : 'btn tile pp-opt'}
                 aria-pressed={m.on === on}
                 onClick={(e) => {
                   e.stopPropagation();
@@ -369,7 +368,7 @@ export function PadSettings({
           </div>
         </>
       ))}
-      <button class="pp-opt pp-set-close" onClick={close}>
+      <button class="btn tile pp-set-close" onClick={close}>
         {t('common.pad.done')}
       </button>
     </div>
@@ -379,7 +378,11 @@ export function PadSettings({
 /** The ⚙ button that opens PadSettings (in the HUD; the HUD itself lets touches through). */
 export function PadGear({ api, onClick }: { api: PlayerApi<any>; onClick: () => void }) {
   return (
-    <button class="chip pp-pad-gear" aria-label={api.t('common.pad.settings')} onClick={onClick}>
+    <button
+      class="btn tile pp-pad-btn pp-pad-gear"
+      aria-label={api.t('common.pad.settings')}
+      onClick={onClick}
+    >
       <Emoji e="⚙️" size={22} />
     </button>
   );
@@ -488,7 +491,7 @@ export function PadStart({
   if (!padStartShown()) return null;
   return (
     <div class="pp-pad-start" onPointerDown={(e) => e.stopPropagation()}>
-      <button type="button" class="pp-pad-start-btn" onClick={onStart}>
+      <button type="button" class="btn yellow pp-pad-start-btn" onClick={onStart}>
         {api.t('common.pad.start')}
       </button>
       {hint && <div class="pp-pad-start-hint">{hint}</div>}

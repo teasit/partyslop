@@ -102,7 +102,7 @@ function PieceBtn({
   const cost = COST[kind];
   return (
     <button
-      class={on ? 'bsp-piece on' : 'bsp-piece'}
+      class={on ? 'btn tile bsp-piece selected' : 'btn tile bsp-piece'}
       disabled={disabled}
       title={label}
       aria-label={label}
@@ -136,7 +136,7 @@ function Picker({
         return (
           <div class={bag[r] ? 'bsp-pick on' : 'bsp-pick'}>
             <button
-              class="bsp-rbtn"
+              class="btn tile bsp-rbtn"
               disabled={off}
               onClick={() => onChange({ ...bag, [r]: bag[r] + 1 })}
             >
@@ -144,7 +144,7 @@ function Picker({
               <b>{bag[r]}</b>
             </button>
             <button
-              class="bsp-minus"
+              class="btn tile bsp-minus"
               disabled={!bag[r]}
               onClick={() => onChange({ ...bag, [r]: Math.max(0, bag[r] - 1) })}
             >
@@ -173,7 +173,7 @@ function OneOf({
     <div class="bsp-oneof">
       {RES.map((r) => (
         <button
-          class={value === r ? 'bsp-rbtn on' : 'bsp-rbtn'}
+          class={value === r ? 'btn tile bsp-rbtn selected' : 'btn tile bsp-rbtn'}
           disabled={disabled?.(r)}
           onClick={() => onPick(r)}
         >
@@ -278,7 +278,7 @@ function DevCards({ x, api, send }: { x: Play; api: Api; send: (m: BesiedelnMsg)
               <div class="bsp-oneof">
                 {RES.map((r) => (
                   <button
-                    class="bsp-rbtn"
+                    class="btn tile bsp-rbtn"
                     disabled={
                       sel === 'plenty' && x.table.bank[r] <= pick.filter((p) => p === r).length
                     }
@@ -767,10 +767,16 @@ function PlayScreen({ data: x, api: base }: Props<'play'>) {
       <div class="bsp-col">
         {turn.part === 2 && <div class="bsp-status mine small">{t('besiedeln.player.part2')}</div>}
         <div class="bsp-tabs">
-          <button class={tab === 'build' ? 'on' : ''} onClick={() => setTab('build')}>
+          <button
+            class={tab === 'build' ? 'btn tile selected' : 'btn tile'}
+            onClick={() => setTab('build')}
+          >
             🔨 {t('besiedeln.player.build')}
           </button>
-          <button class={tab === 'trade' ? 'on' : ''} onClick={() => setTab('trade')}>
+          <button
+            class={tab === 'trade' ? 'btn tile selected' : 'btn tile'}
+            onClick={() => setTab('trade')}
+          >
             ⇄ {t('besiedeln.player.trade')}
           </button>
         </div>

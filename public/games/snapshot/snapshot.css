@@ -463,11 +463,6 @@
 /* ------------------------------------------------------------------ phone: the 3D view with the pad on top */
 
 /* the layout, sizes, ⚙ settings and toast: shared-player.css (.pp-pad …) */
-.sn-pad {
-  --pp-accent: #ffe14d;
-  --pp-panel: #14201a;
-  --pp-pad-bg: #c3d3c4;
-}
 .sn-3d {
   position: absolute;
   inset: 0;
@@ -489,7 +484,7 @@
 }
 .sn-hud .chip {
   font-size: 13px;
-  background: rgba(10, 16, 12, 0.75);
+  background: rgba(var(--line-rgb), 0.75);
 }
 .sn-hud-l {
   display: flex;
@@ -537,9 +532,6 @@
 .sn-left {
   width: 42%;
 }
-.sn-left pp-joystick {
-  --pp-stick-glow: rgba(255, 225, 77, 0.6);
-}
 .sn-right {
   top: 16%;
   gap: 10px;
@@ -568,7 +560,7 @@
 }
 .sn-frame {
   position: relative;
-  box-shadow: 0 0 0 200vmax rgba(0, 0, 0, 0.5);
+  box-shadow: 0 0 0 200vmax rgba(var(--line-rgb), 0.5);
   outline: 1px solid rgba(255, 255, 255, 0.35);
 }
 .sn-corner {
@@ -578,7 +570,7 @@
   border: 3px solid #fff;
 }
 .sn-frame.cooling .sn-corner {
-  border-color: rgba(255, 255, 255, 0.4);
+  border-color: var(--muted);
 }
 .sn-corner.tl {
   left: 6px;
@@ -634,7 +626,7 @@
   width: 34%;
   height: 12px;
   border-radius: 6px;
-  background: rgba(0, 0, 0, 0.5);
+  background: rgba(var(--line-rgb), 0.5);
   box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.55);
   overflow: hidden;
 }
@@ -653,7 +645,7 @@
   background: #f28c28;
 }
 .sn-quality[data-q='3'] i {
-  background: #ffd23f;
+  background: var(--yellow);
 }
 .sn-quality[data-q='4'] i {
   background: #4fd35a;
@@ -698,7 +690,7 @@
   opacity: 0;
   max-width: 70%;
   padding: 8px 14px;
-  background: rgba(10, 16, 12, 0.92);
+  background: rgba(var(--line-rgb), 0.92);
   border: 2px solid #fff;
   text-align: center;
   font-size: 14px;
@@ -724,7 +716,7 @@
   color: var(--pink);
 }
 .sn-pad .pp-pad-keys {
-  color: rgba(0, 0, 0, 0.45);
+  color: rgba(var(--line-rgb), 0.45);
 }
 /* (no portrait layout: the pad is landscapeOnly) */
 @media (orientation: landscape) and (max-height: 420px) {

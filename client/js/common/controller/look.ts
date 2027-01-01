@@ -13,10 +13,10 @@
 const CSS = `
 :host { display: block; position: relative; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; cursor: grab; }
 :host([active]) { cursor: grabbing; }
-.dot { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; border-radius: 50%; pointer-events: none; opacity: 0;
-  border: 2px solid var(--pp-look-trail, rgba(255, 255, 255, .45)); transition: opacity .15s; }
+.dot { position: absolute; width: 44px; height: 44px; margin: -22px 0 0 -22px; pointer-events: none; opacity: 0;
+  background: var(--pp-look-trail, var(--yellow)); clip-path: var(--pad-ring); transition: opacity .15s; }
 :host([active]) .dot { opacity: 1; }
-.hint { position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; font: 11px/1.2 system-ui, sans-serif; color: rgba(255, 255, 255, .5);
+.hint { position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; font: 15px/1.1 var(--body); color: rgba(255, 255, 255, .5);
   pointer-events: none; transition: opacity .4s; text-shadow: 0 1px 2px rgba(0, 0, 0, .6); }
 :host([used]) .hint { opacity: 0; }
 `;

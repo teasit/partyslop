@@ -911,19 +911,21 @@
 
 /* ---------------------------------------------------------------- game pads (client/js/ui/pad.tsx)
  * A landscape pad: `.pp-pad size-s|m|l [lefty]` with `.pp-pad-left` (the stick) and `.pp-pad-right`
- * (the buttons), swapped for left-handed players. Per game: --pp-accent (highlights), --pp-panel
- * (the ⚙ panel), --pp-pad-bg. --hud scales the bar at the top, --ctl the controls (⚙ size). */
+ * (the buttons), swapped for left-handed players. All in the colours of the theme;
+ * --pp-pad-bg is the ground, --pp-pad-tint a see-through colour over it (out, hit). --hud scales the bar at the top, --ctl the controls (⚙ size). */
 .pp-pad {
   --hud: 2;
   --ctl: 1.15;
   /* --ctl with M = 1: for a pad whose sizes are those of M */
   --k: calc(var(--ctl) / 1.15);
-  --pp-accent: #ffd23f;
-  --pp-panel: #1e1410;
   position: fixed;
   inset: 0;
   z-index: 40;
-  background: var(--pp-pad-bg, #140c06);
+  --pp-pad-tint: transparent;
+  background:
+    linear-gradient(var(--pp-pad-tint), var(--pp-pad-tint)),
+    var(--pattern) 0 0 / var(--pattern-size),
+    var(--pp-pad-bg, var(--bg));
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
@@ -978,16 +980,29 @@
   flex-direction: row-reverse;
   padding: 0 0 max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
 }
-.pp-pad-gear {
+/* a small button in the HUD of a pad: ⚙, 📱, 🔊 */
+.pp-pad-btn {
   pointer-events: auto;
-  border: 0;
-  cursor: pointer;
-  padding: 3px 5px;
-  display: inline-flex;
-  align-items: center;
+  flex: none;
+  padding: 7px 9px 5px;
 }
-.pp-pad-gear:active {
-  transform: scale(0.9);
+/* an emote of the strip on a pad (EmoteStrip): like the phone's emote bar */
+.pp-emote-btn {
+  flex: none;
+  display: flex;
+  background: var(--panel);
+  border: 0;
+  padding: 4px;
+  cursor: pointer;
+  box-shadow: 0 0 0 2px var(--line);
+  touch-action: manipulation;
+}
+.pp-emote-btn:active {
+  transform: scale(0.88);
+  background: var(--panel3);
+}
+.cool > .pp-emote-btn {
+  opacity: 0.35;
 }
 
 /* the field under the pad (/js/ui/phoneview.js), shining through the controls */
@@ -1012,7 +1027,7 @@
   gap: 6px;
 }
 .pp-top-row.me {
-  color: #ffd23f;
+  color: var(--yellow);
 }
 .pp-top-name {
   flex: 1;
@@ -1036,9 +1051,9 @@
   max-height: calc(100% - 16px);
   overflow-y: auto;
   padding: 14px 16px;
-  background: var(--pp-panel);
-  border: 3px solid var(--pp-accent);
-  box-shadow: 0 10px 0 rgba(0, 0, 0, 0.5);
+  background: var(--panel);
+  border: 3px solid var(--panel3);
+  box-shadow: 0 0 0 3px var(--line);
   font-size: 15px;
   touch-action: pan-y;
 }
@@ -1047,11 +1062,11 @@
 }
 .pp-set-title {
   font-size: 18px;
-  color: var(--pp-accent);
+  color: var(--yellow);
   text-align: center;
 }
 .pp-set-label {
-  color: rgba(255, 255, 255, 0.6);
+  color: var(--muted);
   font-size: 13px;
 }
 .pp-set-row {
@@ -1060,21 +1075,9 @@
 }
 .pp-opt {
   flex: 1;
-  padding: 9px 10px;
-  border: 0;
-  background: rgba(255, 255, 255, 0.1);
-  color: #fff;
-  font: inherit;
-  cursor: pointer;
-  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.35);
-}
-.pp-opt.on {
-  background: var(--pp-accent);
-  color: var(--pp-panel);
 }
 .pp-set-close {
   margin-top: 4px;
-  background: rgba(255, 255, 255, 0.18);
 }
 /* two columns side by side when the phone is low (landscape) */
 @media (max-height: 420px) {
@@ -1090,9 +1093,6 @@
   .pp-set-close {
     grid-column: 1 / -1;
   }
-  .pp-opt {
-    padding: 7px 8px;
-  }
 }
 
 .pp-pad-toast {
@@ -1101,8 +1101,8 @@
   bottom: 24%;
   transform: translateX(-50%);
   padding: 8px 14px;
-  background: rgba(0, 0, 0, 0.8);
-  border: 2px solid var(--pp-accent);
+  background: rgba(var(--line-rgb), 0.85);
+  border: 2px solid var(--yellow);
   font-size: calc(15px * var(--ctl));
   z-index: 4;
   opacity: 0;
@@ -1117,11 +1117,11 @@
   opacity: 1;
 }
 .pp-pad-toast.bad {
-  border-color: #ff5a3a;
+  border-color: var(--red);
   color: #ffb0a0;
 }
 .pp-pad-toast.good {
-  border-color: #5dff7a;
+  border-color: var(--green);
 }
 .pp-pad-keys {
   position: absolute;
@@ -1151,22 +1151,8 @@
 }
 .pp-pad-start-btn {
   min-width: 46%;
-  padding: 0.5em 1.4em;
-  font-family: var(--title);
   font-size: clamp(28px, 9vh, 56px);
-  color: #111;
-  background: var(--pp-accent, #ffe14d);
-  border: 0;
-  border-radius: 18px;
-  box-shadow:
-    0 6px 0 rgba(0, 0, 0, 0.45),
-    0 0 30px var(--pp-accent, #ffe14d);
-  cursor: pointer;
   animation: pp-start-pulse 1.4s ease-in-out infinite alternate;
-}
-.pp-pad-start-btn:active {
-  transform: translateY(4px);
-  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.45);
 }
 .pp-pad-start-hint {
   max-width: 32em;

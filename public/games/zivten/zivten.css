@@ -136,7 +136,7 @@
   height: 2.4vh;
   min-height: 10px;
   background: #0d0820;
-  border: 2px solid #52408f;
+  border: 2px solid var(--panel3);
 }
 .zv-meter > div {
   height: 100%;
@@ -410,11 +410,6 @@
 
 /* ---------------------------------------------------------------- phone: the streets */
 /* the shell, the stick's side (left-handed: swapped) and the ⚙ panel: shared-player.css (.pp-pad …) */
-.zv-pad {
-  --pp-accent: #ffe14d;
-  --pp-panel: #1a1238;
-  --pp-pad-bg: #0a0712;
-}
 /* the streets (scene.ts): the map, people and things (patches.ts), the darkness, the arrows */
 .zv-view {
   position: absolute;
@@ -422,7 +417,7 @@
   overflow: hidden;
   contain: strict;
   isolation: isolate;
-  background: #0a0712;
+  background: var(--line);
 }
 .zv-view canvas {
   position: absolute;
@@ -449,9 +444,6 @@
   width: 45%;
   z-index: auto;
 }
-.zv-left pp-joystick {
-  --pp-stick-glow: rgba(255, 225, 77, 0.5);
-}
 .zv-hud {
   position: absolute;
   top: max(6px, env(safe-area-inset-top));
@@ -474,19 +466,19 @@
   line-height: 1.05;
   gap: 2px;
   color: #fff;
-  background: rgba(13, 8, 32, 0.72);
-  border: 2px solid #52408f;
+  background: rgba(var(--line-rgb), 0.72);
+  border: 2px solid var(--panel3);
   padding: 4px 8px;
 }
 .zv-list b {
-  color: #ffe14d;
+  color: var(--yellow);
 }
 .zv-list i {
   color: #7db4ff;
   font-style: normal;
 }
 .zv-list em {
-  color: #a99cd6;
+  color: var(--muted);
   font-style: normal;
 }
 .zv-hud-r {
@@ -514,7 +506,7 @@
   font-size: 16px;
   line-height: 1;
   padding: 5px 8px;
-  background: #b8263a;
+  background: var(--danger);
   border: 2px solid #fff;
   animation: zv-pop 0.3s;
   pointer-events: none;
@@ -541,40 +533,22 @@
   left: max(10px, env(safe-area-inset-left));
   flex-direction: row;
 }
+/* .btn.tile, the big ones a disc (.icon) */
 .zv-act {
-  width: calc(64px * var(--k, 1));
-  height: calc(64px * var(--k, 1));
-  display: flex;
+  width: calc(68px * var(--k, 1));
+  height: calc(68px * var(--k, 1));
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  border: 3px solid #0d0820;
-  border-radius: 14px;
-  background: #3e2d72;
-  color: #fff;
-  font: inherit;
+  padding: 0;
+  gap: 2px;
   font-size: 15px;
   line-height: 1;
-  box-shadow: 0 4px 0 #0d0820;
   touch-action: none;
 }
-.zv-act.big {
-  width: calc(92px * var(--k, 1));
-  height: calc(92px * var(--k, 1));
-  border-radius: 50%;
-}
-.zv-act.go {
-  background: #3f9e2c;
-}
-.zv-act.no {
-  background: #b8263a;
+.zv-act.icon {
+  --btn-size: calc(92px * var(--k, 1));
 }
 .zv-act.cop {
-  background: #2a5bc0;
-}
-.zv-act:disabled {
-  opacity: 0.45;
-  filter: grayscale(0.7);
+  background: var(--blue);
 }
 .zv-act b {
   font-size: 26px;
@@ -585,7 +559,7 @@
 }
 @keyframes zv-blink {
   50% {
-    background: #ff4057;
+    background: var(--orange);
   }
 }
 .zv-radio {
@@ -601,8 +575,6 @@
 }
 .zv-act.small {
   width: 78px;
-  background: #26213a;
-  border-color: #4a8cff;
 }
 .zv-keys {
   position: absolute;
@@ -623,13 +595,13 @@
   padding: 12px 18px;
   font-size: 26px;
   text-align: center;
-  background: #2a5bc0;
+  background: var(--blue);
   border: 3px solid #fff;
   pointer-events: none;
   animation: zv-toast 3s ease-out forwards;
 }
 .zv-toast.bad {
-  background: #b8263a;
+  background: var(--danger);
 }
 @keyframes zv-toast {
   0% {
@@ -657,7 +629,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(8, 4, 20, 0.6);
+  background: rgba(var(--line-rgb), 0.6);
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
@@ -668,9 +640,9 @@
   max-height: 97%;
   display: flex;
   flex-direction: column;
-  background: #2e2157;
-  border: 4px solid #ffd23f;
-  box-shadow: 0 0 0 4px #0d0820;
+  background: var(--panel);
+  border: 4px solid var(--panel3);
+  box-shadow: 0 0 0 4px var(--line);
 }
 .zv-mini-head {
   display: flex;
@@ -678,8 +650,8 @@
   align-items: center;
   gap: 8px;
   padding: 3px 4px 3px 10px;
-  background: #0d0820;
-  color: #ffd23f;
+  background: var(--line);
+  color: var(--yellow);
 }
 .zv-mini-body {
   display: flex;
@@ -701,8 +673,8 @@
   font-family: var(--title);
   font-size: 24px;
   text-align: center;
-  color: #6fdc4a;
-  text-shadow: 0 4px 0 #0d0820;
+  color: var(--green);
+  text-shadow: 0 4px 0 var(--line);
   animation: zv-pop 0.2s;
 }
 .zv-do {
@@ -726,46 +698,22 @@
 .zv-tap {
   min-width: 56px;
   min-height: 50px;
-  padding: 4px 10px;
-  display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  font: inherit;
-  line-height: 1;
-  color: #fff;
-  background: #52408f;
-  border: 3px solid #0d0820;
+  font-size: 1em;
   touch-action: none;
 }
-.zv-tap:active {
-  transform: translateY(2px);
-}
-.zv-tap:disabled {
-  opacity: 0.4;
-}
-.zv-tap.on {
-  background: #d9a21b;
-  opacity: 1;
-}
-.zv-tap.go {
-  background: #3f9e2c;
-  min-width: 120px;
-}
-.zv-tap.no {
-  background: #b8263a;
+.zv-tap:is(.green, .red) {
   min-width: 120px;
 }
 .zv-hold {
   min-width: 200px;
   min-height: 62px;
-  background: #c2306f;
 }
 .zv-digits {
   font-size: 38px;
   line-height: 1;
   color: #6fff7a;
-  background: #0d0820;
+  background: var(--line);
   padding: 2px 14px;
 }
 .zv-scale {
@@ -795,7 +743,7 @@
     #a5dcae 60px 64px,
     #6db57a 64px 110px
   );
-  border: 4px solid #0d0820;
+  border: 4px solid var(--line);
   touch-action: none;
 }
 .zv-notes i {
@@ -809,16 +757,16 @@
 }
 .zv-plan span {
   padding: 4px 8px;
-  background: #0d0820;
-  color: #a99cd6;
+  background: var(--line);
+  color: var(--muted);
 }
 .zv-plan span.on {
-  background: #6fdc4a;
-  color: #0d0820;
+  background: var(--green);
+  color: var(--line);
 }
 .zv-plan.plate {
   gap: 0;
-  border: 3px solid #0d0820;
+  border: 3px solid var(--line);
 }
 .zv-plan.plate span {
   font-size: 34px;
@@ -866,7 +814,7 @@
 }
 .zv-couple b {
   font-size: 40px;
-  color: #ffd23f;
+  color: var(--yellow);
 }
 .zv-tap.note {
   min-width: 80px;
@@ -889,11 +837,11 @@
   height: 130px;
 }
 .zv-cups .zv-tap {
-  position: static;
   padding: 0;
   border: 0;
   background: none;
-  opacity: 1;
+  color: inherit;
+  font: inherit;
 }
 .zv-cup {
   position: absolute;
@@ -905,12 +853,12 @@
   align-items: flex-end;
   justify-content: center;
   font-size: 44px;
-  background: #b8263a;
+  background: var(--danger);
   clip-path: polygon(20% 0, 80% 0, 100% 100%, 0 100%);
   transition: left 0.36s ease-in-out;
 }
 .zv-cups .up .zv-cup {
-  background: linear-gradient(#b8263a 40%, transparent 40%);
+  background: linear-gradient(var(--danger) 40%, transparent 40%);
 }
 .zv-street {
   display: grid;
@@ -932,10 +880,10 @@
 .zv-reels .zv-tap {
   width: 110px;
   height: 120px;
-  background: #f4f0ff;
+  background: var(--text);
 }
-.zv-reels .zv-tap.on {
-  background: #ffd23f;
+.zv-reels .zv-tap.selected {
+  background: var(--yellow);
 }
 .zv-guest {
   display: flex;
@@ -947,7 +895,7 @@
 }
 .zv-guest b {
   font-size: 28px;
-  color: #ffd23f;
+  color: var(--yellow);
 }
 @keyframes zv-guest {
   from {
@@ -966,7 +914,7 @@
   width: min(480px, 86vw);
   height: 210px;
   background: #e8b48c;
-  border: 4px solid #0d0820;
+  border: 4px solid var(--line);
 }
 .zv-inked {
   position: absolute;
@@ -984,10 +932,7 @@
   transform: translate(-50%, -50%);
 }
 .zv-dot .zv-tap {
-  min-width: 46px;
-  min-height: 46px;
-  padding: 0;
-  border-radius: 50%;
+  --btn-size: 46px;
 }
 .zv-dot .zv-tap:disabled {
   opacity: 0;
@@ -996,15 +941,15 @@
   position: relative;
   width: min(460px, 84vw);
   height: 54px;
-  background: #b8263a;
-  border: 4px solid #0d0820;
+  background: var(--danger);
+  border: 4px solid var(--line);
 }
 .zv-zone {
   position: absolute;
   top: 0;
   bottom: 0;
   width: 20%;
-  background: #6fdc4a;
+  background: var(--green);
 }
 /* as wide as the bar: its percentages move the needle without a layout */
 .zv-way {
@@ -1020,13 +965,13 @@
   width: 8px;
   margin-left: -4px;
   background: #fff;
-  border: 2px solid #0d0820;
+  border: 2px solid var(--line);
 }
 .zv-fill {
   height: 100%;
   transform: scaleX(0);
   transform-origin: 0 0;
-  background: #6fdc4a;
+  background: var(--green);
 }
 
 /* ---------------------------------------------------------------- phone: other screens */
@@ -1043,8 +988,8 @@
   gap: 10px;
   font: inherit;
   color: #fff;
-  background: #3e2d72;
-  border: 4px solid #0d0820;
+  background: var(--panel2);
+  border: 4px solid var(--line);
   padding: 14px;
   touch-action: none;
   user-select: none;
@@ -1062,7 +1007,7 @@
   line-height: 1.3;
 }
 .zv-role i {
-  color: #ffd23f;
+  color: var(--yellow);
   font-style: normal;
 }
 .zv-cell {
@@ -1122,7 +1067,7 @@
   font: inherit;
   color: #fff;
   background: #3e2d72;
-  border: 3px solid #0d0820;
+  border: 3px solid var(--line);
   border-left: 8px solid var(--c);
 }
 .zv-sus span {
@@ -1131,7 +1076,7 @@
   white-space: nowrap;
 }
 .zv-sus.on {
-  background: #b8263a;
+  background: var(--danger);
 }
 .zv-sus.gone {
   opacity: 0.4;
@@ -1145,7 +1090,7 @@
   text-align: center;
 }
 .zv-pts {
-  color: #ffd23f;
+  color: var(--yellow);
 }
 
 /* ---------------------------------------------------------------- graffiti, customers */
@@ -1162,10 +1107,7 @@
   will-change: transform;
 }
 .zv-cash {
-  color: #6fdc4a;
-}
-.zv-act.sell {
-  background: #1f7a4a;
+  color: var(--green);
 }
 .zv-wall {
   height: min(50vh, 260px);
@@ -1174,7 +1116,7 @@
   grid-template-columns: repeat(14, 1fr);
   grid-template-rows: repeat(8, 1fr);
   background: #8f8aa3;
-  border: 4px solid #0d0820;
+  border: 4px solid var(--line);
   touch-action: none;
 }
 .zv-wall i.in {
@@ -1189,8 +1131,8 @@
 .zv-can {
   width: 34px;
   height: 50px;
-  background: linear-gradient(#f4f0ff 0 10px, var(--c) 10px);
-  border: 3px solid #0d0820;
+  background: linear-gradient(var(--text) 0 10px, var(--c) 10px);
+  border: 3px solid var(--line);
 }
 .zv-can.on {
   outline: 3px solid #fff;

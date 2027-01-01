@@ -112,7 +112,7 @@ export function Garage({ data: d, api }: ScreenProps<GarageView, PlayerApi<KartT
                   <button
                     type="button"
                     key={String(v)}
-                    class={car[o.key] === v ? 'pp-opt on' : 'pp-opt'}
+                    class={car[o.key] === v ? 'btn tile pp-opt selected' : 'btn tile pp-opt'}
                     aria-pressed={car[o.key] === v}
                     onClick={() => pick({ ...car, [o.key]: v })}
                   >

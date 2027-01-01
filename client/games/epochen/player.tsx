@@ -86,7 +86,7 @@ function Roles({ data: d, api }: Props<'roles'>) {
           return (
             <button
               key={r}
-              class={mine ? 'ep-rolecard on' : 'ep-rolecard'}
+              class={mine ? 'btn tile ep-rolecard selected' : 'btn tile ep-rolecard'}
               disabled={!!by && !mine}
               aria-pressed={mine}
               onClick={() => !mine && send({ a: 'role', role: r })}
@@ -255,7 +255,7 @@ function Play({ data: x, api }: Props<'play'>) {
         {(['melee', 'ranged'] as const).map((kind, i) => (
           <button
             key={kind}
-            class={me.last === kind ? `ep-btn ep-troop ${kind} last` : `ep-btn ep-troop ${kind}`}
+            class={`btn tile ep-btn ep-troop${me.last === kind ? ' last' : ''}`}
             disabled={me.stacks <= 0}
             onClick={() => send({ a: 'send', kind })}
           >
@@ -265,7 +265,7 @@ function Play({ data: x, api }: Props<'play'>) {
           </button>
         ))}
         <button
-          class="ep-btn ep-troop special"
+          class="btn tile ep-btn ep-troop"
           disabled={!specialReady}
           onClick={() => send({ a: 'special' })}
         >
@@ -277,7 +277,7 @@ function Play({ data: x, api }: Props<'play'>) {
         </button>
       </div>
       <button
-        class="ep-btn ep-wide upgrade"
+        class="btn tile ep-btn ep-wide upgrade"
         disabled={me.upgradeCost === null || me.gold < me.upgradeCost}
         onClick={() => send({ a: 'upgrade' })}
       >
@@ -300,7 +300,7 @@ function Play({ data: x, api }: Props<'play'>) {
           )}
         </div>
         <button
-          class="ep-btn tur"
+          class="btn tile ep-btn"
           disabled={me.turretCost === null || me.gold < me.turretCost}
           onClick={() => send({ a: 'turret', op: me.turret ? 'upgrade' : 'buy' })}
         >
@@ -312,7 +312,7 @@ function Play({ data: x, api }: Props<'play'>) {
           <span class="ep-cost">{price(me.turretCost)}</span>
         </button>
         {me.turret && (
-          <button class="ep-btn sell" onClick={() => send({ a: 'turret', op: 'sell' })}>
+          <button class="btn tile ep-btn" onClick={() => send({ a: 'turret', op: 'sell' })}>
             <span>{t('epochen.player.sellShort')}</span>
             <span class="ep-cost">+{me.turretSell}</span>
           </button>
@@ -325,7 +325,7 @@ function Play({ data: x, api }: Props<'play'>) {
             <span>{t('epochen.player.teamGold', { n: me.teamGold, p: me.ageUpPrice })}</span>
           </div>
           <button
-            class="ep-btn ep-wide ageup"
+            class="btn tile yellow ep-btn ep-wide ageup"
             disabled={!me.canAsk}
             onClick={() => send({ a: 'ageup' })}
           >
@@ -340,7 +340,7 @@ function Play({ data: x, api }: Props<'play'>) {
       )}
       <div class="ep-pings">
         {PINGS.map((p) => (
-          <button class={`ep-ping ${p}`} onClick={() => send({ a: 'ping', p })}>
+          <button class="btn tile ep-ping" onClick={() => send({ a: 'ping', p })}>
             {PING_ICON[p]}
             <span>{t(`epochen.ping.${p}`)}</span>
           </button>
@@ -377,11 +377,11 @@ function VotePanel({
       </div>
       <div class="ep-vote-time">{wait} s</div>
       <div class="ep-row">
-        <button class="ep-btn yes" onClick={() => send({ a: 'vote', yes: true })}>
+        <button class="btn tile green ep-btn" onClick={() => send({ a: 'vote', yes: true })}>
           👍 {t('epochen.player.yes')}
           {pc && <kbd class="ep-key">{t('epochen.player.yesKey')}</kbd>}
         </button>
-        <button class="ep-btn no" onClick={() => send({ a: 'vote', yes: false })}>
+        <button class="btn tile red ep-btn" onClick={() => send({ a: 'vote', yes: false })}>
           👎 {t('epochen.player.no')}
           {pc && <kbd class="ep-key">N</kbd>}
         </button>

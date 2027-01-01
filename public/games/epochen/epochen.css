@@ -351,59 +351,22 @@
 .ep-row > * {
   flex: 1;
 }
+/* the buttons of the pad and the PC's bar: .btn.tile in a colour of the theme */
 .ep-btn {
-  display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.6vh;
-  border: none;
-  border-radius: 2vh;
-  padding: 1.6vh 1vw;
-  font: inherit;
-  font-size: 4.2vh;
-  color: #fff;
-  background: var(--panel2);
-  box-shadow: 0 0.8vh 0 rgba(0, 0, 0, 0.45);
   touch-action: manipulation;
-}
-.ep-btn:active:not(:disabled) {
-  transform: translateY(0.6vh);
-  box-shadow: 0 0.2vh 0 rgba(0, 0, 0, 0.45);
-}
-.ep-btn:disabled {
-  opacity: 0.4;
 }
 .ep-cost {
   font-size: 3.4vh;
   color: var(--ep-gold);
 }
-.ep-btn.melee {
-  background: #8a3a3a;
+/* gold is not readable on a bright button */
+:is(.yellow, .selected) > .ep-cost {
+  color: inherit;
 }
-.ep-btn.ranged {
-  background: #2f6a3a;
-}
+/* the last one sent (Enter sends it again) */
 .ep-btn.last {
-  outline: 0.6vh solid rgba(255, 255, 255, 0.5);
-}
-.ep-btn.special {
-  background: #6a4a9a;
-  flex-direction: row;
-  gap: 2vw;
-}
-.ep-btn.ageup {
-  background: #a0701a;
-}
-.ep-btn.yes {
-  background: #2f8a3a;
-}
-.ep-btn.no {
-  background: #8a2f3a;
-}
-.ep-btn.sell {
-  background: #4a4458;
-  font-size: 3.4vh;
+  --bc: #fff;
 }
 .ep-stacks {
   display: flex;
@@ -413,24 +376,22 @@
 .ep-stack {
   width: 5vh;
   height: 5vh;
-  border-radius: 50%;
-  background: var(--ep-ink);
-  border: 0.5vh solid #5a5080;
+  background: var(--line);
+  border: 0.5vh solid var(--panel3);
 }
 .ep-stack.on {
   background: var(--ep-gold);
-  border-color: #fff4c0;
+  border-color: var(--line);
 }
 .ep-refill {
   flex: 1;
   height: 2vh;
-  background: var(--ep-ink);
-  border-radius: 1vh;
+  background: var(--line);
   overflow: hidden;
 }
 .ep-refill > div {
   height: 100%;
-  background: #b8f0ff;
+  background: var(--cyan);
 }
 .ep-pings {
   display: flex;
@@ -439,26 +400,12 @@
 }
 .ep-ping {
   flex: 1;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  border: none;
-  border-radius: 1.6vh;
-  padding: 1vh 0.5vw;
-  font: inherit;
-  font-size: 5vh;
-  color: #fff;
-  background: rgba(255, 255, 255, 0.1);
-}
-.ep-ping span {
-  font-size: 2.4vh;
 }
 .ep-vote {
   position: absolute;
   inset: 8vh 10vw;
-  background: rgba(10, 8, 24, 0.96);
+  background: rgba(var(--line-rgb), 0.96);
   border: 0.6vh solid var(--ep-gold);
-  border-radius: 3vh;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -473,17 +420,13 @@
   font-size: 4vh;
   color: var(--ep-gold);
 }
-.ep-vote .ep-btn {
-  font-size: 6vh;
-}
 .ep-toast {
   position: absolute;
   left: 50%;
   bottom: 4vh;
   transform: translateX(-50%);
-  background: rgba(10, 8, 24, 0.9);
+  background: rgba(var(--line-rgb), 0.9);
   padding: 1.2vh 3vw;
-  border-radius: 2vh;
   font-size: 4vh;
   pointer-events: none;
 }
@@ -504,7 +447,6 @@
 .ep-teamchip {
   align-self: center;
   padding: 2px 10px;
-  border-radius: 4px;
   font-size: 12px;
   background: var(--team);
 }
@@ -515,26 +457,12 @@
   min-height: 0;
 }
 .ep-rolecard {
-  display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
   gap: 6px;
   min-height: 150px;
-  padding: 10px 6px;
-  border: 3px solid transparent;
-  border-radius: 6px;
-  font: inherit;
-  color: #fff;
-  background: var(--panel2);
+  padding: 10px 8px;
+  font-size: 22px;
   touch-action: manipulation;
-}
-.ep-rolecard.on {
-  border-color: var(--ep-gold);
-  background: #5a4818;
-}
-.ep-rolecard:disabled {
-  opacity: 0.5;
 }
 .ep-role-name {
   font-size: 13px;
@@ -570,21 +498,11 @@
 .ep-pad .ep-btn {
   min-height: 48px;
   padding: 4px 8px;
-  border-radius: 4px;
   font-size: 15px;
   gap: 2px;
-  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.45);
-}
-.ep-pad .ep-btn:active:not(:disabled) {
-  transform: translateY(2px);
-  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.45);
 }
 .ep-pad .ep-cost {
   font-size: 14px;
-}
-.ep-pad .ep-btn.last {
-  outline: 3px solid #fff;
-  outline-offset: -3px;
 }
 .ep-head {
   display: flex;
@@ -593,7 +511,7 @@
   gap: 8px;
 }
 .ep-age-now {
-  color: #3fd8c8;
+  color: var(--cyan);
   font-size: 16px;
 }
 .ep-gold {
@@ -616,12 +534,10 @@
 .ep-pad .ep-stack {
   width: 18px;
   height: 18px;
-  border-radius: 3px;
   border-width: 2px;
 }
 .ep-pad .ep-refill {
   height: 10px;
-  border-radius: 2px;
 }
 .ep-troops {
   display: grid;
@@ -659,10 +575,6 @@
   height: 54px;
   flex-direction: row;
   justify-content: space-between;
-  background: var(--panel3);
-}
-.ep-pad .ep-btn.ageup {
-  background: #a0701a;
 }
 .ep-turret {
   display: grid;
@@ -683,7 +595,6 @@
 }
 .ep-turret.empty .ep-tslot {
   border: 2px dashed rgba(255, 255, 255, 0.3);
-  border-radius: 4px;
 }
 .ep-tslot .ep-art {
   height: 46px;
@@ -708,13 +619,9 @@
   row-gap: 0;
   line-height: 1.1;
 }
-.ep-pad .ep-btn.tur {
-  background: var(--panel3);
-}
 .ep-pad .ep-bar {
   flex: none;
   height: 22px;
-  border-radius: 2px;
 }
 .ep-pad .ep-bar > span {
   line-height: 22px;
@@ -731,7 +638,6 @@
   flex-direction: row;
   justify-content: center;
   gap: 6px;
-  border-radius: 4px;
   padding: 4px;
   font-size: 18px;
 }
@@ -744,7 +650,6 @@
   gap: 10px;
   padding: 14px;
   border-width: 3px;
-  border-radius: 6px;
 }
 .ep-pad .ep-vote-title {
   font-size: 18px;
@@ -761,7 +666,6 @@
   top: 210px;
   font-size: 16px;
   padding: 8px 14px;
-  border-radius: 6px;
 }
 
 /* held sideways: the same controls in two columns – troops left; upgrades, turret and the next
@@ -827,8 +731,7 @@
   box-sizing: border-box;
   text-align: center;
   color: #fff;
-  background: rgba(10, 8, 24, 0.75);
-  border-radius: 0.2em;
+  background: rgba(var(--line-rgb), 0.75);
 }
 .ep-dock {
   position: absolute;
@@ -841,7 +744,7 @@
   padding: 0.5em 0.8em 0.6em;
   font-size: min(calc(var(--dock-h, 130px) * 0.14), 1.5vw);
   line-height: 1.1;
-  background: #140d2b;
+  background: var(--bg2);
   border-top: 4px solid var(--team, var(--ep-gold));
 }
 .ep-dock.roles {
@@ -853,10 +756,6 @@
 }
 .ep-dock .ep-btn.role {
   max-width: 18em;
-}
-.ep-dock .ep-btn.role.on {
-  outline: 3px solid var(--ep-gold);
-  background: #6a5420;
 }
 .ep-dock > * {
   min-width: 0;
@@ -878,21 +777,9 @@
   gap: 0.15em;
   padding: 0.25em 0.3em;
   font-size: 1em;
-  border-radius: 0.4em;
-  box-shadow: 0 0.2em 0 rgba(0, 0, 0, 0.45);
-  cursor: pointer;
 }
 .ep-dock .ep-btn.special {
   flex-direction: column;
-}
-.ep-dock .ep-btn:disabled {
-  cursor: default;
-}
-.ep-dock :is(.ep-btn, .ep-ping):hover:not(:disabled) {
-  filter: brightness(1.2);
-}
-.ep-dock .ep-btn.last {
-  outline: 3px solid rgba(255, 255, 255, 0.6);
 }
 .ep-card > .ep-key {
   position: absolute;
@@ -998,8 +885,6 @@
   gap: 0.4em;
   padding: 0 0.4em;
   font-size: 1em;
-  border-radius: 0.3em;
-  cursor: pointer;
 }
 .ep-dock .ep-ping span {
   font-size: 0.9em;
@@ -1016,7 +901,6 @@
   gap: 12px;
   padding: 16px 20px 20px;
   border: 4px solid var(--ep-gold);
-  border-radius: 12px;
   z-index: 1;
 }
 .ep-desk .ep-vote-title {
@@ -1033,12 +917,9 @@
   gap: 10px;
   padding: 10px;
   font-size: 24px;
-  border-radius: 8px;
-  cursor: pointer;
 }
 .ep-desk .ep-toast {
   bottom: calc(var(--dock-h, 130px) + 16px);
   padding: 8px 20px;
   font-size: 24px;
-  border-radius: 8px;
 }

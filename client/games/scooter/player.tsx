@@ -256,7 +256,7 @@ function Play({ data: d, api }: Props<'play'>) {
           <div ref={pingBox} />
           <button
             type="button"
-            class="as-sound"
+            class="btn tile pp-pad-btn"
             aria-label={t(muted ? 'sound.sfxUnmute' : 'sound.sfxMute')}
             onClick={() => {
               audio.unlock();

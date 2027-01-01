@@ -40,7 +40,12 @@ function Card({
   children?: ComponentChildren;
 }) {
   return (
-    <button class={`ep-btn ep-card ${cls}`} disabled={off} title={title} onClick={() => act(n)}>
+    <button
+      class={`btn tile ep-btn ep-card ${cls}`}
+      disabled={off}
+      title={title}
+      onClick={() => act(n)}
+    >
       <kbd class="ep-key">{n + 1}</kbd>
       {art}
       <span class="ep-card-name">{name}</span>
@@ -69,7 +74,7 @@ export function RoleDock({
         <Card
           key={r}
           n={i}
-          cls={role === r ? 'role on' : 'role'}
+          cls={role === r ? 'role on selected' : 'role'}
           off={taken.includes(r)}
           art={<span class="ep-art">{ROLE_ICON[r]}</span>}
           name={t(`epochen.role.${r}`)}
@@ -179,7 +184,7 @@ export function Dock({
             act={act}
           />
           {me.turret && (
-            <button class="ep-btn sell" onClick={sell}>
+            <button class="btn tile ep-btn sell" onClick={sell}>
               {t('epochen.player.sell', { n: me.turretSell })}
             </button>
           )}
@@ -188,7 +193,7 @@ export function Dock({
       {me.age < LAST_AGE && (
         <Card
           n={5}
-          cls="ageup"
+          cls="yellow ageup"
           off={!me.canAsk}
           name={`⏫ ${t(`epochen.age.${AGES[me.age + 1]}`)}`}
           cost={
@@ -208,7 +213,7 @@ export function Dock({
         {PINGS.map((p, i) => (
           <button
             key={p}
-            class={`ep-ping ${p}`}
+            class="btn tile ep-ping"
             title={t(`epochen.ping.${p}`)}
             onClick={() => act(6 + i)}
           >

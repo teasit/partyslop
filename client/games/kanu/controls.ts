@@ -170,8 +170,18 @@ export function paddleControls(
   const zoneL = h('div.kn-gauge-zone.l');
   const zoneR = h('div.kn-gauge-zone.r');
   const gauge = h('div.kn-gauge', zoneL, zoneR, h('div.kn-gauge-mid'), marker);
-  const sideL = h('button.kn-side.l', { type: 'button' }, h('span', '◀'), t('kanu.player.left'));
-  const sideR = h('button.kn-side.r', { type: 'button' }, t('kanu.player.right'), h('span', '▶'));
+  const sideL = h(
+    'button.btn.kn-side.l',
+    { type: 'button' },
+    h('span', '◀'),
+    t('kanu.player.left'),
+  );
+  const sideR = h(
+    'button.btn.kn-side.r',
+    { type: 'button' },
+    t('kanu.player.right'),
+    h('span', '▶'),
+  );
   const recal = h('button.btn.ghost.small.kn-recal', t('kanu.player.again'));
   const overlay = h('div.kn-overlay.hidden');
   const el = h(

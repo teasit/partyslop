@@ -590,43 +590,27 @@
   gap: 2px;
 }
 .bsp-rbtn {
-  display: flex;
   flex-direction: column;
-  align-items: center;
   gap: 2px;
   min-width: 48px;
-  padding: 4px;
-  color: var(--text);
-  background: #3a2c6e;
-  border: none;
-  box-shadow: 0 0 0 2px var(--line);
-  cursor: pointer;
+  padding: 5px 4px 3px;
 }
 .bsp-rbtn b {
   font-family: var(--title);
   font-size: 0.55rem;
 }
-.bsp-rbtn.on,
+/* something of it is counted in */
 .bsp-pick.on .bsp-rbtn {
-  box-shadow: 0 0 0 3px var(--yellow);
-  background: var(--panel3);
-}
-.bsp-rbtn:disabled {
-  opacity: 0.3;
-  cursor: default;
+  --bc: var(--yellow);
 }
 .bsp-minus {
   width: 100%;
-  min-height: 32px;
+  min-height: 36px;
   margin-top: 4px;
+  padding: 0;
   font-size: 1.4rem;
   font-weight: bold;
   line-height: 1;
-  color: var(--text);
-  background: #5a2440;
-  border: none;
-  box-shadow: 0 0 0 2px var(--line);
-  cursor: pointer;
 }
 .bsp-minus:disabled {
   visibility: hidden;
@@ -731,20 +715,9 @@
   width: 100%;
   gap: 4px;
 }
-.bsp-tabs button {
+.bsp-tabs .btn {
   flex: 1;
-  padding: 6px;
-  font-family: var(--body);
   font-size: 1.2rem;
-  color: var(--muted);
-  background: var(--panel);
-  border: none;
-  box-shadow: 0 0 0 2px var(--line);
-  cursor: pointer;
-}
-.bsp-tabs button.on {
-  color: var(--text);
-  box-shadow: 0 0 0 2px var(--yellow);
 }
 .bsp-build {
   display: grid;
@@ -754,19 +727,9 @@
 }
 /* a piece as it stands on the island, how many are left in the corner (on a big screen its cost) */
 .bsp-piece {
-  position: relative;
-  display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  padding: 4px;
-  font-family: var(--body);
+  padding: 5px 4px;
   font-size: 1.2rem;
-  color: var(--text);
-  background: #3a2c6e;
-  border: none;
-  box-shadow: 0 0 0 2px var(--line);
-  cursor: pointer;
 }
 .bsp-piece-img {
   height: 36px;
@@ -775,23 +738,15 @@
 }
 .bsp-left {
   position: absolute;
-  top: 2px;
-  right: 4px;
+  top: 5px;
+  right: 7px;
   font-family: var(--title);
   font-size: 0.5rem;
-  color: var(--muted);
+  opacity: 0.75;
 }
 .bsp-piece .bs-cost {
   flex-wrap: wrap;
   justify-content: center;
-}
-.bsp-piece.on {
-  box-shadow: 0 0 0 3px var(--yellow);
-  background: var(--panel3);
-}
-.bsp-piece:disabled {
-  opacity: 0.35;
-  cursor: default;
 }
 .bsp-trade {
   display: flex;

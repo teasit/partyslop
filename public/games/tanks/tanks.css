@@ -625,40 +625,14 @@
   flex-direction: column;
   gap: 9px;
 }
-/* every button of the pad */
+/* every button of the pad (.btn.tile) */
 .tk-hold,
 .tk-drive,
 .tk-dir {
   flex: none;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   padding: 0;
   font-size: 22px;
-  font-family: var(--body);
-  color: #fff;
-  background: var(--panel2);
-  border: 3px solid var(--line);
-  box-shadow:
-    inset 0 3px 0 rgba(255, 255, 255, 0.12),
-    inset 0 -4px 0 rgba(0, 0, 0, 0.35);
   touch-action: none;
-}
-.tk-hold:active:not(:disabled),
-.tk-drive:active:not(:disabled) {
-  background: var(--panel3);
-  box-shadow: inset 0 3px 0 rgba(0, 0, 0, 0.3);
-}
-.tk-drive.on {
-  background: var(--cyan);
-  color: #000;
-}
-.tk-hold:disabled,
-.tk-drive:disabled,
-.tk-dir:disabled,
-.tk-now:disabled,
-.tk-weapon:disabled {
-  opacity: 0.4;
 }
 
 /* angle and power (or the mark and the bomber's direction), with buttons for the last bit */
@@ -711,10 +685,6 @@
 .tk-dir {
   width: 68px;
   touch-action: manipulation;
-}
-.tk-dir.on {
-  color: #000;
-  background: var(--tk-gold);
 }
 .tk-plane-icon {
   width: 48px;
@@ -810,31 +780,17 @@
   background: var(--orange);
   transition: width 0.15s;
 }
-.tk-now,
-.tk-weapon {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 0;
-  color: #fff;
-  font-family: var(--body);
-  background: rgba(var(--line-rgb), 0.7);
-  border: 3px solid var(--panel2);
-}
 .tk-now {
   flex: none;
   flex-direction: column;
   gap: 2px;
   width: 88px;
   height: 72px;
+  padding: 0 4px;
   font-size: 15px;
-  background: var(--panel);
-  border-color: var(--tk-gold);
 }
-.tk-weapon.on {
-  background: var(--panel3);
-  border-color: var(--tk-gold);
+.tk-weapon {
+  padding: 0;
 }
 .tk-wname {
   max-width: 100%;
@@ -915,8 +871,9 @@
   font-size: 16px;
   color: var(--muted);
 }
-.tk-weapon.on small {
-  color: #fff;
+.tk-weapon.selected :is(small, .tk-wcount) {
+  color: inherit;
+  text-shadow: none;
 }
 .tk-pad.locked .tk-controls {
   filter: saturate(0.6);
@@ -1026,9 +983,12 @@
   .tk-fire {
     height: 56px;
   }
+  .tk-now {
+    gap: 0;
+  }
   .tk-now img {
-    width: 28px;
-    height: 28px;
+    width: 26px;
+    height: 26px;
   }
   .tk-fire {
     font-size: 17px;
@@ -1082,9 +1042,12 @@
   .tk-fire {
     height: 56px;
   }
+  .tk-now {
+    gap: 0;
+  }
   .tk-now img {
-    width: 28px;
-    height: 28px;
+    width: 26px;
+    height: 26px;
   }
   .tk-fire {
     font-size: 15px;
@@ -1264,21 +1227,11 @@ body:has(.tk-pad.dock) {
   gap: 8px;
 }
 .tk-vehicle {
-  display: flex;
   flex-direction: column;
-  align-items: center;
   gap: 2px;
-  padding: 4px 6px 8px;
-  color: #fff;
-  font-family: var(--body);
+  padding: 6px 8px;
   font-size: 15px;
   line-height: 1.15;
-  background: rgba(0, 0, 0, 0.35);
-  border: 3px solid var(--line);
-}
-.tk-vehicle.on {
-  background: var(--panel3);
-  border-color: var(--tk-gold);
 }
 .tk-vehicle canvas {
   width: 88px;

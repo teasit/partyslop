@@ -262,7 +262,7 @@ function Act({
 }) {
   return (
     <button
-      class={`zv-act ${cls}`}
+      class={`btn tile zv-act ${cls}`}
       disabled={off || wait > 0}
       onPointerDown={(e) => {
         e.preventDefault();
@@ -476,7 +476,7 @@ function Streets({
             <Act
               icon="🏃"
               label={t('zivten.player.gullyOut')}
-              cls="go"
+              cls="green"
               on={() => api.send({ a: 'gully', to: 'out' })}
             />
           </>
@@ -497,23 +497,23 @@ function Streets({
               <Act
                 icon="📣"
                 label={t('zivten.player.button')}
-                cls="no"
+                cls="red"
                 off={!d.meets || d.sab?.k === 'raid'}
                 wait={d.meets ? meetWait : 0}
                 on={() => api.send({ a: 'button' })}
               />
             )}
             {buyer && (
-              <Act icon="💶" label={t('zivten.player.sell')} cls="sell" wait={lieLow} on={sale} />
+              <Act icon="💶" label={t('zivten.player.sell')} cls="yellow" wait={lieLow} on={sale} />
             )}
             {can.report && (
-              <Act icon="🚨" label={t('zivten.player.report')} cls="no blinky" on={report} />
+              <Act icon="🚨" label={t('zivten.player.report')} cls="red blinky" on={report} />
             )}
             {cop && (
               <Act
                 icon="⛓️"
                 label={t('zivten.player.bust')}
-                cls="big cop"
+                cls="icon cop"
                 off={!can.bust}
                 wait={can.bustWait}
                 on={bust}
@@ -522,7 +522,7 @@ function Streets({
             <Act
               icon="💪"
               label={t('zivten.player.use')}
-              cls="big go"
+              cls="icon green"
               off={!fix && !goal}
               on={use}
             />

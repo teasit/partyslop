@@ -150,7 +150,7 @@ function VehiclePick({ api, vehicle }: { api: Api; vehicle: Vehicle }) {
       <div class="tk-vehicles" role="radiogroup" aria-label={t('tanks.vehicle.title')}>
         {VEHICLES.map((v) => (
           <button
-            class={mine === v ? 'tk-vehicle on' : 'tk-vehicle'}
+            class={mine === v ? 'btn tile tk-vehicle selected' : 'btn tile tk-vehicle'}
             role="radio"
             aria-checked={mine === v}
             onClick={() => {
@@ -202,7 +202,7 @@ function HoldBtn({
   useEffect(() => stop, []);
   return (
     <button
-      class="tk-hold"
+      class="btn tile tk-hold"
       title={title}
       aria-label={title}
       disabled={disabled}
@@ -912,7 +912,7 @@ function Play({ data: x, api }: Props<'play'>) {
     const short = t(atOnce(w) ? 'tanks.player.aidHint' : `tanks.weaponShort.${w}`);
     return (
       <button
-        class={a.weapon === w ? 'tk-weapon on' : 'tk-weapon'}
+        class={a.weapon === w ? 'btn tile tk-weapon selected' : 'btn tile tk-weapon'}
         title={`${t(`tanks.weapon.${w}`)}: ${short}`}
         aria-label={t(`tanks.weapon.${w}`)}
         aria-pressed={a.weapon === w}
@@ -936,7 +936,7 @@ function Play({ data: x, api }: Props<'play'>) {
   };
   const driveBtn = (dir: number) => (
     <button
-      class={a.driveDir === dir ? 'tk-drive on' : 'tk-drive'}
+      class={a.driveDir === dir ? 'btn tile tk-drive cyan' : 'btn tile tk-drive'}
       title={t('tanks.player.drive')}
       aria-label={`${t('tanks.player.drive')} ${dir < 0 ? '←' : '→'}`}
       disabled={!act || noFuel}
@@ -1056,7 +1056,7 @@ function Play({ data: x, api }: Props<'play'>) {
             {BOMBERS.includes(a.weapon) &&
               [-1, 1].map((d) => (
                 <button
-                  class={a.dir === d ? 'tk-dir on' : 'tk-dir'}
+                  class={a.dir === d ? 'btn tile tk-dir on selected' : 'btn tile tk-dir'}
                   aria-label={t(d > 0 ? 'tanks.player.fromLeft' : 'tanks.player.fromRight')}
                   aria-pressed={a.dir === d}
                   title={t(d > 0 ? 'tanks.player.fromLeft' : 'tanks.player.fromRight')}
@@ -1090,7 +1090,7 @@ function Play({ data: x, api }: Props<'play'>) {
               <div class="tk-weapons">{WEAPONS.map(weaponBtn)}</div>
             ) : (
               <button
-                class="tk-now"
+                class="btn tile tk-now"
                 ref={nowEl}
                 disabled={!act}
                 aria-expanded={open}
