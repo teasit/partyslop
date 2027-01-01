@@ -423,7 +423,9 @@ function Battle({ data: d, api }: Props<'battle'>) {
     <button
       key={pid ?? 'all'}
       type="button"
-      class={['svp-tab', view === pid ? 'on' : '', out ? 'out' : ''].filter(Boolean).join(' ')}
+      class={['btn tile svp-tab', view === pid ? 'on' : '', out ? 'out' : '']
+        .filter(Boolean)
+        .join(' ')}
       style={pid ? { '--c': api.player(pid).color } : {}}
       aria-label={label}
       aria-pressed={view === pid}

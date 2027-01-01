@@ -3,27 +3,28 @@
  *
  * It fires `press` on pointer down (no click delay – a camera shutter must feel instant), and on
  * Enter/Space through the native button. `held` is true while a finger is on it. A cooldown shows
- * as a ring that fills up again (`cooldown(ms)`); presses during the cooldown fire `denied`.
+ * as its outline filling up again (`cooldown(ms)`); presses during the cooldown fire `denied`.
  * While held, moving the finger fires `drag` ({ detail: { dx, dy } }, CSS px) – the button doubles
  * as a small touchpad (aiming with the shutter held).
  *
- * Content: the slotted children (an icon). Styling: `--pp-btn-bg`, `--pp-btn-ring`, `--pp-btn-size`.
+ * It looks like a round .btn, only with finer pixels: a flat face, its side and the outline (the
+ * shape is in pixel.css, `held` presses it down).
+ * Content: the slotted children (an icon). Styling: `--pp-btn-bg` (the face, one flat colour of the
+ * theme), `--side`, `--pp-btn-ring` (the cooldown), `--pp-btn-size`.
  */
 
 const CSS = `
 :host { display: inline-block; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-button { position: relative; width: var(--pp-btn-size, 120px); height: var(--pp-btn-size, 120px); border-radius: 50%; border: 0; padding: 0; cursor: pointer;
-  display: flex; align-items: center; justify-content: center; color: #fff; font: inherit; touch-action: none;
-  background: var(--pp-btn-bg, radial-gradient(circle at 35% 30%, #ff7a86, #e0182f 55%, #8a0718));
-  box-shadow: 0 0 0 5px rgba(0, 0, 0, .55), 0 6px 0 rgba(0, 0, 0, .45); transition: transform .06s, filter .2s; }
-button:focus-visible { outline: 3px solid #ffe14d; outline-offset: 4px; }
-:host([held]) button { transform: translateY(4px) scale(.96); box-shadow: 0 0 0 5px rgba(0, 0, 0, .55), 0 2px 0 rgba(0, 0, 0, .45); }
-:host([cooling]) button { filter: grayscale(.85) brightness(.7); }
-.ring { position: absolute; inset: -9px; border-radius: 50%; pointer-events: none;
-  background: conic-gradient(var(--pp-btn-ring, #ffe14d) calc(var(--charge, 1) * 360deg), rgba(255, 255, 255, .12) 0);
-  -webkit-mask: radial-gradient(circle, transparent 62%, #000 63%); mask: radial-gradient(circle, transparent 62%, #000 63%); }
-:host(:not([cooling])) .ring { animation: ready 1.2s ease-in-out infinite; }
-@keyframes ready { 50% { filter: drop-shadow(0 0 8px var(--pp-btn-ring, #ffe14d)); } }
+button { position: relative; width: var(--btn-size); height: calc(var(--btn-size) + var(--btn-depth)); padding: 0; cursor: pointer;
+  border: 0; border-top: var(--btn-down) solid transparent; border-bottom: calc(var(--btn-depth) - var(--btn-down)) solid transparent;
+  display: flex; align-items: center; justify-content: center; color: inherit; font: inherit; touch-action: none;
+  background: var(--pp-btn-bg); background-clip: padding-box; clip-path: var(--btn-shape); outline: 0; transition: filter .2s; }
+button::before, .ring { content: ''; position: absolute; inset: calc(var(--btn-down) * -1) 0 calc(var(--btn-down) - var(--btn-depth)); pointer-events: none; }
+button::before { z-index: -1; background: linear-gradient(var(--side), var(--side)), var(--pp-btn-bg); clip-path: var(--btn-side); }
+.ring { background: var(--line); box-shadow: 0 0 0 2px var(--line); clip-path: var(--btn-ring); }
+button:focus-visible .ring { background: #fff; box-shadow: 0 0 0 2px #fff; }
+:host([cooling]) button { filter: saturate(.35) brightness(.75); }
+:host([cooling]) .ring { background: conic-gradient(var(--pp-btn-ring, var(--yellow)) calc(var(--charge, 1) * 360deg), var(--line) 0); }
 .label { pointer-events: none; display: flex; align-items: center; justify-content: center; }
 `;
 

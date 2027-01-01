@@ -36,23 +36,23 @@ export interface TiltMark {
 
 const CSS = `
 :host { display: flex; flex-direction: column; align-items: center; gap: 6px; user-select: none; -webkit-user-select: none; touch-action: none; min-height: 120px; }
-.gauge { position: relative; flex: 1; width: 34px; min-height: 90px; border-radius: 17px; background: rgba(0, 0, 0, .45);
-  box-shadow: inset 0 0 0 2px var(--pp-tilt-ring, rgba(255, 255, 255, .3)); overflow: hidden; }
+.gauge { position: relative; flex: 1; width: 34px; min-height: 90px; background: rgba(var(--panel-rgb), .8);
+  box-shadow: inset 0 0 0 3px var(--pp-tilt-ring, var(--line)); overflow: hidden; }
 .tick { position: absolute; left: 8px; right: 8px; height: 2px; margin-top: -1px; background: rgba(255, 255, 255, .25); }
 .tick.zero { left: 3px; right: 3px; background: rgba(255, 255, 255, .6); }
-.mark { position: absolute; left: 2px; right: 2px; height: 6px; margin-top: -3px; border-radius: 3px; opacity: .9; transition: top .15s; }
-.marker { position: absolute; left: -2px; right: -2px; height: 10px; margin-top: -5px; border-radius: 5px; background: var(--pp-tilt-marker, #3ef2ff);
-  box-shadow: 0 0 10px var(--pp-tilt-marker, #3ef2ff); }
-.val { font: 12px/1 ui-monospace, monospace; color: rgba(255, 255, 255, .8); min-width: 4ch; text-align: center; }
-input { display: none; margin: 0; width: 34px; flex: 1; writing-mode: vertical-lr; direction: rtl; accent-color: var(--pp-tilt-marker, #3ef2ff); }
+.mark { position: absolute; left: 2px; right: 2px; height: 6px; margin-top: -3px; opacity: .9; transition: top .15s; }
+.marker { position: absolute; left: -2px; right: -2px; height: 10px; margin-top: -5px; background: var(--pp-tilt-marker, var(--cyan));
+  box-shadow: 0 0 0 2px var(--line); }
+.val { font: 15px/1 var(--body); color: rgba(255, 255, 255, .8); min-width: 4ch; text-align: center; }
+input { display: none; margin: 0; width: 34px; flex: 1; writing-mode: vertical-lr; direction: rtl; accent-color: var(--pp-tilt-marker, var(--cyan)); }
 :host([mode="manual"]) input { display: block; }
 :host([mode="manual"]) .gauge { display: none; }
-button { font: 11px/1.2 system-ui, sans-serif; color: #fff; background: rgba(255, 255, 255, .14); border: 0; border-radius: 6px; padding: 5px 7px; cursor: pointer; }
-.ask { display: none; background: #ffe14d; color: #111; font-weight: 700; }
+button { font: 15px/1.1 var(--body); color: #fff; background: var(--panel2); border: 0; box-shadow: inset 0 0 0 2px var(--line), inset 0 -5px 0 rgba(0, 0, 0, .5); padding: 6px 8px 9px; cursor: pointer; }
+.ask { display: none; background: var(--yellow); color: var(--line); }
 :host([mode="ask"]) .ask { display: block; }
 :host(:not([mode="sensor"])) .cal { display: none; }
-:host([warn]) .cal { background: #ffe14d; color: #111; font-weight: 700; animation: warn 0.9s ease-in-out infinite alternate; }
-@keyframes warn { from { box-shadow: 0 0 0 0 rgba(255, 225, 77, .9); } to { box-shadow: 0 0 0 8px rgba(255, 225, 77, 0); transform: scale(1.12); } }
+:host([warn]) .cal { background: var(--yellow); color: var(--line); animation: warn 0.9s ease-in-out infinite alternate; }
+@keyframes warn { to { transform: scale(1.12); } }
 `;
 
 export class PpTilt extends HTMLElement {

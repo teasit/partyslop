@@ -268,28 +268,22 @@
   gap: 4px;
 }
 .svp-tab {
-  position: relative;
-  display: flex;
+  --bw: 2px;
+  --bc: var(--c, var(--line));
   flex: 1;
-  align-items: center;
-  justify-content: center;
-  min-width: 0;
-  height: 44px;
+  height: 48px;
   padding: 0;
-  background: var(--panel);
-  border: 3px solid var(--c, var(--line));
-  cursor: pointer;
 }
 .svp-tab.on {
-  background: var(--c, var(--line));
+  background: var(--c, var(--panel3));
 }
 .svp-tab.out {
   opacity: 0.4;
 }
 .svp-count {
   position: absolute;
-  right: -3px;
-  top: -5px;
+  right: 5px;
+  top: 4px;
   min-width: 18px;
   background: var(--sv-gold);
   color: #140c1c;

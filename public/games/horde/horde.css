@@ -372,12 +372,8 @@
 
 /* ---------------------------------------------------------------- phone: the twin-stick pad */
 /* the shell and the ⚙ panel: shared-player.css (.pp-pad …) */
-.hd-pad {
-  --pp-panel: #131a30;
-  --pp-pad-bg: radial-gradient(circle at 50% 40%, #1a2038, #07080f);
-}
 .hd-pad.down {
-  --pp-pad-bg: radial-gradient(circle at 50% 40%, #3a1420, #10050a);
+  --pp-pad-tint: rgba(255, 64, 87, 0.18);
 }
 .hd-phud {
   position: absolute;
@@ -422,14 +418,14 @@
   flex: 1 1 0;
 }
 .hd-plvl {
-  color: #ffd23f;
+  color: var(--yellow);
   font-size: 14px;
 }
 .hd-pwave {
   font-size: 13px;
   white-space: nowrap;
-  background: rgba(0, 0, 0, 0.6);
-  color: #ffd23f;
+  background: rgba(var(--line-rgb), 0.6);
+  color: var(--yellow);
 }
 
 .hd-zone {
@@ -463,12 +459,8 @@
   flex: 1;
   background: transparent;
 }
-.hd-zone.left pp-joystick {
-  --pp-stick-glow: rgba(62, 224, 255, 0.6);
-}
 .hd-zone.right pp-joystick {
-  --pp-stick-glow: rgba(255, 64, 87, 0.7);
-  --pp-stick-ring: rgba(255, 120, 130, 0.45);
+  --pp-stick-knob: var(--danger);
 }
 
 .hd-center {
@@ -504,17 +496,18 @@
 }
 .hd-pgun-name {
   font-size: 13px;
-  color: #ccd;
+  color: var(--muted);
 }
 .hd-pammo {
   font-size: 22px;
-  color: #ffd23f;
+  color: var(--yellow);
   font-variant-numeric: tabular-nums;
 }
 .hd-pammo.empty {
-  color: #ff4057;
+  color: var(--red);
 }
 .hd-center pp-button.hd-swap {
+  --pp-btn-bg: var(--panel2);
   --pp-btn-size: calc(min(20vw, 26vh) * var(--k));
 }
 .hd-swap-ico {
@@ -539,21 +532,9 @@
 .hd-emotes::-webkit-scrollbar {
   display: none;
 }
-.hd-emote-btn {
-  flex: none;
-  background: rgba(0, 0, 0, 0.55);
-  border: 0;
-  padding: 3px;
-  cursor: pointer;
-  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.12);
-  touch-action: manipulation;
-}
 .hd-emote-btn > * {
   width: 26px !important;
   height: 26px !important;
-}
-.hd-emotes.cool .hd-emote-btn {
-  opacity: 0.35;
 }
 .hd-emotes.cool::after {
   content: '';
@@ -562,7 +543,7 @@
   right: 2px;
   bottom: 0;
   height: 3px;
-  background: #ffd23f;
+  background: var(--yellow);
   transform-origin: left;
   animation: hd-cd 5s linear forwards;
 }
@@ -584,22 +565,22 @@
   text-align: center;
   font-size: 15px;
   padding: 8px 12px;
-  background: rgba(0, 0, 0, 0.75);
-  border: 2px solid #3ee0ff;
+  background: rgba(var(--line-rgb), 0.75);
+  border: 2px solid var(--cyan);
   z-index: 4;
   pointer-events: none;
 }
 .hd-status.bad {
-  border-color: #ff4057;
+  border-color: var(--red);
   color: #ffc0c8;
 }
 .hd-status.won {
-  border-color: #ffd23f;
-  color: #ffd23f;
+  border-color: var(--yellow);
+  color: var(--yellow);
   font-size: 20px;
 }
 .hd-status.lost {
-  border-color: #ff4057;
+  border-color: var(--red);
   color: #ff9aa6;
   font-size: 18px;
 }
@@ -621,8 +602,8 @@
   top: 52%;
   transform: translateX(-50%);
   padding: 8px 14px;
-  background: rgba(0, 0, 0, 0.8);
-  border: 2px solid #ffd23f;
+  background: rgba(var(--line-rgb), 0.8);
+  border: 2px solid var(--yellow);
   font-size: 15px;
   z-index: 5;
   opacity: 0;
@@ -634,11 +615,11 @@
   opacity: 1;
 }
 .hd-toast.bad {
-  border-color: #ff4057;
+  border-color: var(--red);
   color: #ffb0b8;
 }
 .hd-toast.good {
-  border-color: #6fdc4a;
+  border-color: var(--green);
 }
 .hd-keys {
   position: absolute;
@@ -647,7 +628,7 @@
   bottom: 2px;
   text-align: center;
   font-size: 11px;
-  color: rgba(255, 255, 255, 0.4);
+  color: var(--muted);
   pointer-events: none;
   z-index: 2;
 }
@@ -667,11 +648,12 @@
   pointer-events: auto;
 }
 .hd-pad.pp-viewing .hd-center pp-button.hd-swap {
+  --pp-btn-bg: var(--panel2);
   --pp-btn-size: calc(min(14vw, 17vh) * var(--k));
 }
 .hd-pad.pp-viewing .hd-gunbox {
   padding: 4px 8px;
-  background: rgba(0, 0, 0, 0.45);
+  background: rgba(var(--line-rgb), 0.45);
 }
 .hd-pad.pp-viewing .hd-emotes {
   flex: 0 0 100%;

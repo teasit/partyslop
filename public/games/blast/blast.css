@@ -431,13 +431,8 @@
 
 /* ---------------------------------------------------------------- phone */
 /* the pad layout, sizes (⚙), settings and toast: shared-player.css (.pp-pad …) */
-.bl-pad {
-  --pp-accent: #ffd23f;
-  --pp-panel: #1e1410;
-  --pp-pad-bg: radial-gradient(circle at 50% 40%, #3a2a1a, #140c06);
-}
 .bl-pad.ghost {
-  --pp-pad-bg: radial-gradient(circle at 50% 40%, #2a2a4a, #0c0c1a);
+  --pp-pad-tint: rgba(74, 140, 255, 0.16);
 }
 .bl-hud {
   position: absolute;
@@ -485,11 +480,11 @@
 }
 .bl-hud .chip {
   font-size: 13px;
-  background: rgba(0, 0, 0, 0.6);
+  background: rgba(var(--line-rgb), 0.6);
 }
 .bl-badge {
   border-bottom: 3px solid var(--tc, transparent);
-  color: var(--bl-gold, #ffd23f);
+  color: var(--bl-gold, var(--yellow));
 }
 /* the kit: under the clock, smaller than the rest (it gets more chips during a round) */
 .bl-kitbox {
@@ -523,13 +518,13 @@
 .bl-left pp-joystick {
   flex: 1;
   background: transparent;
-  --pp-stick-glow: rgba(255, 176, 44, 0.6);
 }
 /* the bomb button: as big as the corner allows (the top right is the HUD) */
 .bl-right pp-button.bl-bomb {
   --pp-btn-size: min(calc(min(38vw, 50vh) * var(--ctl)), 62vh, 42vw);
 }
 .bl-right pp-button.bl-fuse {
+  --pp-btn-bg: var(--panel2);
   --pp-btn-size: min(calc(min(16vw, 19vh) * var(--ctl)), 24vh);
   margin-bottom: 4vh;
 }
@@ -559,24 +554,9 @@
 .bl-emotes::-webkit-scrollbar {
   display: none;
 }
-.bl-emote-btn {
-  flex: none;
-  background: rgba(0, 0, 0, 0.55);
-  border: 0;
-  padding: 4px;
-  cursor: pointer;
-  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.12);
-  touch-action: manipulation;
-}
 .bl-emote-btn > * {
   width: calc(32px * var(--ctl)) !important;
   height: calc(32px * var(--ctl)) !important;
-}
-.bl-emote-btn:active {
-  transform: scale(0.88);
-}
-.bl-emotes.cool .bl-emote-btn {
-  opacity: 0.35;
 }
 .bl-emotes.cool::after {
   content: '';
@@ -585,7 +565,7 @@
   right: 4px;
   bottom: 1px;
   height: 3px;
-  background: #ffd23f;
+  background: var(--yellow);
   transform-origin: left;
   animation: bl-cd 5s linear forwards;
 }
@@ -607,14 +587,14 @@
   text-align: center;
   font-size: calc(15px * var(--ctl));
   padding: 8px 12px;
-  background: rgba(0, 0, 0, 0.7);
+  background: rgba(var(--line-rgb), 0.7);
   border: 2px solid #ff5a3a;
   z-index: 3;
   pointer-events: none;
 }
 .bl-status.won {
-  border-color: #ffd23f;
-  color: #ffd23f;
+  border-color: var(--yellow);
+  color: var(--yellow);
   font-size: calc(20px * var(--ctl));
 }
 .bl-pcount {
@@ -640,7 +620,7 @@
   overflow: hidden;
   background: #111;
   will-change: transform;
-  box-shadow: 0 0 0 4px var(--pp-accent);
+  box-shadow: 0 0 0 4px var(--yellow);
 }
 /* (the stage draws only the part of the arena on the screen, phoneview.tsx) */
 .bl-cam .bl-canvas {
@@ -721,7 +701,7 @@
   text-align: center;
 }
 .bl-ppts {
-  color: #ffd23f;
+  color: var(--yellow);
 }
 .bl-pmove {
   font-size: 18px;

@@ -68,7 +68,7 @@ export function PhoneViewButton({ view, say }: { view: PhoneView; say: (text: st
   if (!view.can) return null;
   return (
     <button
-      class="chip pp-pad-gear pp-view-btn"
+      class="btn tile pp-pad-btn pp-pad-gear pp-view-btn"
       aria-label={t('common.pad.view')}
       aria-pressed={view.on}
       onClick={() => {

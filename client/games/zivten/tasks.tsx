@@ -57,16 +57,19 @@ function Tap({
   cls = '',
   on,
   off = false,
+  bare = false,
   children,
 }: {
   cls?: string;
   on: () => void;
   off?: boolean;
+  /** only the area to tap: what is in it is the picture */
+  bare?: boolean;
   children?: ComponentChildren;
 }) {
   return (
     <button
-      class={`zv-tap ${cls}`}
+      class={`${bare ? '' : 'btn tile '}zv-tap ${cls}`}
       disabled={off}
       onPointerDown={(e) => {
         e.preventDefault();
@@ -96,7 +99,7 @@ function HoldButton({
   };
   return (
     <button
-      class="zv-tap zv-hold"
+      class="btn tile yellow zv-tap zv-hold"
       onPointerDown={(e) => {
         e.preventDefault();
         held.current = true;
@@ -210,7 +213,7 @@ function InOrder({
       <Do>{text}</Do>
       <div class={`zv-plan ${cls}`}>
         {parts.map((p, i) => (
-          <span class={i < done.length ? 'on' : ''}>{p}</span>
+          <span class={i < done.length ? 'selected' : ''}>{p}</span>
         ))}
       </div>
       <div class="zv-row">
@@ -255,7 +258,7 @@ function Neon({ api, win }: MiniProps) {
       <div class="zv-wires">
         <div>
           {range(4).map((i) => (
-            <Tap cls={from === i ? 'on' : ''} off={done.includes(i)} on={() => setFrom(i)}>
+            <Tap cls={from === i ? 'selected' : ''} off={done.includes(i)} on={() => setFrom(i)}>
               <b style={{ background: WIRES[i] }} />
             </Tap>
           ))}
@@ -319,7 +322,10 @@ function Keys({ api, win }: MiniProps) {
       ) : (
         <div class="zv-row">
           {range(9).map((r) => (
-            <Tap cls={rooms.indexOf(r) >= 0 && rooms.indexOf(r) < n ? 'on' : ''} on={() => tap(r)}>
+            <Tap
+              cls={rooms.indexOf(r) >= 0 && rooms.indexOf(r) < n ? 'selected' : ''}
+              on={() => tap(r)}
+            >
               {61 + r}
             </Tap>
           ))}
@@ -390,6 +396,7 @@ function Cups({ api, win }: MiniProps) {
       <div class="zv-cups">
         {at.map((p, cup) => (
           <Tap
+            bare
             cls={phase === 'show' && cup === 0 ? 'up' : ''}
             off={phase !== 'pick'}
             on={() => tap(cup)}
@@ -424,7 +431,7 @@ function Sauce({ api, win }: MiniProps) {
       <div class="zv-row">
         {SAUCE.map((e, i) => (
           <Tap
-            cls={on.includes(i) ? 'on' : ''}
+            cls={on.includes(i) ? 'selected' : ''}
             on={() => setOn(on.includes(i) ? on.filter((x) => x !== i) : [...on, i])}
           >
             <Emoji e={e} size={30} raw />
@@ -432,7 +439,7 @@ function Sauce({ api, win }: MiniProps) {
           </Tap>
         ))}
       </div>
-      <Tap cls="go" on={submit}>
+      <Tap cls="green" on={submit}>
         {api.t('zivten.game.sauce.submit')}
       </Tap>
       {oops}
@@ -530,7 +537,7 @@ function Slots({ api, win }: MiniProps) {
       <Do>{api.t('zivten.game.slots.do')}</Do>
       <div class="zv-reels">
         {pos.map((p, i) => (
-          <Tap cls={stop[i] ? 'on' : ''} off={stop[i]} on={() => tap(i)}>
+          <Tap cls={stop[i] ? 'selected' : ''} off={stop[i]} on={() => tap(i)}>
             <Emoji e={REEL[p]} size={64} raw />
           </Tap>
         ))}
@@ -566,10 +573,10 @@ function Bouncer({ api, win }: MiniProps) {
         <i>{api.t('zivten.game.bouncer.g')}</i>
       </div>
       <div class="zv-row">
-        <Tap cls="go" on={() => tap(true)}>
+        <Tap cls="green" on={() => tap(true)}>
           {api.t('zivten.game.bouncer.in')}
         </Tap>
-        <Tap cls="no" on={() => tap(false)}>
+        <Tap cls="red" on={() => tap(false)}>
           {api.t('zivten.game.bouncer.out')}
         </Tap>
       </div>
@@ -596,10 +603,10 @@ function Pump({ api, win }: MiniProps) {
         <Emoji e="💪" size={64} raw />
       </div>
       <div class="zv-row">
-        <Tap cls={n % 2 ? '' : 'on'} on={() => tap(0)}>
+        <Tap cls={n % 2 ? '' : 'selected'} on={() => tap(0)}>
           {api.t('zivten.game.pump.l')}
         </Tap>
-        <Tap cls={n % 2 ? 'on' : ''} on={() => tap(1)}>
+        <Tap cls={n % 2 ? 'selected' : ''} on={() => tap(1)}>
           {api.t('zivten.game.pump.r')}
         </Tap>
       </div>
@@ -628,7 +635,7 @@ function Ink({ api, win }: MiniProps) {
         <div class="zv-inked">{text.slice(0, Math.ceil((text.length * n) / dots.length))}</div>
         {dots.map((d, i) => (
           <div class="zv-dot" style={{ left: `${d.x}%`, top: `${d.y}%` }}>
-            <Tap off={i < n} on={() => tap(i)}>
+            <Tap cls="icon" off={i < n} on={() => tap(i)}>
               {i + 1}
             </Tap>
           </div>
@@ -667,7 +674,7 @@ function Deal({ api, win }: MiniProps) {
           <div class="zv-needle" />
         </div>
       </div>
-      <Tap cls="go" on={hit}>
+      <Tap cls="green" on={hit}>
         {api.t('zivten.game.deal.hit')}
       </Tap>
       {oops}

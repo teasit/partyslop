@@ -200,7 +200,7 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
   const rushEl = h('div.kt-rush');
   // the kart sounds are this phone's sound effects: one tap turns them on and off
   const sfx = chipSound(audio, 'sfx');
-  const soundBtn = h('button.kt-sound', {
+  const soundBtn = h('button.btn.tile.pp-pad-btn.kt-sound', {
     type: 'button',
     onclick: () => {
       audio.unlock();
@@ -249,7 +249,7 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
   );
   const left = h('div.pp-pad-left.kt-left');
   const wheelIcon = h('div.kt-wheel', h('div.kt-wheel-rim', h('div.kt-wheel-dot')));
-  const calib = h('button.kt-calib', { type: 'button' }, t('kart.hud.calibrate'));
+  const calib = h('button.btn.tile.kt-calib', { type: 'button' }, t('kart.hud.calibrate'));
   const askBtn = h('button.btn.yellow.kt-ask.hidden', { type: 'button' }, t('kart.hud.allow'));
   const pad = h(
     'div.kt-pad',

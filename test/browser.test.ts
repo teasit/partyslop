@@ -2578,7 +2578,12 @@ test(
           const out = [...document.querySelectorAll('.ep-dock button')].filter((el) => {
             const b = el.getBoundingClientRect();
             return b.left < 0 || b.right > innerWidth + 1 || b.top < dock.top || b.bottom > innerHeight + 1 ||
-              b.width < 40 || b.height < 18 || el.scrollHeight > el.clientHeight + 2;
+              b.width < 40 || b.height < 18 ||
+              // what is in it stays on its face (scrollHeight would count the side of a .btn)
+              [...el.children].some((c) => {
+                const k = c.getBoundingClientRect(), side = parseFloat(getComputedStyle(el).borderBottomWidth);
+                return k.top < b.top - 2 || k.bottom > b.bottom - side + 2;
+              });
           });
           return { wide: dock.width === innerWidth && tv.width === innerWidth,
             stacked: Math.abs(tv.bottom - dock.top) <= 1 && Math.abs(dock.bottom - innerHeight) <= 1,

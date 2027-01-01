@@ -371,9 +371,8 @@
 }
 /* the shell, the sides (left-handed: swapped) and the ⚙ panel: shared-player.css (.pp-pad …) */
 .kt-pad {
-  --pp-accent: var(--kt-gold);
-  --pp-panel: var(--bg2);
-  --pp-pad-bg: #0e0820;
+  --kt-gold: var(--yellow);
+  --kt-hot: var(--red);
 }
 .kt-hud {
   position: absolute;
@@ -388,8 +387,8 @@
   padding: max(6px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) 0
     max(12px, env(safe-area-inset-left));
   text-shadow:
-    0 2px 0 #140c1c,
-    0 0 6px rgba(0, 0, 0, 0.6);
+    0 2px 0 var(--line),
+    0 0 6px rgba(var(--line-rgb), 0.6);
 }
 .kt-hud-l {
   display: flex;
@@ -415,14 +414,6 @@
   display: flex;
   align-items: center;
   gap: 10px;
-}
-.kt-sound {
-  pointer-events: auto;
-  display: flex;
-  padding: 8px;
-  background: rgba(20, 12, 28, 0.6);
-  border: 0;
-  border-radius: 8px;
 }
 /* speed lines from the edges while boosting */
 .kt-rush {
@@ -456,35 +447,37 @@
 }
 .kt-left pp-joystick {
   align-self: stretch;
-  --pp-stick-glow: rgba(255, 210, 63, 0.6);
 }
 .kt-right {
   top: auto;
 }
 pp-button.kt-drift {
   --pp-btn-size: calc(min(30vw, 40vh) * var(--k));
-  --pp-btn-bg: radial-gradient(circle at 35% 30%, #8a7cc0, #3e2d72 60%, #1d1338);
-  font-size: 18px;
-  color: #fff;
+  --pp-btn-bg: var(--panel2);
+  font-family: var(--title);
+  font-size: 14px;
 }
 .kt-pad[data-lvl='0'] pp-button.kt-drift {
-  --pp-btn-bg: radial-gradient(circle at 35% 30%, #f4f0ff, #8a7cc0 60%, #3e2d72);
+  --pp-btn-bg: var(--panel3);
 }
 .kt-pad[data-lvl='1'] pp-button.kt-drift {
-  --pp-btn-bg: radial-gradient(circle at 35% 30%, #9ac0ff, #4a8cff 60%, #1d3a80);
+  --pp-btn-bg: var(--blue);
 }
 .kt-pad[data-lvl='2'] pp-button.kt-drift {
-  --pp-btn-bg: radial-gradient(circle at 35% 30%, #ffd0a0, #ff9a3c 60%, #8a4a10);
+  --pp-btn-bg: var(--orange);
+  color: var(--line);
+  text-shadow: none;
 }
 .kt-pad[data-lvl='3'] pp-button.kt-drift {
-  --pp-btn-bg: radial-gradient(circle at 35% 30%, #e0c0ff, #b36bff 60%, #5a2a90);
+  --pp-btn-bg: var(--purple);
 }
 pp-button.kt-drift.off {
   opacity: 0.45;
 }
 pp-button.kt-itembtn {
   --pp-btn-size: calc(min(20vw, 26vh) * var(--k));
-  --pp-btn-bg: radial-gradient(circle at 35% 30%, #fff3a0, #ffd23f 60%, #9a7210);
+  --pp-btn-bg: var(--yellow);
+  --side: rgba(125, 40, 0, 0.5);
   margin-bottom: 8vh;
 }
 pp-button.kt-itembtn.empty {
@@ -498,15 +491,13 @@ pp-button.kt-itembtn.empty {
 }
 pp-button.kt-gas {
   --pp-btn-size: calc(min(18vw, 26vh) * var(--k));
-  --pp-btn-bg: radial-gradient(circle at 35% 30%, #c8ffb0, #6fdc4a 60%, #22661a);
+  --pp-btn-bg: var(--green);
   font-size: 26px;
-  color: #fff;
 }
 pp-button.kt-brake {
   --pp-btn-size: calc(min(18vw, 24vh) * var(--k));
-  --pp-btn-bg: radial-gradient(circle at 35% 30%, #ff9a9a, #ff4057 60%, #80101e);
+  --pp-btn-bg: var(--danger);
   font-size: 26px;
-  color: #fff;
 }
 .kt-item {
   position: relative;
@@ -528,18 +519,16 @@ pp-button.kt-brake {
   bottom: -8px;
   font-size: 16px;
   color: #fff;
-  text-shadow: 0 2px 0 #140c1c;
+  text-shadow: 0 2px 0 var(--line);
 }
 /* the second slot: a small one at the edge of the button, only there when it holds something */
 .kt-next {
   position: absolute;
-  left: -30px;
-  top: -26px;
+  left: -18px;
+  top: -20px;
   display: flex;
-  padding: 5px;
-  border-radius: 50%;
-  background: #140c1c;
-  border: 2px solid var(--kt-gold);
+  padding: 3px;
+  background: var(--line);
 }
 .kt-next:empty {
   display: none;
@@ -560,7 +549,7 @@ pp-button.kt-brake {
   height: 100%;
   border-radius: 50%;
   border: 6px solid rgba(244, 240, 255, 0.85);
-  box-shadow: 0 0 0 2px #140c1c;
+  box-shadow: 0 0 0 2px var(--line);
   transform: rotate(var(--a, 0deg));
   position: relative;
 }
@@ -575,15 +564,8 @@ pp-button.kt-brake {
   background: var(--kt-gold);
 }
 .kt-calib {
-  font:
-    12px/1.2 system-ui,
-    sans-serif;
-  color: #fff;
-  background: rgba(20, 12, 28, 0.6);
-  border: 0;
-  border-radius: 6px;
-  padding: 5px 8px;
   max-width: 120px;
+  font-size: 15px;
 }
 .kt-ask {
   position: absolute;
@@ -598,8 +580,8 @@ pp-button.kt-brake {
   top: 22%;
   transform: translateX(-50%) scale(0.9);
   padding: 8px 14px;
-  background: rgba(20, 12, 28, 0.8);
-  border: 2px solid #c9bfe8;
+  background: rgba(var(--line-rgb), 0.85);
+  border: 2px solid var(--panel3);
   font-size: 20px;
   z-index: 4;
   opacity: 0;
@@ -650,10 +632,11 @@ pp-button.kt-brake {
 }
 pp-button.kt-rearbtn {
   --pp-btn-size: calc(min(14vh, 64px) * var(--k));
-  --pp-btn-bg: rgba(20, 12, 28, 0.6);
+  --pp-btn-bg: var(--panel2);
 }
 .kt-pad.rear pp-button.kt-rearbtn {
   --pp-btn-bg: var(--kt-gold);
+  --side: rgba(125, 40, 0, 0.5);
 }
 .kt-warn {
   position: absolute;
@@ -696,27 +679,13 @@ pp-button.kt-rearbtn {
 .kt-emotes::-webkit-scrollbar {
   display: none;
 }
-.kt-emote-btn {
-  flex: none;
-  background: rgba(20, 12, 28, 0.6);
-  border: 0;
-  border-radius: 8px;
-  padding: 4px;
-  touch-action: manipulation;
-}
-.kt-emote-btn:active {
-  transform: scale(0.88);
-}
-.kt-emotes.cool .kt-emote-btn {
-  opacity: 0.35;
-}
 .kt-keys {
   position: absolute;
   left: 50%;
   bottom: 8px;
   transform: translateX(-50%);
   font-size: 13px;
-  color: rgba(255, 255, 255, 0.7);
+  color: var(--muted);
   z-index: 2;
   pointer-events: none;
 }
@@ -732,13 +701,14 @@ pp-button.kt-rearbtn {
   position: relative;
 }
 .kt-garage {
-  --pp-accent: var(--kt-gold);
-  --pp-panel: var(--bg2);
+  --kt-gold: var(--yellow);
   position: absolute;
   inset: 0;
   display: grid;
   grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-  background: #0e0820;
+  background:
+    var(--pattern) 0 0 / var(--pattern-size),
+    var(--bg);
 }
 .kt-gopts {
   display: flex;
@@ -781,16 +751,13 @@ pp-button.kt-rearbtn {
   gap: 6px;
 }
 .kt-gpick .pp-opt {
-  flex: 1;
-  min-width: 0;
-  padding: 8px 4px;
-  font-size: clamp(13px, 2vw, 18px);
+  font-size: clamp(15px, 2.2vw, 20px);
 }
 .kt-ginfo {
   grid-column: 2;
   font-size: 12px;
   line-height: 1.25;
-  color: rgba(255, 255, 255, 0.65);
+  color: var(--muted);
 }
 .kt-gshow {
   position: relative;
@@ -816,8 +783,8 @@ pp-button.kt-rearbtn {
   font-size: 22px;
   color: var(--kt-gold);
   text-shadow:
-    0 2px 0 #140c1c,
-    0 0 6px rgba(0, 0, 0, 0.6);
+    0 2px 0 var(--line),
+    0 0 6px rgba(var(--line-rgb), 0.6);
 }
 .kt-gready {
   position: absolute;
