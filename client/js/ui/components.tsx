@@ -103,7 +103,8 @@ export function Face({
   pose = 'idle',
 }: {
   p: Look;
-  size?: number;
+  /** CSS pixels, or a CSS length that grows with the screen (`4vh`: as big on a 4K TV) */
+  size?: number | string;
   cls?: string;
   pose?: Pose;
 }) {

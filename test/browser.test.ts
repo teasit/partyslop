@@ -1171,6 +1171,41 @@ test(
 );
 
 test(
+  "browser: Kritzeln's figures take the same part of the picture on a 4K TV, 16 players fit",
+  { skip },
+  async () => {
+    for (const [width, height] of [
+      [1920, 1080],
+      [3840, 2160],
+    ]) {
+      const ctx = await b.browser.newContext({ viewport: { width, height } });
+      try {
+        const { page, errors } = await b.openIn(
+          ctx,
+          '/preview.html?game=draw&fixture=turn&players=8&nosettle',
+        );
+        await page.waitForSelector('html[data-preview="ready"]', { timeout: 30_000 });
+        const face = async (sel: string) =>
+          (await page.locator(`${sel} .face`).first().boundingBox())!.height / height;
+        assert.ok((await face('.dr-head')) > 0.08, `${width}: who draws is easy to see`);
+        assert.ok((await face('.dr-scores')) > 0.035, `${width}: the faces in the scores`);
+        assert.ok((await face('.dr-feed')) > 0.035, `${width}: the faces at the guesses`);
+        // the preview has 8 players, the game takes 16: the rows once more
+        const [need, room] = await page.evaluate<[number, number]>(`(() => {
+          const list = document.querySelector('.dr-scores');
+          for (const row of [...list.children]) list.append(row.cloneNode(true));
+          return [list.scrollHeight, list.parentElement.clientHeight];
+        })()`);
+        assert.ok(need <= room, `${width}: 16 rows fit (${need} of ${room} px)`);
+        assert.deepEqual(errors, []);
+      } finally {
+        await ctx.close();
+      }
+    }
+  },
+);
+
+test(
   'browser: Panzerschlacht on a PC – its own layout is the whole page, nothing out of the window',
   { skip },
   async () => {
