@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.26.0](https://github.com/teasit/partyslop/compare/v0.25.0...v0.26.0) (2027-01-01)
+
+
+### Features
+
+* **teams:** the quiz games can be played in teams ([e49d3d5](https://github.com/teasit/partyslop/commit/e49d3d5f7d8bb9559f38ceccb85dd078ad54dcfb))
+
+
+### Bug fixes
+
+* **draw:** the figures on the TV are much bigger, on a 4K TV too ([912d559](https://github.com/teasit/partyslop/commit/912d559fa35ad30196818b7799e9311a722dd9c5))
+* **tv:** every game is as big on a 4K TV as on a Full HD one ([36eeea3](https://github.com/teasit/partyslop/commit/36eeea3d2df027381d52a218d0b506551ef1263e))
+
 ## [0.25.0](https://github.com/teasit/partyslop/compare/v0.24.0...v0.25.0) (2026-12-31)
 
 
