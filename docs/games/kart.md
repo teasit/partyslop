@@ -26,6 +26,8 @@ map of the track. Up to eight pictures; bots drive along in them and only get pi
   - **Gas** (default: by hand): by hand or automatic.
 - **Steering**:
   - **Touch** (default): a thumb stick on the left: push it up for gas, pull it down to brake.
+    Or brake with a button: **Brake button** in the ⚙ menu (default: off) puts one up and to the left
+    of DRIFT. Then only that button brakes, and the stick is gas both up and down.
   - **Tilt**: hold the phone in both hands and turn it like a steering wheel. Level is straight
     ahead; "Hold straight & tap here" makes the current angle straight. iPhones ask once for the
     motion sensors. A phone without sensors switches to the touch stick on its own.
@@ -33,7 +35,8 @@ map of the track. Up to eight pictures; bots drive along in them and only get pi
     sensors, and shows the wheel only if it has some.
 - **⚙ on the phone** sets up your own controls, also in the middle of a race: size of the stick and
   the buttons, left-handed (stick and buttons swap sides) and, with the touch stick, each axis
-  inverted: steering, and gas / brake (push up to brake), and the speedometer on or off. The phone
+  inverted: steering, and gas / brake (push up to brake; not with the brake button), the brake button
+  on or off, and the speedometer on or off. The phone
   remembers it.
 - **Speedometer** (top left): the scale ends at your kart's top speed. The **red area** behind it is
   your flawless bonus: it grows along the scale and outwards.
@@ -43,7 +46,7 @@ map of the track. Up to eight pictures; bots drive along in them and only get pi
 - **Gas**: push the stick up a little, or hold the green button (tilt mode). Who doesn't find it gets
   a hint after the start. With automatic gas the kart accelerates by itself. An easy kart takes nearly
   every corner on full gas if you drive a good line; a fast one needs the **brake** (stick down, or the
-  red button in tilt mode; standing still it reverses).
+  red button in tilt mode or with the brake button on; standing still it reverses).
   A braking kart shows it: its **brake lights** glow red, on the bumper and on the wing.
 - **Too fast for the corner?** The kart pushes wide, it doesn't spin. It only slides while you hold
   DRIFT.

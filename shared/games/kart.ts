@@ -91,14 +91,16 @@ const STICK_BRAKE = 0.55;
 
 /**
  * The pedals of a phone: `pull` is the stick (−1 up … 1 down), `gas` and `brake` the buttons and
- * keys. The brake wins; with `auto` the kart accelerates whenever nobody brakes.
+ * keys. The brake wins; with `auto` the kart accelerates whenever nobody brakes. `stickGas`: the
+ * stick never brakes, up and down are both gas (a player with the brake button, ⚙).
  */
 export function pedals(
-  o: { pull: number; gas: boolean; brake: boolean },
+  o: { pull: number; gas: boolean; brake: boolean; stickGas?: boolean },
   auto: boolean,
 ): { gas: number; brake: boolean } {
-  const brake = o.brake || o.pull > STICK_BRAKE;
-  return { gas: !brake && (auto || o.gas || o.pull < -STICK_GAS) ? 1 : 0, brake };
+  const pull = o.stickGas ? -Math.abs(o.pull) : o.pull;
+  const brake = o.brake || pull > STICK_BRAKE;
+  return { gas: !brake && (auto || o.gas || pull < -STICK_GAS) ? 1 : 0, brake };
 }
 
 // ------------------------------------------------------------------ items

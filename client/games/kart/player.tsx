@@ -26,7 +26,7 @@ import {
 } from '/js/common/controller/index.js';
 import { pingMeter } from '/js/common/ping.js';
 import { chipSound } from '/js/common/sound-panel.js';
-import { loadSpeedo, saveSpeedo } from './car.js';
+import { loadBrakeButton, loadSpeedo, saveBrakeButton, saveSpeedo } from './car.js';
 import { Flight, flying, flyTitle } from './flight.js';
 import { Garage } from './garage.js';
 import { ItemLines } from './items.js';
@@ -241,6 +241,9 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
   );
   const itemBtn = padButton({ label: t('kart.hud.item'), class: 'kt-itembtn' }, itemSlot);
   const brakeBtn = padButton({ label: t('kart.hud.brake'), class: 'kt-brake' }, '◼');
+  // touch: only if its player wants it (⚙), at the edge of DRIFT; tilt: one of the pedals
+  let brakeOn = loadBrakeButton();
+  const driftBox = h('div.kt-driftbox', driftBtn);
   const gasBtn = padButton({ label: t('kart.hud.gas'), class: 'kt-gas' }, '▲');
   // held: the look back – above DRIFT, for the same thumb
   const rearBtn = padButton(
@@ -269,7 +272,7 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
     left,
     emotes,
     settings,
-    h('div.pp-pad-right.kt-right', itemBtn, h('div.kt-thumb', rearBtn, driftBtn)),
+    h('div.pp-pad-right.kt-right', itemBtn, h('div.kt-thumb', rearBtn, driftBox)),
     askBtn,
     fine ? h('div.kt-keys', t(car.autoGas ? 'kart.hud.keysAuto' : 'kart.hud.keys')) : null,
   );
@@ -284,7 +287,7 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
   let stick: PpJoystick | null = null;
   let wheel: Wheel | null = null;
 
-  // ---- ⚙: size, hand and (stick) the inverted axes
+  // ---- ⚙: size, hand and (stick) the inverted axes and the brake button
   let prefs = loadPadPrefs(PREFS_KEY);
   let settingsOpen = false;
   const openSettings = (on: boolean) => {
@@ -301,6 +304,10 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
     pad.classList.add(...padClass(prefs).split(' '));
     stick?.setAttribute('radius', String(stickRadius(STICK_R, prefs.size)));
     pad.classList.toggle('speedo', speedoOn);
+    if (mode === 'touch') {
+      if (brakeOn) driftBox.append(brakeBtn);
+      else brakeBtn.remove();
+    }
     render(<PadGear api={api} onClick={() => openSettings(!settingsOpen)} />, gear);
     render(
       <PadSettings
@@ -310,9 +317,23 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
         open={settingsOpen}
         close={() => openSettings(false)}
         options={{
-          invert: mode === 'touch',
+          // (with the brake button up and down do the same)
+          invert: mode === 'touch' && (brakeOn ? 'x' : true),
           labels: { invertX: t('kart.hud.axisX'), invertY: t('kart.hud.axisY') },
           more: [
+            ...(mode === 'touch'
+              ? [
+                  {
+                    label: t('kart.hud.brakeButton'),
+                    on: brakeOn,
+                    set: (on: boolean) => {
+                      saveBrakeButton((brakeOn = on));
+                      brakeHeld = false;
+                      drawSettings();
+                    },
+                  },
+                ]
+              : []),
             {
               label: t('kart.hud.speedo'),
               on: speedoOn,
@@ -416,6 +437,7 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
     if (kl || kr) steer = (kr ? 1 : 0) - (kl ? 1 : 0);
     const pedal = {
       pull,
+      stickGas: brakeOn,
       gas: gasHeld || keys.has('ArrowUp') || keys.has('w'),
       brake: brakeHeld || keys.has('ArrowDown') || keys.has('s'),
     };

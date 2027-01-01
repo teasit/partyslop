@@ -142,6 +142,12 @@ test('kart: the pedals: gas only when asked for, or by itself; the brake wins', 
     assert.deepEqual(pedals({ ...none, pull: 0.8 }, auto), { gas: 0, brake: true });
     assert.deepEqual(pedals({ ...none, gas: true, brake: true }, auto), { gas: 0, brake: true });
   }
+  // with the brake button the stick only accelerates, up and down alike
+  const button = { ...none, stickGas: true };
+  for (const pull of [-0.8, 0.8])
+    assert.deepEqual(pedals({ ...button, pull }, false), { gas: 1, brake: false });
+  assert.deepEqual(pedals(button, false), { gas: 0, brake: false }, 'the stick in the middle');
+  assert.deepEqual(pedals({ ...button, pull: 0.8, brake: true }, false), { gas: 0, brake: true });
 });
 
 /** what the lobby starts with */

@@ -451,8 +451,26 @@
 .kt-right {
   top: auto;
 }
+/* DRIFT, and the brake button (⚙) up and to the left of it: between it, the item and the look back */
+.kt-driftbox {
+  --drift: calc(min(30vw, 40vh) * var(--k));
+  --brake: calc(var(--drift) * 0.5);
+  /* from the middle of the one to the middle of the other, sideways and up */
+  --off: calc((var(--drift) / 2 + var(--brake) / 2 + 8px) * 0.707);
+  position: relative;
+  display: flex;
+}
+.kt-driftbox pp-button.kt-brake {
+  --pp-btn-size: var(--brake);
+  position: absolute;
+  top: calc(50% - var(--off) - var(--brake) / 2);
+  left: calc(50% - var(--off) - var(--brake) / 2);
+}
+.kt-pad.lefty .kt-driftbox pp-button.kt-brake {
+  left: calc(50% + var(--off) - var(--brake) / 2);
+}
 pp-button.kt-drift {
-  --pp-btn-size: calc(min(30vw, 40vh) * var(--k));
+  --pp-btn-size: var(--drift);
   --pp-btn-bg: var(--panel2);
   font-family: var(--title);
   font-size: 14px;
