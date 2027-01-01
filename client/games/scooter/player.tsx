@@ -74,7 +74,7 @@ function Play({ data: d, api }: Props<'play'>) {
     padButton({ label: t('scooter.player.boost'), class: 'as-boost' }, t('scooter.player.boost')),
   );
   const rear = useWidget(() =>
-    padButton({ label: t('scooter.player.rear'), class: 'as-rear' }, api.emojiImg('👀', 26)),
+    padButton({ label: t('scooter.player.rear'), class: 'as-rear' }, api.emojiImg('👀', 32)),
   );
   const ping = useWidget(
     () => pingMeter(api),

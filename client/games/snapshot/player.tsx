@@ -108,7 +108,7 @@ function Pad({ data: x, api }: Props<'play'>) {
 
   const stick = useWidget(() => joystick({ label: t('snapshot.player.stick') }));
   const shutter = useWidget(() =>
-    padButton({ label: t('snapshot.player.shutter'), class: 'sn-shutter' }, api.emojiImg('📸', 44)),
+    padButton({ label: t('snapshot.player.shutter'), class: 'sn-shutter' }, api.emojiImg('📸', 48)),
   );
   const left = useMount<HTMLDivElement>(stick);
   const right = useMount<HTMLDivElement>(shutter);

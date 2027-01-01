@@ -477,7 +477,6 @@ pp-button.kt-drift.off {
 pp-button.kt-itembtn {
   --pp-btn-size: calc(min(20vw, 26vh) * var(--k));
   --pp-btn-bg: var(--yellow);
-  --side: rgba(125, 40, 0, 0.5);
   margin-bottom: 8vh;
 }
 pp-button.kt-itembtn.empty {
@@ -636,7 +635,6 @@ pp-button.kt-rearbtn {
 }
 .kt-pad.rear pp-button.kt-rearbtn {
   --pp-btn-bg: var(--kt-gold);
-  --side: rgba(125, 40, 0, 0.5);
 }
 .kt-warn {
   position: absolute;

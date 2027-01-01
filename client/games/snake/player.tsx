@@ -65,7 +65,7 @@ function Play({ data: d, api }: Props<'play'>) {
   const { t, vibrate } = api;
   const stick = useWidget(() => joystick({ label: t('snake.player.stick') }));
   const boost = useWidget(() =>
-    padButton({ label: t('snake.player.boost'), class: 'sg-boost' }, api.emojiImg('⚡', 52)),
+    padButton({ label: t('snake.player.boost'), class: 'sg-boost' }, api.emojiImg('⚡', 48)),
   );
   const ping = useWidget(
     () => pingMeter(api),

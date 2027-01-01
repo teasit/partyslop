@@ -228,7 +228,6 @@
 .hw-pad pp-button.hw-walk {
   --pp-btn-size: calc(min(34vw, 52vh) * var(--k));
   --pp-btn-bg: var(--yellow);
-  --side: rgba(125, 40, 0, 0.5);
 }
 .hw-hud {
   position: absolute;
