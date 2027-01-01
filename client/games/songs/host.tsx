@@ -7,6 +7,7 @@ import { Dom, Emoji, Face, IconText, IntroBar, TeamsBar } from '/js/ui/component
 import { timeColor, useEverySecond, useTimeLeft } from '/js/ui/time.js';
 import { SongPlayer } from './song-player.js';
 import { introRules } from './rules.js';
+import { tvUnit } from '/js/common/pixel.js';
 import type { SongPlayerInfo, SongResult, SongTurn } from '/shared/games/songs.js';
 import type { GamePart } from '/shared/protocol.js';
 import type { HostApi } from '/js/common/api.js';
@@ -52,8 +53,8 @@ function vinyl(scale: number, label: string) {
       ctx.fillRect(x, y, 1, 1);
     }
   }
-  c.style.width = `${32 * scale}px`;
-  c.style.height = `${32 * scale}px`;
+  c.style.width = tvUnit(32 * scale);
+  c.style.height = tvUnit(32 * scale);
   return c;
 }
 

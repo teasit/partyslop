@@ -1,4 +1,5 @@
 import { h, clear } from './dom.js';
+import { sized } from './pixel.js';
 
 /** "<rank><suit>", e.g. "14H" (Ass), "0J" (Joker) */
 export type Card = string;
@@ -47,8 +48,7 @@ export function suitUrl(suit: string, color = suit === 'H' || suit === 'D' ? RED
 export const suitImg = (suit: string, size = 16, cls = '') =>
   h(`img.px.suit${cls ? `.${cls}` : ''}`, {
     src: suitUrl(suit),
-    width: size,
-    height: size,
+    ...sized(size),
     alt: SUIT_NAME[suit] || suit,
     draggable: 'false',
   });

@@ -12,7 +12,7 @@ import {
   useWidget,
 } from '/js/ui/components.js';
 import { DrawBoard } from '/js/common/draw.js';
-import { AVATAR_H } from '/js/common/pixel.js';
+import { AVATAR_H, tvUnitPx } from '/js/common/pixel.js';
 import type { GamePart } from '/shared/protocol.js';
 import type { BaseApi, HostApi } from '/js/common/api.js';
 import type { ComponentChildren } from 'preact';
@@ -31,8 +31,7 @@ type Props<S extends View['screen']> = ScreenProps<V<S>, DrawApi>;
 
 useCss('/games/draw/draw.css');
 
-// The figures grow with the screen (a 4K TV has twice the pixels of a Full HD one, not twice the
-// room): faces in vh, and vw where a column is narrow.
+// The figures: shares of the screen, so that they use the room every TV shape has.
 const FACE = {
   head: '9vh',
   /** 16 players fit into the column */
@@ -41,7 +40,8 @@ const FACE = {
   end: '6vh',
 };
 /** The drawer who chooses a word: a good third of the screen's height, in whole pixels. */
-const chooserScale = () => Math.max(3, Math.floor((window.innerHeight * 0.4) / AVATAR_H));
+const chooserScale = () =>
+  Math.max(3, Math.floor((window.innerHeight * 0.4) / AVATAR_H / tvUnitPx()));
 
 /** TV of "Kritzeln". */
 export function mount(root: HTMLElement, api: Api) {

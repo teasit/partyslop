@@ -1,3 +1,4 @@
+import { tvUnit } from '/js/common/pixel.js';
 import { h, clear, append } from '/js/common/dom.js';
 import { useCss, screenRouter } from '/js/common/ui.js';
 import { timerBar } from './timer.js';
@@ -572,7 +573,7 @@ function confetti(box: HTMLElement) {
           background: colors[i % colors.length],
           animationDelay: `${Math.random() * 0.6}s`,
           animationDuration: `${1.6 + Math.random() * 1.4}s`,
-          '--dx': `${(Math.random() - 0.5) * 160}px`,
+          '--dx': tvUnit((Math.random() - 0.5) * 160),
         },
       }),
     );

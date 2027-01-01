@@ -1,6 +1,17 @@
 /* ================================================================ Host (TV) layout */
+:root {
+  /* One pixel of the 1920x1080 the screens are designed for: 2px on a 4K TV, never under 1px. The
+     build makes the pixels in the TV's stylesheets these (scripts/tv-px.ts). */
+  --tv-px: max(1px, min(calc(100vw / 1920), calc(100vh / 1080)));
+}
 html {
   font-size: clamp(13px, 1.2vw, 34px);
+}
+/* icons: the size in their width / height attributes, too (sized() in js/common/pixel.ts) –
+   without weight, like the attributes: any rule for an icon wins */
+:where(body.host img[style*='--e:']) {
+  width: calc(var(--e) * 1px);
+  height: calc(var(--e) * 1px);
 }
 body.host {
   --px: clamp(3px, 0.22vw, 8px);

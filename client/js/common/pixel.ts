@@ -41,13 +41,29 @@ export type LiveEl = HTMLElement & {
 
 export type { Pose };
 
+/**
+ * A length of `n` pixels as the screens are designed (1920×1080): on the TV pages `--tv-px` grows with
+ * the screen (css/host.css), so it takes the same part of the picture on a 4K TV. Everywhere else
+ * it is `n` CSS pixels.
+ */
+export const tvUnit = (n: number) => `calc(${n} * var(--tv-px, 1px))`;
+
+/** CSS pixels per tvUnit() now: for sizes that are worked out from the window's size. */
+export function tvUnitPx(): number {
+  const probe = h('div', { style: { position: 'absolute', width: tvUnit(100) } });
+  document.body.append(probe);
+  const w = probe.getBoundingClientRect().width / 100;
+  probe.remove();
+  return w || 1;
+}
+
 /** Every emotion pose and idle. */
 export const POSE_NAMES: Pose[] = ['idle', ...FACE_EMOTIONS, 'disappointed'];
 export { FACE_EMOTIONS };
 
 export interface AvatarOptions {
   pose?: Pose;
-  /** CSS pixels per logical pixel */
+  /** CSS pixels per logical pixel (on a big TV: tvUnit()) */
   scale?: number;
   /** show the name (and title) */
   name?: boolean;
@@ -92,8 +108,8 @@ export function avatarEl(
   const sprite = new AvatarSprite(player, { k: Math.max(K, hd), head, gear });
   const canvas = sprite.canvas;
   canvas.className = 'px';
-  canvas.style.width = `${AVATAR_W * scale}px`;
-  canvas.style.height = `${AVATAR_H * scale}px`;
+  canvas.style.width = tvUnit(AVATAR_W * scale);
+  canvas.style.height = tvUnit(AVATAR_H * scale);
   let current = pose;
   const draw = (p: Pose) => {
     current = p;
@@ -110,7 +126,7 @@ export function avatarEl(
   draw(pose);
   const el: LiveEl = h(
     `div.avatar.pose-${pose}${cls ? `.${cls}` : ''}`,
-    { style: { '--s': `${scale}px` } },
+    { style: { '--s': tvUnit(scale) } },
     h('div.avatar-body', canvas),
   );
   el.ppSprite = sprite;
@@ -123,8 +139,8 @@ export function avatarEl(
       el.append(
         h('div.tear', {
           style: {
-            left: `${((hx - 20) / 2 + OX + dx) * scale}px`,
-            top: `${((hy - 20) / 2 + HEAD_Y + 12) * scale}px`,
+            left: tvUnit(((hx - 20) / 2 + OX + dx) * scale),
+            top: tvUnit(((hy - 20) / 2 + HEAD_Y + 12) * scale),
             animationDelay: `${delay}s`,
           },
         }),
@@ -230,7 +246,7 @@ function facePicture(
   return c;
 }
 
-/** Just the pixelated head (for profile icons, lists); `size`: CSS pixels or a CSS length. */
+/** Just the pixelated head (for profile icons, lists); `size`: pixels (tvUnit()) or a CSS length. */
 export function faceEl(
   player: Look | null | undefined,
   size: number | string = 40,
@@ -241,7 +257,7 @@ export function faceEl(
   const canvas: HTMLCanvasElement & LiveEl = h(`canvas.px.face${cls ? `.${cls}` : ''}`);
   canvas.width = FACE_PX;
   canvas.height = FACE_PX;
-  canvas.style.width = canvas.style.height = typeof size === 'number' ? `${size}px` : size;
+  canvas.style.width = canvas.style.height = typeof size === 'number' ? tvUnit(size) : size;
   let current = pose;
   const paint = (img: Img | null, src: string | null, p: Pose) => {
     const ctx = canvas.getContext('2d')!;
@@ -410,8 +426,8 @@ function artEl(
     }),
   );
   outline(ctx, w, hh);
-  c.style.width = `${w * scale}px`;
-  c.style.height = `${hh * scale}px`;
+  c.style.width = tvUnit(w * scale);
+  c.style.height = tvUnit(hh * scale);
   return c;
 }
 
@@ -459,12 +475,19 @@ export function clownHatEl(scale = 6): HTMLCanvasElement {
 export function wearClownHat(av: HTMLElement, scale: number): HTMLCanvasElement {
   const hat = clownHatEl(scale);
   // the ruff overlaps the top of the head by 4 pixels
-  hat.style.top = `${(HEAD_Y - CLOWN_HAT_H + 4) * scale}px`;
+  hat.style.top = tvUnit((HEAD_Y - CLOWN_HAT_H + 4) * scale);
   (av.querySelector('.avatar-body') || av).append(hat);
   return hat;
 }
 
 // ------------------------------------------------------------------ emoji
+
+/** An icon's size: the attributes, and for css/host.css `--e` (it grows with the TV, like tvUnit()). */
+export const sized = (size: number) => ({
+  width: size,
+  height: size,
+  style: { '--e': String(size) },
+});
 
 const emojiCache = new Map<string, string>();
 /** Renders an emoji into a tiny canvas so it looks like pixel art; returns a data URL. */
@@ -497,8 +520,7 @@ export function emojiImg(emoji: string, size = 32, cls = ''): HTMLImageElement {
   return h(`img.px.emoji${icon ? '.ui-icon' : ''}${cls ? `.${cls}` : ''}`, {
     src: icon ? uiIconUrl(icon) : pixelEmoji(emoji),
     alt: emoji,
-    width: size,
-    height: size,
+    ...sized(size),
     draggable: 'false',
   });
 }
@@ -508,8 +530,7 @@ export function iconImg(name: UiIcon, size = 32, cls = ''): HTMLImageElement {
   return h(`img.px.emoji.ui-icon${cls ? `.${cls}` : ''}`, {
     src: uiIconUrl(name),
     alt: '',
-    width: size,
-    height: size,
+    ...sized(size),
     draggable: 'false',
   });
 }
@@ -519,8 +540,7 @@ export function rawEmojiImg(emoji: string, size = 32, cls = ''): HTMLImageElemen
   return h(`img.px.emoji${cls ? `.${cls}` : ''}`, {
     src: pixelEmoji(emoji),
     alt: emoji,
-    width: size,
-    height: size,
+    ...sized(size),
     draggable: 'false',
   });
 }
@@ -538,8 +558,7 @@ export function gameIcon(id: string, size = 32, fallback = '🎮'): HTMLImageEle
   const img = h('img.px.emoji.game-icon', {
     src: imgUrl(`/img/games/${encodeURIComponent(id)}.svg`),
     alt: '',
-    width: size,
-    height: size,
+    ...sized(size),
     draggable: 'false',
   }) as HTMLImageElement;
   img.onerror = () => {
@@ -567,8 +586,7 @@ export function emoteImg(
     return h(`img${shrunk ? '' : '.px'}.emoji${cls ? `.${cls}` : ''}`, {
       src: emote.url,
       alt: emote.name || '',
-      width: size,
-      height: size,
+      ...sized(size),
       draggable: 'false',
     });
   }
@@ -576,8 +594,7 @@ export function emoteImg(
     return h(`img.px.emoji${cls ? `.${cls}` : ''}`, {
       src: pixelEmoji(emote.value || '', 18 * scale),
       alt: emote.value || '',
-      width: size,
-      height: size,
+      ...sized(size),
       draggable: 'false',
     });
   return rawEmojiImg(emote.value || '', size, cls);
@@ -744,7 +761,7 @@ export function chipStack(amount: number, scale = 3, unit = 50): HTMLCanvasEleme
     });
   }
   outline(ctx, w, hh);
-  c.style.width = `${(w * scale) / 2}px`;
-  c.style.height = `${(hh * scale) / 2}px`;
+  c.style.width = tvUnit((w * scale) / 2);
+  c.style.height = tvUnit((hh * scale) / 2);
   return c;
 }

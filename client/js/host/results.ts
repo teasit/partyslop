@@ -1,5 +1,5 @@
 import { clear, h, sleep } from '../common/dom.js';
-import { HEAD_Y, wearClownHat } from '../common/pixel.js';
+import { HEAD_Y, tvUnit, wearClownHat } from '../common/pixel.js';
 import type { HostApi } from '../common/api.js';
 import type { HostScreen } from './main.js';
 import type { HostView } from '/shared/protocol.js';
@@ -68,7 +68,7 @@ export function mountPodium(
   if (top[2]) order.push(top[2]);
   rest.forEach((r, i) => (i % 2 ? order.push(r) : order.unshift(r)));
 
-  // Avatars have fixed pixel sizes, the blocks and texts grow with the screen: on a short (wide)
+  // Avatars have their own sizes (tvUnit()), the blocks and texts grow with the screen: on a short (wide)
   // screen the podium would reach below the bottom edge. So: build it, measure, and if it does not
   // fit, build it again with avatars that are smaller by what is missing (half-pixel steps).
   const slots = new Map();
@@ -195,7 +195,7 @@ export function mountPodium(
       const body = av.querySelector('.avatar-body');
       const crown = crownEl(scale);
       // the crown is 10px tall (incl. outline); let it overlap the head by 3px
-      crown.style.top = `${(HEAD_Y - 8) * scale}px`;
+      crown.style.top = tvUnit((HEAD_Y - 8) * scale);
       body.append(crown);
       for (let i = 0; i < 6; i++) {
         body.append(

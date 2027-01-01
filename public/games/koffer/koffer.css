@@ -140,7 +140,8 @@
   background: #1a0a14e6;
   color: var(--red);
   font-family: var(--title);
-  font-size: clamp(13px, 5.6cqw, 40px);
+  --kf-size: clamp(13px, 5.6cqw, 40px);
+  font-size: var(--kf-size);
   white-space: nowrap;
   animation: kf-stamp 0.25s steps(4);
 }

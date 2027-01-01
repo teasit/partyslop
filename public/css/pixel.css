@@ -51,6 +51,8 @@
   --pattern: linear-gradient(var(--bg2) 4px, transparent 4px);
   --pattern-size: 12px 12px;
   --px: 4px;
+  /* a pixel of the TV screens' design (css/host.css); phones: a pixel */
+  --tv-px: 1px;
   /* PartyEmojiText: only there on a device without emoji of its own (/js/common/emoji-font.js) */
   --title: 'PressStart', monospace, 'PartyEmojiText';
   --body: 'VT323', monospace, 'PartyEmojiText';

@@ -35,7 +35,7 @@ import { HeadEmotes } from '/js/common/head-emotes.js';
 import { FollowCam } from '/js/common/follow-cam.js';
 import { Atlas } from '/js/common/atlas.js';
 import { Stage2D } from '/js/common/stage2d.js';
-import { faceFor, loadImg } from '/js/common/pixel.js';
+import { faceFor, loadImg, tvUnitPx } from '/js/common/pixel.js';
 import type { BaseApi } from '/js/common/api.js';
 import { trace, Line, Trail } from './path.js';
 import { lens, setPit, Pellets, Shapes } from './shapes.js';
@@ -92,7 +92,7 @@ const CAM_EASE = 30;
 /** … and a head further away than this has jumped: no camera flight across the pit */
 const CAM_SNAP = 150;
 
-/** a snake's name and face (pixels of the page) */
+/** a snake's name and face (pixels of the page; on a big TV more, see `unit`) */
 const FACE = 22;
 const NAME_FONT = 'VT323';
 const NAME_SIZE = 18;
@@ -110,7 +110,8 @@ interface Frame {
   scale: number;
   cx: number;
   cy: number;
-  dpr: number;
+  /** canvas pixels per pixel of the wall's line */
+  px: number;
 }
 
 interface Particle {
@@ -170,6 +171,8 @@ export class SnakeStage extends Stage2D {
   labels = new Container();
   atlas: Atlas | null = null;
   labelsChanged = true;
+  /** CSS pixels per pixel of the names and the wall (on a 4K TV: 2) */
+  unit: number;
 
   constructor(
     parent: HTMLElement,
@@ -183,6 +186,7 @@ export class SnakeStage extends Stage2D {
     const resolution = dprNow();
     // (black: a see-through pixel of any other colour would brighten the page under it)
     super(parent, { ...size, cls: 'sg-canvas', transparent: true, background: 0, resolution });
+    this.unit = tvUnitPx();
     this.parent = parent;
     this.size = size;
     this.arena = arena;
@@ -227,7 +231,7 @@ export class SnakeStage extends Stage2D {
   paintLabel({ look, label }: Body) {
     if (this.destroyed) return;
     const g = label.getContext('2d')!;
-    const k = dprNow();
+    const k = dprNow() * this.unit;
     const font = `${Math.round(NAME_SIZE * k)}px "${NAME_FONT}", monospace`;
     const x = (FACE + NAME_PAD) * k,
       y = (NAME_PAD + FACE / 2) * k;
@@ -270,9 +274,14 @@ export class SnakeStage extends Stage2D {
     this.cx = w / 2;
     this.cy = h / 2;
     const dpr = dprNow();
+    const unit = tvUnitPx();
+    if (unit !== this.unit) {
+      this.unit = unit;
+      for (const b of this.bodies) this.paintLabel(b);
+    }
     if (!this.follow) {
       this.scale = Math.min(w / (this.arena.w * 2 + 24), h / (this.arena.h * 2 + 24));
-      const at = { scale: this.scale * dpr, cx: this.cx * dpr, cy: this.cy * dpr, dpr };
+      const at = { scale: this.scale * dpr, cx: this.cx * dpr, cy: this.cy * dpr, px: dpr * unit };
       this.layFloor(this.paintBackground(Math.round(w * dpr), Math.round(h * dpr), at));
       return;
     }
@@ -283,7 +292,7 @@ export class SnakeStage extends Stage2D {
     if (this.bg?.scale === scale) return;
     // (even sizes: the middle is a whole pixel)
     const [cx, cy] = [Math.ceil(pw * scale), Math.ceil(ph * scale)];
-    this.layFloor(this.paintBackground(cx * 2, cy * 2, { scale, cx, cy, dpr: 1 }));
+    this.layFloor(this.paintBackground(cx * 2, cy * 2, { scale, cx, cy, px: 1 }));
   }
 
   /**
@@ -319,8 +328,8 @@ export class SnakeStage extends Stage2D {
   }
 
   /** The floor of the pit (a hex pattern) and the wall, painted once per size. */
-  paintBackground(w: number, h: number, { scale, cx, cy, dpr }: Frame) {
-    const at = { scale, cx, cy, dpr };
+  paintBackground(w: number, h: number, { scale, cx, cy, px: line }: Frame) {
+    const at = { scale, cx, cy, px: line };
     const c = document.createElement('canvas');
     c.width = w;
     c.height = h;
@@ -360,13 +369,13 @@ export class SnakeStage extends Stage2D {
     }
     g.restore();
     // the wall: red and solid, or (open edge) a cyan dashed portal line
-    this.outline(g, 3 * dpr, at);
+    this.outline(g, 3 * line, at);
     const wall = this.arena.wrap ? '#3ee0d0' : '#ff4057';
-    if (this.arena.wrap) g.setLineDash([14 * dpr, 10 * dpr]);
+    if (this.arena.wrap) g.setLineDash([14 * line, 10 * line]);
     g.strokeStyle = wall;
-    g.lineWidth = 5 * dpr;
+    g.lineWidth = 5 * line;
     g.shadowColor = wall;
-    g.shadowBlur = 16 * dpr;
+    g.shadowBlur = 16 * line;
     g.stroke();
     return { ...at, canvas: c };
   }
@@ -559,13 +568,16 @@ export class SnakeStage extends Stage2D {
     else b.seen = [x, y - w];
     // the face and the name next to the head
     const at = w * this.scale * 0.7;
-    b.sprite.position.set(this.px(x) + at + 4, this.py(y) - at - FACE - NAME_PAD);
+    b.sprite.position.set(
+      this.px(x) + at + 4 * this.unit,
+      this.py(y) - at - (FACE + NAME_PAD) * this.unit,
+    );
     trace(line, x, y, b.trail.p, lengthOf(mass), w / 2);
     if (!this.inView(line, w)) return;
     const alpha = c[4] & F_SAFE && Math.floor(t * 8) % 2 ? 0.45 : 1;
     const { color } = b.look;
     // the dark edge is two pixels wide at any size
-    const edge = 2 / this.scale;
+    const edge = (2 * this.unit) / this.scale;
     if (c[4] & F_BOOST) shapes.line(line, w, color, alpha * (0.3 + 0.15 * Math.sin(t * 20)));
     shapes.line(line, w / 2 + edge, DARK, alpha);
     shapes.line(line, w / 2, color, alpha, true);

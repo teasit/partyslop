@@ -12,6 +12,7 @@ import {
   looksOf,
   pixelEmoji,
   REACT_MS,
+  sized,
   uiIconUrl,
   type AvatarOptions,
   type LiveEl,
@@ -103,7 +104,7 @@ export function Face({
   pose = 'idle',
 }: {
   p: Look;
-  /** CSS pixels, or a CSS length that grows with the screen (`4vh`: as big on a 4K TV) */
+  /** pixels of a 1920×1080 screen (tvUnit(): on a 4K TV twice as many), or a CSS length (`4vh`) */
   size?: number | string;
   cls?: string;
   pose?: Pose;
@@ -204,8 +205,7 @@ export function Emoji({
       class={`px emoji${icon ? ' ui-icon' : ''}${cls ? ` ${cls}` : ''}`}
       src={icon ? uiIconUrl(icon) : pixelEmoji(e)}
       alt={e}
-      width={size}
-      height={size}
+      {...sized(size)}
       draggable={false}
     />
   );

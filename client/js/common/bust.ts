@@ -4,6 +4,8 @@ import {
   liveCanvasAvatar,
   outline,
   REACT_MS,
+  tvUnit,
+  tvUnitPx,
   type LiveEl,
   type Look,
   type Pose,
@@ -65,7 +67,7 @@ export const BUST_W = AVATAR_W;
  * so the pixels stay crisp (TV screens are laid out in vh, busts in pixels).
  */
 export const bustScale = (vh: number) =>
-  Math.max(1, Math.floor((window.innerHeight * vh) / BUST_H));
+  Math.max(1, Math.floor((window.innerHeight * vh) / BUST_H / tvUnitPx()));
 
 // little pixel signs above the head: w = white, r = red, Y = yellow
 const MARKS: Partial<Record<Pose, { rows: string[]; color: string }>> = {
@@ -110,12 +112,12 @@ function markAt(c: HTMLCanvasElement, hx: number, hy: number): [number, number] 
 function markEl(pose: Pose, scale: number): HTMLCanvasElement | null {
   const c = markCanvas(pose);
   if (!c) return null;
-  c.style.width = `${c.width * scale}px`;
-  c.style.height = `${c.height * scale}px`;
+  c.style.width = tvUnit(c.width * scale);
+  c.style.height = tvUnit(c.height * scale);
   const [hx, hy] = bodyAt({ clip: pose, breathe: false }).head;
   const [x, y] = markAt(c, hx, hy);
-  c.style.left = `${x * scale}px`;
-  c.style.top = `${y * scale}px`;
+  c.style.left = tvUnit(x * scale);
+  c.style.top = tvUnit(y * scale);
   return c;
 }
 
@@ -189,9 +191,9 @@ export class MoodBust {
     this.opts = { scale, react, hd };
     this.el = h(`div.bust${cls ? `.${cls}` : ''}`, {
       style: {
-        '--s': `${scale}px`,
-        width: `${BUST_W * scale}px`,
-        height: `${BUST_H * scale}px`,
+        '--s': tvUnit(scale),
+        width: tvUnit(BUST_W * scale),
+        height: tvUnit(BUST_H * scale),
       },
     });
     this.moods = new MoodClock(mood, (p) => this.show(p));
@@ -246,7 +248,7 @@ export class MoodBust {
     av.classList.add('bust-avatar');
     // cut the avatar itself at the waist, so a jump (happy) lifts the bust, not the legs into view
     const canvas = av.querySelector('canvas');
-    if (canvas) canvas.style.clipPath = `inset(0 0 ${(AVATAR_H - BUST_H) * scale}px 0)`;
+    if (canvas) canvas.style.clipPath = `inset(0 0 ${tvUnit((AVATAR_H - BUST_H) * scale)} 0)`;
     this.el.className = this.el.className.replace(/\s*\bmood-\S+/g, '') + ` mood-${pose}`;
     this.el.replaceChildren(...[av, markEl(pose, scale)].filter((x) => !!x));
   }

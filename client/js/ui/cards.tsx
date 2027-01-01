@@ -4,6 +4,7 @@
  * render, it marks the lifted cards itself).
  */
 import { isRed, rankLabel, suitOf, suitUrl, SUIT_NAME, type Card } from '../common/cards.js';
+import { sized } from '../common/pixel.js';
 
 /** A suit symbol, like suitImg(). */
 export function Suit({ suit, size = 16, cls = '' }: { suit: string; size?: number; cls?: string }) {
@@ -11,8 +12,7 @@ export function Suit({ suit, size = 16, cls = '' }: { suit: string; size?: numbe
     <img
       class={`px suit${cls ? ` ${cls}` : ''}`}
       src={suitUrl(suit)}
-      width={size}
-      height={size}
+      {...sized(size)}
       alt={SUIT_NAME[suit] || suit}
       draggable={false}
     />
