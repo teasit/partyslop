@@ -130,6 +130,7 @@
     "drift": "DRIFT",
     "item": "Item",
     "brake": "Brake",
+    "brakeButton": "Brake button",
     "gas": "Gas",
     "gasHint": {
       "touch": "Gas: push the stick up!",

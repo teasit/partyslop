@@ -252,6 +252,77 @@ test('browser: without automatic gas the kart waits for the thumb', { skip }, as
   }
 });
 
+test('browser: the brake button of the ⚙ menu brakes instead of the stick', { skip }, async () => {
+  const ctx = await b.browser.newContext({
+    viewport: { width: 844, height: 390 },
+    hasTouch: true,
+    isMobile: true,
+  });
+  try {
+    const { page, errors } = await b.openIn(ctx, '/preview.html?game=kart&phone=race&nosettle');
+    await page.locator('.kt-left pp-joystick').waitFor({ timeout: 20_000 });
+    const brake = page.locator('.kt-brake');
+    assert.equal(await brake.count(), 0, 'by default the stick brakes');
+    await page.locator('.pp-pad-gear').tap();
+    const row = page.locator('.pp-set-label', { hasText: 'Bremsknopf' }).locator('+ .pp-set-row');
+    await row.getByRole('button').first().tap();
+    assert.equal(await page.getByRole('button', { name: 'Umgekehrt' }).count(), 1, 'steering only');
+
+    // up and to the left of DRIFT, clear of every other button, in every size and for both hands
+    const disc = async (sel: string) => {
+      const r = (await page.locator(sel).boundingBox())!;
+      return { x: r.x + r.width / 2, y: r.y + r.height / 2, r: r.width / 2 };
+    };
+    for (const hand of ['Rechts (Linkshänder)', 'Links (Rechtshänder)'])
+      for (const size of ['S', 'L', 'M']) {
+        await page.getByRole('button', { name: hand, exact: true }).tap();
+        await page.getByRole('button', { name: size, exact: true }).tap();
+        const at = await disc('.kt-brake');
+        const drift = await disc('.kt-drift');
+        assert.ok(at.y < drift.y && at.x < drift.x === hand.startsWith('Links'), `${hand} ${size}`);
+        for (const other of ['.kt-drift', '.kt-itembtn', '.kt-rearbtn']) {
+          const o = await disc(other);
+          const gap = Math.hypot(at.x - o.x, at.y - o.y) - at.r - o.r;
+          assert.ok(gap >= 4, `${hand} ${size}: ${gap.toFixed(1)} px to ${other}`);
+        }
+      }
+    await page.locator('.pp-set-close').tap();
+
+    // the stick pulled down is gas now, and the button brakes with the stick still held
+    const speed = (test: 'over' | 'under', kmh: number) =>
+      page.waitForFunction(
+        ([how, n]) => {
+          const v = parseInt(document.querySelector('.kt-speed')?.textContent || '');
+          return how === 'over' ? v > n : v < n;
+        },
+        [test, kmh] as const,
+        { timeout: 15_000 },
+      );
+    const cdp = await ctx.newCDPSession(page);
+    const fingers = (
+      type: 'touchStart' | 'touchMove' | 'touchEnd',
+      touchPoints: { x: number; y: number; id: number }[],
+    ) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints });
+    const s = (await page.locator('.kt-left pp-joystick').boundingBox())!;
+    const thumb = { x: s.x + s.width / 2, y: s.y + s.height / 2, id: 1 };
+    const down = { ...thumb, y: thumb.y + 60 };
+    await fingers('touchStart', [thumb]);
+    await fingers('touchMove', [down]);
+    await speed('over', 25);
+    const at = await disc('.kt-brake');
+    await fingers('touchStart', [down, { x: at.x, y: at.y, id: 2 }]);
+    await speed('under', 10);
+    await fingers('touchEnd', []);
+
+    // the phone keeps it
+    await page.reload();
+    await brake.waitFor({ timeout: 20_000 });
+    assert.deepEqual(errors, []);
+  } finally {
+    await ctx.close();
+  }
+});
+
 test('browser: no names float in the flight over the track', { skip }, async () => {
   // pixi writes a name to a 2D canvas when it is first in the picture: was that in the flight?
   const { page, errors, close } = await b.open(

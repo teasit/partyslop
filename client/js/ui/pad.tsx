@@ -259,8 +259,8 @@ export const stickRadius = (radius: number, size: PadSize): number =>
 export interface PadOptions {
   size?: boolean;
   hand?: boolean;
-  /** invert left/right and up/down */
-  invert?: boolean;
+  /** invert left/right and up/down ('x': left/right only) */
+  invert?: boolean | 'x';
   /** what the rows are called in this game (default: Stick, Left / right, Up / down) */
   labels?: { hand?: string; invertX?: string; invertY?: string };
   /** the camera: tilt the phone or drag on the shutter (3D games with a tilt) */
@@ -338,7 +338,7 @@ export function PadSettings({
         </>
       )}
       {invert && flip('invertX', labels?.invertX ?? t('common.pad.invertX'))}
-      {invert && flip('invertY', labels?.invertY ?? t('common.pad.invertY'))}
+      {invert === true && flip('invertY', labels?.invertY ?? t('common.pad.invertY'))}
       {aim && (
         <>
           <div class="pp-set-label">{t('common.pad.aim')}</div>
