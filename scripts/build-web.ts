@@ -20,6 +20,7 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import * as esbuild from 'esbuild';
+import { PHONE_CSS, tvPixels } from './tv-px.ts';
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const CLIENT = path.join(ROOT, 'client');
@@ -134,6 +135,18 @@ const songList: esbuild.Plugin = {
   },
 };
 
+/** The stylesheets of the TV: their pixels grow with the screen (./tv-px.ts). */
+const tvCss: esbuild.Plugin = {
+  name: 'tv-css',
+  setup(b) {
+    b.onLoad({ filter: /\.css$/ }, ({ path: file }) =>
+      PHONE_CSS.test(file)
+        ? undefined
+        : { contents: tvPixels(fs.readFileSync(file, 'utf8')), loader: 'css', watchFiles: [file] },
+    );
+  },
+};
+
 function entries(dev = false) {
   const js: Record<string, string> = {};
   for (const p of PAGES) js[`js/${p}/main`] = path.join(CLIENT, 'js', p, 'main.ts');
@@ -206,6 +219,7 @@ export function buildOptions(dev: boolean): {
     css: {
       ...common,
       entryPoints: Object.entries(css).map(([out, inp]) => ({ in: inp, out })),
+      plugins: [urlAliases, tvCss],
     },
   };
 }

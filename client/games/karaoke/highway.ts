@@ -3,6 +3,7 @@
  * the singers' pitch is drawn where they sing) and the lyrics line with a syllable wipe.
  */
 import { h, clear } from '/js/common/dom.js';
+import { tvUnitPx } from '/js/common/pixel.js';
 import { foldToOctave, pitchDistance } from '/shared/pitch.js';
 import type { KLine, KNote } from '/shared/games/karaoke.js';
 
@@ -58,6 +59,8 @@ export class Highway {
   #h = 0;
   #nowX = 0;
   #pxPerMs = 0;
+  /** CSS pixels per pixel of the screen's design (a 4K TV: 2) */
+  #unit = 1;
   /** the notes' elements per lane, and how many of them are over */
   #notes: HTMLElement[][] = [];
   #over: number[] = [];
@@ -105,7 +108,7 @@ export class Highway {
     const semitone = lh / (lane.hi - lane.lo);
     return {
       y: (p: number) => li * laneH + laneH * 0.08 + (lane.hi - p) * semitone,
-      noteH: Math.max(6, Math.min(22, semitone * 0.9)),
+      noteH: Math.max(6, Math.min(22 * this.#unit, semitone * 0.9)),
     };
   }
 
@@ -115,6 +118,7 @@ export class Highway {
     if (!w || !ht || (w === this.#w && ht === this.#h)) return;
     this.#w = w;
     this.#h = ht;
+    this.#unit = tvUnitPx();
     this.#nowX = Math.round(w * 0.22);
     this.#pxPerMs = (w - this.#nowX) / this.ahead;
     this.#nowEl.style.left = `${this.#nowX - 1}px`;
@@ -207,7 +211,7 @@ export class Highway {
         g.fillStyle = tr.color;
         g.globalAlpha = hit ? 1 : 0.45;
         const s = hit ? noteH * 0.7 : noteH * 0.4;
-        g.fillRect(x - 2, y(p) - s / 2, 5, s);
+        g.fillRect(x - 2, y(p) - s / 2, 1 + 4 * this.#unit, s);
         g.globalAlpha = 1;
         if (hit) {
           g.fillStyle = 'rgba(255,255,255,0.8)';

@@ -5,6 +5,7 @@
  */
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { Emoji, Face } from '/js/ui/components.js';
+import { sized, tvUnit } from '/js/common/pixel.js';
 import {
   Island,
   pieceIconUrl,
@@ -226,7 +227,7 @@ export function Dice({
 
 /** A resource's pixel icon. */
 export function ResIcon({ res, size = 20 }: { res: Res; size?: number }) {
-  return <img class="bs-ricon" src={resIconUrl(res)} width={size} height={size} alt={res} />;
+  return <img class="bs-ricon" src={resIconUrl(res)} {...sized(size)} alt={res} />;
 }
 
 /** Resources with their count (the zeros faded or left out). */
@@ -283,8 +284,7 @@ export function PieceImg({
     <img
       class="bs-pimg"
       src={i.url}
-      width={Math.round(i.w * k)}
-      height={Math.round(i.h * k)}
+      style={{ width: tvUnit(Math.round(i.w * k)), height: tvUnit(Math.round(i.h * k)) }}
       alt={title ?? kind}
       title={title}
     />
