@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef } from 'preact/hooks';
+import { useLayoutEffect, useMemo, useRef } from 'preact/hooks';
 import { useCss, screenRouter } from '/js/common/ui.js';
 import { screen, useGameEvent, useOnce, useMusic, type ScreenProps } from '/js/ui/screen.js';
 import {
@@ -12,6 +12,7 @@ import {
   useWidget,
 } from '/js/ui/components.js';
 import { DrawBoard } from '/js/common/draw.js';
+import { AVATAR_H } from '/js/common/pixel.js';
 import type { GamePart } from '/shared/protocol.js';
 import type { BaseApi, HostApi } from '/js/common/api.js';
 import type { ComponentChildren } from 'preact';
@@ -29,6 +30,18 @@ type DrawApi = Api & { shared: { ops: PaintOp[] } };
 type Props<S extends View['screen']> = ScreenProps<V<S>, DrawApi>;
 
 useCss('/games/draw/draw.css');
+
+// The figures grow with the screen (a 4K TV has twice the pixels of a Full HD one, not twice the
+// room): faces in vh, and vw where a column is narrow.
+const FACE = {
+  head: '9vh',
+  /** 16 players fit into the column */
+  score: 'min(4vh, 2.6vw)',
+  feed: 'min(4vh, 2.6vw)',
+  end: '6vh',
+};
+/** The drawer who chooses a word: a good third of the screen's height, in whole pixels. */
+const chooserScale = () => Math.max(3, Math.floor((window.innerHeight * 0.4) / AVATAR_H));
 
 /** TV of "Kritzeln". */
 export function mount(root: HTMLElement, api: Api) {
@@ -96,7 +109,7 @@ function Feed({ api, feed }: { api: BaseApi; feed: FeedEntry[] }) {
         const p = api.player(f.pid);
         return (
           <div class={`dr-msg${f.ok ? ' ok' : ''}${f.audience ? ' aud' : ''}`}>
-            {f.audience ? <Emoji e="👀" size={22} /> : <Face p={p} size={26} />}
+            {f.audience ? <Emoji e="👀" cls="inline" /> : <Face p={p} size={FACE.feed} />}
             <b>{p.name}</b>
             <span>
               {f.ok
@@ -154,13 +167,14 @@ export function TurnTable({
   const drawer = api.player(x.drawer);
   const guessed = new Set(x.guessed);
   const choosing = x.phase === 'choose';
+  const scale = useMemo(chooserScale, [choosing]);
   return (
     <>
       {/* the head is a full-width row: the TV's sound / exit buttons (fixed, top right) sit in it
           and don't cover the guesses in the right column */}
       <div class="dr-head">
         <div class="chip round">{t('common.round', { n: x.round, total: x.rounds })}</div>
-        <Face p={drawer} size={36} />
+        <Face p={drawer} size={FACE.head} />
         <div class="dr-who">
           {choosing
             ? t('draw.choosing', { name: drawer.name })
@@ -179,7 +193,7 @@ export function TurnTable({
               return (
                 <div class={`dr-score${ok ? ' ok' : ''}${isDrawer ? ' drawer' : ''}`}>
                   <span class="dr-rank">{`${s.rank}.`}</span>
-                  <Face p={p} size={28} />
+                  <Face p={p} size={FACE.score} />
                   <span class="dr-name">{p.name}</span>
                   {isDrawer ? (
                     <Emoji e="🖍️" size={16} cls="inline" />
@@ -201,7 +215,7 @@ export function TurnTable({
             <div class={choosing ? 'dr-choosing' : 'dr-choosing hidden'}>
               {choosing && (
                 <>
-                  <Avatar p={drawer} pose="proud" scale={5} />
+                  <Avatar p={drawer} pose="proud" scale={scale} />
                   <div class="blink">{t('draw.choosing', { name: drawer.name })}</div>
                 </>
               )}
@@ -236,7 +250,10 @@ function End({ data: d, api }: Props<'end'>) {
     <div class="dr-end">
       <div class="dr-end-left">
         <Dom node={board.canvas} />
-        <div class="muted">{t('draw.drawing', { name: drawer.name })}</div>
+        <div class="dr-end-by">
+          <Face p={drawer} size={FACE.end} />
+          <span class="muted">{t('draw.drawing', { name: drawer.name })}</span>
+        </div>
       </div>
       <div class="dr-end-right">
         <div class="muted">{t('draw.wordWas')}</div>
@@ -247,7 +264,7 @@ function End({ data: d, api }: Props<'end'>) {
               const p = api.player(pid);
               return (
                 <div class="dr-delta slide-up">
-                  <Face p={p} size={32} />
+                  <Face p={p} size={FACE.end} />
                   <span>{p.name}</span>
                   <b>{`+${n}`}</b>
                 </div>

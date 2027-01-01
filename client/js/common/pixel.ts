@@ -230,10 +230,10 @@ function facePicture(
   return c;
 }
 
-/** Just the pixelated head (for profile icons, lists). */
+/** Just the pixelated head (for profile icons, lists); `size`: CSS pixels or a CSS length. */
 export function faceEl(
   player: Look | null | undefined,
-  size = 40,
+  size: number | string = 40,
   cls = '',
   pose: Pose = 'idle',
   { react = true, view = 'front' as View } = {},
@@ -241,8 +241,7 @@ export function faceEl(
   const canvas: HTMLCanvasElement & LiveEl = h(`canvas.px.face${cls ? `.${cls}` : ''}`);
   canvas.width = FACE_PX;
   canvas.height = FACE_PX;
-  canvas.style.width = `${size}px`;
-  canvas.style.height = `${size}px`;
+  canvas.style.width = canvas.style.height = typeof size === 'number' ? `${size}px` : size;
   let current = pose;
   const paint = (img: Img | null, src: string | null, p: Pose) => {
     const ctx = canvas.getContext('2d')!;
