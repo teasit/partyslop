@@ -158,7 +158,6 @@ async function defaults() {
 
 test('kart: everybody picks their own class; a car from a phone is checked field by field', async () => {
   const d = await defaults();
-  assert.equal(d.chaos, 'normal');
   assert.equal(d.classes, 'free');
   assert.ok(!('steer' in d) && !('autoGas' in d), 'not the host: the garage');
   // who never set anything up: the touch stick, the own foot on the gas, no help, the easy kart
@@ -850,16 +849,8 @@ test('kart: items and hazards', () => {
     assert.ok(
       !['oil', 'rocket', 'shock'].includes(rollItem({ gap: 0, aim: false, alone: true }, i / 100)!),
     );
-  // wild: more of the strong ones everywhere, and still no useless rocket
-  for (const gap of [0, 20, 150]) {
-    const strong = (wild: boolean) => {
-      const odds = itemOdds({ gap, aim: false, wild });
-      assert.equal(odds.find(([it]) => it === 'rocket')![1], 0);
-      const sum = (l: typeof odds) => l.reduce((a, [, w]) => a + w, 0);
-      return sum(odds.filter(([it]) => ['boost3', 'shock', 'rainbow'].includes(it))) / sum(odds);
-    };
-    assert.ok(strong(true) > strong(false) + 0.1, `wild at ${gap} m`);
-  }
+  // and none wherever the kart is
+  for (const gap of [0, 20, 150]) assert.equal(share(gap, ['rocket'], false), 0);
   const t = getTrack('sonnenring');
   const rocket: Hazard = {
     id: 1,

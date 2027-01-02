@@ -231,15 +231,14 @@ seen, too), then come the results. From the second race on, the leaders in point
 
 ## Settings
 
-| Setting           | Default            | Range                                                          |
-| ----------------- | ------------------ | -------------------------------------------------------------- |
-| Kart-Klasse       | Jeder wählt selbst | Jeder wählt selbst / Alle gemütlich / Alle schnell             |
-| Strecke           | Zufällig           | Zufällig / one of the ten tracks                               |
-| Rennen            | 2                  | 1–6                                                            |
-| Runden pro Rennen | 3                  | 1–5                                                            |
-| Items             | on                 | on / off                                                       |
-| Items in boxes    | all                | any of the nine items, at least one                            |
-| Item chaos        | normal             | normal / wild: turbo ×3, rainbow and shockwave come more often |
+| Setting           | Default            | Range                                              |
+| ----------------- | ------------------ | -------------------------------------------------- |
+| Kart-Klasse       | Jeder wählt selbst | Jeder wählt selbst / Alle gemütlich / Alle schnell |
+| Strecke           | Zufällig           | Zufällig / one of the ten tracks                   |
+| Rennen            | 2                  | 1–6                                                |
+| Runden pro Rennen | 3                  | 1–5                                                |
+| Items             | on                 | on / off                                           |
+| Items in boxes    | all                | any of the nine items, at least one                |
 
 ## How it works (for developers)
 

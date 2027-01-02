@@ -159,9 +159,6 @@ const NEAR: Odds = { rocket: 32, boost: 24, oil: 16, shield: 10, shock: 9, boost
 /** … and GAP_FAR or more behind it: speed */
 const FAR: Odds = { boost3: 32, rocket: 28, rainbow: 22, boost: 12, orbital: 8, shield: 6, jet: 4 };
 
-/** wild items: so much more of the strong ones, wherever the kart is */
-const WILD: Odds = { boost3: 25, shock: 20, rainbow: 20, orbital: 8 };
-
 export interface RollFor {
   /** metres to the first kart still on the road (0: this is the first) */
   gap: number;
@@ -175,8 +172,6 @@ export interface RollFor {
   jet?: boolean;
   /** an orbital strike would find somebody in front, and nobody else has one */
   strike?: boolean;
-  /** the lobby wants the strong ones more often */
-  wild?: boolean;
   /** the items the lobby has ticked (missing: all of them) */
   only?: readonly Item[];
 }
@@ -192,7 +187,6 @@ export function itemOdds({
   last = 0,
   jet = true,
   strike = false,
-  wild = false,
   only = ITEMS,
 }: RollFor): [Item, number][] {
   const far = Math.min(1, Math.max(0, gap) / GAP_FAR);
@@ -206,12 +200,11 @@ export function itemOdds({
   };
   const weight = (it: Item) => {
     if (!usable(it)) return 0;
-    const base = alone
+    return alone
       ? (FAR[it] ?? 0)
       : gap <= 0
         ? (LEAD[it] ?? 0)
         : (NEAR[it] ?? 0) * (1 - far) + (FAR[it] ?? 0) * far;
-    return base + (wild ? (WILD[it] ?? 0) : 0);
   };
   const odds = ITEMS.map((it): [Item, number] => [it, weight(it)]);
   const lastOne = jet && last > 0 && only.includes('jet');
@@ -389,8 +382,6 @@ export interface KartSettings {
   items: boolean;
   /** what can be in the item boxes */
   kinds: Item[];
-  /** wild: strong items come more often */
-  chaos: 'normal' | 'wild';
 }
 
 export interface RaceResult {
