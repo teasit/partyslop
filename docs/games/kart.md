@@ -41,8 +41,8 @@ map of the track. Up to eight pictures; bots drive along in them and only get pi
 - **Speedometer** (top left): the scale ends at your kart's top speed. The **red area** behind it is
   your flawless bonus: it grows along the scale and outwards.
 - **Flawless driving**: without a mistake your top speed rises, up to **10 % more** after about 25
-  seconds at speed. A hit, a bump into a kart or a barrier, a wheel off the road, a shortcut or a
-  fall takes it all away. Jumps are fine.
+  seconds at speed. A hit, a bump into a kart or a barrier, a wheel off the road or a
+  fall takes it all away. Jumps and shortcuts are fine.
 - **Gas**: push the stick up a little, or hold the green button (tilt mode). Who doesn't find it gets
   a hint after the start. With automatic gas the kart accelerates by itself. An easy kart takes nearly
   every corner on full gas if you drive a good line; a fast one needs the **brake** (stick down, or the

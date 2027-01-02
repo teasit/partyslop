@@ -129,6 +129,28 @@ test('kart shortcuts: driving them counts as a lap and pays off with a boost or 
   }
 });
 
+test('kart shortcuts: the flawless bonus lasts from the fork to the merge', () => {
+  for (const t of withCuts)
+    for (const c of t.cuts) {
+      const k = new Kart();
+      placeKart(k, t.wrap(c.s0 - 90), 0);
+      k.vx = 18;
+      k.clean = 1;
+      const d = new Driver({ skill: 1, line: 0, drifts: false });
+      d.cut = c.i;
+      let on = false;
+      let out = false;
+      for (let time = 0; time < 30 && !out; time += DT) {
+        if (c.mud && t.cutOf(k.s)) k.boostT = Math.max(k.boostT, 0.1);
+        step(t, k, d.drive(t, k, DT));
+        on ||= t.cutOf(k.s) === c;
+        out = on && !k.air && !t.cutOf(k.s) && t.delta(c.s0 + c.span, k.s) > 20;
+      }
+      assert.ok(out, `${t.id}, shortcut ${c.i}: through it`);
+      assert.equal(k.clean, 1, `${t.id}, shortcut ${c.i}: nothing lost`);
+    }
+});
+
 test('kart shortcuts: too slow for the jump, and the lava has you', () => {
   const t = getTrack('vulkan');
   const c = t.cuts[0];
