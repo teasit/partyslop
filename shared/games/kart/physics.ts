@@ -123,7 +123,7 @@ const DRIFT_MIN_V = 8;
 /** driving without a mistake: up to this much more top speed, all of it after this long (s) … */
 export const CLEAN_TOP = 0.1;
 const CLEAN_S = 25;
-/** … on the main road at this speed (m/s); a wheel this far beside it (m) still counts as on it */
+/** … on the road or a shortcut at this speed (m/s); a wheel this far beside it (m) still counts as on it */
 const CLEAN_V = 12;
 const CLEAN_EDGE = 0.3;
 /** steering at least this much starts the slide, this long after the hop (s) */
@@ -248,8 +248,8 @@ export class Kart {
   spinA = 0;
   offroad = false;
   /**
-   * Flawless: 0 … 1, grows on the main road (and in the air) and is gone at once with a hit, a bump,
-   * the grass or a shortcut. Raises the top speed by up to CLEAN_TOP.
+   * Flawless: 0 … 1, grows on the road, on a shortcut (and in the air) and is gone at once with a hit, a bump,
+   * or the grass. Raises the top speed by up to CLEAN_TOP.
    */
   clean = 0;
   /** how long it has been in a loop (s) */
@@ -363,8 +363,8 @@ export function step(t: Track, k: Kart, inp: Input) {
   }
   if (k.fallT > 0) k.clean = k.loopT = 0;
   else if (!k.air) {
-    const main = !t.cutOf(k.s) && Math.abs(k.d) < t.roadAt(k.s) + CLEAN_EDGE;
-    if (!main) k.clean = 0;
+    // (a shortcut is a road, too: taking it is no mistake)
+    if (Math.abs(k.d) >= t.roadAt(k.s) + CLEAN_EDGE) k.clean = 0;
     else if (k.vx > CLEAN_V) k.clean = Math.min(1, k.clean + DT / CLEAN_S);
   }
   k.btn = driftBtn;

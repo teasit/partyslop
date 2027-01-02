@@ -1066,7 +1066,7 @@ test('kart: driving without a mistake raises the top speed by up to 10 %, a mist
     o.clean = 1;
     return o;
   };
-  // hit, thrown aside, bumped, beside the road, in a shortcut
+  // hit, thrown aside, bumped, beside the road
   for (const hit of [(o: Kart) => hurt(o, 'spin'), (o: Kart) => shove(o, 1), zap]) {
     const o = flawless();
     hit(o);
@@ -1091,7 +1091,10 @@ test('kart: driving without a mistake raises the top speed by up to 10 %, a mist
   const cut = flawless();
   cut.s = 10_100;
   step(bay, cut, GAS);
-  assert.equal(cut.clean, 0, 'a shortcut is not the main road');
+  assert.equal(cut.clean, 1, 'a shortcut is a road, too');
+  cut.d = bay.roadAt(cut.s) + 0.5;
+  step(bay, cut, GAS);
+  assert.equal(cut.clean, 0, 'but not beside it');
   // jumping is fine
   const fly = flawless();
   Object.assign(fly, { air: true, p: [0, 30, 0], v: [10, 5, 0] });
