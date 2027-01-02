@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.28.1](https://github.com/teasit/partyslop/compare/v0.28.0...v0.28.1) (2027-01-02)
+
+
+### Bug fixes
+
+* **kart:** remove the item chaos setting (normal / wild) ([#433](https://github.com/teasit/partyslop/issues/433)) ([499a32e](https://github.com/teasit/partyslop/commit/499a32ea9744d805a419a9a003e745b410c2971f))
+* **kart:** shortcuts no longer take away the flawless top speed bonus ([#434](https://github.com/teasit/partyslop/issues/434)) ([43072bc](https://github.com/teasit/partyslop/commit/43072bcc9336e63620968220ecd13e39730fd04f))
+
 ## [0.28.0](https://github.com/teasit/partyslop/compare/v0.27.0...v0.28.0) (2027-01-01)
 
 
