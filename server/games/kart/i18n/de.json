@@ -10,17 +10,12 @@
     "laps": "Runden pro Rennen",
     "items": "Items",
     "kinds": "Was in den Boxen steckt",
-    "chaos": "Item-Chaos",
     "how": "Jeder fährt sein Kart auf dem eigenen Handy (quer halten) oder PC. Steuerung, Fahrhilfe und automatisches Gas stellt jeder vor dem Rennen in der Garage selbst ein."
   },
   "classes": {
     "free": "Jeder wählt selbst",
     "easy": "Alle gemütlich (kaum bremsen)",
     "fast": "Alle schnell (braucht Können)"
-  },
-  "chaos": {
-    "normal": "Normal",
-    "wild": "Wild (starke Items)"
   },
   "track": {
     "random": "Zufällig",

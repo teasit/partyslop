@@ -501,9 +501,9 @@ test('kart: only the ticked items come out of the boxes', () => {
   // the odds among the ticked ones stay as they were
   const odds = (only?: Item[]) => new Map(itemOdds({ gap: 80, aim: true, only }));
   assert.equal(odds(['rocket', 'boost']).get('rocket'), odds().get('rocket'));
-  // left out: no guaranteed afterburner for the last one, nothing more of it in wild races
+  // left out: no guaranteed afterburner for the last one
   assert.ok(!roll({ ...behind, only: ['boost', 'oil'] }).has('jet'));
-  assert.deepEqual(roll({ ...behind, wild: true, only: ['shield'] }), new Set(['shield']));
+  assert.deepEqual(roll({ ...behind, only: ['shield'] }), new Set(['shield']));
   // nothing that suits its place is left: any of the others that is of use
   assert.deepEqual(roll({ gap: 400, aim: false, only: ['oil'] }), new Set(['oil']));
   assert.deepEqual(roll({ gap: 0, aim: false, only: ['rainbow'] }), new Set(['rainbow']));
@@ -661,19 +661,17 @@ test('kart afterburner: at least every fourth box of the last one, more with the
     const odds = itemOdds({ gap: 0, aim: true, strike: true, ...o });
     return odds.find(([it]) => it === 'jet')![1] / odds.reduce((n, [, w]) => n + w, 0);
   };
-  for (const wild of [false, true]) {
-    let before = 0.25;
-    for (const m of [1, 50, 150, 300, 600]) {
-      const p = share({ gap: m, last: m, wild });
-      assert.ok(p > before && p <= 0.5 + 1e-9, `${m} m: ${p}`);
-      before = p;
-    }
-    assert.ok(Math.abs(share({ gap: 2000, last: 2000, wild }) - 0.5) < 1e-9, 'and no more');
-    // everybody else: a rare item for those far behind, none for the first
-    assert.equal(share({ gap: 0, wild }), 0);
-    assert.ok(share({ gap: 50, wild }) < share({ gap: 150, wild }));
-    assert.ok(share({ gap: 150, wild }) < 0.05);
+  let before = 0.25;
+  for (const m of [1, 50, 150, 300, 600]) {
+    const p = share({ gap: m, last: m });
+    assert.ok(p > before && p <= 0.5 + 1e-9, `${m} m: ${p}`);
+    before = p;
   }
+  assert.ok(Math.abs(share({ gap: 2000, last: 2000 }) - 0.5) < 1e-9, 'and no more');
+  // everybody else: a rare item for those far behind, none for the first
+  assert.equal(share({ gap: 0 }), 0);
+  assert.ok(share({ gap: 50 }) < share({ gap: 150 }));
+  assert.ok(share({ gap: 150 }) < 0.05);
   assert.equal(share({ gap: 300, last: 300, jet: false }), 0);
 });
 

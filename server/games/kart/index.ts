@@ -150,10 +150,6 @@ class KartGame extends RoundGame<KartTypes, KartSettings> {
     return this.ctx.teams().filter((tm) => this.teamScores.has(tm.id));
   }
 
-  get wild() {
-    return this.s.chaos === 'wild';
-  }
-
   teamOf(pid: string): RaceTeam | null {
     return this.teams.find((tm) => tm.members.includes(pid)) ?? null;
   }
@@ -670,7 +666,6 @@ class KartGame extends RoundGame<KartTypes, KartSettings> {
       // (one afterburner at a time)
       jet: r.item !== 'jet' && r.next !== 'jet',
       last: this.lastBy(r),
-      wild: this.wild,
       only: this.s.kinds,
     };
   }
@@ -874,7 +869,6 @@ const kart: GameDef<KartSettings, KartTypes> = {
     classes: 'free',
     items: true,
     kinds: [...ITEMS],
-    chaos: 'normal',
   },
   // ("Weiter" ends a race)
   demoRuns: ['race'],
@@ -934,15 +928,6 @@ const kart: GameDef<KartSettings, KartTypes> = {
           desc: t(`kart.items.${it}.desc`),
         })),
       },
-      {
-        key: 'chaos',
-        type: 'select',
-        default: 'normal',
-        options: (['normal', 'wild'] as const).map((v) => ({
-          value: v,
-          label: t(`kart.chaos.${v}`),
-        })),
-      },
       { key: 'how', type: 'info', icon: '📱', text: t('kart.settings.how') },
     ];
   },
@@ -957,7 +942,6 @@ const kart: GameDef<KartSettings, KartTypes> = {
       track,
       items: settings.items !== false,
       kinds: kinds.length ? kinds : [...ITEMS],
-      chaos: settings.chaos === 'wild' ? 'wild' : 'normal',
     });
   },
 };

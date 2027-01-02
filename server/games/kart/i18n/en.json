@@ -10,17 +10,12 @@
     "laps": "Laps per race",
     "items": "Items",
     "kinds": "What is in the boxes",
-    "chaos": "Item chaos",
     "how": "Everybody drives their kart on their own phone (held sideways) or PC. Before the race everybody sets up steering, drive assist and automatic gas themselves in the garage."
   },
   "classes": {
     "free": "Everybody picks",
     "easy": "All easy (hardly any braking)",
     "fast": "All fast (takes skill)"
-  },
-  "chaos": {
-    "normal": "Normal",
-    "wild": "Wild (strong items)"
   },
   "track": {
     "random": "Random",
